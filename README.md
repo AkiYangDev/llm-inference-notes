@@ -69,7 +69,7 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 
 - [专家计数都采到了，为什么导出还会失败？](docs/performance/expert-count-export-hccl-gloo.md)：沿一次HCCL导出故障，解释异步错误、CPU/Gloo整数归约、真实多worker验证和循环计数的使用边界。
 
-- [128K 热缓存下，DeepSeek-V4.1-Flash 的解码吞吐是怎么提上去的](docs/performance/deepseek-v41-flash-128k-hot-decode-tuning.md)：先收窄 DSpark 验证宽度，再调整 Prefill 补位和并发，结合七张图解释 128K/1K 热缓存下的吞吐收益与边界。
+- [128K 热缓存下，DeepSeek-V4.1-Flash 的解码吞吐是怎么提上去的](docs/performance/deepseek-v41-flash-128k-hot-decode-tuning.md)：从部署和 C48 基线写起，记录长测的并发拐点、Prefill 补位、DSpark 验证和 C256 复跑，配十张图。
 
 - [128K 输入、90% 前缀缓存：怎样把压测场景真正跑准](docs/performance/128k-prefix-cache-benchmark-calibration.md)：从首轮实际命中不足九成，到多 DP 预热、逐条验收和成本记录，展开 128K/1K 缓存场景的校准过程。
 
