@@ -1029,7 +1029,7 @@
     "role": "deep"
   },
   "docs/performance/deepseek-v41-flash-128k-hot-decode-tuning.md": {
-    "summary": "单机 8 卡、128K/1K、99.90% 设备前缀命中。把 DSpark 验证宽度、Prefill 补位、并发、接受率与通信 profiling 对齐，解释 C256 的吞吐收益和 C272 的复跑波动。",
+    "summary": "从部署、C48 的第一轮 AISBench 基线写起，追到 C112 的长测拐点、Prefill 补位、DSpark 验证宽度和 C256 复跑，用十张图串起 128K/1K 热缓存的完整调优过程。",
     "category": "调优实践",
     "tags": [
       "DeepSeek-V4.1-Flash",
@@ -1042,6 +1042,6 @@
     "topic": "performance",
     "role": "deep",
     "seo_title": "DeepSeek-V4.1-Flash 128K 热缓存解码吞吐调优",
-    "seo_summary": "在 8 张 Ascend NPU 上记录 DeepSeek-V4.1-Flash 的 128K/1K 热缓存 Decode 调优，核对并发 224、256、272 下的延迟、整场和稳态输出吞吐。"
+    "seo_summary": "单机 8 张 Ascend NPU 上的 DeepSeek-V4.1-Flash 128K/1K 调优实录，从配置与缓存校验、AISBench 加压，到 SGLang 稳态复跑和 profiling。"
   }
 }

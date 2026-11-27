@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 365" role="img" aria-labelledby="title description" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title id="title">短测能继续加并发，长测在 C112 附近变慢</title>
+<desc id="description">N256下C48、64、80、96、112的稳态输出分别3658、4077、4757、5931、6929 token每秒。N768旧调度C112、120、128分别5631、5476、5499，上限192的C112为4805。</desc>
+<rect x="0" y="0" width="720.00" height="365" rx="0" fill="#ffffff" />
+<rect x="0.5" y="0.5" width="719.00" height="364" rx="8" fill="#dbe3ee" />
+<rect x="1.5" y="1.5" width="717.00" height="362" rx="7" fill="#ffffff" />
+<text x="32" y="43" font-size="23" font-weight="700" text-anchor="start" fill="#162238">短测能继续加并发，长测在 C112 附近变慢</text>
+<text x="32" y="70" font-size="14" font-weight="400" text-anchor="start" fill="#526178">AISBench 原生稳态输出（tok/s）· 两组分别固定正式请求数</text>
+<line x1="358" x2="358" y1="91" y2="334" stroke="#dbe3ee" />
+<text x="32" y="112" font-size="16" font-weight="700" text-anchor="start" fill="#2563c7">N256 · 并发逐步加大</text>
+<text x="32" y="145" font-size="13" font-weight="400" text-anchor="start" fill="#162238">C48</text>
+<text x="330" y="145" font-size="14" font-weight="700" text-anchor="end" fill="#162238">3,658</text>
+<rect x="32" y="151" width="151.41" height="8" rx="4" fill="#a9b7cb" />
+<text x="32" y="183" font-size="13" font-weight="400" text-anchor="start" fill="#162238">C64</text>
+<text x="330" y="183" font-size="14" font-weight="700" text-anchor="end" fill="#162238">4,077</text>
+<rect x="32" y="189" width="168.76" height="8" rx="4" fill="#a9b7cb" />
+<text x="32" y="221" font-size="13" font-weight="400" text-anchor="start" fill="#162238">C80</text>
+<text x="330" y="221" font-size="14" font-weight="700" text-anchor="end" fill="#162238">4,757</text>
+<rect x="32" y="227" width="196.90" height="8" rx="4" fill="#a9b7cb" />
+<text x="32" y="259" font-size="13" font-weight="400" text-anchor="start" fill="#162238">C96</text>
+<text x="330" y="259" font-size="14" font-weight="700" text-anchor="end" fill="#162238">5,931</text>
+<rect x="32" y="265" width="245.49" height="8" rx="4" fill="#a9b7cb" />
+<text x="32" y="297" font-size="13" font-weight="400" text-anchor="start" fill="#162238">C112</text>
+<text x="330" y="297" font-size="14" font-weight="700" text-anchor="end" fill="#162238">6,929</text>
+<rect x="32" y="303" width="286.77" height="8" rx="4" fill="#2563c7" />
+<text x="383" y="112" font-size="16" font-weight="700" text-anchor="start" fill="#2563c7">N768 · 按旧调度复查</text>
+<text x="383" y="145" font-size="13" font-weight="400" text-anchor="start" fill="#162238">C112</text>
+<text x="681" y="145" font-size="14" font-weight="700" text-anchor="end" fill="#162238">5,631</text>
+<rect x="383" y="151" width="233.05" height="8" rx="4" fill="#2563c7" />
+<text x="383" y="183" font-size="13" font-weight="400" text-anchor="start" fill="#162238">C120</text>
+<text x="681" y="183" font-size="14" font-weight="700" text-anchor="end" fill="#162238">5,476</text>
+<rect x="383" y="189" width="226.67" height="8" rx="4" fill="#a9b7cb" />
+<text x="383" y="221" font-size="13" font-weight="400" text-anchor="start" fill="#162238">C128</text>
+<text x="681" y="221" font-size="14" font-weight="700" text-anchor="end" fill="#162238">5,499</text>
+<rect x="383" y="227" width="227.59" height="8" rx="4" fill="#a9b7cb" />
+<text x="383" y="259" font-size="13" font-weight="400" text-anchor="start" fill="#162238">C112 / 上限192</text>
+<text x="681" y="259" font-size="14" font-weight="700" text-anchor="end" fill="#162238">4,805</text>
+<rect x="383" y="265" width="198.87" height="8" rx="4" fill="#a9b7cb" />
+</svg>

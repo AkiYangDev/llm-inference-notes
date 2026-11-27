@@ -12,7 +12,7 @@
   <line x1="32" y1="165" x2="688" y2="165" stroke="#dbe3ee" stroke-width="1" />
   <text x="32" y="197" font-size="17" fill="#162238" font-weight="700" text-anchor="start">16 条预热</text>
   <text x="32" y="224" font-size="14" fill="#526178" font-weight="400" text-anchor="start">8 个 Attention DP rank 各 2 条</text>
-  <text x="310" y="197" font-size="17" fill="#162238" font-weight="700" text-anchor="start">1,536 条正式请求</text>
+  <text x="310" y="197" font-size="17" fill="#162238" font-weight="700" text-anchor="start">正式请求</text>
   <text x="310" y="224" font-size="14" fill="#526178" font-weight="400" text-anchor="start">每条生成 1,024 token</text>
   <text x="688" y="197" font-size="23" fill="#2563c7" font-weight="700" text-anchor="end">99.90%</text>
   <text x="688" y="224" font-size="14" fill="#526178" font-weight="400" text-anchor="end">实测输入 token 命中率</text>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 345" role="img" aria-labelledby="title description" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title id="title">同一并发下，改变补位也能提吞吐</title>
+<desc id="description">固定768条。C112的原调度到间隔8为5631到6679。C144在间隔8、16、24分别7899、8894、9049。C160分别7509、9011、9759。</desc>
+<rect x="0" y="0" width="720.00" height="345" rx="0" fill="#ffffff" />
+<rect x="0.5" y="0.5" width="719.00" height="344" rx="8" fill="#dbe3ee" />
+<rect x="1.5" y="1.5" width="717.00" height="342" rx="7" fill="#ffffff" />
+<text x="32" y="43" font-size="23" font-weight="700" text-anchor="start" fill="#162238">同一并发下，改变补位也能提吞吐</text>
+<text x="32" y="70" font-size="14" font-weight="400" text-anchor="start" fill="#526178">N768 · AISBench 原生稳态输出（tok/s）</text>
+<text x="224" y="110" font-size="16" font-weight="700" text-anchor="middle" fill="#2563c7">C112</text>
+<text x="404" y="110" font-size="16" font-weight="700" text-anchor="middle" fill="#2563c7">C144</text>
+<text x="584" y="110" font-size="16" font-weight="700" text-anchor="middle" fill="#2563c7">C160</text>
+<line x1="32" x2="688" y1="127" y2="127" stroke="#dbe3ee" />
+<text x="32" y="152" font-size="15" font-weight="700" text-anchor="start" fill="#162238">原调度</text>
+<rect x="145" y="133" width="158.00" height="30" rx="4" fill="#eaf2fe" />
+<rect x="145" y="160" width="88.97" height="3" rx="1" fill="#2563c7" />
+<text x="224" y="154" font-size="15" font-weight="700" text-anchor="middle" fill="#162238">5,631</text>
+<text x="404" y="152" font-size="15" font-weight="400" text-anchor="middle" fill="#526178">—</text>
+<text x="584" y="152" font-size="15" font-weight="400" text-anchor="middle" fill="#526178">—</text>
+<line x1="32" x2="688" y1="173" y2="173" stroke="#dbe3ee" />
+<text x="32" y="198" font-size="15" font-weight="700" text-anchor="start" fill="#162238">间隔 8</text>
+<rect x="145" y="179" width="158.00" height="30" rx="4" fill="#eaf2fe" />
+<rect x="145" y="206" width="105.52" height="3" rx="1" fill="#2563c7" />
+<text x="224" y="200" font-size="15" font-weight="700" text-anchor="middle" fill="#162238">6,679</text>
+<rect x="325" y="179" width="158.00" height="30" rx="4" fill="#eaf2fe" />
+<rect x="325" y="206" width="124.80" height="3" rx="1" fill="#2563c7" />
+<text x="404" y="200" font-size="15" font-weight="700" text-anchor="middle" fill="#162238">7,899</text>
+<rect x="505" y="179" width="158.00" height="30" rx="4" fill="#eaf2fe" />
+<rect x="505" y="206" width="118.65" height="3" rx="1" fill="#2563c7" />
+<text x="584" y="200" font-size="15" font-weight="700" text-anchor="middle" fill="#162238">7,509</text>
+<line x1="32" x2="688" y1="219" y2="219" stroke="#dbe3ee" />
+<text x="32" y="244" font-size="15" font-weight="700" text-anchor="start" fill="#162238">间隔 16</text>
+<text x="224" y="244" font-size="15" font-weight="400" text-anchor="middle" fill="#526178">—</text>
+<rect x="325" y="225" width="158.00" height="30" rx="4" fill="#eaf2fe" />
+<rect x="325" y="252" width="140.53" height="3" rx="1" fill="#2563c7" />
+<text x="404" y="246" font-size="15" font-weight="700" text-anchor="middle" fill="#162238">8,894</text>
+<rect x="505" y="225" width="158.00" height="30" rx="4" fill="#eaf2fe" />
+<rect x="505" y="252" width="142.37" height="3" rx="1" fill="#2563c7" />
+<text x="584" y="246" font-size="15" font-weight="700" text-anchor="middle" fill="#162238">9,011</text>
+<line x1="32" x2="688" y1="265" y2="265" stroke="#dbe3ee" />
+<text x="32" y="290" font-size="15" font-weight="700" text-anchor="start" fill="#162238">间隔 24</text>
+<text x="224" y="290" font-size="15" font-weight="400" text-anchor="middle" fill="#526178">—</text>
+<rect x="325" y="271" width="158.00" height="30" rx="4" fill="#eaf2fe" />
+<rect x="325" y="298" width="142.97" height="3" rx="1" fill="#2563c7" />
+<text x="404" y="292" font-size="15" font-weight="700" text-anchor="middle" fill="#162238">9,049</text>
+<rect x="505" y="271" width="158.00" height="30" rx="4" fill="#eaf2fe" />
+<rect x="505" y="298" width="154.20" height="3" rx="1" fill="#2563c7" />
+<text x="584" y="292" font-size="15" font-weight="700" text-anchor="middle" fill="#162238">9,759</text>
+</svg>

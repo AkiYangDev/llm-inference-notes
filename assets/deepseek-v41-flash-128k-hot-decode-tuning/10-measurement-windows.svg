@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 270" role="img" aria-labelledby="title description" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title id="title">换了压测工具，先核对稳态窗口怎么取</title>
+<desc id="description">AISBench原生稳态63.79秒、9759输出token每秒；SGLang原生稳态35.11秒、9442输出token每秒。</desc>
+<rect x="0" y="0" width="720.00" height="270" rx="0" fill="#ffffff" />
+<rect x="0.5" y="0.5" width="719.00" height="269" rx="8" fill="#dbe3ee" />
+<rect x="1.5" y="1.5" width="717.00" height="267" rx="7" fill="#ffffff" />
+<text x="32" y="43" font-size="23" font-weight="700" text-anchor="start" fill="#162238">换了压测工具，先核对稳态窗口怎么取</text>
+<text x="32" y="71" font-size="14" font-weight="400" text-anchor="start" fill="#526178">C160 · 间隔 24 · 每轮 768 条，使用同一服务配置</text>
+<text x="32" y="108" font-size="16" font-weight="700" text-anchor="start" fill="#162238">AISBench</text>
+<text x="688" y="108" font-size="15" font-weight="700" text-anchor="end" fill="#162238">9,759 tok/s（稳态）</text>
+<rect x="32" y="120" width="501.24" height="14" rx="4" fill="#2563c7" />
+<text x="543.2403899641399" y="133" font-size="14" font-weight="400" text-anchor="start" fill="#526178">63.79 秒</text>
+<text x="32" y="176" font-size="16" font-weight="700" text-anchor="start" fill="#162238">SGLang serving benchmark</text>
+<text x="688" y="176" font-size="15" font-weight="700" text-anchor="end" fill="#162238">9,442 tok/s（稳态）</text>
+<rect x="32" y="188" width="275.87" height="14" rx="4" fill="#a9b7cb" />
+<text x="317.86563619992893" y="201" font-size="14" font-weight="400" text-anchor="start" fill="#526178">35.11 秒</text>
+<text x="32" y="247" font-size="13" font-weight="400" text-anchor="start" fill="#526178">横条只比较各自的窗口长度。两轮独立运行，开始时间不对齐。</text>
+</svg>
