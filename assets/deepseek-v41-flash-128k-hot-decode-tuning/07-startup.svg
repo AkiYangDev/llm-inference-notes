@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 228" role="img" aria-labelledby="startup-title startup-desc" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+  <title id="startup-title">DP 协调试验止步于启动探针</title>
+  <desc id="startup-desc">参数解析、Decode图捕获、HCCL预热成功。服务探针发生507015错误，正式预热和压测均未运行。</desc>
+  <rect x="0" y="0" width="720" height="228" rx="0" fill="#ffffff" />
+  <text x="32" y="44" font-size="23" fill="#162238" font-weight="700" text-anchor="start">DP 协调试验止步于启动探针</text>
+  <line x1="62" y1="99" x2="650" y2="99" stroke="#dbe3ee" stroke-width="3" />
+  <circle cx="62" cy="99" r="10" fill="#2563c7" />
+  <text x="62" y="136" font-size="14" fill="#162238" font-weight="700" text-anchor="middle">参数解析</text>
+  <text x="62" y="159" font-size="14" fill="#526178" font-weight="400" text-anchor="middle">通过</text>
+  <circle cx="209" cy="99" r="10" fill="#2563c7" />
+  <text x="209" y="136" font-size="14" fill="#162238" font-weight="700" text-anchor="middle">Decode 图捕获</text>
+  <text x="209" y="159" font-size="14" fill="#526178" font-weight="400" text-anchor="middle">8 rank 通过</text>
+  <circle cx="356" cy="99" r="10" fill="#2563c7" />
+  <text x="356" y="136" font-size="14" fill="#162238" font-weight="700" text-anchor="middle">HCCL 预热</text>
+  <text x="356" y="159" font-size="14" fill="#526178" font-weight="400" text-anchor="middle">通过</text>
+  <circle cx="503" cy="99" r="10" fill="#a83535" />
+  <text x="503" y="136" font-size="14" fill="#162238" font-weight="700" text-anchor="middle">服务启动探针</text>
+  <text x="503" y="159" font-size="14" fill="#a83535" font-weight="400" text-anchor="middle">NPU 507015</text>
+  <circle cx="650" cy="99" r="10" fill="#e5e9f0" />
+  <text x="650" y="136" font-size="14" fill="#162238" font-weight="700" text-anchor="middle">正式预热与压测</text>
+  <text x="650" y="159" font-size="14" fill="#526178" font-weight="400" text-anchor="middle">未运行</text>
+  <text x="32" y="200" font-size="13" fill="#526178" font-weight="400" text-anchor="start">探针进入 Prefill / Verify 混合阶段，在 DeepEP normal dispatch 调用栈报错。</text>
+</svg>

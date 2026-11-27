@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 302" role="img" aria-labelledby="refill-title refill-desc" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+  <title id="refill-title">把零散的补位请求攒一批再送进去</title>
+  <desc id="refill-desc">示意画出交替的 P 与 D，以及少几个 P、多几个连续 D 的路径。实测补位间隔32对应313个预填批次，间隔40的两轮对应275个和279个。</desc>
+  <rect x="0" y="0" width="720" height="302" rx="0" fill="#ffffff" />
+  <text x="32" y="44" font-size="23" fill="#162238" font-weight="700" text-anchor="start">把零散的补位请求攒一批再送进去</text>
+  <text x="32" y="72" font-size="15" fill="#526178" font-weight="400" text-anchor="start">P 表示插入 Prefill，D 表示继续 Decode。方块只示意顺序。</text>
+  <text x="32" y="122" font-size="15" fill="#162238" font-weight="700" text-anchor="start">补位更频繁</text>
+  <rect x="217" y="100" width="41" height="34" rx="4" fill="#eaf2fe" />
+  <text x="237" y="123" font-size="14" fill="#162238" font-weight="400" text-anchor="middle">D</text>
+  <rect x="262" y="100" width="41" height="34" rx="4" fill="#2563c7" />
+  <text x="282" y="123" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">P</text>
+  <rect x="307" y="100" width="41" height="34" rx="4" fill="#eaf2fe" />
+  <text x="327" y="123" font-size="14" fill="#162238" font-weight="400" text-anchor="middle">D</text>
+  <rect x="352" y="100" width="41" height="34" rx="4" fill="#eaf2fe" />
+  <text x="372" y="123" font-size="14" fill="#162238" font-weight="400" text-anchor="middle">D</text>
+  <rect x="397" y="100" width="41" height="34" rx="4" fill="#2563c7" />
+  <text x="417" y="123" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">P</text>
+  <rect x="442" y="100" width="41" height="34" rx="4" fill="#eaf2fe" />
+  <text x="462" y="123" font-size="14" fill="#162238" font-weight="400" text-anchor="middle">D</text>
+  <rect x="487" y="100" width="41" height="34" rx="4" fill="#eaf2fe" />
+  <text x="507" y="123" font-size="14" fill="#162238" font-weight="400" text-anchor="middle">D</text>
+  <rect x="532" y="100" width="41" height="34" rx="4" fill="#2563c7" />
+  <text x="552" y="123" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">P</text>
+  <rect x="577" y="100" width="41" height="34" rx="4" fill="#eaf2fe" />
+  <text x="597" y="123" font-size="14" fill="#162238" font-weight="400" text-anchor="middle">D</text>
+  <rect x="622" y="100" width="41" height="34" rx="4" fill="#eaf2fe" />
+  <text x="642" y="123" font-size="14" fill="#162238" font-weight="400" text-anchor="middle">D</text>
+  <text x="32" y="177" font-size="15" fill="#162238" font-weight="700" text-anchor="start">集中补位</text>
+  <rect x="217" y="155" width="41" height="34" rx="4" fill="#eaf2fe" />
+  <text x="237" y="178" font-size="14" fill="#162238" font-weight="400" text-anchor="middle">D</text>
+  <rect x="262" y="155" width="41" height="34" rx="4" fill="#eaf2fe" />
+  <text x="282" y="178" font-size="14" fill="#162238" font-weight="400" text-anchor="middle">D</text>
+  <rect x="307" y="155" width="41" height="34" rx="4" fill="#eaf2fe" />
+  <text x="327" y="178" font-size="14" fill="#162238" font-weight="400" text-anchor="middle">D</text>
+  <rect x="352" y="155" width="41" height="34" rx="4" fill="#eaf2fe" />
+  <text x="372" y="178" font-size="14" fill="#162238" font-weight="400" text-anchor="middle">D</text>
+  <rect x="397" y="155" width="41" height="34" rx="4" fill="#2563c7" />
+  <text x="417" y="178" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">P×2</text>
+  <rect x="442" y="155" width="41" height="34" rx="4" fill="#eaf2fe" />
+  <text x="462" y="178" font-size="14" fill="#162238" font-weight="400" text-anchor="middle">D</text>
+  <rect x="487" y="155" width="41" height="34" rx="4" fill="#eaf2fe" />
+  <text x="507" y="178" font-size="14" fill="#162238" font-weight="400" text-anchor="middle">D</text>
+  <rect x="532" y="155" width="41" height="34" rx="4" fill="#eaf2fe" />
+  <text x="552" y="178" font-size="14" fill="#162238" font-weight="400" text-anchor="middle">D</text>
+  <rect x="577" y="155" width="41" height="34" rx="4" fill="#2563c7" />
+  <text x="597" y="178" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">P</text>
+  <rect x="622" y="155" width="41" height="34" rx="4" fill="#eaf2fe" />
+  <text x="642" y="178" font-size="14" fill="#162238" font-weight="400" text-anchor="middle">D</text>
+  <line x1="32" y1="211" x2="688" y2="211" stroke="#dbe3ee" stroke-width="1" />
+  <text x="32" y="242" font-size="15" fill="#526178" font-weight="400" text-anchor="start">实际 Prefill 批次数</text>
+  <text x="32" y="271" font-size="22" fill="#2563c7" font-weight="700" text-anchor="start">313 → 275 / 279</text>
+  <text x="367" y="242" font-size="15" fill="#526178" font-weight="400" text-anchor="start">TTFT P95（秒）</text>
+  <text x="367" y="271" font-size="22" fill="#2563c7" font-weight="700" text-anchor="start">9.23 → 9.80 / 10.12</text>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 314" role="img" aria-labelledby="concurrency-title concurrency-desc" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+  <title id="concurrency-title">批量还能涨，吞吐的增幅已经收窄</title>
+  <desc id="concurrency-desc">C224到C272，rank批量约23.2、27.0、30.5，估算轮时66.4、71.4、74.8毫秒，稳态吞吐12421、13456、13516 tok/s。</desc>
+  <rect x="0" y="0" width="720" height="314" rx="0" fill="#ffffff" />
+  <text x="32" y="44" font-size="23" fill="#162238" font-weight="700" text-anchor="start">批量还能涨，吞吐的增幅已经收窄</text>
+  <text x="32" y="82" font-size="15" fill="#162238" font-weight="700" text-anchor="start">每 rank 活跃解码批量</text>
+  <text x="32" y="117" font-size="13" fill="#526178" font-weight="400" text-anchor="start">C224</text>
+  <rect x="32" y="124" width="123.29142857142857" height="9" rx="2" fill="#a9b7cb" />
+  <text x="221" y="117" font-size="16" fill="#162238" font-weight="400" text-anchor="end">23.2</text>
+  <text x="32" y="165" font-size="13" fill="#526178" font-weight="400" text-anchor="start">C256</text>
+  <rect x="32" y="172" width="143.4857142857143" height="9" rx="2" fill="#2563c7" />
+  <text x="221" y="165" font-size="16" fill="#162238" font-weight="700" text-anchor="end">27.0</text>
+  <text x="32" y="213" font-size="13" fill="#526178" font-weight="400" text-anchor="start">C272</text>
+  <rect x="32" y="220" width="162.0857142857143" height="9" rx="2" fill="#a9b7cb" />
+  <text x="221" y="213" font-size="16" fill="#162238" font-weight="400" text-anchor="end">30.5</text>
+  <text x="255" y="82" font-size="15" fill="#162238" font-weight="700" text-anchor="start">估算 DSpark 轮时（ms）</text>
+  <text x="255" y="117" font-size="13" fill="#526178" font-weight="400" text-anchor="start">C224</text>
+  <rect x="255" y="124" width="145.29882352941178" height="9" rx="2" fill="#a9b7cb" />
+  <text x="444" y="117" font-size="16" fill="#162238" font-weight="400" text-anchor="end">66.4</text>
+  <text x="255" y="165" font-size="13" fill="#526178" font-weight="400" text-anchor="start">C256</text>
+  <rect x="255" y="172" width="156.24" height="9" rx="2" fill="#2563c7" />
+  <text x="444" y="165" font-size="16" fill="#162238" font-weight="700" text-anchor="end">71.4</text>
+  <text x="255" y="213" font-size="13" fill="#526178" font-weight="400" text-anchor="start">C272</text>
+  <rect x="255" y="220" width="163.68" height="9" rx="2" fill="#a9b7cb" />
+  <text x="444" y="213" font-size="16" fill="#162238" font-weight="400" text-anchor="end">74.8</text>
+  <text x="478" y="82" font-size="15" fill="#162238" font-weight="700" text-anchor="start">整机稳态输出（tok/s）</text>
+  <text x="478" y="117" font-size="13" fill="#526178" font-weight="400" text-anchor="start">C224</text>
+  <rect x="478" y="124" width="154.0204" height="9" rx="2" fill="#a9b7cb" />
+  <text x="667" y="117" font-size="16" fill="#162238" font-weight="400" text-anchor="end">12,421</text>
+  <text x="478" y="165" font-size="13" fill="#526178" font-weight="400" text-anchor="start">C256</text>
+  <rect x="478" y="172" width="166.8544" height="9" rx="2" fill="#2563c7" />
+  <text x="667" y="165" font-size="16" fill="#162238" font-weight="700" text-anchor="end">13,456</text>
+  <text x="478" y="213" font-size="13" fill="#526178" font-weight="400" text-anchor="start">C272</text>
+  <rect x="478" y="220" width="167.5984" height="9" rx="2" fill="#a9b7cb" />
+  <text x="667" y="213" font-size="16" fill="#162238" font-weight="400" text-anchor="end">13,516</text>
+  <line x1="32" y1="255" x2="688" y2="255" stroke="#dbe3ee" stroke-width="1" />
+  <text x="32" y="284" font-size="15" fill="#2563c7" font-weight="700" text-anchor="start">C224 → C256 稳态 +8.33%</text>
+  <text x="688" y="284" font-size="15" fill="#162238" font-weight="700" text-anchor="end">C256 → C272 稳态 +0.45%</text>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 264" role="img" aria-labelledby="workload-title workload-desc" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+  <title id="workload-title">长输入里只剩最后一页需要重算</title>
+  <desc id="workload-desc">每条输入共131072 token，缓存命中130944，新算128，后接1024输出。横条示意，不按长度比例。</desc>
+  <rect x="0" y="0" width="720" height="264" rx="0" fill="#ffffff" />
+  <text x="32" y="44" font-size="23" fill="#162238" font-weight="700" text-anchor="start">长输入里只剩最后一页需要重算</text>
+  <text x="32" y="72" font-size="15" fill="#526178" font-weight="400" text-anchor="start">单条请求 · 输入 131,072 token · 页大小 128</text>
+  <rect x="32" y="93" width="520" height="54" rx="5" fill="#eaf2fe" />
+  <rect x="558" y="93" width="130" height="54" rx="5" fill="#2563c7" />
+  <text x="47" y="126" font-size="15" fill="#162238" font-weight="700" text-anchor="start">设备前缀缓存 · 130,944 token</text>
+  <text x="623" y="116" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">新算一页</text>
+  <text x="623" y="136" font-size="14" fill="#fff" font-weight="400" text-anchor="middle">128 token</text>
+  <line x1="32" y1="165" x2="688" y2="165" stroke="#dbe3ee" stroke-width="1" />
+  <text x="32" y="197" font-size="17" fill="#162238" font-weight="700" text-anchor="start">16 条预热</text>
+  <text x="32" y="224" font-size="14" fill="#526178" font-weight="400" text-anchor="start">8 个 Attention DP rank 各 2 条</text>
+  <text x="310" y="197" font-size="17" fill="#162238" font-weight="700" text-anchor="start">1,536 条正式请求</text>
+  <text x="310" y="224" font-size="14" fill="#526178" font-weight="400" text-anchor="start">每条生成 1,024 token</text>
+  <text x="688" y="197" font-size="23" fill="#2563c7" font-weight="700" text-anchor="end">99.90%</text>
+  <text x="688" y="224" font-size="14" fill="#526178" font-weight="400" text-anchor="end">实测输入 token 命中率</text>
+</svg>

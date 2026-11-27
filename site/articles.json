@@ -1027,5 +1027,21 @@
     ],
     "topic": "distributed",
     "role": "deep"
+  },
+  "docs/performance/deepseek-v41-flash-128k-hot-decode-tuning.md": {
+    "summary": "单机 8 卡、128K/1K、99.90% 设备前缀命中。把 DSpark 验证宽度、Prefill 补位、并发、接受率与通信 profiling 对齐，解释 C256 的吞吐收益和 C272 的复跑波动。",
+    "category": "调优实践",
+    "tags": [
+      "DeepSeek-V4.1-Flash",
+      "SGLang",
+      "Ascend",
+      "DSpark",
+      "前缀缓存",
+      "吞吐"
+    ],
+    "topic": "performance",
+    "role": "deep",
+    "seo_title": "DeepSeek-V4.1-Flash 128K 热缓存解码吞吐调优",
+    "seo_summary": "在 8 张 Ascend NPU 上记录 DeepSeek-V4.1-Flash 的 128K/1K 热缓存 Decode 调优，核对并发 224、256、272 下的延迟、整场和稳态输出吞吐。"
   }
 }

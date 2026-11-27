@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 329" role="img" aria-labelledby="communication-title communication-desc" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+  <title id="communication-title">局部通信变快，正式吞吐下降</title>
+  <desc id="communication-desc">DeepEP与ascend_ops对比，短profiling的dispatch与combine并集14.24到10.26毫秒，verify跨度47.23到45.43毫秒。正式整场吞吐11184到10763，稳态12211到11631 tok/s。</desc>
+  <rect x="0" y="0" width="720" height="329" rx="0" fill="#ffffff" />
+  <text x="32" y="44" font-size="23" fill="#162238" font-weight="700" text-anchor="start">局部通信变快，正式吞吐下降</text>
+  <rect x="32" y="64" width="14" height="10" rx="2" fill="#a9b7cb" />
+  <text x="53" y="75" font-size="15" fill="#162238" font-weight="400" text-anchor="start">DeepEP</text>
+  <rect x="137" y="64" width="14" height="10" rx="2" fill="#2563c7" />
+  <text x="158" y="75" font-size="15" fill="#162238" font-weight="400" text-anchor="start">ascend_ops</text>
+  <line x1="360" y1="95" x2="360" y2="294" stroke="#dbe3ee" stroke-width="1" />
+  <text x="32" y="114" font-size="18" fill="#2563c7" font-weight="700" text-anchor="start">独立短 profiling</text>
+  <text x="383" y="114" font-size="18" fill="#2563c7" font-weight="700" text-anchor="start">1,536 条正式请求</text>
+  <text x="32" y="150" font-size="15" fill="#162238" font-weight="700" text-anchor="start">dispatch / combine 区间并集</text>
+  <rect x="32" y="163" width="63.7952" height="16" rx="3" fill="#a9b7cb" />
+  <text x="332" y="177" font-size="14" fill="#162238" font-weight="400" text-anchor="end">14.24 ms</text>
+  <rect x="32" y="188" width="45.9648" height="16" rx="3" fill="#2563c7" />
+  <text x="332" y="202" font-size="14" fill="#162238" font-weight="400" text-anchor="end">10.26 ms</text>
+  <text x="32" y="241" font-size="15" fill="#162238" font-weight="700" text-anchor="start">target verify 跨度</text>
+  <rect x="32" y="254" width="211.5904" height="16" rx="3" fill="#a9b7cb" />
+  <text x="332" y="268" font-size="14" fill="#162238" font-weight="400" text-anchor="end">47.23 ms</text>
+  <rect x="32" y="279" width="203.5264" height="16" rx="3" fill="#2563c7" />
+  <text x="332" y="293" font-size="14" fill="#162238" font-weight="400" text-anchor="end">45.43 ms</text>
+  <text x="383" y="150" font-size="15" fill="#162238" font-weight="700" text-anchor="start">整场输出</text>
+  <rect x="383" y="163" width="178.94608" height="16" rx="3" fill="#a9b7cb" />
+  <text x="683" y="177" font-size="14" fill="#162238" font-weight="400" text-anchor="end">11,184 tok/s</text>
+  <rect x="383" y="188" width="172.20288000000002" height="16" rx="3" fill="#2563c7" />
+  <text x="683" y="202" font-size="14" fill="#162238" font-weight="400" text-anchor="end">10,763 tok/s</text>
+  <text x="383" y="241" font-size="15" fill="#162238" font-weight="700" text-anchor="start">稳态输出</text>
+  <rect x="383" y="254" width="195.3704" height="16" rx="3" fill="#a9b7cb" />
+  <text x="683" y="268" font-size="14" fill="#162238" font-weight="400" text-anchor="end">12,211 tok/s</text>
+  <rect x="383" y="279" width="186.09248" height="16" rx="3" fill="#2563c7" />
+  <text x="683" y="293" font-size="14" fill="#162238" font-weight="400" text-anchor="end">11,631 tok/s</text>
+</svg>
