@@ -1,8 +1,8 @@
 # DeepSeek-V4 W8A8 执行链：从量化权重到 Ascend INT8 算子
 
-`--quantization modelslim` 让加载器按模型目录里的量化描述，为各层选择实现。DeepSeek-V4-Flash 的动态 W8A8 Linear 把 BF16 hidden states 量成 INT8，与 INT8 权重计算，再结合 scale 得到输出。周围的 Attention、路由、激活函数各走自己的实现。
+启动服务时加上 `--quantization modelslim`，加载器并不会把整张计算图一刀切全变成 INT8，而是去读模型目录里的量化描述文件，逐层挑出对应的执行方法。对 DeepSeek-V4-Flash 的动态 W8A8 Linear 来说，核心流程是把 BF16 激活现场量化成 INT8，和离线量化好的 INT8 权重相乘，再结合 scale 还原出浮点输出，而外围的 Attention、路由门控和激活函数依然各走自己的浮点路径。
 
-同样的激活，在 Dense 和 MoE 进入矩阵乘以前，准备方式还有差别。Dense 可以当场动态量化，MoE 的 DeepEP Dispatch 却可能已经交来 INT8 payload 和 per-token scale，这时 W13 能复用它们。下面从 Checkpoint 的 Scheme 一直接到 SGLang、ACLNN 与 CANN。
+哪怕同属动态 W8A8 矩阵乘，Dense 和 MoE 进入计算前的准备也不一样。Dense 每次都在算子门前当场做动态量化，而 MoE 入口接的是 DeepEP Dispatch 的结果，如果通信层已经把 INT8 payload 和 per-token scale 一起送过来了，W13 就能直接复用、省掉一次重复量化。下面我们就从 Checkpoint 里的 Scheme 一路往下追，打通 SGLang、Ascend op-plugin、ACLNN 直到 CANN 的 `QuantBatchMatmulV3` 与 AI Core Kernel。
 
 <details markdown="1">
 <summary>版本与源码入口</summary>
@@ -22,9 +22,7 @@
 
 ## 一、从量化描述确认哪些层使用 W8A8
 
-加载时，`ModelConfig._find_quant_modelslim_config()` 找到模型目录的 `quant_model_description.json`，解析 `modelslim`。`ModelSlimConfig` 再按模块权重描述，分别为 Linear、MoE 选 Scheme。
-
-固定版本的 Linear 对应这些实现。
+模型加载阶段，`ModelConfig._find_quant_modelslim_config()` 会在权重目录里找到 `quant_model_description.json` 并解析 `modelslim` 配置，随后 `ModelSlimConfig` 按每个模块的权重描述，分别为普通 Linear 和 MoE 挑出对应的量化 Scheme。固定版本里，Linear 对应的三种执行路径如下。
 
 | 量化描述 | Scheme | 执行 Method |
 | --- | --- | --- |
@@ -34,7 +32,7 @@
 
 ### W8A8 配方覆盖的模型层
 
-`deepseek_v4_flash_w8a8.yaml` 的主配方如下。
+打开官方 `deepseek_v4_flash_w8a8.yaml`，可以看到主配方采用的是对称的 `W8A8_DYNAMIC`，激活按 per-token 量化为 INT8，权重按 per-channel 量化为 INT8。
 
 ```yaml
 act:
@@ -48,40 +46,26 @@ weight:
   symmetric: true
 ```
 
-配方选 `W8A8_DYNAMIC`，激活为 per-token INT8，权重为 per-channel INT8，都是对称量化。哪些模块采用它，再由 include / exclude 决定。
+但究竟哪些层落进这套配方，由 include / exclude 规则框定。
 
 - Attention 匹配 `*attn*`，排除 `*wo_a`、`*wo_b`、`*compressor.wgate`、`*compressor.wkv`、`*indexer.weights_proj`、`*indexer.compressor.wgate`、`*indexer.compressor.wkv`。
 - FFN 匹配 `*ffn*`，其中排除 `*gate`。
 
-W8A8 因而作用于命中模块，其他部分没有全部变为 INT8。公开 Flash-0731 W8A8 部署资料同样标注 `W8A8_DYNAMIC`，实际逐层 Scheme 仍由 Checkpoint 的描述文件确定，不同导出流程可能不同。
+因此只有命中的模块才跑 INT8，周围被排除的投影与路由门控仍留在浮点路径。公开 Flash-0731 W8A8 部署资料虽然整体标注 `W8A8_DYNAMIC`，但实际到每一层走什么 Scheme，最终仍以该 Checkpoint 目录里的描述文件为准，不同导出流程可能存在出入。
 
 <a id="expert"></a>
 
 ### MoE 怎样选择 W13 与 W2 的 Scheme
 
-普通 Linear 调 `ModelSlimConfig.get_linear_scheme()`，MoE 调 `ModelSlimConfig.get_moe_scheme()`。MoE 的 `W8A8_DYNAMIC` 对应 `ModelSlimW8A8Int8MoE`，再接到 `NPUW8A8Int8MoEMethod`。
-
-W13 合并 `gate_proj + up_proj`，W2 对应 `down_proj`，两部分各建 Scheme。命中 W8A8 的 Expert 进入 NPU MoE Runner Grouped MatMul，Dense 则进入普通 Linear，同为量化计算，输入形状和组织方式不同。
+分派入口也分两条线，普通 Linear 调 `ModelSlimConfig.get_linear_scheme()`，MoE 则调 `ModelSlimConfig.get_moe_scheme()`。命中 `W8A8_DYNAMIC` 的专家层会映射到 `ModelSlimW8A8Int8MoE`，落到 `NPUW8A8Int8MoEMethod`。其中 `W13` 合并了 `gate_proj + up_proj`，`W2` 对应 `down_proj`，两者分别建立 Scheme。虽然和 Dense 一样都在做 W8A8 量化矩阵乘，但 MoE 专家进入的是 NPU MoE Runner 的 Grouped MatMul，输入形状与调度组织方式截然不同。
 
 ## 二、Dense：激活量化、INT8 MatMul 与输出还原
 
-从普通 Linear 的 `Y = XW` 开始。
-
-输入和权重形状如下。
-
-```text
-X:
-[M, K]
-BF16
-
-W:
-[N, K]
-INT8 checkpoint weight
-```
+以普通 Linear 的 `Y = XW` 为例，输入 `X` 是 `[M, K]` 的 BF16 激活，加载进来的 Checkpoint 权重 `W` 则是 `[N, K]` 的 INT8。
 
 ### Weight 在加载阶段已经是 INT8
 
-W8A8 Scheme 创建参数时，已经按下面的类型分配。
+W8A8 Scheme 在创建参数容器时，就直接按 `torch.int8` 分配显存。
 
 ```python
 weight = torch.empty(
@@ -91,9 +75,7 @@ weight = torch.empty(
 )
 ```
 
-权重在离线 ModelSlim 阶段就量好了。运行时每轮直接使用 INT8 权重，不再从 BF16 重量化一遍。
-
-加载以后再做这些准备。
+权重在离线 ModelSlim 导出时就已经完成了量化，运行时直接消费 INT8 权重，不需要每轮从 BF16 重量化。加载完成后还会一次性做两步格式准备，先把 `[N, K]` 转置成 `[K, N]`，再通过 `npu_format_cast()` 默认转为 `ACL_FORMAT_FRACTAL_NZ`（如果尺寸不满足对齐条件则回退 ND 并打印告警）。
 
 ```text
 [N,K] INT8
@@ -107,13 +89,11 @@ weight = torch.empty(
 FRACTAL_NZ weight
 ```
 
-`npu_format_cast()` 默认转到 `ACL_FORMAT_FRACTAL_NZ`，形状不满足 alignment 就回退 ND、发出警告。
-
-转置和 format cast 随加载完成，后面多轮 Forward 复用准备好的权重，Decode 无需逐轮重做。
+转置和格式转换全部落在加载期，后续成千上万轮 Decode 直接复用准备好的 `FRACTAL_NZ` 权重，无需逐轮重做。
 
 ### Activation 是在 Forward 时动态量化的
 
-动态激活则在 `W8A8_DYNAMIC` 的 `NPUW8A8Int8DynamicLinearMethod.apply()` 中产生，普通 Tensor 路径如下。
+动态激活则发生在前向计算现场。走进 `NPUW8A8Int8DynamicLinearMethod.apply()` 的普通 Tensor 路径，两行核心算子调用非常干净。
 
 ```python
 quant_out, dynamic_scale =
@@ -130,7 +110,7 @@ output =
     )
 ```
 
-沿这条路径，dtype 经历下面的变化。
+数据沿着这条通路走一遍，张量类型正好画出一个“BF16 → INT8 → BF16”的局部量化岛。
 
 ```text
 BF16 X
@@ -158,7 +138,7 @@ BF16 Y
 [M,N]
 ```
 
-`output_dtype = original_dtype` 保留原输入类型。输入 hidden 是 BF16，Quant MatMul 就可直接给出 BF16 输出，后续模块在量化与浮点计算间衔接。
+因为 `output_dtype` 设为 `original_dtype`，输入如果是 BF16，`npu_quant_matmul` 会直接结合 per-token scale 与 per-channel weight scale 输出 BF16，无缝接回外围的 Attention、Residual 和 Norm。
 
 ```text
 BF16
@@ -174,72 +154,15 @@ INT8 GEMM Island
 BF16
 ```
 
-官方 W8A8 配置仍能另设 `--kv-cache-dtype bfloat16`。权重、激活位宽与 KV Cache dtype 分别配置。
-
-MoE 动态路径还要接上 Dispatch 的输入。静态 `deq_scale`、`quant_bias` 的推导放在文末作对照。
+顺便提醒一句，官方 W8A8 配置里依然可以独立设置 `--kv-cache-dtype bfloat16`，权重、激活的量化位宽和 KV Cache 的存储精度是分别控制的。至于静态 W8A8 的 `deq_scale` 与 `quant_bias` 导出推导，文末折叠段另作对照。
 
 ## 三、MoE：DeepEP 的 INT8 数据与 Scale 复用
 
-MoE 一层里，各 Expert 分别持有权重。
-
-Router 决定这批 Token 要去哪些 Expert。
-
-例如路由以后形成下面这些任务。
-
-```text
-Expert 0: 12 tokens
-Expert 1:  7 tokens
-Expert 2:  0 tokens
-Expert 3: 19 tokens
-...
-```
-
-固定 NPU Runner 用 `torch.ops.npu.npu_grouped_matmul(...)` 组织多专家计算，通过 `expert_tokens / group_list` 给 Kernel 各专家的行数，避免在 Python 逐专家反复启动小 GEMM。
+到了 MoE 层，Router 把当前批次的 Token 分散给各个专家，每张卡本地各专家收到的行数各不相同，比如 Expert 0 收到 12 个 Token、Expert 1 收到 7 个、Expert 2 轮空、Expert 3 收到 19 个。固定 NPU Runner 用 `torch.ops.npu.npu_grouped_matmul(...)` 通过 `expert_tokens / group_list` 一次性把多组专家矩阵乘打包下发，避免在 Python 循环里逐个专家启动碎小的 GEMM。
 
 ### W13 与 W2 是两次不同的 Grouped GEMM
 
-ModelSlim 为 W13、W2 分别创建下面的量化实现。
-
-```text
-W13:
-[E, 2I, H]
-INT8
-
-W2:
-[E, H, I]
-INT8
-```
-
-专家权重加载后同样转置，准备 NPU 布局。
-
-Ascend Runner 的执行主线如下。
-
-```text
-Routed Hidden
-    ↓
-W13 Grouped MatMul
-    ↓
-SwiGLU
-    ↓
-Requant
-    ↓
-W2 Grouped MatMul
-    ↓
-BF16 Hidden
-```
-
-其中 INT8 Expert 使用 `NPUW8A8Int8MoEMethod`。
-
-这个 Method 持有下面的组件。
-
-```python
-GroupedMatmul()
-HiddenStatesDynamicQuant(
-    quant_dtype=torch.int8
-)
-```
-
-普通 GroupedMatmul 最后进入下面的调用。
+ModelSlim 为专家层的 `W13`（`[E, 2I, H]` INT8）和 `W2`（`[E, H, I]` INT8）分别建好量化权重，加载后同样转置并整理为 NPU 布局。在 Ascend Runner 中，数据按 `Routed Hidden → W13 Grouped MatMul → SwiGLU → Requant → W2 Grouped MatMul → BF16 Hidden` 推进，对应的 `NPUW8A8Int8MoEMethod` 持有 `GroupedMatmul()` 和 `HiddenStatesDynamicQuant(quant_dtype=torch.int8)` 两个组件，最终落进如下调用。
 
 ```python
 torch.ops.npu.npu_grouped_matmul(
@@ -252,46 +175,30 @@ torch.ops.npu.npu_grouped_matmul(
 )
 ```
 
-Dense、MoE 因而分别对应这两类矩阵乘。
-
-```text
-Dense Linear
-    ↓
-npu_quant_matmul
-
-MoE Expert
-    ↓
-npu_grouped_matmul
-```
-
-二者都能做 INT8×INT8，专家分组却带来不同的负载形状与调度方式。
+这样 Dense Linear 走 `npu_quant_matmul`，MoE Expert 走 `npu_grouped_matmul`。两者底层都在做 INT8×INT8，但专家分组带来了完全不同的负载形状和调度约束。
 
 ### DeepEP INT8 Dispatch 到 W13：什么时候避免二次量化
 
-Method 持有 `HiddenStatesDynamicQuant(quant_dtype=torch.int8)`，但 W13 不一定每次都调用它。Dispatch 交来的 hidden 与 scale，决定这次还需不需要量化。
+虽然 `NPUW8A8Int8MoEMethod` 自己备着 `HiddenStatesDynamicQuant`，W13 并不总是要亲自动手量化，关键看上游 DeepEP Dispatch 交过来的是什么。
 
 <a id="w8a8-expert-deepep-int8"></a>
 
-W13 权重后处理把 Dispatcher output dtype 设为 `int8`，要求 DeepEP 走 INT8 数据面。较新 Python API 显式收 `quant_mode="int8"`；Ascend 910C / A3 legacy pybind 若没暴露该参数，则由 vendor runtime 按环境选择 BF16/INT8，固定 W8A8 CI 保留 `DEEP_NORMAL_MODE_USE_INT8_QUANT=1`。
-
-条件满足，Dispatch 将 BF16 local hidden 变成 INT8 recv hidden 与 per-token scale，跨 EP Group 传输。
+在 W13 权重后处理阶段，SGLang 会把 Dispatcher 的 output dtype 设为 `int8`，要求 DeepEP 通信面直接走 INT8。较新的 Python API 显式接收 `quant_mode="int8"`；如果 Ascend 910C / A3 的 legacy pybind 没有暴露该参数，则交由 vendor runtime 按环境变量在 BF16 与 INT8 之间切换，固定 W8A8 CI 里保留的 `DEEP_NORMAL_MODE_USE_INT8_QUANT=1` 就是为了打开这条通道。条件满足时，Dispatch 在发送前就把本地 BF16 hidden 压成 INT8 并附带 per-token scale，跨 EP Group 搬运，省了通信带宽也省了后面的量化。
 
 <a id="deepep-scale-payload-ascend-runner"></a>
 
-`DeepEPNormalDispatchOutput` 可带 `hidden_states`、`hidden_states_scale`、`topk_ids`、`topk_weights`、`num_recv_tokens_per_expert`。Buffer 返回 `(hidden_states, hidden_states_scale)` 时，SGLang 拆开传给 Runner，`pre_permute_deepep_normal_to_ascend()` 再把 hidden、scale、`expert_tokens` 放到 `AscendRunnerInput`。
+接收端的 `DeepEPNormalDispatchOutput` 会一并带着 `hidden_states`、`hidden_states_scale`、`topk_ids`、`topk_weights` 和 `num_recv_tokens_per_expert`。当 Buffer 返回 `(hidden_states, hidden_states_scale)` 二元组时，SGLang 拆开传给 Runner，再由 `pre_permute_deepep_normal_to_ascend()` 把 hidden、scale 和 `expert_tokens` 组装进 `AscendRunnerInput`。
 
 <a id="w13-scale"></a>
 
-到 W13 Method，它检查 `pertoken_scale`，缺少时才调用自己的量化器。判断简写如下。
+真正走进 W13 Method 时，代码先检查 `pertoken_scale` 是否已经就位，只有在缺失时才触发本地量化器。
 
 ```python
 if pertoken_scale is None:
     hidden_states, pertoken_scale = self.hidden_states_quantizer(hidden_states)
 ```
 
-DeepEP 实际提供 INT8 payload 和匹配的 `hidden_states_scale`，W13 才能跳过第二次 activation quant。配置、Runtime 或 fallback 若退回 BF16，且 `hidden_states_scale=None`，这里仍会补做动态量化。
-
-复用只发生在 W13 输入处。W13、SwiGLU 之后，W2 还要做自己的 requant，完整路径如下。
+也就是说，只有当 DeepEP 确实提供了 INT8 payload 及配套的 `hidden_states_scale`，W13 才能跳过二次激活量化；如果因为配置、Runtime 限制或 fallback 退回了 BF16（此时 `hidden_states_scale=None`），W13 仍会就地补做动态量化。还要注意，这种复用只发生在 W13 入口，算完 W13 和 SwiGLU 之后，进入 W2 前仍然要独立做一次 requant。
 
 ```mermaid
 flowchart TD
@@ -308,11 +215,11 @@ flowchart TD
     A --> B --> C --> D --> E --> F --> G --> H --> I
 ```
 
-模型 GEMM 的量化格式描述计算，Dispatcher dtype 描述通信实际搬什么。两者都记录，才能确定 W13 是否用上了 Dispatch 的量化结果。
+所以记录量化部署时，“模型 GEMM 的量化格式”和“Dispatcher 通信面实际 dtype”必须成对写清，单看前者并不能确定 W13 有没有用上 Dispatch 的量化结果。
 
 ## 四、从 PyTorch 接口进入 ACLNN 与 CANN
 
-Dense 动态主线从 SGLang 进入下面的 PyTorch NPU 接口。
+继续往软件栈下层看。从 Dense 动态主线的 `torch.ops.npu.npu_quant_matmul` 往下走，一次矩阵乘还会依次穿过 `Ascend op-plugin → ACLNN → CANN Operator Host / Tiling → AI Core Device Kernel`。
 
 ```python
 torch.ops.npu.npu_quant_matmul(
@@ -324,74 +231,26 @@ torch.ops.npu.npu_quant_matmul(
 )
 ```
 
-接口之下还会经过这些层。
-
-```text
-SGLang
-  ↓
-torch.ops.npu
-  ↓
-Ascend op-plugin
-  ↓
-ACLNN
-  ↓
-CANN Operator Host / Tiling
-  ↓
-AI Core Device Kernel
-```
-
 <a id="sglang-weight-fractal_nz"></a>
 <a id="op-plugin-weight-nz"></a>
 <a id="nz-weightnz"></a>
 
 ### 权重格式决定 ACLNN 入口
 
-加载时转置后的权重，默认经 `npu_format_cast()` 转 `ACL_FORMAT_FRACTAL_NZ`，alignment 不满足则留 ND。这个格式不仅影响存储，还决定 op-plugin 的入口选择。
-
-固定 `QuantMatmulKernelNpuOpApi.cpp` 用 `is_nz_format(x2)` 判断，将 `ACL_FORMAT_FRACTAL_NZ`、`ACL_FORMAT_FRACTAL_NZ_C0_4`、`ACL_FORMAT_FRACTAL_NZ_C0_16` 都归入 NZ。
+前面提到加载时权重会尽量转成 `ACL_FORMAT_FRACTAL_NZ`，对齐不满足才回退 ND。这个格式不仅关乎片上存储排布，还直接决定了 op-plugin 会把调用分流到哪个 ACLNN 入口。在固定版本的 `QuantMatmulKernelNpuOpApi.cpp` 里，代码通过 `is_nz_format(x2)` 检查权重格式，将 `ACL_FORMAT_FRACTAL_NZ`、`ACL_FORMAT_FRACTAL_NZ_C0_4` 与 `ACL_FORMAT_FRACTAL_NZ_C0_16` 统一归入 NZ 分支。
 
 | 权重格式 | op-plugin 选择并检查的接口 |
 | --- | --- |
 | NZ | `aclnnQuantMatmulWeightNz` |
 | ND | `aclnnQuantMatmulV5` |
 
-同为 `npu_quant_matmul`，加载后的 Weight 格式不同，实际 ACLNN 入口也可能不同，这两项要一起对应。
+因此 Python 层看到的虽然都是 `npu_quant_matmul`，只要加载后的 Weight 格式不同，落下去的 ACLNN 接口就可能分叉，排查算子性能时必须把权重格式一起对上。
 
 ### WeightNz 在当前 CANN 里落到 QuantBatchMatmulV3
 
-公开 CANN `ops-nn` 包含下面的算子族。
+继续追进公开 CANN `ops-nn` 仓库，8.5.0 版本的 `matmul/quant_batch_matmul_v3/`（包含 `op_api`、`op_host`、`op_kernel`、`tests`）在其 README 和 API 头文件中明确承接了 `aclnnQuantMatmulWeightNz`；而 `aclnnQuantMatmulV5` 在源码中另有对应的 `quant_batch_matmul_v4`。因此目前可以确认的映射是 `FRACTAL_NZ W8A8 → aclnnQuantMatmulWeightNz → QuantBatchMatmulV3`，而 ND 回退走的 V5 路径仍要按实际安装的 CANN 包版本确认，不能永久绑定到 V3。在公开说明里，Ascend 910C 对应的 Atlas A3 分支支持 `INT8 x1`、`INT8 x2`、`FLOAT32 per-token scale` 与 `BF16 output` 的组合，与本文的 `W8A8_DYNAMIC` Dense 路径完全吻合。
 
-```text
-matmul/
-└── quant_batch_matmul_v3/
-    ├── op_api
-    ├── op_host
-    ├── op_kernel
-    └── tests
-```
-
-8.5.0 的 `quant_batch_matmul_v3` README 列有 `aclnnQuantMatmulWeightNz`，API 头也在该目录。源码另有承接 `aclnnQuantMatmulV5` 的 `quant_batch_matmul_v4`，因此这里确认的是下面这条固定关系。
-
-```text
-FRACTAL_NZ W8A8
-→ aclnnQuantMatmulWeightNz
-→ QuantBatchMatmulV3
-```
-
-ND 的 V5 要由实际安装包确定目录与版本，不能永久绑定到 V3。
-
-公开说明里，Ascend 910C 对应 Atlas A3 分支支持下面的组合。
-
-```text
-INT8 x1
-INT8 x2
-FLOAT32 per-token scale
-BF16 output
-```
-
-它与这里的 W8A8_DYNAMIC Dense 条件相符。
-
-API 到算子族的关系接起来如下。
+把从 SGLang Linear 到 CANN 算子族的全栈链路串起来如下。
 
 ```text
 DeepSeek-V4 Linear
@@ -427,52 +286,15 @@ Weight = FRACTAL_NZ ?
 
 ### 再往下就是 Host Tiling → AI Core Kernel
 
-`quant_batch_matmul_v3` 的公开目录分为下面几部分。
-
-```text
-op_host/
-op_kernel/
-```
-
-ACLNN 进入算子后，Host 划分工作，再交设备执行。
-
-```text
-Host-side shape / dtype / format check
-        ↓
-Tiling strategy selection
-        ↓
-Workspace planning
-        ↓
-Tiling data
-        ↓
-AI Core device kernel launch
-```
-
-固定列表将它标为 `AI Core`，并非 AICPU。`Python Linear` 到 `Ascend 910C AI Core Quantized MatMul` 的链路到这里接上。
+进到 `quant_batch_matmul_v3` 的 `op_host/` 和 `op_kernel/` 后，执行分成主机切分和设备计算两段，先由 Host 完成 shape / dtype / format 校验、挑选 Tiling 策略、规划 workspace 并组装 Tiling data，再下发 AI Core device kernel（固定列表将其标为 `AI Core`，而非 AICPU）。到这里，上层 Python 的一个 Linear 就真正接通了 Ascend 910C 的 AI Core 量化矩阵乘。
 
 ### Tiling Key 与 Kernel Variant 的选择条件
 
-具体 Tiling Key、Kernel Variant，则还随本次输入与执行环境选择。
-
-其中包括 `M`（Token / Batch 行数）、`N`（投影输出维）、`K`（hidden / 输入宽度）、FRACTAL_NZ / ND 权重格式、INT8 输入、per-token / per-channel Scale、BF16 输出、Ascend 910C 型号，以及容器的 CANN build/version。
-
-Prefill、Decode 的 M 可以差很多。
-
-```text
-Prefill:
-M 可能很大
-
-Decode:
-M 往往很小
-```
-
-都属于 `QuantBatchMatmulV3`，内部 Tiling strategy、Kernel specialization 仍可能不同。
-
-源码确认了 API 到算子族，实际选中的 Kernel 还要对应目标设备的 Profiler、operator dump 与 tiling metadata。把 `M/N/K`、算子名、Kernel 名和耗时接到 Host Tiling，才能解释该次 Prefill、Decode 的差别。
+即便走的是同一个 `QuantBatchMatmulV3`，最终落到芯片上跑哪个 Tiling Key 和 Kernel Variant，依然高度依赖现场输入和环境，包括 `M`（Token / Batch 行数）、`N`（投影输出维）、`K`（输入宽度）、`FRACTAL_NZ` / ND 权重格式、INT8 输入、per-token / per-channel Scale、BF16 输出、Ascend 910C 型号以及容器里的 CANN 版本。Prefill 的 `M` 动辄几千，Decode 的 `M` 往往只有几十甚至个位数，同一算子族底下的 Tiling 策略和 Kernel 特化完全可能走不同分支。源码能帮我们锁定 API 到算子族的映射，真要解释某次 Prefill 与 Decode 为什么耗时差这么多，还得把设备 Profiler、operator dump 和 tiling metadata 对齐到具体的 `M / N / K` 与 Kernel 名称上。
 
 ## 五、串起 Dense 与 MoE 的执行路径
 
-量化描述、激活准备与两条算子通路，可合在下面的数据流里。
+把前面的量化描述、激活准备、Dense 与 MoE 两条通路放进同一张全景图，就能看清“W8A8 模型”在卡上的真实样貌。
 
 ```mermaid
 flowchart TD
@@ -511,17 +333,15 @@ flowchart TD
     O --> Y["Residual / Norm / Attention / KV boundary"]
 ```
 
-W8A8 Profile 里仍可能看到 BF16、RMSNorm、Attention、HCCL / DeepEP、KV Cache。ModelSlim 选中的层以相应 INT8 Weight、Activation 做 GEMM，周围 Norm、Attention、缓存与交换继续使用各自的数据类型。
+正因如此，打开一份 W8A8 部署的 Profile 时，照样会看到大量 BF16、RMSNorm、Attention、HCCL / DeepEP 和 KV Cache 算子，这完全正常。ModelSlim 选中的层用 INT8 权重和激活跑 GEMM，外围模块仍按各自所需的数据类型运行。
 
 ### 将源码路径对应到实际部署
 
-一份部署对应到这里，需要逐层 Scheme、加载后 Weight 格式、Dispatcher dtype、实际算子和 Tiling。这些分别确定量化范围、存储、通信 payload 和设备执行。
-
-特殊形状可能留在 ND，通信配置决定 INT8 wire 是否实际生效，CANN 与输入共同决定 Kernel。不同段落的成本，也由这些选择进入请求时间线。
+拿到一份线上部署去核对这条执行链时，按顺序确认五件事就够了，逐层 Scheme、加载后的 Weight 格式（特殊形状可能回退 ND）、Dispatcher 通信面实际 dtype（决定 INT8 wire 有没有生效）、命中的 ACLNN 算子以及 Host Tiling 选出的 Kernel。这五项分别决定了量化覆盖面、权重排布、通信载荷和设备算子，把它们串起来，时间线里每一段开销的出处就都清楚了。
 
 ## 六、源码入口与版本
 
-下列入口对应本文的数据流，表后列出固定仓库版本与文件。
+下面把本文涉及的五个关键核对节点和对应仓库版本集中列在一起，方便按需跳转。
 
 <a id="checkpoint-scheme"></a>
 <a id="deepseek-v4-flash-w8a8"></a>
@@ -555,18 +375,18 @@ W8A8 Profile 里仍可能看到 BF16、RMSNorm、Attention、HCCL / DeepEP、KV 
 - [CANN ops-nn / `quant_batch_matmul_v3`](https://gitcode.com/cann/ops-nn/tree/8.5.0/matmul/quant_batch_matmul_v3)
 - [CANN ops-nn / `quant_batch_matmul_v4`](https://gitcode.com/cann/ops-nn/tree/8.5.0/matmul/quant_batch_matmul_v4)
 
-版本改变后，Dispatcher dtype、ACLNN 分流、Tiling 也可能变化，入口名称相同不保证内部实现相同。
+切换版本后，Dispatcher dtype、ACLNN 分流和 Tiling 策略都可能调整，入口函数名没变并不保证底层实现没变。
 
 <details markdown="1">
 <summary>补充：静态 W8A8 的 Scale 与 Bias 推导</summary>
 
 ### 静态 W8A8 的 Scale 与 Bias
 
-静态 W8A8 的导出公式解释另一套 `deq_scale`、`quant_bias`。它和前面的动态激活量化，使用不同参数与算子入口。
+静态 W8A8 的导出公式解释另一套 `deq_scale` 与 `quant_bias` 机制，它和前面的动态激活量化走的是不同的参数与算子入口。
 
 ### ModelSlim 的导出公式
 
-固定 AscendV1 saver 将激活、权重 scale 相乘得到 `deq_scale`。设原浮点 Bias 为 `fp_bias`，量化权重为 `Qw`，激活 offset 为 `input_offset`，省去维度整形后，核心计算如下。原模型没有 Bias，就用零向量作为 `fp_bias`。[`AscendV1Saver.on_w8a8_static()`](https://github.com/Ascend/msmodelslim/blob/85d6c6f0266fd1fd77aa19ac26086670ca92d1db/msmodelslim/core/quant_service/modelslim_v1/save/ascendv1.py#L289-L312)
+在固定版本的 [`AscendV1Saver.on_w8a8_static()`](https://github.com/Ascend/msmodelslim/blob/85d6c6f0266fd1fd77aa19ac26086670ca92d1db/msmodelslim/core/quant_service/modelslim_v1/save/ascendv1.py#L289-L312) 中，激活 scale 和权重 scale 相乘得到 `deq_scale`。设原浮点 Bias 为 `fp_bias`（无 Bias 时取零向量），量化权重为 `Qw`，激活偏移为 `input_offset`，省去维度整形后的核心推导如下。
 
 ```python
 deq_scale = input_scale * weight_scale
@@ -574,11 +394,11 @@ correction = Qw.to(torch.float32).sum(dim=1) * input_offset.to(torch.float32)
 quant_bias = torch.round(fp_bias / deq_scale - correction).to(torch.int32)
 ```
 
-`quant_bias` 同时放进浮点 Bias 的缩放结果和 offset 校正。非零激活 offset 会改变 MatMul 累加值，因而将量化权重求和对应的校正折入 quantized bias；`Qw`、`input_offset` 参与求和前都转浮点。
+`quant_bias` 同时吸收了缩放后的浮点 Bias 和非零 `input_offset` 带来的累加偏移校正，其中 `Qw` 和 `input_offset` 参与求和前都会先转为 float32。
 
 ### 静态 W8A8 在 SGLang 中怎么使用这些量
 
-SGLang 的对应静态执行链如下。
+对应的 SGLang 静态执行链先按固定的 `input_scale / input_offset` 调用 `npu_quantize` 把 BF16 转成 INT8，再把 Checkpoint 导出的 `deq_scale` 和 `quant_bias` 直接交给 `npu_quant_matmul` 还原出 BF16。
 
 ```text
 BF16 X
@@ -600,8 +420,6 @@ npu_quant_matmul
 BF16 Y
 ```
 
-接着调用下面的接口。
-
 ```python
 torch.ops.npu.npu_quant_matmul(
     x,
@@ -612,12 +430,8 @@ torch.ops.npu.npu_quant_matmul(
 )
 ```
 
-BF16 原模型的综合 dequant scale，按 BF16 输出路径需要的格式导出，SGLang 将 Checkpoint 的 `deq_scale` 直接交给 QuantMatmul。
-
 ### 动态配方与这组公式的对应范围
 
-本文主配方是 `W8A8_DYNAMIC`，Dense 不使用静态的 `input_scale`、`input_offset`、`deq_scale`、`quant_bias`，而用 `weight_scale`、运行时 per-token scale 和可选浮点 Bias。
-
-动态主线仍是 `npu_dynamic_quant → INT8 + per-token scale → npu_quant_matmul`。静态公式用于解释其他 ModelSlim Checkpoint 的 `deq_scale/quant_bias`，两套输出还原方式分别对应各自的路径。
+本文主线采用的是 `W8A8_DYNAMIC`，Dense 不会使用静态的 `input_scale`、`input_offset`、`deq_scale` 或 `quant_bias`，而是依靠 `weight_scale`、运行时 per-token scale 和可选浮点 Bias，走 `npu_dynamic_quant → INT8 + per-token scale → npu_quant_matmul`。这组静态公式用于对照其他 ModelSlim 静态 Checkpoint，两套输出还原方式各自独立。
 
 </details>

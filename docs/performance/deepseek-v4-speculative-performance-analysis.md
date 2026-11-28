@@ -1,8 +1,8 @@
 # 投机解码的性能收支：接受长度、Verify 成本与并发
 
-一条 Flash NPU CI 的 `accept_rate >= 0.5`，要求的是平均 AL 约不低于 3.5。它把 AL 除以配置窗口 7，和严格 Draft 接受率不是一个指标。先辨清产出怎么算，才能判断投机这一轮多做的工作是否划算。
+读 Flash NPU CI 配置时，经常会看到一条 `accept_rate >= 0.5` 的门禁。按字面理解，很容易以为它要求草稿预测准确率达到一半以上；点进源码核对分母才发现，它拿的是平均接受长度（AL）除以配置验证窗口 7，换算下来要求的是平均 AL 约不低于 3.5，和不含 bonus 的严格 Draft 接受率压根不是同一个指标。先把“产出究竟怎么算”理顺，才能算明白投机解码多干的活到底赚了还是亏了。
 
-Draft、Verify、接受和状态整理增加成本，也可能减少 Target 轮次。下面从有效输出除以周期耗时开始，再把接受计数、窗口宽度、Graph 档位和并发放进同一笔账。
+引入 Draft、Target Verify、接受判定和状态整理之后，单轮耗时一定会涨，但同时也有机会砍掉大量 Target 前向轮次。下面从最基础的“有效输出除以周期耗时”出发，一步步把三类接受指标、窗口宽度成本、自适应 Ragged Verify、Graph 档位和并发度收进同一套性能模型。
 
 <details markdown="1">
 <summary>源码版本与阅读范围</summary>
@@ -15,45 +15,41 @@ Draft、Verify、接受和状态整理增加成本，也可能减少 Target 轮�
 
 ### 一轮成本与输出推进
 
-普通 Decode 每请求一步推进一枚输出。记单步耗时为：
+普通自回归 Decode 每条请求跑一步只产出 1 枚新 Token。记普通单步耗时为
 
 \[
 T_{decode}
 \]
 
-对应单请求推进率：
+对应的单请求推进速率近似为
 
 \[
 R_{base}\approx\frac{1}{T_{decode}}
 \]
 
-投机一轮平均推进 A 枚有效输出，整轮耗时为 T_spec：
+换成投机解码后，假设一轮平均推进 `A` 枚有效输出，完整一轮的周期耗时为 `T_spec`，单请求推进速率变为
 
 \[
 R_{spec}\approx\frac{A}{T_{spec}}
 \]
 
-与普通路径比较：
+两相对比，投机解码带来的加速倍率近似为
 
 \[
 Speedup\approx\frac{A\cdot T_{decode}}{T_{spec}}
 \]
 
-因此加速条件为：
+也就是说，投机解码真正跑赢普通 Decode 的充要条件非常简洁。
 
 \[
 \boxed{T_{spec}<A\cdot T_{decode}}
 \]
 
-接受率影响能推进多少，周期成本决定为这段推进花多久。
-
-分子数有效输出，分母覆盖 Draft、Target Verify、Sampling/Accept、KV/State Commit 和分布式同步的完整关键路径。
-
-Graph、多流、调度、通信重叠会改变最终时长。测量整轮关键路径，才不会把可重叠的 Kernel duration 重复相加。
+分子看一次能往前走几步，分母看走完这一步花了多久。测分母时必须覆盖 Draft、Target Verify、Sampling / Accept、KV 与状态提交以及分布式同步的完整关键路径；由于 Graph、多流、调度和通信之间存在重叠，绝不能拿各个 Kernel 的裸 duration 机械相加来冒充 `T_spec`。
 
 ### 固定 batch 与总吞吐
 
-[`scripts/playground/bench_speculative.py`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/scripts/playground/bench_speculative.py) 在参数搜索中使用：
+在 [`scripts/playground/bench_speculative.py`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/scripts/playground/bench_speculative.py) 的参数搜索里，脚本直接按下面这行逻辑计算搜索指标。
 
 ```python
 step_time = np.percentile(
@@ -64,49 +60,39 @@ step_time = np.percentile(
 speed = 1 / step_time * acc_length
 ```
 
-搜索指标即：
+写回公式，它盯住的是单步推进速度。
 
 \[
 speed=\frac{accept\_length}{step\_time}
 \]
 
-这个 speed 要结合脚本的固定工作点理解。
+借用这个指标选参数时，有三个边界必须放在心上。
 
 <a id="bs1"></a>
 
 #### 固定 bs 的配置比较
 
-脚本遍历 `batch_size`、`steps`、`topk`、`num_draft_tokens`，在各自固定 batch 内比较，所以也能用于 bs 大于 1 的工作点。
+脚本会遍历 `batch_size`、`steps`、`topk` 和 `num_draft_tokens`，在同一 `batch_size` 内部横向比高低，所以它同样适用于 `bs > 1` 的工作点，并不局限于单请求。
 
 #### 单请求推进速度与整个 Batch 的吞吐
 
-这里没有乘 batch_size。
-
-假设 B 条请求稳定存活，每请求每轮平均推进 A 枚，合计推进率为：
+注意上面的 `speed` 并没有乘 `batch_size`。假设有 `B` 条请求稳定存活，每条每轮平均推进 `A` 枚，整个批次的聚合输出速率才是
 
 \[
 R_{aggregate}\approx\frac{B\cdot A}{T_{step}}
 \]
 
-而脚本中的：
+而脚本算出来的
 
 \[
 \frac{A}{T_{step}}
 \]
 
-更接近这个工作点的单请求平均推进速度 proxy。
-
-B 固定，可以用它比较 `1-1-2 / 3-1-4 / 5-1-6` 等配置。
-
-跨 batch 比总吞吐，则要计入 B，并采用相同统计窗口。
+更贴近当前工作点下的单请求平均推进速度 proxy。只要 `B` 锁死，拿它对比 `1-1-2`、`3-1-4`、`5-1-6` 这类投机结构就很直接；一旦跨不同 `batch_size` 比较服务总吞吐，就必须把 `B` 乘回去并对齐统计窗口。
 
 #### 参数搜索指标与端到端服务指标
 
-`step_time` 来自服务端字典，特意取第 20 百分位。
-
-这个值服务于参数搜索。配置是否保留，还要看目标并发下的 TTFT、TPOT、P99 ITL、E2E、输出吞吐、失败数、HBM 占用。
-
-[`dspark_sps_profiler.py`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/benchmark/dspark_sps_profiler.py) 进一步纳入这些维度：
+脚本里的 `step_time` 取自服务端字典的第 20 百分位，只适合做快速参数筛选。某组配置能不能真正上线，最终仍要看目标并发下的 TTFT、TPOT、P99 ITL、E2E、输出吞吐、失败数和 HBM 占用。[`dspark_sps_profiler.py`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/benchmark/dspark_sps_profiler.py) 进一步把每 Rank 运行请求数与验证宽度并入观测。
 
 ```text
 batch_tokens
@@ -118,11 +104,13 @@ steps_per_sec
 1 / median(server-side step_time)
 ```
 
-请求数、Token 数、历史几何不同，同一个 Step Time 也可能来自不同的执行工作。
+只要请求数、Token 行数或历史长度几何变了，哪怕报出一样的 `step_time`，背后对应的也是完全不同的计算工作量。
 
 ## 二、读懂三个接受指标
 
-[`tokenizer_manager.py::_calculate_spec_decoding_metrics()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/managers/tokenizer_manager.py) 用下面的计数计算 Runtime 严格接受率：
+投机解码报告里最容易混淆的，就是三个名字接近的“接受率 / 接受长度”。
+
+在 [`tokenizer_manager.py::_calculate_spec_decoding_metrics()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/managers/tokenizer_manager.py) 中，Runtime 严格接受率的分母扣掉了 1（剔除 bonus），注释明确写着 `strict count, no bonus`，只考核草稿本身猜中了多少。
 
 ```python
 num_proposed_drafts = spec_verify_ct * (
@@ -132,8 +120,6 @@ num_proposed_drafts = spec_verify_ct * (
 spec_accept_rate =
     num_correct_drafts / num_proposed_drafts
 ```
-
-注释 `strict count, no bonus` 说明它只数 Draft：
 
 \[
 \boxed{
@@ -146,14 +132,12 @@ spec\_accept\_rate=
 
 ### AL 统计包括 bonus 的推进长度
 
-同一函数还计算：
+同一个函数紧跟着算出 `spec_accept_length`（AL），注释写着 `includes bonus token`，衡量平均每次 Verify 到底往前推进了多少枚有效输出。
 
 ```python
 spec_accept_length =
     completion_tokens / spec_verify_ct
 ```
-
-注释为 `includes bonus token`。
 
 \[
 \boxed{
@@ -163,21 +147,19 @@ spec\_accept\_length
 }
 \]
 
-例如提出 D1–D5，接受 D1–D3，再输出 bonus B。严格接受率是 `3/5=0.60`，有效输出长度 AL 为 4。
+举个具体例子，一轮提出 D1–D5 共 5 个草稿候选，验证通过了 D1–D3，外加 Target 自己采出的 1 枚 bonus Token `B`。此时严格接受率是 `3 / 5 = 0.60`，而有效输出推进长度 AL 是 `4`。
 
 <a id="ascend-performance-ci-accept_rate"></a>
 
 ### NPU CI 的 accept_rate 使用窗口比例
 
-[`test_npu_performance_utils.py`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/test/ascend/e2e/test_npu_performance_utils.py) 使用另一个同名值：
+到了 [`test_npu_performance_utils.py`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/test/ascend/e2e/test_npu_performance_utils.py)，字段名依然叫 `accept_rate`，算法却换成了拿 AL 除以配置验证窗口。
 
 ```python
 accept_rate =
     float(metrics["accept_length"])
     / spec_num_draft_tokens
 ```
-
-它将 AL 除以配置窗口：
 
 \[
 \boxed{
@@ -186,7 +168,7 @@ CIProxy=
 }
 \]
 
-其中一条 Flash NPU case 为：
+回头看开头那条 Flash NPU 用例的配置。
 
 ```text
 --speculative-num-draft-tokens 7
@@ -194,13 +176,7 @@ CIProxy=
 accept_rate baseline = 0.5
 ```
 
-这组配置 gamma=6，Verify 窗口为 7。
-
-gate 检查的是 `accept_length / 7 >= 0.5`。
-
-也就是平均 AL 约不低于 3.5，无法据此得出严格 Draft 接受率超过 50%。
-
-记录时可按如下名称区分：
+这里 `gamma = 6`、Verify 窗口宽度为 7，门禁实际检查的是 `accept_length / 7 >= 0.5`，也就是平均 AL 约不低于 3.5，完全不能据此推导出严格 Draft 接受率超过了 50%。日常记录时按下面这张表把名字叫准，如果遥测只吐出了 AL 就保留 AL，缺少实测提出与接受计数时如实标明缺失，窗口 proxy 继续按自身口径汇报。
 
 | 指标 | 分子与分母 |
 | --- | --- |
@@ -208,49 +184,39 @@ gate 检查的是 `accept_length / 7 >= 0.5`。
 | Accept Length | `outputs / verify step`，含 bonus |
 | CI Acceptance Proxy | `accept_length / configured verify width` |
 
-遥测只有 AL，就保留 AL。严格接受率缺少实测提出、接受计数时标明缺失，窗口 proxy 继续按自己的定义报告。
-
 ## 三、窗口增大后，哪些成本会变化
 
 ### 固定成本与新增 Token 工作
 
-窗口增大，部分成本被分摊，同时也增加新的 Token 计算。
+把验证窗口拉宽，同时会带来两股相反的作用力，一边在摊薄固定开销，一边在推高按行计算的开销。
 
 <a id="amortize"></a>
 
 #### Launch 等每轮固定成本
 
-Kernel/Graph launch、调度与 Runtime、部分 collective 或 barrier 延迟、重复权重读取，可能被更多 Token 分摊。较小 GEMM 的工作量上升，也可能提高利用率。
-
-低 batch、q_len=1 时，有效工作不足。Verify 扩宽有机会利用空闲资源，使一次提交处理更多候选。
+每一轮里的 Kernel / Graph launch、调度与 Runtime 处理、部分 collective 或 barrier 延迟，以及反复读入的模型权重，都可以被更多候选 Token 共同分摊；原本太瘦的 GEMM 变宽之后，算力利用率也有机会跟着抬头。尤其在低 batch、普通 Decode `q_len = 1` 有效工作不足时，Verify 扩宽刚好能利用空闲资源，让一次提交处理更多候选。
 
 <a id="token-proportional-work"></a>
 
 #### 随 Token 行数增加的工作
 
-QKV/Attention Query、Dense/MoE GEMM、路由、dispatch/combine 数据量、KV 写入、C4/C128 状态、LM head/logits，以及 Draft 计算，都随实际行数增加。每行分摊成本可能下降，总工作却在增加。
-
-Verify 的成本要合计这两部分。
+但另一头，QKV 与 Attention Query 计算、Dense / MoE GEMM、路由开销、dispatch / combine 通信量、KV 写入、C4 / C128 压缩状态更新、LM Head / logits 以及 Draft 自身的前向，全部跟着实际 Token 行数上涨。平摊到每一行的成本也许在降，整轮的总工作量却在增加，Verify 的总耗时由这两块共同决定。
 
 <a id="sglang-sps-cost-model"></a>
 
 #### SPS Additive 模型拆开请求与 Token 成本
 
-固定 Planner 使用：
+在固定版本的 [`dspark_planner.py`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/speculative/dspark_components/dspark_planner.py) 里，Planner 就显式把请求数 `B` 和实际 Verify Token 数 `M` 拆成两项来估时。
 
 \[
 T(B,M)=bias+\alpha(B)+\theta(M)
 \]
 
-B 表示请求数，M 表示实际 Verify Token 数。
-
-实现见 [`dspark_planner.py`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/speculative/dspark_components/dspark_planner.py)。
-
-同样 B，增加 M 仍会改变估计耗时。
+即便活跃请求数 `B` 不变，只要拉大 `M`，预估耗时同样会往上走。
 
 #### MoE / DeepEP 随窗口增加容量需求
 
-DeepSeek-V4 cookbook 要求：
+到了 MoE 通信层，DeepSeek-V4 cookbook 还给出了一条硬容量边界。
 
 ```text
 max-running-requests
@@ -261,11 +227,7 @@ MTP_draft_tokens
 SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK
 ```
 
-否则稳态 Dispatch 可能超出容量。
-
-Block 增大，MoE 工作量、buffer、payload 压力跟着增加。消息变大也许提高传输效率，仍需承担总分发工作。
-
-把固定与新增部分写成：
+一旦超出这条线，稳态 Dispatch 就会直接撞上容量上限。Block 拉宽之后，MoE 计算量、通信缓冲和单包负载同步上涨；单次消息变大虽然可能改善传输效率，总分发量依然要由硬件扛下来。把固定项与新增项合写成同一个耗时方程，窗口收益的转折来源就很清楚，一边是分摊下降，一边是增量抬头。
 
 \[
 T_{step}(B,M)
@@ -275,49 +237,29 @@ T_{fixed}(B)
 T_{token}(B,M)
 \]
 
-窗口加宽时：
-
 \[
 \frac{T_{fixed}}{M}\downarrow
 \]
-
-同时：
 
 \[
 T_{token}(B,M)\uparrow
 \]
 
-两者共同决定窗口收益的转折点。
-
 ### 实际宽度与搜索上限
 
-Static 中，gamma 近似对应每请求实际展开的 Draft 长度；Ragged 中，它规定探索上限，实际长度还取决于 confidence、全局预算、Graph tier。
-
-因此记录 gamma=6 之外，还需平均及 P50/P99 Verify Len、每步 Total Verify Tokens、Graph Num Tokens，以及 AL、严格接受率、Block Accept Length。
-
-配置、逻辑预算、物理执行、有效产出各有对应字段，成本变化才有来源。
+不同执行模式下，`gamma` 的语义也不一样。在 Static 模式下，`gamma` 基本等于每条请求实际展开的草稿长度；到了 Ragged 模式，它只是探索上限，真正跑了多深还要看预测置信度、全局预算和 Graph 档位。因此实验表里不能只记一个 `gamma=6`，还要同时补齐平均及 P50 / P99 `verify_len`、每步 `total_verify_tokens`、`graph_num_tokens`，以及 AL、严格接受率和 Block Accept Length。把配置、逻辑预算、物理执行和有效产出四层对齐，成本涨跌才找得到出处。
 
 ## 四、自适应 Verify 怎样改变执行成本
 
 ### static、cap-accept 与 compact
 
-Runtime 的 gamma 为 Draft block size，`verify_num_draft_tokens = gamma + 1`，旧 root 占额外一行。
-
-`SGLANG_RAGGED_VERIFY_MODE=static` 近似为：
+在 Runtime 里，`gamma` 是 Draft block size，加上旧 root 占用的额外一行，完整验证宽度为 `verify_num_draft_tokens = gamma + 1`。当 `SGLANG_RAGGED_VERIFY_MODE=static` 时，整批逻辑输入行数就是简单的乘积。
 
 \[
 M_{static}=B(\gamma+1)
 \]
 
-[`ragged_verify.py`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/speculative/ragged_verify.py) 定义了三种模式。
-
-分别为 `static`、`cap-accept`、`compact`。
-
-非 static 通过 per-position survival probability、全局预算选择请求前缀。cap-accept 仍执行固定 Target 窗口，只在接受时截断；compact 才可能减少 forward 行数。
-
-长度调度见 [`dspark_schedule.py`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/kernels/ops/speculative/dspark/dspark_schedule.py)。
-
-返回的窗口信息为：
+[`ragged_verify.py`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/speculative/ragged_verify.py) 定义了 `static`、`cap-accept` 和 `compact` 三种模式。非 static 模式会依据逐位置存活概率（per-position survival probability）和全局预算为每条请求挑选前缀长度，具体调度逻辑见 [`dspark_schedule.py`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/kernels/ops/speculative/dspark/dspark_schedule.py)（其中 `max_len = gamma + 1`）。
 
 ```python
 verify_lens =
@@ -331,9 +273,7 @@ verify_lens =
     )
 ```
 
-其中 `max_len = gamma + 1`。
-
-同一 batch 可以得到：
+这样同一个 batch 里，不同请求就能拿到各不相同的验证深度，例如 4 条请求分别取 6、2、1、4。
 
 ```text
 req0 verify_len = 6
@@ -342,7 +282,7 @@ req2 verify_len = 1
 req3 verify_len = 4
 ```
 
-对应计数为：
+不过，`cap-accept` 和 `compact` 对前向计算的影响截然不同。`cap-accept` 依然跑完固定宽度的 Target 前向，只在接受阶段按 `verify_lens` 截断；只有真正走入 `compact` 路径，才可能压缩前向行数。
 
 | 模式 / 执行路径 | Target 的逻辑输入行数 | `verify_lens` 的作用 |
 | --- | --- | --- |
@@ -350,44 +290,26 @@ req3 verify_len = 4
 | `cap-accept` | `B*(gamma+1)` | 限制每个请求可接受的前缀，不缩减 forward |
 | 实际进入 compact 路径 | `sum(verify_lens)` | 压紧输入与元数据；Graph 可能另有 padding |
 
-是否压紧，最终由 `should_run_compact(layout)` 决定。verify_lens 改变以后仍可能运行 non-compact，节省行数要从实际 forward 统计。
-
-执行路径见 [`dspark_worker_v2.py`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/speculative/dspark_components/dspark_worker_v2.py)、[`dspark_verify.py`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/speculative/dspark_components/dspark_verify.py)。
-
-接下来的 Graph tier 分析针对已进入 compact 的 backend，Ascend NPU static 继续按定宽执行。
+具体这一轮有没有压紧，最终由 [`dspark_worker_v2.py`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/speculative/dspark_components/dspark_worker_v2.py) 和 [`dspark_verify.py`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/speculative/dspark_components/dspark_verify.py) 里的 `should_run_compact(layout)` 裁决。即便 `verify_lens` 变短了，仍有可能回退到 non-compact，到底省没省行数必须从实际 forward 统计。下面关于 Graph tier 的讨论只针对已进入 compact 的 backend，Ascend NPU 的 static 路径仍按定宽执行。
 
 ### 逻辑行数与 Graph Tier
 
-`RaggedVerifyLayout` 保存各请求 `verify_lens`、逻辑总行数 `total_verify_tokens`、Graph 档位 `graph_num_tokens`：
+进入 compact 后，`RaggedVerifyLayout` 同时记录各请求的 `verify_lens`、逻辑总行数 `total_verify_tokens` 以及向上匹配到的物理图档位 `graph_num_tokens`。
 
 ```text
 total_verify_tokens = sum(verify_lens)
 total_verify_tokens <= graph_num_tokens
 ```
 
-逻辑需要 37 行，物理 Graph 档位却可能为 48。
-
-从 40 减到 37，只要还落在相同 bucket，耗时就未必下降。
-
-`--speculative-dspark-align-verify-tokens-to-graph-tier` 会尝试利用 tier 内剩余空间。
-
-它把部分 padding 换成高置信候选，希望在近似相同成本下增加有效推进。
-
-预算因此需要沿设备真实曲线比较边际产出；行数最少不一定每秒输出最多。
+这会带来一个很现实的阶梯效应。假设逻辑上只需 37 行，但物理 Graph 档位在 48，那么就算调度器把总行数从 40 压到 37，只要还落进同一个 48 档 bucket，硬件耗时就未必能降下来。`--speculative-dspark-align-verify-tokens-to-graph-tier` 正是为了利用这段 tier 内的剩余空档，把原本浪费的 padding 换成高置信度候选，在几乎不增加成本的前提下多换一点有效推进。换言之，行数最少并不必然等于每秒产出最高，预算必须沿着设备的真实阶梯曲线去算边际收益。
 
 ### 相同行数也可能有不同耗时
 
-SPS profiler 指出：同样 Verify 行数，static 可能来自较少请求，compact 则分布到更多请求，涉及更多份 KV history。
-
-拿 static 表预测 compact，就可能高估 steps_per_sec。
-
-仅按总 Token 数建模：
+SPS profiler 还点破了另一处建模陷阱。同样跑 128 个 Verify Token，static 下可能是 `16 requests × 8 tokens/request`，compact 下却可能变成 `64 requests × 2 tokens/request`。后者牵扯出四倍的请求历史与 metadata，并行组织方式也可能不同；如果拿 static 测出来的查表曲线直接去预测 compact，往往会高估 `steps_per_sec`。只按总 Token 数写 `T = f(M)` 已经不够准确，完整的成本函数至少需要同时纳入请求数、Verify 行数、KV 历史几何、Graph 档位和并行拓扑。
 
 \[
 T=f(M)
 \]
-
-还不足以区分这些工作，应继续考虑：
 
 \[
 \boxed{
@@ -402,25 +324,15 @@ ParallelTopology
 }
 \]
 
-例如同样 128 行，可以是 `16 requests × 8 tokens/request`，也可以是 `64 requests × 2 tokens/request`。
-
-后者涉及更多请求历史与 metadata，并行组织也可能不同。
-
 ### Planner 的收益成本估计
 
-[`compute_verify_token_budget()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/speculative/dspark_components/dspark_planner.py) 将预期推进与预计成本共同用于预算求解。
-
-它读取 `history_survival_probs`，按额外候选的前缀接受概率排序，得到预期推进 `tau_star`，再从 SPS / additive table 估计成本。
-
-additive 路径为：
+[`compute_verify_token_budget()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/speculative/dspark_components/dspark_planner.py) 把上面这套产出与成本的比值直接搬进了运行时预算求解。它读取 `history_survival_probs`，把额外候选按前缀接受概率从高到低排好，累计出预期推进 `tau_star`，再查 SPS / additive 表估算 `step_time`，挑出比值最大的那个预算档位。
 
 ```python
 step_time = predicted_step_time(...)
 theta = tau_star / step_time
 idx = argmax(theta)
 ```
-
-相应优化目标为：
 
 \[
 \boxed{
@@ -433,23 +345,15 @@ PredictedStepTime(B,M)
 }
 \]
 
-这是把产出/成本关系用于运行时预算选择。
-
-估计选出预算后，实际收益仍由本轮有效推进、整轮耗时验证。
+这本质上是在线求解每步吞吐最优解，当然模型选出来的预算到底有没有赚到，最终还要由那一轮真实跑出来的有效推进和周期耗时来验收。
 
 ## 五、并发变化怎样改变盈亏平衡
 
-低并发的普通 Decode 只有较小 GEMM，请求并行不足，launch、通信延迟可能占较大比重。
+并发变化会直接移动投机解码的盈亏平衡点。
 
-投机把 `B 小, Q=1` 扩为 `B 小, Q>1`，用同轮候选增加工作。
+低并发时，普通 Decode 的矩阵太小，请求级并行度不足，每轮的 launch 和通信延迟占了大头。投机解码把“小 `B`、单 `Q=1`”拉成“小 `B`、多 `Q>1`”，用同轮候选填补空闲算力；只要 AL 的相对增幅跑赢 Step Time 的相对增幅，`AL / Step Time` 就能明显抬升。
 
-AL 的相对增幅超过 Step Time 的相对增幅，`AL / Step Time` 才提高。
-
-高并发时，GEMM、MoE expert batch、通信 payload 已较大，HBM 等资源可能接近饱和。
-
-候选和真实请求竞争同一资源，窗口加宽就可能降低整体吞吐。
-
-固定 cookbook 给出的取舍为：
+可一旦并发冲高，GEMM、MoE expert batch 和通信 payload 本身已经很饱和，HBM 带宽和算力都在逼近上限。这时额外展开的候选 Token 只能和真实请求抢同一份硬件资源，把窗口拉得越宽，整体系统吞吐反而可能越低。固定版本 cookbook 给出的策略切换，背后就是这道分水岭。
 
 ```text
 low-latency:
@@ -462,13 +366,13 @@ high-throughput:
 MTP disabled
 ```
 
-因此延迟、低至中并发和服务总吞吐，需要在各自目标负载下比较。
+因此低延迟、中高并发与极限总吞吐之间没有通吃解，必须在各自对应的目标负载下分别测出平衡点。
 
 ## 六、设计可比较的压测
 
 ### 参数与记录字段
 
-先选少量并发、窗口、执行模式、负载工作点，找到转折，再细化值得保留的区间：
+想快速摸清一套部署的投机收益曲线，建议先在下面四个维度挑少量稀疏工作点定位转折区，再对有价值的区间加密扫描。
 
 <a id="concurrency"></a>
 <a id="gamma-block-size"></a>
@@ -482,7 +386,7 @@ MTP disabled
 | Ragged Mode | static、cap-accept、compact；以设备和后端实际支持范围为准 |
 | 负载 | 短输入/长输出、长输入/短输出、长输入/长输出，以及 thinking/non-thinking |
 
-每组保留这些字段：
+每跑完一个工作点，建议按下面清单把遥测字段收齐。
 
 | 指标 | 含义 |
 | --- | --- |
@@ -499,19 +403,17 @@ MTP disabled
 | HBM usage | Speculative 容量代价 |
 | DeepEP dispatch pressure | MoE token volume |
 
-对照组采用相同模型、设备数量、输入输出长度、缓存口径、请求数、并发、到达速率、统计窗口。这样才可把产出、周期变化归因到本次配置。
-
-如果 AL 上升，Step Time 的增幅更大，结果仍会变慢。
+对照组务必锁死模型、卡数、输入输出长度、缓存口径、请求数、并发、到达速率和统计窗口，否则无法把变化归因到投机配置本身。记住底线，哪怕 AL 漂亮地涨了一截，只要 Step Time 涨得更猛，最终体验依然是变慢了。
 
 ### 将测量字段带回性能模型
 
-固定工作点先比较：
+把压测收上来的字段代回最初的框架，就能把测量和配置选择接起来。固定工作点先比单步推进率
 
 \[
 R\approx\frac{AcceptLength}{StepTime}
 \]
 
-跨负载时，分母还依赖具体执行条件：
+跨负载对比时，把分母展开为依赖活跃请求数 `B`、实际 Verify Token 数 `M`、KV 历史几何 `H`、Graph 档位与 padding `G`、以及 TP / DP / EP 通信拓扑 `P` 的完整函数。
 
 \[
 \boxed{
@@ -525,27 +427,25 @@ T(B,M,H,G,P)
 }
 \]
 
-B 是活跃请求数，M 是实际 Verify Token 数，H 是 KV 历史几何，G 是 Graph tier/padding，P 是 TP/DP/EP 和通信拓扑。
-
-Static 对应：
+其中 Static 对应
 
 \[
 M=B(\gamma+1)
 \]
 
-实际进入 compact 的 Ragged 对应：
+实际进入 compact 的 Ragged 对应
 
 \[
 M=\sum_r verify\_len_r
 \]
 
-Graph 执行又可能有：
+叠加 Graph 档位后受限于
 
 \[
 M\le graph\_num\_tokens
 \]
 
-这些字段共同约束预算选择：
+最终的预算与窗口选择，归结为在目标负载下最大化“预期有效推进与关键路径耗时之比”。
 
 \[
 \boxed{
@@ -558,7 +458,7 @@ Predicted Critical Path Cost
 }
 \]
 
-最后将同负载的有效推进、关键路径、服务指标并排，决定窗口与并发配置。
+把同负载下的有效推进、关键路径耗时和用户侧服务指标并排摆好，就能直接决定窗口宽度和并发配置。
 
 ### 固定源码入口
 

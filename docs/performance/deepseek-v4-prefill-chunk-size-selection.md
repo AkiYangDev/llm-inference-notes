@@ -1,27 +1,23 @@
 # Prefill chunk 应该怎么选：从 DP 折算、页对齐到通信轮次与尾块合批
 
-16388 个输入 Token，chunk 8192 要做三次 Prefill，chunk 8320 只做两次。后者吞吐却略降。DeepSeek-V4-Flash、Ascend 910C 这轮最后保留 8192，把请求接纳上限 1 改 2，同负载 native 提高 32.27%。
+一条 16388 Token 的输入请求，把 Prefill chunk 设成 8192 需要拆成 3 次前向才能算完，把 chunk 微微放大到 8320 就只要 2 次。按直觉想，少跑一整轮前向至少该快一点，实测下来吞吐反而略微降了。在 DeepSeek-V4-Flash（Ascend 910C）这轮调优里，我们最后不仅留住了 8192，还把单批请求接纳上限从 1 改成了 2，在相同负载下反而把 native 吞吐拉高了 32.27%。
 
-少一次模型调用，没有同时少掉其他成本。页计费、DP/CP 行数、MoE 通信容量都在解释这个 chunk，跨过其中一个边界，省下的尾块就可能换成第二轮通信。
+原因并不玄乎，少掉一次模型调用，并不代表其他环节的开销跟着一起消失。页计费边界、DP / CP 折算后的单卡行数，以及 MoE 通信的每轮容量上限，全都在对同一个 chunk 参数做二次解释。只要稍微跨过其中一道门槛，省下来的那个短尾块，转头就会换成主前向里多出来的整整一轮通信。
 
-这里沿参数到执行展开候选选择。[此前文章](decode-fast-throughput-limited-by-prefill.md)详讲Pcap收益，本篇追chunk改变了哪些具体形状。
-
-数据、适配为2026年10月20—21日冻结快照，SHA、形状、结果见[配套材料](../../assets/deepseek-v4-prefill-chunk-selection/evidence.json)。折算和通信每轮容量按该版本说明。
+[此前文章](decode-fast-throughput-limited-by-prefill.md)已经完整讨论过 Pcap 提升带来的上下游流水线收益，这篇把镜头拉回 Prefill 内部，逐层拆解 chunk 到底改写了哪些执行形状。下文数据和适配基于 2026 年 10 月 20 至 21 日的冻结快照，全部源码 SHA、几何推导与实测记录见[配套材料](../../assets/deepseek-v4-prefill-chunk-selection/evidence.json)，其中折算逻辑与通信单轮容量均按该版本说明。
 
 ## 1. chunk 参数至少要经过三次解释
 
-P 设置全局`--chunked-prefill-size 131072`、DPA、`--dp-size 16`，无 Prefill CP。单 DP 实例用的预算还需折算。
+很多时候调不好 chunk，是因为启动命令里写下的那个数字，和真正落到芯片上的行数根本不是一回事。在这套 P 端配置里，全局 CLI 写的是 `--chunked-prefill-size 131072`，同时开启了 DPA 和 `--dp-size 16`，且没有启用 Prefill CP。
 
-`arg_groups/parallel_hook.py` 的 `_handle_data_parallelism` 执行：
+进入 `arg_groups/parallel_hook.py` 的 `_handle_data_parallelism` 后，全局参数立刻被 DP 数切开。
 
 ```python
 # 摘录关键折算，省略配置解析与日志。
 chunked_prefill_size = chunked_prefill_size // dp_size
 ```
 
-因此有效值为`131072 / 16 = 8192`。调整 DP 会改变它，记录要同时保留全局、派生值。
-
-`PrefillAdder`再核新 Token、请求槽、KV 和页预算；模型、通信还会看到 CP 分片、padding 后的行数，DeepEP 按自身容量分轮。
+单 DP 实例真正拿到的有效预算变成了 `131072 / 16 = 8192`。只要动了 DP 大小，有效 chunk 就会跟着变化，实验记录里必须把全局 CLI 和派生有效值成对记下来。往后走，`PrefillAdder` 还要按新 Token、请求槽位、KV 空间和分页计费逐一核账；等真正进到模型和通信层，又会叠加上 CP 分片与对齐填充，DeepEP 再按自己的单轮容量切分成通信轮次。
 
 | 层次 | 本次要核对的对象 | 8192 配置中的例子 |
 | --- | --- | --- |
@@ -30,27 +26,21 @@ chunked_prefill_size = chunked_prefill_size // dp_size
 | 执行形状 | 实际新 Token、CP 分片及 padding | noCP 下本例最多 8192 行 |
 | 通信分轮 | 每轮容量、可用轮数、实际轮数 | 每轮 8192、单轮配置 |
 
-本轮曾出现基础 DP16 被外层末尾覆盖成 DP4/CP4，只有最终生效值才能解释实际几何。
+这轮调优中就踩过一次参数覆盖坑，基础配置里的 DP16 被外层命令末尾追加的参数改写成了 DP4/CP4。只有核实到最终生效值，算出来的执行几何才算数。
 
-混部用chunk交错Prefill、Decode，独立P则调输入形状、内存、交付粒度。[SGLang Ascend 指南](https://github.com/sgl-project/sglang/blob/main/docs/docs/hardware-platforms/ascend-npus/optimization/parameter_tuning.mdx#prefill-optimizations)以V3.2建议部分长上下文P关闭分块，对这次Flash/DeepEP仍需验证。
-
-`--chunked-prefill-size -1`只关闭 Scheduler 分块。noCP 完整 16388 行，按本版 8192/轮仍需三轮通信，中间 Tensor、workspace 也要重新评估。
+另外要注意合设与 PD 分离的区别。混部场景靠 chunk 把长 Prefill 切碎、给 Decode 腾调度空档；到了独立 P 池，chunk 主要用来权衡单次输入形状、显存峰值和交付粒度。虽然 [SGLang Ascend 指南](https://github.com/sgl-project/sglang/blob/main/docs/docs/hardware-platforms/ascend-npus/optimization/parameter_tuning.mdx#prefill-optimizations) 针对 V3.2 建议在部分长上下文 P 端关闭分块，但直接套到这次的 Flash 和 DeepEP 上并不能免测。设置 `--chunked-prefill-size -1` 关掉的只是 Scheduler 侧分块，noCP 下完整 16388 行一次性进模型，按本版每轮 8192 的容量照样要拆成三轮通信，同时中间 Tensor 和 workspace 峰值也必须重新评估。
 
 ## 2. 16384 和 16388 的差别，足以多出一轮
 
-16K 正文 16384，经 Chat 为 16388，输出固定 1024。多出的 4 个也是原请求内容。
-
-chunk 8192、只接一条时：
+16K 压测的正文长度正好是 16384，可套上 Chat 模板之后，实际送进模型的输入变成了 16388（输出固定 1024），多出来的这 4 个 Token 同样是原请求的一部分。在有效 chunk 为 8192、单批只接 1 条请求的条件下，切分结果就多出一个极短的尾巴。
 
 ```text
 16388 = 8192 + 8192 + 4
 ```
 
-尾部 4 行照样走 Attention、MoE、分布式协调，所以提出略增 chunk、少一次短 Forward。
+尾部这 4 行照样要完整走一遍 Attention、MoE 和分布式协调，看上去浪费很大，于是很自然就想到把 chunk 稍微放宽一点，把 3 次前向压成 2 次。
 
-候选先过页计费。page128、exact-chunk-fill 关闭，新请求向上计页，截断通常向页边界取整，continuation 走`add_chunked_req`。两个分支不能合成一次简单除法。
-
-实际接纳方法的 CPU 结果为：
+但在上卡之前，候选值先得过 `PrefillAdder` 的页计费关。在 `page128` 且 `exact-chunk-fill` 关闭的配置下，新请求按页向上计费，截断通常向页边界取整，续传（continuation）则走 `add_chunked_req`，两条分支不能拿简单整数除法拍脑袋估算。把三个候选放进真实接纳方法在 CPU 上跑一遍，结果马上分出高下。
 
 | 有效 chunk | DP16 对应全局 CLI | 该单请求的实际分块 | 关键观察 |
 | --- | ---: | --- | --- |
@@ -58,15 +48,13 @@ chunk 8192、只接一条时：
 | 8256 | 132096 | 8192 + 8196 | 尾批按页计费 8320，记录中剩余预算为 -64 |
 | 8320 | 133120 | 8320 + 8068 | 两次 Prefill，最大页计费 8320 |
 
-8256 fixture 虽能拆两块，尾批页计费却超预算，没进入实机。它在 Host 接纳阶段不合法，没有对应 NPU 故障或性能结果。
-
-8320 通过页对齐，达到了预期分块形状，下一步才是性能。
+`8256` 在纸面上虽然拆成了两块，但尾批 8196 按 128 页向上计费要占 8320，直接超出预算 64 个槽位，在 Host 接纳阶段就被判不合法，根本没进入实机，自然也不存在对应的 NPU 故障或性能数字。`8320` 顺利通过页对齐，拿到了预期中的两次前向形状，接下来才轮到上卡看性能。
 
 ## 3. 多出的 128 行，为什么可能多付整轮通信
 
-冻结的 DeepEP normal native 每轮最多 8192 Token，`DEEPEP_NORMAL_LONG_SEQ_PER_ROUND_TOKENS`、`DEEPEP_NORMAL_LONG_SEQ_ROUND`控制这层容量。
+跨过页对齐之后，8320 立刻撞上了下一道隐形门槛。在这个冻结版本的实现里，DeepEP normal native 每轮最多容纳 8192 个 Token，容量由 `DEEPEP_NORMAL_LONG_SEQ_PER_ROUND_TOKENS` 和 `DEEPEP_NORMAL_LONG_SEQ_ROUND` 共同控制。
 
-noCP 的 8320 行跨过上限，Forward 内通信变成`8192 + 128`两轮：
+noCP 下的 8320 行只比 8192 多出 128 行，却刚好越过单轮上限，导致这次 Forward 内部的 MoE 通信被迫拆成 `8192 + 128` 两轮。
 
 ```mermaid
 flowchart TD
@@ -78,19 +66,13 @@ flowchart TD
     F --> G[第二轮虽短，仍有轮次同步与状态交接]
 ```
 
-round 要共享区写入、状态交接、等待、读取。128 行没有重复 8192 行的全部计算，却要再承担一次协调。这里减少模型 Forward 次数，同时增加了 8320 行那次 Forward 内的通信轮数。
+每一轮通信都要走完共享区写入、状态交接、同步等待和结果读取。多出来的 128 行虽然不会把 8192 行的计算重做一遍，却实实在在多触发了一整轮跨卡协调。表面上我们省掉了一次 4 行的短 Forward，暗地里却把 8320 行那次 Forward 内的通信翻成了两轮。
 
-CP 还会分片。CP4/DP4、有效 chunk 32768、Pcap1 完整接纳后，每 Rank 4097 个逻辑行、补齐为 4104；CP2 是 8194 行，按 zigzag 的`2×CP`即 4 行对齐，成为 8196。未填充也已超 8192。
-
-2026年10月24日复核原方法，将旧文误写的CP2按8行对齐8200修成8196。没有重跑历史压测，两轮通信判断不变，见[CP2/CP4 同负载专题](ascend-910c-cp2-vs-cp4-prefill-throughput.md)。
-
-CP2/DP8 为完整接纳，设有效 chunk 16512、全局 CLI132096，page128 计费正好 16512。请求分布、CP 行数、通信轮数一起变，评价的是联合配置。
-
-通过容量检查，说明形状能进这条路径。临时 Tensor、接收路由、workspace 实际峰值仍要量，Host 阶段已拒绝的则没有模型性能结果。
+如果开启了 Context Parallel（CP），分片和对齐还会继续改写单卡行数。以 CP4 / DP4、有效 chunk 32768、Pcap1 完整接纳 16388 为例，分到每个 Rank 上是 4097 个逻辑行、补齐后为 4104；如果换成 CP2，每 Rank 逻辑行数是 8194，按 zigzag 的 `2×CP`（即 4 行）对齐后成为 8196，哪怕还没填充，8194 也已经超过了 8192 的单轮线（2026 年 10 月 24 日复核源码时，把旧记录里误按 8 行对齐写成的 8200 修正为 8196，未重跑历史压测，两轮通信的定性判断不变，详见[CP2/CP4 同负载专题](ascend-910c-cp2-vs-cp4-prefill-throughput.md)）。至于 CP2 / DP8 为了完整接纳这条请求，需要配有效 chunk 16512（全局 CLI 132096，page128 计费正好 16512），此时请求分布、CP 行数和通信轮数同时改变，评估的就已经是一组联合配置。此外，通过容量检查只说明形状能跑通路径，临时 Tensor、接收路由和 workspace 峰值依然需要上卡实测，而在 Host 阶段已被拒掉的候选则不会产出模型性能结果。
 
 ## 4. 两组负例：分块更少，TPOT 更低，吞吐仍没升
 
-8192→8320 固定高 AL 复制集、N320/C128/r6、Chat 16388、输出 1024、cache 0，P 布局、D8be、G5/Verify 6、IndexCache freq2、Pcap1 一致，只改 chunk 8192/round1→8320/round2，尚未加入后来的 Compact/P7804。
+把 `8192 / round1` 和 `8320 / round2` 放到严格对齐的对照里实测。两边固定同一高 AL 复制集、`N320 / C128 / r6`、Chat 后 16388 输入、1024 输出、零缓存，以及相同的 P 布局、D8be、G5 / Verify 6、IndexCache freq2 和 Pcap1（尚未叠加后来的 Compact 与 P7804），只改 chunk 和对应的通信轮数。
 
 | 指标 | 8192 / round1 | 8320 / round2 |
 | --- | ---: | ---: |
@@ -104,17 +86,17 @@ CP2/DP8 为完整接纳，设有效 chunk 16512、全局 CLI132096，page128 计
 | whole AL：输出数 / Verify 次数 | 5.7711 | 5.7737 |
 | whole 严格 Draft 接受率 | 95.7266% | 95.7702% |
 
-whole 严格接受数`271763/283895`、`271767/283770`，AL 分母 56779、56754 次 Verify。两 native 都满足 128 请求、60 秒，但仅一组配对，whole 接受数不移给 native。
+其中 whole 严格接受计数分别为 `271763 / 283895` 与 `271767 / 283770`，AL 对应的 Verify 次数分母为 56779 与 56754（两组 native 均满足至少 128 条、60 秒的长窗约束，但仅此一组配对，且 whole 接受计数不平移给 native）。
 
-8320 native 约−0.97%、whole 约−0.66%，未提供继续长测的正向依据，也不足以证明稳定退化。TPOT 到 7.0ms，首 Token 前等待仍未补回，AL、严格接受率接近。
+结果很清楚，`8320` 的 native 吞吐略降约 0.97%，whole 略降约 0.66%。这么小的幅度虽然不足以断言它必然稳定退化，但已经彻底失去了继续投入长测的正向理由。8320 这一组的 native TPOT 甚至从 7.8 ms 降到了 7.0 ms，AL 和严格接受率也几乎持平，可首 Token 前等待（TTFT）反而拉长了超过 1 秒，把 TPOT 省下的时间全吞了回去。
 
-普通原基准另测 CP4/DP4→CP2/DP8/round2，固定 N480/C88/r4、16K/1K、cache 0、D。native 181.2029→179.5582、whole 164.6732→161.9804 tok/s/PD16 卡；native TPOT 19.3→17.2ms，TTFT 10.570→12.828s。
-
-两组都没把少分块、低 TPOT 变成吞吐增益。结果与通信、并行形状成本相容，缺完整设备计时，还不能将差值逐毫秒分给第二轮。负载不同，两组绝对值也不横排。
+另一组普通基准的对照出现了高度相似的走势。在 `N480 / C88 / r4`、16K/1K、零缓存且固定 D 端的条件下，把 P 端从 `CP4 / DP4` 切到 `CP2 / DP8 / round2`，native 吞吐从 `181.2029` 落到 `179.5582 tok/s/PD16 卡`，whole 从 `164.6732` 落到 `161.9804`；同样是 native TPOT 变好（`19.3 → 17.2 ms`），TTFT 却变差（`10.570 → 12.828 s`）。两组实测都没有把“少分块 + 低 TPOT”兑现成系统吞吐增益；这一现象与通信轮数和并行形状成本相容，但在缺少完整设备逐阶段计时的前提下，还不能把差值逐毫秒归咎给第二轮通信（且两组负载不同，绝对值不横向排名）。
 
 ## 5. 保留 8192，为什么增加请求槽反而有效
 
-保留 chunk 后还可以合批。Pcap1 时 A 尾部 4 Token 占唯一名额；Pcap2 让剩余预算接 B：
+既然把 chunk 撑破 8192 会招来第二轮通信，换个方向想，不改 8192 这道单轮红线，能不能把那个 4 行的短尾块填满？
+
+在 Pcap1 下，请求 A 末尾那 4 个 Token 独占了唯一的请求槽位，整批剩下八千多个 Token 预算全空着。只要把请求接纳上限抬到 Pcap2，A 尾巴后面立刻就能拼进下一条请求 B 的前段输入。
 
 ```text
 一批：A 尾块 4 + B 新输入 8064
@@ -122,11 +104,9 @@ whole 严格接受数`271763/283895`、`271767/283770`，AL 分母 56779、56754
 再下一批：B 尾块 132 + C 新输入 7936
 ```
 
-A 按一页收费，B 可用`8192-128=8064`；B 再剩 132 行、收两页，给 C 留`8192-256=7936`。加请求槽，没有加倍 Token 预算、通信容量。
+按 `page128` 计费，A 的 4 个 Token 占 1 页（128），给 B 留下 `8192 - 128 = 8064`；B 第二轮跑完 8192 后还剩 132 行，占 2 页（256），给 C 留下 `8192 - 256 = 7936`。整套过程既没有放大单轮 Token 预算，也没有跨过 DeepEP 的 8192 单轮通信线，却把原本浪费掉的短尾批次充分利用起来了。
 
-实际 PrefillAdder CPU 同 320 请求，总输入 5244160，batch 960→645。接纳路径验证成立，多 DP 真实队列仍需日志、压测，未保证各批恰好按例排列。
-
-固定 P7804/D8be、Compact6/自动 SPS/G5、IndexCache freq2，N640/C128/r6 只改 Pcap1→2：
+拿真实 `PrefillAdder` 在 CPU 上重放同样的 320 条请求（总输入 5244160 Token），总批次数直接从 960 压到了 645。虽然多 DP 真实服务队列未必每批都排得和单队列算例一模一样，但接纳路径已经验证成立。上卡在固定 P7804 / D8be、Compact6 / 自动 SPS / G5、IndexCache freq2、`N640 / C128 / r6` 的条件下，只把 Pcap 从 1 改为 2，吞吐变化非常明显。
 
 | 指标 | Pcap1 | Pcap2 |
 | --- | ---: | ---: |
@@ -137,47 +117,39 @@ A 按一页收费，B 可用`8192-128=8064`；B 再剩 132 行、收两页，给
 | whole TPOT 平均（ms） | 8.7 | 9.4 |
 | whole AL | 5.7483 | 5.7494 |
 
-两轮640成功、0失败、cache0，native+32.27%、whole+30.26%。这阶段实际proposal分母缺，严格接受率`NOT_OBSERVED`，详细时延、ITL见[配对专题](decode-fast-throughput-limited-by-prefill.md)。
-
-接近单轮容量、队列又有后继请求时，合尾块比继续放大 chunk 更有针对性。早期普通负载、别的 CP 布局也有 Pcap2 负向，仍按当前组合决定。
+两轮均为 640 条全成功、0 失败、零缓存，native 吞吐净增 32.27%，whole 净增 30.26%（该阶段缺少真实 proposal 分母，严格接受率记为 `NOT_OBSERVED`，完整时延与 ITL 分析见[配对专题](decode-fast-throughput-limited-by-prefill.md)）。当单批已经贴近单轮通信容量、同时队列里又有后继请求等着进来时，合尾块比硬扩 chunk 要精准得多。当然这也不是万能公式，在早期普通负载或其他 CP 布局里也出现过 Pcap2 负向的情况，最终仍要按当前完整组合实测决定。
 
 ## 6. 换成 128K、90% Prefix Cache，chunk 应该按什么算
 
-128K 先区分总上下文、本轮新输入，再算 chunk 形状。
+切到长上下文高缓存场景后，算 chunk 形状的第一条原则是把“总上下文长度”和“本轮新输入行数”彻底分开。
 
-后来的实测正文 131072、Chat 131076、输出 1024，每条命中 118784、约 90.6222%，名义未命中为：
+以后来实测的一组 128K 负载为例，正文 131072、Chat 后 131076、输出 1024，每条命中 118784（约 90.6222%），名义未命中新输入是下面这个数。
 
 ```text
 131076 - 118784 = 12292
 ```
 
-只看单请求、chunk 8192、没有其他截断，warm 新输入为`8192+4100`，冷 seed 为`16×8192+4`。这是从长度推导，未另采完整 batch 日志或设备阶段时间。
+只看单请求且有效 chunk 为 8192、没有额外截断时，热测（warm）的新输入只需切两块 `8192 + 4100`，而冷缓存填充（seed）则需要 `16 × 8192 + 4`（这里按长度推导，未另采完整 batch 日志和设备阶段耗时）。
 
-Prefix 命中后，Attention 还读长历史，上下文并未缩成 12292。Query、缓存、历史的成本不能统一乘非命中比例。
-
-因此先记录总长、实际 cached_tokens、未命中分布，再看批次、通信。seed 成本单列，正式命中逐条验，旧 16K 配置只作起点。
+不过千万别因此以为 128K 缩水成了 12K。命中前缀之后，新增 Query 在做 Attention 时依然要回头访问整段十几万长的历史缓存，Query、KV 写入与长历史读取的成本无法统一乘一个“非命中比例”。换到 128K 场景规划 chunk 时，先把总长、实际 `cached_tokens` 和未命中分布记录清楚，把冷 seed 成本单列、正式命中逐条校验，旧 16K 配置只能当起点，不能照搬。
 
 ## 7. 选择 chunk 时，先问下一轮能证伪什么
 
-新 chunk 具体改变哪个 shape、越过哪条页/通信边界，应在重启前算清。减少调用只是候选动机。
+回头总结这套挑 chunk 的流程，其实可以收束成几条硬动作。
 
-短尾多、队列非空，先查 Pcap、剩余预算；batch 接近满载仍缺供给，再评估更大 chunk 的轮数、workspace。C、max-running、Pcap、chunk 分别限制不同对象。
+重启服务改参数之前，先在纸面和 CPU 接纳脚本里把账算清，新 chunk 到底改了哪一层 shape、会不会撞上页计费或通信单轮边界。减少一次 Forward 调用只是提出假设的起点，不是收益证明。遇到短尾很多且队列非空时，优先检查 Pcap 与剩余预算；如果每个 batch 本身已经填得很满但供给依然吃紧，再去评估放大 chunk 带来的通信轮数和 workspace 代价，同时分清 `C`、`max-running`、`Pcap` 和 `chunk` 各自卡住的是哪一层。
 
-复用实际接纳方法，核输入守恒、页计费、分块、行数，CPU 确认路径，再用匹配压测判断。8320、CP2 都合法完成但未提速，本轮因此停止。
+先拿真实接纳方法在 CPU 上验过输入守恒、页计费、分块和单卡行数，再拿匹配压测看端到端收益。毕竟服务重启加预热的沉没成本并不轻，像 `8320` 这轮光加载、两轮 MF、路由与配套准备就花了约 764.81 s（正式压测 141.48 s），`CP2` 全程更是耗时 1329.43 s（当然这部分只发生在冷启变更，热调 `N / C / r` 时仍可复用热服务）。`8320` 与 `CP2` 都合法跑完却没带来提速，本轮及时停手省下了更多无谓重试。
 
-8320 加载、两轮 MF、路由、配套约 764.81s，正式 141.48s；CP2 全程 1329.43s。准备不是所有候选固定成本，热 N/C/r 继续复用服务。
-
-结果一起保留 TTFT、TPOT、E2E、吞吐、失败、缓存、接受计数，按 whole/native、短筛/长窗填写。chunk 与 round 同改就报联合候选，本轮 8192 有效也未证明它普遍最优。
-
-最终选择依据是每次 Forward 实际处理了哪些 Token、花了多少执行和协调时间。下一轮据此选择要验证的形状。
+记录结论时把 TTFT、TPOT、E2E、吞吐、失败数、缓存命中和接受计数按 whole / native、短筛 / 长窗完整留档；chunk 和 round 同时改动的就如实标为联合候选。本轮保留 8192 是这套配置与负载下的有效选择，并不代表它在所有场景都最优。决定 chunk 好坏的从来不是字面调用次数，而是每次 Forward 实际算了多少有效 Token、又为此付了多少执行与跨卡协调成本。
 
 ## 配套材料与延伸阅读
 
-- [配置几何与源码 SHA](../../assets/deepseek-v4-prefill-chunk-selection/evidence.json)：DP 折算、页对齐、通信容量和各实验的适用范围。
-- [各组同负载结果 CSV](../../assets/deepseek-v4-prefill-chunk-selection/matched-results.csv)：保留 native/whole、请求数、时长、时延与接受指标；不同组不构成可直接排名的横向基准。
-- [Decode 已经很快了，吞吐为什么上不去？](decode-fast-throughput-limited-by-prefill.md)：完整展开尾块合批与 Pcap1→2 的 640 请求对照。
-- [Ascend 910C 推理调优负例分析](ascend-910c-inference-tuning-negative-results-and-stop-rules.md)：更多低收益、负收益假设及停止条件。
-- [P 端场景静态 EPLB](ascend-910c-prefill-scenario-static-eplb.md)：布局与执行分布的另一条优化路径。
-- [SGLang Scheduler 源码](../sglang/sglang-scheduler-source-analysis.md)：请求、批次与接纳预算的完整上下文。
+- [配置几何与源码 SHA](../../assets/deepseek-v4-prefill-chunk-selection/evidence.json) 收录了 DP 折算、页对齐、通信容量和各实验的适用范围。
+- [各组同负载结果 CSV](../../assets/deepseek-v4-prefill-chunk-selection/matched-results.csv) 保留了 native/whole、请求数、时长、时延与接受指标（不同组负载各异，不构成直接横向排名）。
+- [Decode 已经很快了，吞吐为什么上不去？](decode-fast-throughput-limited-by-prefill.md) 完整展开了尾块合批与 Pcap1→2 的 640 请求对照。
+- [Ascend 910C 推理调优负例分析](ascend-910c-inference-tuning-negative-results-and-stop-rules.md) 总结了更多低收益、负收益假设及止损规则。
+- [P 端场景静态 EPLB](ascend-910c-prefill-scenario-static-eplb.md) 介绍了布局与执行分布的另一条优化路径。
+- [SGLang Scheduler 源码](../sglang/sglang-scheduler-source-analysis.md) 给出了请求、批次与接纳预算的完整代码上下文。
 
 [返回性能分析](README.md)
