@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="254" viewBox="0 0 500 254" role="img" aria-labelledby="tier-title tier-desc">
+<title id="tier-title">同样的 90 条活跃请求，92 档减少图上填充位置</title>
+<desc id="tier-desc">固定 Verify 宽度 5。两图实际有 450 行，96 档图共 480 行、填充 30 行；92 档图共 460 行、填充 10 行。有效区压缩绘制。</desc>
+<rect x=".5" y=".5" width="499" height="253" rx="15" fill="#fff" stroke="#dce3eb"/>
+<g font-family="system-ui, 'Microsoft YaHei', sans-serif" fill="#172e48">
+<text x="22" y="32" font-size="17" font-weight="700">同一 rank 的 90 条请求，验证宽度固定 5</text>
+<text x="23" y="68" font-size="14" font-weight="700">选 96 档</text>
+<text x="442" y="68" text-anchor="end" font-size="14" font-weight="700">480 行</text>
+<rect x="22" y="78" width="330" height="31" rx="6" fill="#e8f4f1"/>
+<rect x="352" y="78" width="90" height="31" rx="4" fill="#f5dfbf"/>
+<text x="37" y="98" font-size="15" fill="#12685f">450 个有效位置</text>
+<text x="397" y="98" text-anchor="middle" font-size="14" font-weight="700" fill="#865014">30</text>
+<text x="23" y="144" font-size="14" font-weight="700">选 92 档</text>
+<text x="382" y="144" text-anchor="end" font-size="14" font-weight="700">460 行</text>
+<rect x="22" y="154" width="330" height="31" rx="6" fill="#e8f4f1"/>
+<rect x="352" y="154" width="30" height="31" rx="4" fill="#f5dfbf"/>
+<text x="37" y="174" font-size="15" fill="#12685f">450 个有效位置</text>
+<text x="367" y="174" text-anchor="middle" font-size="14" font-weight="700" fill="#865014">10</text>
+<path d="M352 75v114" fill="none" stroke="#b39060" stroke-dasharray="4 4"/>
+<rect x="22" y="214" width="12" height="12" rx="2" fill="#f5dfbf" stroke="#dcb77e"/>
+<text x="41" y="225" font-size="14" fill="#46597a">填充位置</text>
+<text x="474" y="225" text-anchor="end" font-size="13" fill="#46597a">有效区压缩绘制</text>
+</g></svg>

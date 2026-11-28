@@ -124,3 +124,5 @@ Engram 两轮合并到 29,553.51，离 30,000 还差 446.49 tok/s，换成平均
 从 C48 回看，值得保留的实验不一定跑出了最高分。C112 的长测告诉我们该查补批，MC2 试验让我们拆开 target 和 draft，C1024 则让我们放下继续扩容。每次开跑前，我会先想好这组结果如果和预期相反，读完日志以后该去查哪里。
 
 完整配置和截至 28,500 tok/s 的过程见 [DeepSeek-V4.1-Flash 128K 解码调优实录](deepseek-v41-flash-128k-hot-decode-tuning.md)。
+
+DSpark 的提案数、验证行数和 Graph 档位怎样算，见 [投机解码怎么配档？](dspark-speculative-decoding-tuning.md)。

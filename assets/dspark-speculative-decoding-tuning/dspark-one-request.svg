@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="253" viewBox="0 0 500 253" role="img" aria-labelledby="verify-window-title verify-window-desc">
+<title id="verify-window-title">草稿都猜四个，送主模型验证的行数可以不同</title>
+<desc id="verify-window-desc">草稿是 d1、d2、d3、d4，上一轮已确定的 token 是 a。固定宽度把 a 和四个候选一起送进主模型，共五行。变长验证若只保留 d1、d2，则送入 a、d1、d2，共三行，d3 和 d4 没有送去验证。</desc>
+<rect x=".5" y=".5" width="499" height="252" rx="14" fill="#fff" stroke="#dce3eb"/>
+<g font-family="system-ui, 'Microsoft YaHei', sans-serif" fill="#172e48">
+<text x="22" y="33" font-size="17" font-weight="700">草稿猜四个，可以先决定送几个去验</text>
+<text x="22" y="56" font-size="13" fill="#46597a">a 是上一轮留下的 token，d1 到 d4 是本轮候选</text>
+
+<text x="22" y="88" font-size="14" font-weight="700">static · 整块送入主模型</text>
+<text x="475" y="88" font-size="14" text-anchor="end" font-weight="700">5 行</text>
+<g fill="#e8f4f1">
+<rect x="22" y="97" width="74" height="34" rx="5" fill="#e8eef7"/>
+<rect x="105" y="97" width="74" height="34" rx="5"/>
+<rect x="188" y="97" width="74" height="34" rx="5"/>
+<rect x="271" y="97" width="74" height="34" rx="5"/>
+<rect x="354" y="97" width="74" height="34" rx="5"/>
+</g>
+<g text-anchor="middle" font-size="16" font-weight="650">
+<text x="59" y="120">a</text><text x="142" y="120">d1</text><text x="225" y="120">d2</text>
+<text x="308" y="120">d3</text><text x="391" y="120">d4</text>
+</g>
+
+<text x="22" y="161" font-size="14" font-weight="700">compact 示例 · 只送前两个草稿</text>
+<text x="475" y="161" font-size="14" text-anchor="end" font-weight="700">3 行</text>
+<g fill="#e8f4f1">
+<rect x="22" y="170" width="74" height="34" rx="5" fill="#e8eef7"/>
+<rect x="105" y="170" width="74" height="34" rx="5"/>
+<rect x="188" y="170" width="74" height="34" rx="5"/>
+</g>
+<rect x="271.5" y="170.5" width="73" height="33" rx="5" fill="#f7f9fc" stroke="#a6b3c4" stroke-dasharray="4 3"/>
+<rect x="354.5" y="170.5" width="73" height="33" rx="5" fill="#f7f9fc" stroke="#a6b3c4" stroke-dasharray="4 3"/>
+<g text-anchor="middle" font-size="16" font-weight="650">
+<text x="59" y="193">a</text><text x="142" y="193">d1</text><text x="225" y="193">d2</text>
+<text x="308" y="193" fill="#5d7085">d3</text><text x="391" y="193" fill="#5d7085">d4</text>
+</g>
+<text x="350" y="229" font-size="13" text-anchor="middle" fill="#46597a">这两项没有进入验证</text>
+</g></svg>

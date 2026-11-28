@@ -61,6 +61,7 @@
 
 - [DeepSeek-V4.1-Flash 128K 解码调优实录（八卡全程 28,500 tok/s）](deepseek-v41-flash-128k-hot-decode-tuning.md)：从 C48 基线和补位调度写起，追到 MegaMoE、专家重排、图回放和 128-token 尾页折叠。八卡最终全程 28,500.16 tok/s，配十二张图。
 - [推理吞吐提升卡住时，下一组实验怎么选？](inference-tuning-next-experiment.md)：从 DeepSeek-V4.1-Flash 的 C48 基线讲到 30,000 tok/s 单轮过线，复盘如何用补批日志、全程和稳态、设备 trace 选下一组对照。
+- [投机解码怎么配档？从一份 DSpark 启动配置讲起](dspark-speculative-decoding-tuning.md)。从四个草稿、五行验证讲起，手算 92 请求档和 γ3、γ4、γ5 的吞吐持平线，再看八卡 128K 实测。
 
 - [128K 输入、90% 前缀缓存：怎样把压测场景真正跑准](128k-prefix-cache-benchmark-calibration.md)：沿真实 tokenizer 核长、共享区与独立后缀、seed/check 和正式 usage，解释预测前缀与实际命中的差别。
 

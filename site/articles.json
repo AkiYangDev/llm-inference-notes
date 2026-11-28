@@ -1058,5 +1058,19 @@
     "topic": "performance",
     "role": "deep",
     "seo_summary": "DeepSeek-V4.1-Flash 单机八卡 128K 推理调优，从 C48 到 C768，结合九张图说明如何在加并发、查补批和改算子之间选下一组实验。"
+  },
+  "docs/performance/dspark-speculative-decoding-tuning.md": {
+    "summary": "从四个草稿、五行验证讲起，手算 92 请求档和 γ3、γ4、γ5 的吞吐持平线，再看八卡 128K 实测。",
+    "category": "调优实践",
+    "tags": [
+      "DSpark",
+      "投机解码",
+      "SGLang",
+      "DeepSeek-V4.1-Flash",
+      "Graph"
+    ],
+    "topic": "performance",
+    "role": "deep",
+    "seo_summary": "用 DeepSeek-V4.1-Flash 的 Ascend 八卡 128K 实测，从单请求草稿接受讲到 Graph padding、验证轮时和吞吐持平线，附两个试算器。"
   }
 }

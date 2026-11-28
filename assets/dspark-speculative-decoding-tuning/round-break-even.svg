@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="298" viewBox="0 0 500 298" role="img" aria-labelledby="be-title be-desc">
+<title id="be-title">宽档增加 10% 推进量时的轮时分界</title>
+<desc id="be-desc">每轮 90 条请求。旧档 80 ms 和 4.0 token，产出 4500 tok/s。新档每请求提交 4.4 token，在 88 ms 持平，90 ms 时 4400 tok/s。</desc>
+<rect x=".5" y=".5" width="499" height="297" rx="15" fill="#fff" stroke="#dce3eb"/>
+<g font-family="system-ui, 'Microsoft YaHei', sans-serif" fill="#172e48">
+<text x="22" y="31" font-size="17" font-weight="700">宽档多提交 10%，轮时的持平上限是 88 ms</text>
+<text x="22" y="56" font-size="13" fill="#46597a">每轮 90 条活跃请求，旧档 80 ms、平均推进 4.0 token</text>
+<rect x="76" y="82" width="152" height="134" fill="#e8f4f1"/>
+<rect x="228" y="82" width="228" height="134" fill="#f0f4f9"/>
+<path d="M76 82h380m-380 67h380m-380 67h380" fill="none" stroke="#cbd7e3"/>
+<path d="M228 82v134" stroke="#657991" stroke-dasharray="4 4"/>
+<path d="M76 149h380" stroke="#526f97" stroke-width="1.6" stroke-dasharray="5 4"/>
+<polyline points="76,101.14 114,113.52 152,125.63 190,137.43 228,149 266,160.29 304,171.33 342,182.13 380,192.71 418,203.04 456,213.15" fill="none" stroke="#06786c" stroke-width="2.4"/>
+<circle cx="228" cy="149" r="5" fill="#06786c"/>
+<circle cx="304" cy="171.33" r="5" fill="#06786c"/>
+<text x="298" y="130" font-size="13" fill="#46597a">旧档 4,500 tok/s</text>
+<text x="314" y="169" font-size="13" font-weight="700" fill="#06786c">4,400 tok/s</text>
+<g font-size="12" text-anchor="end" fill="#46597a">
+<text x="67" y="86">4,800</text><text x="67" y="153">4,500</text><text x="67" y="220">4,200</text>
+</g>
+<g font-size="14" text-anchor="middle" fill="#46597a">
+<text x="76" y="239">84</text><text x="152" y="239">86</text><text x="228" y="239" font-weight="700">88</text>
+<text x="304" y="239" font-weight="700">90</text><text x="380" y="239">92</text><text x="456" y="239">94</text>
+</g>
+<text x="22" y="274" font-size="13" fill="#46597a">绿色曲线为宽档，平均推进 4.4 token</text>
+<text x="473" y="274" text-anchor="end" font-size="13" fill="#46597a">候选轮时（ms）</text>
+</g></svg>
