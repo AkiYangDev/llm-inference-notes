@@ -1,8 +1,8 @@
 # SGLang 投机解码调度：请求进度、设备状态与跨轮交接
 
-一次 Verify 推进了 4 枚 Token，设备已经准备下一轮，CPU 的请求长度却还没变。这在 Overlap 中可以是正常状态：设备执行、Host 结果处理、下一轮发布，使用各自的进度。
+追 SGLang 的投机解码日志时，新手常会被一个看似矛盾的现象卡住：这一轮 Verify 明明已经接受了 4 枚 Token，设备端也开始准备下一轮前向，回头看 CPU 上的 `Req.seqlen` 和已提交 KV 长度却纹丝不动。在 Overlap 模式下，这并不是漏更新，而是有意设计的三套时钟在错峰运转：设备端的前向边界、Host 端的结果结算，以及交给下一轮的异步中继，各自走在不同的时间点上。
 
-Scheduler 将一个投机周期交给 Spec Worker，内部的 Draft、Verify、Accept、状态提交完成后，再结算请求输出。理解这段交接，需要沿同一条请求追长度、KV 预留和 FutureMap，而不能只比两个字段是否相等。
+在 SGLang 里，Scheduler 负责把一整轮投机周期打包交给 Spec Worker，由后者在内部走完 Draft、Verify、Accept 与设备状态提交，最后再把结果交回 Host 结算。想把这段跨轮交接看透，不能只盯着两个长度字段相不相等，而要沿着同一条请求把三套进度、KV 预留区间、临时字段隔离和 `FutureMap` 的交接边界串成一条线。
 
 <details markdown="1">
 <summary>源码版本与阅读范围</summary>
@@ -13,13 +13,13 @@ Scheduler 将一个投机周期交给 Spec Worker，内部的 Draft、Verify、A
 
 ## 一、Scheduler 与 Spec Worker 的分工
 
-Scheduler 决定请求何时运行、容量是否足够；Spec Worker 再把本轮工作展开为候选算法。两者观察同一轮的粒度不同。
+理解整套调度，第一步是把宏观调度和微观执行拆开：Scheduler 管请求何时入批、KV 容量够不够；Spec Worker 负责把一次 `DECODE` 调度展开成具体算法的多步前向。两者观察同一轮执行的粒度完全不同。
 
 <a id="scheduler-macro-state"></a>
 
 ### Scheduler 管理请求与 batch
 
-`Req`、`ScheduleBatch` 保存外层计划：请求处于 Prefill 还是 Decode，和谁组批，预留多少 KV，以及完成、retract 或继续留在 `running_batch`。外层状态为：
+`Req` 与 `ScheduleBatch` 维护的是外层生命周期：一条请求处于 Prefill 还是 Decode，和谁拼成一个 batch，该预留多少 KV，以及结束后是完成、被 retract 还是留在 `running_batch` 里继续跑：
 
 ```text
 WAITING
@@ -40,17 +40,16 @@ FINISHED         RETRACT
 
 ### Spec Worker 展开本轮候选周期
 
-Scheduler 选定 DECODE，Worker 才运行 Draft / Proposal、Target Verify、Accept，提交设备状态，并准备 Draft Extend 或下一轮输入。这些步骤可以都落在同一次 Scheduler iteration 中。
+等到 Scheduler 敲定一轮 `DECODE` 并下发后，Spec Worker 才在内部展开完整的候选周期，涵盖 Draft / Proposal、Target Verify、Accept、设备状态提交，以及 Draft Extend 或下一轮输入准备。这些动作全都落在同一次 Scheduler iteration 里，不同算法只是内部编排顺序不同：
 
-EAGLE 的顺序是 `draft()`、`verify()`、`eagle_sample()`、accepted-path commit，随后 `_draft_extend_for_decode()`。[`EAGLEWorkerV2.forward_batch_generation()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/speculative/eagle_worker_v2.py)
+- EAGLE 在 [`EAGLEWorkerV2.forward_batch_generation()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/speculative/eagle_worker_v2.py) 里依次执行 `draft()`、`verify()`、`eagle_sample()`、accepted-path commit，再跑 `_draft_extend_for_decode()`。
+- DSpark 在 [`DSparkWorkerV2._forward_decode()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/speculative/dspark_components/dspark_worker_v2.py) 里从 `proposer.propose()` 起步，经过 `resolve_verify_token_budget()`、`schedule_layout()`、Target Verify 和 `accept_and_finalize()`，最后提交 hidden 与 Mamba 状态。
 
-DSpark 则从 `proposer.propose()` 进入，经过 `resolve_verify_token_budget()`、`schedule_layout()`、Target Verify、`accept_and_finalize()`，最后提交 hidden / state。[`DSparkWorkerV2._forward_decode()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/speculative/dspark_components/dspark_worker_v2.py)
-
-算法内部步骤不同，外层 `ScheduleBatch.forward_mode` 仍可统一为 DECODE。实际模型调用再构建 Draft、TARGET_VERIFY、DRAFT_EXTEND_V2 等 ForwardBatch。
+无论内部拆成多少步，外层 `ScheduleBatch.forward_mode` 都可以统一记作 `DECODE`，真正触发设备模型执行时，再按需构造 `TARGET_VERIFY`、`DRAFT_EXTEND_V2` 等子阶段的 `ForwardBatch`。
 
 ### model_worker 连接两层调用
 
-Scheduler 初始化时选择普通 Worker 或 Spec Worker：
+Scheduler 在 [`Scheduler.init_model_worker()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/managers/scheduler.py) 中通过一个极简的绑定把两层接在一起：
 
 ```python
 if self.spec_algorithm.is_none() or self.draft_worker is None:
@@ -59,23 +58,21 @@ else:
     self.model_worker = self.draft_worker
 ```
 
-普通路径用 `TpModelWorker` 运行 Target；投机路径由 Spec Worker 编排 Draft side 和 Target Worker。选好以后，Scheduler 都调用 `self.model_worker.forward_batch_generation(batch)`。[`Scheduler.init_model_worker()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/managers/scheduler.py)
+普通解码直接把 `model_worker` 指向 `TpModelWorker`；开启投机后，它被替换成 Spec Worker，由后者去编排 Draft 侧和 Target Worker。对外层主循环而言，调用入口依然统一是 `self.model_worker.forward_batch_generation(batch)`。
 
 ### ForwardMode 描述不同层次的工作
 
-外层以 `EXTEND`、`DECODE`、`MIXED`、`IDLE` 描述调度工作；内部再用 `TARGET_VERIFY`、`DRAFT_EXTEND_V2` 描述单次 forward 的设备输入。统计一次 Scheduler DECODE，可能已经包含多次模型调用。
+看日志里的 `ForwardMode` 时也要分清层次：外层调度用 `EXTEND`、`DECODE`、`MIXED`、`IDLE` 刻画本轮任务，而内部执行再用 `TARGET_VERIFY`、`DRAFT_EXTEND_V2` 标明单次设备前向的输入形态。因此统计上记作“一次 Scheduler DECODE”，底层很可能已经包含多次模型前向调用。
 
 ## 二、CPU、设备与下一轮状态怎样错开
 
-请求从 `Req`、`ReqKvInfo` 进入 `ScheduleBatch` 的本轮计划，再整理为 `ForwardBatch` 的 Tensor 和 metadata。执行结果由 `GenerationBatchResult` 返回；Overlap 还通过 `FutureMap` 传递下一轮输入和长度。
+一条请求的数据流会依次流过几类对象：[`schedule_batch.py`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/managers/schedule_batch.py) 将 `ScheduleBatch` 明确定义为高层调度数据，由 `Req` 和 `ReqKvInfo` 汇总而来；真正执行时整理成面向模型张量与元数据的 `ForwardBatch`；跑完通过 `GenerationBatchResult` 返回，而 Overlap 模式还会借道 `FutureMap` 把下一轮输入与长度提前接力出去。
 
-源码也据此将 `ScheduleBatch` 定义为高层调度数据，将 `ForwardBatch` 定义为模型执行使用的低层 Tensor 视图。[`schedule_batch.py`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/managers/schedule_batch.py)
-
-CPU 结果结算、设备执行、下一轮交接各自在不同时间修改数据。下面分别看它们的长度。
+正因为 CPU 结算、设备执行和下一轮接力发生在不同的时间点，三处记录的序列长度天然会错开。下面逐个拆解它们的含义。
 
 ### `Req.seqlen`：用户逻辑序列时钟
 
-`Req.seqlen` 按逻辑输入、输出计数：
+`Req.seqlen` 反映的是 CPU 侧已经记账的逻辑输入与输出总长：
 
 ```python
 @property
@@ -83,21 +80,17 @@ def seqlen(self) -> int:
     return len(self.origin_input_ids) + len(self.output_ids)
 ```
 
-这里能看到的是 CPU 请求记录已接受的长度。
-
-`output_ids` 由 Result Processor 处理结果时追加：
-
-Host 尚未结算，`Req.seqlen` 就还没有推进。
+由于 `output_ids` 要等 Result Processor 处理完返回结果才追加，只要 Host 还没结算上一批，`Req.seqlen` 就不会往前走。
 
 ### `kv_committed_len`：Host KV Ledger 的 committed boundary
 
-`ReqKvInfo` 将 `kv_committed_len`、`kv_allocated_len` 初始化为 0。前者记 Host 已结算的正式 KV 边界，后者记已分配容量，始终有 `kv_committed_len <= kv_allocated_len`。[`ReqKvInfo`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/managers/schedule_batch.py)
+[`ReqKvInfo`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/managers/schedule_batch.py) 把 `kv_committed_len` 和 `kv_allocated_len` 都初始化为 `0`。前者记 Host 已正式确认的 KV 边界，后者记已经分配出来的槽位容量，正常情况下始终满足 `kv_committed_len <= kv_allocated_len`。
 
-Spec V2 正常由 `SchedulerBatchResultProcessor._resolve_spec_v2_tokens()` 推进 Host committed，Draft Worker 只准备执行，接受区间留给结果处理统一提交。固定 AST 回归检查也约束了修改者。[`test_decode_bookkeeping_ownership.py`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/test/registered/unit/spec/test_decode_bookkeeping_ownership.py)
+在 Spec V2 里，Host committed 边界统一由 `SchedulerBatchResultProcessor._resolve_spec_v2_tokens()` 推进；Draft Worker 只负责执行和产出接受结果，不直接碰这笔 Host 账本。仓库里甚至专门用 [`test_decode_bookkeeping_ownership.py`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/test/registered/unit/spec/test_decode_bookkeeping_ownership.py) 的静态 AST 回归测试锁死了修改权限，防止多处乱改把账本写花。
 
 ### `ScheduleBatch.seq_lens`：本轮 Device Forward Frontier
 
-设备这一轮使用的 `ScheduleBatch.seq_lens` 约定为：
+相比前两个 Host 字段，设备端本轮前向看到的 `ScheduleBatch.seq_lens` 含义更加直接：
 
 ```text
 batch.seq_lens
@@ -105,28 +98,13 @@ batch.seq_lens
 当前这一轮 forward 能安全认为已经 KV-ready 的 prefix boundary
 ```
 
-EAGLE、DSpark 在 Verify 后产生新边界：
-
-```python
-new_seq_lens = old_seq_lens + accept_lens
-```
-
-`FutureMap.publish()` 将它提前交给下一轮。
-
-于是设备可能已到 Verify N 的新 frontier，CPU 仍停在旧位置：
-
-```text
-Req.seqlen
-Req.kv.kv_committed_len
-```
-
-等上轮结果处理完成，Host 才追上。
+EAGLE 和 DSpark 在 Verify 结束后立刻算出新边界 `new_seq_lens = old_seq_lens + accept_lens`，并通过 `FutureMap.publish()` 提前交给下一轮。于是就出现了开头那幕：设备端已经站在 Verify N 的新 frontier 上准备开跑，CPU 上的 `Req.seqlen` 和 `Req.kv.kv_committed_len` 仍停在旧位置，要等上轮结果结算完成后才会追上来。
 
 <a id="verify-iteration-token"></a>
 
 ### Overlap 允许领先一轮 Verify
 
-窗口注释给出的限制是：
+设备最多能领先 Host 多少？[`mamba_lazy_spec_in_window()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/managers/schedule_batch.py) 处的注释把上限写得很准确：
 
 ```text
 kv_committed_len lags device seq_lens
@@ -134,41 +112,13 @@ by up to one verify under overlap;
 the 2x window absorbs it.
 ```
 
-判断入口为 [`mamba_lazy_spec_in_window()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/managers/schedule_batch.py)。
-
-这里限制的是 Verify 轮次，一轮可以推进多枚 Token。
-
-例如 `accept_lens = 4`：
-
-```text
-Device frontier:
-ScheduleBatch.seq_lens = C + 4
-
-Host ledger:
-Req.kv.kv_committed_len = C
-```
-
-设备与 Host 相差 4 个 Token，仍只有一轮 Verify 等待 CPU 结算。
-
-普通 overlap 循环也只保留前一批未处理结果：
-
-```text
-run current batch
-    ↓
-append result
-    ↓
-process previous batch result
-```
-
-它由此向前准备一轮 forward。
+注意这里的单位是“一轮 Verify”，而不是“一枚 Token”，因为一轮投机验证可以一次推进多枚 Token。假设某轮 `accept_lens = 4`，设备端 frontier 已经推进到 `ScheduleBatch.seq_lens = C + 4`，而 Host 账本 `Req.kv.kv_committed_len` 还在 `C`。虽然两边差了 4 个 Token，逻辑上依然只落后一轮尚未结算的 Verify。普通 overlap 主循环也是同样的双拍结构，先发射当前 batch、把结果入队，再回头结算上一批结果，天然最多领先一轮前向。
 
 <a id="reserve-2x"></a>
 
 ### KV reserve 怎样覆盖这段领先
 
-[`get_alloc_reserve_per_decode()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/mem_cache/allocation_sizing.py) 据此计算 reserve。
-
-实现使用：
+明白了“最多落后一轮 Verify”，[`get_alloc_reserve_per_decode()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/mem_cache/allocation_sizing.py) 里那个看似保守的 `2x` 系数就完全合理了：
 
 ```python
 def get_alloc_reserve_per_decode() -> int:
@@ -179,48 +129,32 @@ def get_alloc_reserve_per_decode() -> int:
     return 2 * get_alloc_len_per_decode()
 ```
 
-N+1 开始规划时，Host committed 可能还在 C，设备已经到 C+accepted_N。
-
-预留空间要同时容纳尚未结算的推进，以及接下来的一轮：
-
-只留一次最大 footprint 可能不够，所以当前采用 `2 × alloc_len`。
-
-这两段分别是：
-
-```text
-one-verify host lag
-+
-current speculative working set
-```
+第 `N+1` 轮开始规划 KV 时，Host 看到的 `kv_committed_len` 可能还停在 `C`，但设备其实已经把第 `N` 轮接受的 `accepted_N` 个位置用掉了，推进到了 `C + accepted_N`。为了不踩穿尚未结算的那段区间，预留容量必须同时兜住“上一轮尚未结算的领先量（one-verify host lag）”和“本轮即将使用的投机工作集（current speculative working set）”。只按单轮最大足迹预留一定会撞车，所以这里采用 `2 × alloc_len` 做双缓冲。
 
 ### `Req.seqlen` 与 `kv_committed_len` 为什么经常差 1？
 
-活跃请求还常有一枚 pending bonus。它已追加进 `output_ids`，要到下轮当作输入计算，才会拥有 KV。
+哪怕关掉 Overlap、Host 已经完成结算，活跃解码请求上 `Req.seqlen` 和 `kv_committed_len` 也经常相差 1。根源在于那枚还没上卡算过 KV 的 pending bonus。
 
-`kv_committed_len=P` 时，KV 覆盖 `[0,P)`，pending bonus 位于 P，因此 `Req.seqlen=P+1`。下轮以它为 root，若输出 `D1 D2 D3 B2`，实际算过的输入就是 old_bonus、D1、D2、D3。
-
-CPU 结算后：
+假设当前 `kv_committed_len = P`，说明区间 `[0, P)` 已经落好 KV，而上一轮新采出的 pending bonus 位于位置 `P`。它已经追加进 `output_ids`，所以 `Req.seqlen = P + 1`，但要等到下一轮被当作输入送进模型，才真正拥有自己的 KV。下一轮以这枚 `old_bonus` 为 root，如果最终接受了 3 个 Draft 并产出一枚新 bonus，即输出 `D1 D2 D3 B2`，那么本轮实际算过 KV 的输入恰好是 `old_bonus`、`D1`、`D2`、`D3` 共 4 个位置。CPU 结算时执行：
 
 ```python
 req.kv.kv_committed_len += 4
 req.output_ids.extend([D1, D2, D3, B2])
 ```
 
-两份进度仍相差一位，pending Token 换为 B2。这描述活跃稳态请求；Transition、Mixed、Finished 要按各自执行阶段解释长度。
+两边同时加 4，差值依然保持为 1，只是悬在边界外的 pending Token 换成了新的 `B2`。这套心智模型适用于活跃的稳态解码请求；遇到状态切换、Mixed Chunk 或请求结束时，仍需结合具体执行阶段来读长度。
 
 ## 三、预留 KV 空间并保留提交边界
 
-`batch.prepare_for_decode()` 为下一轮准备空间。普通路径给每请求分配一个 Token 位置、写入 req_to_token、推进对应长度；投机路径转入 `spec_prepare_for_decode(batch)`，先给候选留容量。[`ScheduleBatch.prepare_for_decode()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/managers/schedule_batch.py)
+每轮解码启动前，[`ScheduleBatch.prepare_for_decode()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/managers/schedule_batch.py) 负责为下一轮腾出 KV 空间。普通解码只需给每条请求配 1 个槽位、写入 `req_to_token` 并把长度加 1；投机解码则转入 `spec_prepare_for_decode(batch)`，先替未知接受结果的候选们把空间预留出来。
 
 ### EAGLE 做的是 speculative reserve
 
-EAGLE 进入 `eagle_prepare_for_decode(batch)`，取得 reserve，经 `page_aligned_decode_alloc_lens()` 算出 `cur_kv_lens`、`nxt_kv_lens`、`num_needed_tokens`，再调用 `alloc_for_spec_decode(...)`。[`eagle_prepare_for_decode()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/speculative/eagle_utils.py) [`alloc_for_spec_decode()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/mem_cache/allocation.py)
-
-这时更新 `req.kv.kv_allocated_len = max(req.kv.kv_allocated_len, nxt_kv_len)`，Host committed 保持原值。
+以 EAGLE 为例，[`eagle_prepare_for_decode()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/speculative/eagle_utils.py) 先取到预留量，经 `page_aligned_decode_alloc_lens()` 算出 `cur_kv_lens`、`nxt_kv_lens` 和 `num_needed_tokens`，再调用 [`alloc_for_spec_decode()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/mem_cache/allocation.py) 分配槽位。这一步只把分配水位往上推：`req.kv.kv_allocated_len = max(req.kv.kv_allocated_len, nxt_kv_len)`，而 `kv_committed_len` 保持不动。
 
 <a id="watermark"></a>
 
-allocated 表示可写容量，committed 表示 Host 已确认的历史。候选必须先有写入空间，是否提交则要等接受结果。
+把分配水位和提交水位拆开，是投机 KV 管理的核心原则：`allocated` 划定可写草稿区，`committed` 守住已确认历史。候选 Token 必须先拿到物理槽位才能进 Verify，但它们能不能转正，只能由后续的 Accept 结果说了算。
 
 ### 预留区间中的候选
 
@@ -234,35 +168,15 @@ allocated 表示可写容量，committed 表示 Host 已确认的历史。候选
                     kv_committed_len          kv_allocated_len
 ```
 
-Draft、Verify 可以暂写 `[C,A)`；接受结果再从中确定有效前缀。
+Draft 与 Verify 可以安全地在 `[C, A)` 这段预留区里写临时 KV，等 Accept 落槌，再把其中真正被接受的前缀收编进正式历史。
 
 ## 四、on_publish 发布哪一部分进度
 
-本轮执行结束前，Worker 会发布下一轮所需的长度。外层循环首先调用：
-
-```text
-get_next_batch_to_run()
-        ↓
-prepare_for_decode()
-        ↓
-run_batch()
-        ↓
-process_batch_result()
-```
-
-Spec V2 走到：
-
-```text
-run_batch()
-   ↓
-self.model_worker.forward_batch_generation()
-```
-
-此时 model_worker 已是投机编排者。
+从外层调度循环看，每一轮都是标准的四步：`get_next_batch_to_run()` → `prepare_for_decode()` → `run_batch()` → `process_batch_result()`。在 Spec V2 里，`run_batch()` 调到 `self.model_worker.forward_batch_generation()` 时，控制权就交给了投机编排者。
 
 ### EAGLE：一次 Scheduler DECODE 包含 Draft → Verify → Accept → Draft Extend
 
-EAGLE 在 Decode 内部执行：
+EAGLE 在单次 `DECODE` 调用里把整套微状态机走完：
 
 ```text
 ScheduleBatch(DECODE)
@@ -282,42 +196,13 @@ _draft_extend_for_decode()
 GenerationBatchResult
 ```
 
-Verify 暂时切换 TARGET_VERIFY，创建 Target ForwardBatch：
-
-```text
-Scheduler Macro State:
-DECODE
-
-Worker Micro State:
-DRAFT
-→ TARGET_VERIFY
-→ ACCEPT
-→ DRAFT_EXTEND
-```
-
-完成候选周期后，Worker 把结果交回外层管理请求和 batch。
+执行 Verify 时，Worker 会临时把内部模式切到 `TARGET_VERIFY` 并构建 Target 侧的 `ForwardBatch`。从外层看这只是一个 `DECODE` 宏观状态，内部却依次切过 `DRAFT → TARGET_VERIFY → ACCEPT → DRAFT_EXTEND` 四个微观阶段，全部完成后再把结果包成 `GenerationBatchResult` 交回 Scheduler。
 
 <a id="dspark-scheduler-contract"></a>
 
 ### DSpark 的 GenerationBatchResult
 
-DSpark 的候选算法不同，返回信息仍包括：
-
-```text
-Proposal
-  ↓
-Confidence
-  ↓
-Verify Budget
-  ↓
-schedule_layout()
-  ↓
-Target Verify
-  ↓
-accept_and_finalize()
-  ↓
-commit_hidden / Mamba state
-```
+DSpark 内部的候选生成方式和 EAGLE 完全不同，要经过 Proposal、Confidence 评估、Verify Budget 计算、`schedule_layout()`、Target Verify、`accept_and_finalize()` 以及 `commit_hidden` / Mamba state，但出口契约长得一样：
 
 ```python
 GenerationBatchResult(
@@ -328,21 +213,13 @@ GenerationBatchResult(
 )
 ```
 
-Scheduler 据此继续工作，无需自己展开候选树或重算预算。
-
-外层消费的是这些交接结果：
-
-```text
-本轮接受了什么？
-下一轮 frontier 在哪？
-下一轮 draft state 是什么？
-```
+这正是解耦的好处：外层 Scheduler 根本不需要操心里面展开的是候选树还是动态预算，它只关心三个交接答案，即本轮接受了什么、下一轮 frontier 在哪、下一轮的 draft state 是什么。
 
 <a id="on_publishnew_seq_lens"></a>
 
 ### on_publish 发布确定的 frontier
 
-各 Worker 都通过 `on_publish(new_seq_lens)` 发布下一轮可用的 frontier，调用位置有所不同：
+既然 Overlap 允许下一轮提前准备，Worker 就不必等到整个函数返回才把新长度交给下一轮，而是在新边界一旦尘埃落定，就主动调用 `on_publish(new_seq_lens)`。不同算法因为尾部收尾动作各异，触发 `on_publish` 的切入点也略有差别：
 
 <a id="eagle-multi-layer-eagle-frozen-kv-mtp"></a>
 <a id="dspark"></a>
@@ -357,23 +234,11 @@ Scheduler 据此继续工作，无需自己展开候选树或重算预算。
 | NGRAM | accepted KV 搬运后发布，之后更新 Host corpus |
 | UNO | 接受得到新长度后直接发布 |
 
-EAGLE 将 fence 注释放在 verify-end；DSpark 在 publish 以后还继续部分提交。长度已发布、设备尾部工作完成、Worker 返回，因而可能是三个时刻。[`DSparkWorkerV2._forward_decode()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/speculative/dspark_components/dspark_worker_v2.py)
+对比 EAGLE 把 fence 放在 verify-end、以及 [`DSparkWorkerV2._forward_decode()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/speculative/dspark_components/dspark_worker_v2.py) 在 publish 之后继续做部分提交就能发现：“长度已发布”“设备尾部收尾完成”“Worker 函数返回”其实是三个不同的时间点。
 
 ### 发布之后怎样保证依赖
 
-publish 之后，schedule_stream 能提前进行 Host 和 allocation 准备。
-
-下一次模型仍受当前 forward stream 上这些工作约束：
-
-```text
-Draft Extend
-Mamba commit
-hidden materialization
-```
-
-它们通过流依赖保持程序顺序。
-
-时间上形成：
+`on_publish` 一落定，`schedule_stream` 就可以先去跑下一轮的 Host 调度与 KV 预留，不用干等。至于本轮还没做完的设备端尾部工作（如 Draft Extend、Mamba commit 和 hidden materialization），它们都排在同一个 `forward_stream` 上，下一轮真正依赖这些状态的模型前向会靠流内程序顺序自然排在它们后面：
 
 ```text
 Forward Stream:
@@ -394,64 +259,23 @@ Schedule Stream:
           Prepare Schedule N+1
 ```
 
-下一轮准备与本轮设备尾部重叠；真正依赖状态的模型执行仍要等待。
+这样既让下一轮的调度准备和本轮的设备尾部重叠起来，又不会破坏设备端状态依赖。
 
 <a id="prefill-publish"></a>
 
 ### Prefill 发布已物化的 Prefix
 
-Prefill 的发布为：
-
-```text
-Target Prefill
-      ↓
-new_seq_lens = batch.seq_lens
-      ↓
-publish()
-      ↓
-Draft prefill / hidden injection
-```
-
-这里沿用当前长度，因为：
-
-```text
-batch.seq_lens
-=
-当前已经 KV-ready 的 prompt boundary
-```
-
-新采样 Token 留作下一轮 pending root，本次尚未为它计算 KV。
-
-所以发布 frontier 仍为 batch.seq_lens，与 Decode 的末尾 bonus 处理相同。
+Prefill 阶段的发布逻辑和 Decode 是一脉相承的：Target Prefill 跑完后，直接把 `new_seq_lens = batch.seq_lens` 发布出去，再接着做 Draft prefill 或 hidden injection。之所以不加 1，是因为 `batch.seq_lens` 代表当前已经 KV-ready 的 prompt 边界，而 Prefill 末尾新采出的第一枚输出 Token 会留作下一轮的 pending root，本轮并没有替它算过 KV，这和 Decode 末尾保留 pending bonus 的约定完全一致。
 
 ## 五、隔离临时字段与保护共享对象
 
-Worker 临时替换一个字段，与原地修改字段指向的共享对象，后果不同。
+Spec Worker 在单轮内部会反复复用同一个 `ScheduleBatch` 对象，频繁改写 `forward_mode`、`input_ids`、`seq_lens`、`seq_lens_cpu`、`seq_lens_sum`、`spec_info`、`out_cache_loc` 和 `sampling_info`。比如把 `forward_mode` 临时从 `DECODE` 切成 `TARGET_VERIFY`，或者把 `batch.spec_info` 替换成 `EagleVerifyInput`。
 
-内部可能重绑 `forward_mode`、`input_ids`、`seq_lens`、`seq_lens_cpu`、`seq_lens_sum`、`spec_info`、`out_cache_loc`、`sampling_info`。
-
-例如切换模式：
-
-```text
-DECODE
-  ↓
-TARGET_VERIFY
-```
-
-也可能替换 `batch.spec_info = EagleVerifyInput`。
-
-临时模式、位置留到外层，会让下一轮误以为仍在内部阶段：
-
-```text
-EXTEND
-TARGET_VERIFY
-```
-
-结果可能是重复合并，或按错误形态分配缓存。
+如果这些临时改写漏回了外层 Scheduler，下一轮调度可能会误以为 batch 还停留在 `EXTEND` 或 `TARGET_VERIFY` 阶段，轻则按错形态分配缓存，重则触发重复合并。但这里有一个非常容易忽略的坑：**临时替换字段引用，与原地修改字段指向的共享对象，隔离效果完全不同。**
 
 ### `_forward_isolation()` 恢复字段绑定，不深拷贝整个 Batch
 
-`_forward_isolation()` 进入时保存字段引用：
+[`Scheduler._forward_isolation()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/managers/scheduler.py) 采用的是轻量级浅快照：进入隔离区前，把 `ScheduleBatch` 所有字段的当前引用记进字典；退出时逐个 `setattr` 恢复回去：
 
 ```python
 snapshot_v2_full = not batch.spec_algorithm.is_none()
@@ -462,16 +286,12 @@ sched_snapshot = {
 }
 ```
 
-退出时恢复原绑定：
-
 ```python
 for name, value in sched_snapshot.items():
     setattr(batch, name, value)
 ```
 
-实现为 [`Scheduler._forward_isolation()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/managers/scheduler.py)。
-
-它没有深拷贝整个 batch，因此替换引用与修改共享内容会出现不同结果：
+因为它并没有深拷贝整个 batch，Worker 里不同的写法在退出隔离区后表现截然不同：
 
 | Worker 内的操作 | 退出 isolation 后 |
 | --- | --- |
@@ -479,56 +299,34 @@ for name, value in sched_snapshot.items():
 | `batch.seq_lens.add_(1)` | 原 Tensor 的内容已改变，恢复引用不能撤销它 |
 | 修改字段所引用的列表或嵌套对象 | 不会因 `setattr` 自动恢复内部内容 |
 
-isolation 负责恢复临时绑定，共享内容另靠复制或同步保护，`sampling_info.copy_for_forward` 就处理其中一项。
+因此 `_forward_isolation()` 解决的是“撤销临时重绑”，凡是可能被原地修改的共享对象，都必须靠单独的副本或显式同步来保护。
 
 ### `sampling_info` 为什么还要额外换成 forward-only copy？
 
-进入隔离前，先创建 forward-only copy：
+`sampling_info` 就是最典型的共享对象。进入隔离前，Scheduler 会特意把它换成一个前向专用副本：
 
 ```python
 batch.sampling_info =
     sched_sampling_info.copy_for_forward()
 ```
 
-内部可能多次调用 `ForwardBatch.init_new`。若一直共用 Scheduler sampling state，penalty 会被重复累计。
-
-这份副本让每次内部 forward 使用自己的 view，Scheduler 保留原状态。
+因为单次投机解码内部可能多次调用 `ForwardBatch.init_new()`，如果所有子阶段共用 Scheduler 的那份 sampling state，重复调用会把 penalty 累加多次。换上 forward-only copy 后，内部前向各自用自己的视图，Scheduler 原有的采样状态得以原样保留。
 
 ### Overlap 下还要保活两轮 tensor reference
 
-`record_batch_in_overlap` 还用两槽 ring 保存这些 Tensor：
+在 Overlap 模式下，光恢复字段引用还不够安全。`record_batch_in_overlap` 还会用一个两槽 ring buffer 把每轮的 `batch` 和 `attr_snapshot` 一并存下来，强行保活旧的张量引用。
 
-```text
-batch
-+
-attr_snapshot
-```
-
-即使字段后来被重绑，旧 Tensor 也要保活。
-
-例如 Worker 执行：
-
-```text
-rebind batch.input_ids
-rebind batch.out_cache_loc
-rebind batch.spec_info
-```
-
-forward stream 可能仍在读取旧 Tensor；引用提前释放，就可能让 allocator 复用那块空间。
-
-恢复字段保证外层含义正确，保活引用保证设备仍读到原数据，两项工作缺一不可。
+设想 Worker 在内部重绑了 `batch.input_ids`、`batch.out_cache_loc` 或 `batch.spec_info`，而设备端 `forward_stream` 上排队的算子其实还在读取重绑前的旧张量。要是 Python 侧因为失去引用提前释放了它们，显存分配器就可能把那块空间分给新张量，直接踩坏还在跑的 kernel 输入。恢复字段保证外层语义不乱，ring buffer 保活引用保证设备不读野指针，两手缺一不可。
 
 <a id="re-commit"></a>
 
 ### isolation 之后怎样接回跨轮状态
 
-退出 isolation 会恢复旧绑定。本轮产生的下一轮状态，需要通过明确的结果字段重新接入。
-
-两条执行路径分别处理这一步。
+退出 `_forward_isolation()` 把字段全部拨回了进入前的旧绑定，那么本轮真正算出来、要传给下一轮的新状态该怎么接回去？答案是通过明确的返回字段显式接回，而且 Overlap 和 Non-overlap 走的是两条路。
 
 #### Overlap 路径
 
-Overlap 接入：
+Overlap 路径不直接用 `new_seq_lens` 覆盖 `batch.seq_lens`，只把下一轮的 draft 输入和接力索引挂回 `batch`：
 
 ```python
 batch.input_ids = None
@@ -540,30 +338,11 @@ batch.spec_info.future_indices =
     future_indices
 ```
 
-这里不直接用 new_seq_lens 覆盖 batch.seq_lens。
-
-新长度先进入 `FutureMap.publish` relay，下轮到这里解析：
-
-```python
-future_map.resolve_seq_lens_cpu(batch)
-```
-
-解析后才取得本次要用的 fresh frontier。
-
-所以结果字段和长度 relay 分别接入：
-
-```text
-ScheduleBatch object:
-next_draft_input / relay handle
-
-FutureMap:
-new_seq_lens
-bonus/topk/hidden...
-```
+真正的新长度通过 `FutureMap.publish` 经由中继传给下一轮，等到下一轮调用 `future_map.resolve_seq_lens_cpu(batch)` 时才取出最新的 frontier。这样就把“跨轮对象句柄”（`next_draft_input` / `future_indices` 挂在 `ScheduleBatch` 上）和“异步数值状态”（`new_seq_lens`、bonus、topk、hidden 留在 `FutureMap` 里）彻底拆开了。
 
 #### Non-overlap 路径
 
-Non-overlap 没有 relay，恢复旧绑定后直接更新：
+没有异步中继的 Non-overlap 路径就简单得多，退出隔离区后直接把本轮结果原地写回 `batch`，送入下一轮同步执行：
 
 ```python
 batch.spec_info = batch_result.next_draft_input
@@ -579,35 +358,15 @@ batch.seq_lens_sum =
 batch.input_ids = None
 ```
 
-新状态由此进入下一轮同步执行。
-
 <a id="rollback"></a>
 
 ### ForwardMode 临时绑定的恢复
 
-内部 forward_mode 要恢复为外层 DECODE。
-
-这些内部模式只描述本轮调用：
-
-```text
-TARGET_VERIFY
-DRAFT_EXTEND_V2
-```
-
-其他临时字段包括：
-
-```text
-verify-time input_ids
-verify-time out_cache_loc
-temporary EagleVerifyInput
-temporary verify seq_lens
-```
-
-它们在本次执行结束后恢复，下一轮数据从结果重新接入。
+归功于这层快照恢复，像 `TARGET_VERIFY`、`DRAFT_EXTEND_V2` 这些内部 `forward_mode`，以及 verify 阶段的临时 `input_ids`、`out_cache_loc`、`EagleVerifyInput` 和临时 `seq_lens`，在退出隔离区时都会自动滚回外层的 `DECODE` 状态，而需要跨轮延续的成果则通过上面的显式接回路径进入下一轮。
 
 ### 字段隔离与显式提交的边界
 
-本轮可以换模式、缓存位置、spec_info、长度，跨轮则通过规定的结果交接：
+把隔离区退出时的规则收成一张对照表，排障时能少走很多弯路：
 
 | 对象变化 | 隔离区退出后的处理 |
 | --- | --- |
@@ -615,18 +374,16 @@ temporary verify seq_lens
 | 原 Tensor 或嵌套对象被原地修改 | 浅快照不会自动撤销，需要调用方单独保护 |
 | 下一轮 Draft 输入、长度与 bonus | 通过对应结果和交接路径显式发布或提交 |
 
-如果修改发生在共享对象内部，最终字段引用即使相同，内容也可能已经改变，需要沿实际写入追踪。
+如果日志里发现字段引用明明恢复了、数值却不对劲，十有八九是有代码在共享对象内部做了原地修改，必须顺着实际写入点排查。
 
-到这里讨论的是普通 Spec Decode。Mixed Tail 会将 pending bonus 改作单 Token EXTEND，长度解释也随之转换。
+前面讨论的都是标准投机 Decode。一旦混入 Mixed Chunk，pending bonus 会被改造成单 Token `EXTEND`，长度语义也会随之发生一次微妙的 `+1` 转换。
 
 ## 六、进阶：Mixed Tail 的 FutureMap 重建
 
 <details markdown="1">
 <summary>展开 Mixed Tail 的字段变化与 +1 来源</summary>
 
-Mixed Tail 在 resolve 时执行了一个局部的长度转换：
-
-设置：
+在 Overlap 搭配 Mixed Chunked Prefill 时，`FutureMap` 解析 Mixed Tail 会做一次局部的 `+1` 长度转换，同时重绑输出缓存槽位：
 
 ```python
 fresh = self.new_seq_lens_buf[idx]
@@ -636,77 +393,37 @@ seq_lens[-n:] = fresh + 1
 batch.seq_lens = seq_lens
 ```
 
-同时重绑：
-
 ```python
 out_cache_loc[-n:] =
     req_to_token[idx, fresh]
 ```
 
-它与普通 Spec 的定义相差一位：
-
-```text
-new_seq_lens
-=
-next KV-ready frontier
-```
+乍看之下，这和普通投机解码里 `new_seq_lens = next KV-ready frontier` 的定义差了一位。其实只要拆开 Mixed Tail 到底算了什么，这个 `+1` 就完全顺理成章。
 
 <a id="mixed-chunk"></a>
 
 ### Mixed Chunk 合并 Prefill 与单 Token tail
 
-mixed chunked prefill 合并这些工作：
-
-```text
-new prefill requests
-+
-running decode requests
-```
-
-外层模式成为 ForwardMode.MIXED。
-
-原 Decode 请求在这里作为 1-token EXTEND tail 执行，还没有进入普通投机 Verify。
-
-`mix_with_running` 的注释是 `a tail's prefix is its row length - 1`。
-
-Spec 行在这之前停留在 committed base。
+mixed chunked prefill 会把新进来的 prefill 请求和正在跑的 decode 请求拼进同一个 `ForwardMode.MIXED` batch。原本在跑投机解码的请求，在这一轮并不会走常规的投机 Verify，而是退化成一个 1-token `EXTEND` tail 跟着 prefill 一起算。`mix_with_running` 里的注释点明了布局约定：`a tail's prefix is its row length - 1`，而投机行在这之前还停留在 committed base 上。
 
 <a id="speculative-request-1-token-tail"></a>
 
 ### tail 物化的是 pending bonus
 
-这一个输入就是 pending bonus。
-
-fresh frontier 为 C，表示 `[0,C)` 已有 KV；bonus 在位置 C，等待本次执行。
-
-Mixed Extend 要完成：
-
-```text
-prefix:
-[0, C)
-
-extend token:
-bonus at C
-```
-
-因此本次 EXTEND 的 full length 是 C+1。
-
-字段设置为：
+这个 1-token tail 喂进去的输入，恰好就是那枚悬在边界外的 pending bonus。假设 `FutureMap` 里最新的 `fresh` frontier 是 `C`，说明 `[0, C)` 已经 KV-ready，pending bonus 正位于位置 `C` 等待计算。现在 Mixed Extend 要以 `[0, C)` 为 prefix、把位置 `C` 的 bonus 算掉，那么这次 EXTEND 跑完后的完整长度（full length）就是 `C + 1`：
 
 ```python
 seq_lens = fresh + 1
 ```
 
-缓存位置也改为：
+同时，它的 KV 写入槽必须指向位置 `C`：
 
 ```python
 out_cache_loc =
     req_to_token[idx, fresh]
 ```
 
-指向 bonus 在 C 的写入槽。
-
-执行关系为：
+画成坐标轴一目了然：
 
 ```text
 FutureMap new_seq_lens = C
@@ -731,13 +448,13 @@ write position = C
 full seq_len = C + 1
 ```
 
-这次转换从 KV-ready base，得到单 Token 执行后的 full length。
+所以 `+1` 并不是语义漂移，而是从“KV-ready 的基线长度”换算成“单 Token Extend 执行后的完整长度”。
 
 <a id="result-processor-kv_committed_len-1"></a>
 
 ### Result Processor 提交已执行的 bonus
 
-本次确实算过 bonus，因此 prefill Result Processor 单独提交它：
+既然这一轮确实把 pending bonus 算成了正式 KV，Host 账本也必须对应记上一笔。在 [`SchedulerBatchResultProcessor.process_batch_result_prefill()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/managers/scheduler_components/batch_result_processor.py) 中可以看到这段专门的提交逻辑：
 
 ```python
 if (
@@ -749,7 +466,7 @@ if (
     req.kv.kv_committed_len += 1
 ```
 
-代码注释为：
+源码注释把来龙去脉讲得很透彻：
 
 ```text
 A mixed spec tail committed its pending bonus token;
@@ -757,95 +474,33 @@ advance so the next spec prepare_for_decode
 reserves from the right base.
 ```
 
-调用见 [`SchedulerBatchResultProcessor.process_batch_result_prefill()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/managers/scheduler_components/batch_result_processor.py)。
-
-这里 `kv_committed_len += 1` 提交的是 Mixed Extend 刚物化的 pending bonus。
+有了这句 `kv_committed_len += 1`，下一轮投机解码再做 KV 预留时，起点才不会少算这一位。
 
 <a id="futuremap-resolve-1"></a>
 
 ### 普通 FutureMap resolve 保留原 frontier
 
-普通 Spec 下轮仍从 C 开始，让 bonus 作为 Verify root。
-
-若提前设成 C+1，就会把尚无 KV 的 Token 当成历史。
-
-所以普通解析使用 `seq_lens = new_seq_lens`。
-
-Mixed Tail 改作 EXTEND 时，才使用 new_seq_lens+1。
+对照来看，普通投机解码的下一轮仍然要把 bonus 当作 Verify root 送进模型，起始 frontier 必须保持为 `C`。如果提前写成 `C + 1`，就会把尚无 KV 的 Token 错当成已有历史。因此普通解析始终保持 `seq_lens = new_seq_lens`，只有 Mixed Tail 改走单 Token EXTEND 时才会变成 `new_seq_lens + 1`。
 
 <a id="1-dp-attention"></a>
 
 ### DP Attention 有另一条模式转换路径
 
-Spec+DPA 的组批约定为：
+在 Spec + DP Attention 下，组批走的是另一套约束。[`Scheduler.get_next_batch_to_run()` 附近](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/managers/scheduler.py)明确要求 `make sure prefill and decode batches will not be mixed`，会在 merge 前先跨 DP 协调 Prefill/Decode 模式，不会直接走普通 mixed chunk。
 
-```text
-make sure prefill and decode batches
-will not be mixed
-```
-
-它在 merge 前协调 Prefill/Decode 模式，避免直接当成普通 mixed chunk。
-
-入口位于 [`Scheduler.get_next_batch_to_run()` 附近](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/managers/scheduler.py)。
-
-DPA 还可能执行：
-
-```python
-maybe_convert_decode_to_extend()
-```
-
-其他 DP 跑 Extend、本地跑 Decode 时，为了 mode-homogeneous 和 Extend Graph，会将整个 Decode 临时转为 1-token EXTEND view。
-
-实现位于：
-
-[`SchedulerDPAttnAdapter.maybe_convert_decode_to_extend()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/managers/scheduler_components/dp_attn.py)
-
-该路径调用：
-
-```python
-batch.convert_decode_to_extend()
-```
-
-并按已经准备的 full sequence length 解释：
-
-```text
-prefix = seq_len - 1
-extend_len = 1
-```
-
-这条路径没有经过 FutureMap.resolve_mixed_spec_tails。
-
-new_seq_lens+1 属于 overlap mixed-tail 的 late binding。DPA 的模式转换，要按自己的长度来源理解。
+当其他 DP rank 在跑 Extend、本地 DP rank 只有 Decode 时，为了保持同构模式并复用 Extend Graph，[`SchedulerDPAttnAdapter.maybe_convert_decode_to_extend()`](https://github.com/sgl-project/sglang/blob/5f017ffabb6ab8d214f6a4616ee8bd98a376034a/python/sglang/srt/managers/scheduler_components/dp_attn.py) 会调用 `batch.convert_decode_to_extend()`，把整批 Decode 临时转成 1-token EXTEND 视图，并直接按已经准备好的完整序列长度解释为 `prefix = seq_len - 1`、`extend_len = 1`。这条路径压根不经过 `FutureMap.resolve_mixed_spec_tails`；`new_seq_lens + 1` 属于 overlap mixed-tail 的晚绑定逻辑，分析 DPA 模式转换时不能混为一谈。
 
 <a id="late-bind"></a>
 
 ### FutureMap 执行前再绑定长度
 
-schedule time 的 Host 可能还落后一轮，`mix_with_running` 先用旧进度构造 provisional tail。
-
-到了真正执行入口：
-
-```python
-resolve_forward_inputs()
-```
-
-代码等待 publish_ready，再读取最新 FutureMap.new_seq_lens_buf。
-
-随后重新绑定：
-
-```text
-fresh prefix
-fresh out_cache_loc
-fresh seq_lens
-```
-
-这时 tail 才会从最新设备 frontier 开始执行。
+之所以必须拖到执行入口再做这次重绑，还是因为 Overlap 下 Host 落后一轮：调度时刻 `mix_with_running` 只能先拿旧进度拼出一个临时（provisional）tail；等真正走到执行入口 `resolve_forward_inputs()`，代码先等待 `publish_ready` 信号，再从 `FutureMap.new_seq_lens_buf` 读出最新值，把 `prefix`、`out_cache_loc` 和 `seq_lens` 一次性换成新鲜的设备 frontier，确保 tail 接在最新历史上起跑。
 
 </details>
 
 ## 七、对齐 Scheduler 跨轮日志
 
-把 Host、当前执行、下一轮发布放到同一条时间线上：
+把前面散落在各处的 Host 账本、本轮执行与下一轮发布合到一张完整的流程图里，整条数据与控制链路就清晰了：
 
 ```mermaid
 flowchart TD
@@ -890,7 +545,7 @@ flowchart TD
     Y --> B
 ```
 
-图中三种进度由各自的组件更新：
+图里并存的三种进度分别由不同组件推进，排查问题时先把手里看到的字段归到对应档位：
 
 <a id="pastcpu-settle"></a>
 <a id="present-scheduler-transaction"></a>
@@ -906,7 +561,7 @@ flowchart TD
 
 ### 按请求、轮次记录交接字段
 
-这些字段可以放在同一条请求的逐轮日志里：
+实际排查投机调度错位时，建议按单条请求、逐轮打印下面这组交接字段：
 
 ```text
 rid
@@ -934,15 +589,11 @@ FutureMap.new_seq_lens_buf[req_pool_idx]
 FutureMap.output_tokens_buf[req_pool_idx]
 ```
 
-一条日志还需要标出写入者、所属阶段，以及 committed、allocated 或 pending bonus 的含义。同样的长度，在普通 Decode、TARGET_VERIFY、Mixed 单 Token Extend、DPA decode→extend view 中可能对应不同输入。
-
-这样才能沿 publish、resolve、结果处理的先后顺序，定位漏提交、重复处理或共享内容被改写的位置。
+打日志时最好一并标明写入方、所处阶段，以及这个数字代表的是 `committed`、`allocated` 还是包含 pending bonus 的逻辑长度。同样一个整数，在普通 Decode、`TARGET_VERIFY`、Mixed 单 Token Extend 和 DPA decode→extend 视图里可能指向完全不同的输入边界。把这些上下文一起钉进时间线，就能顺着 publish、resolve 和结果结算的先后顺序，迅速抓出漏提交、重复处理或共享对象被原地改写的位置。
 
 ## 源码阅读入口
 
-以下入口采用本文固定版本 `sgl-project/sglang @ 5f017ffabb6ab8d214f6a4616ee8bd98a376034a`。
-
-按调用顺序查阅：
+以下入口采用本文固定版本 `sgl-project/sglang @ 5f017ffabb6ab8d214f6a4616ee8bd98a376034a`，可按调用顺序顺藤摸瓜：
 
 | 目标 | 固定版本源码 |
 | --- | --- |
