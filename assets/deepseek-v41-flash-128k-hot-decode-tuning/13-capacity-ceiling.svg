@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="313" viewBox="0 0 720 313" role="img" aria-labelledby="title desc" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title id="title">扩大到 C1024 后，全程输出回落</title><desc id="desc">C768 的三轮为 23849.67、25648.55、25866.87。C1024 的两轮为 19462.25、23920.46。C1024 两轮平均 TTFT 均超过11秒。横轴局部范围从18k开始。</desc>
+<rect x="0.5" y="0.5" width="719" height="312" fill="#ffffff" stroke="#dbe3ee" rx="10"/>
+<text x="28" y="40" font-size="24" fill="#162238" font-weight="700" text-anchor="start">扩大到 C1024 后，全程输出回落</text>
+<text x="29" y="66" font-size="15" fill="#475569" font-weight="400" text-anchor="start">N3072 · 八卡全程输出（tok/s）· 每个点代表一轮</text>
+<line x1="170" y1="100" x2="170" y2="245" stroke="#dbe3ee" stroke-width="1.4"/><text x="170" y="266" font-size="13" fill="#475569" font-weight="400" text-anchor="middle">18k</text>
+<line x1="278" y1="100" x2="278" y2="245" stroke="#dbe3ee" stroke-width="1.4"/><text x="278" y="266" font-size="13" fill="#475569" font-weight="400" text-anchor="middle">20k</text>
+<line x1="386" y1="100" x2="386" y2="245" stroke="#dbe3ee" stroke-width="1.4"/><text x="386" y="266" font-size="13" fill="#475569" font-weight="400" text-anchor="middle">22k</text>
+<line x1="494" y1="100" x2="494" y2="245" stroke="#dbe3ee" stroke-width="1.4"/><text x="494" y="266" font-size="13" fill="#475569" font-weight="400" text-anchor="middle">24k</text>
+<line x1="602" y1="100" x2="602" y2="245" stroke="#dbe3ee" stroke-width="1.4"/><text x="602" y="266" font-size="13" fill="#475569" font-weight="400" text-anchor="middle">26k</text>
+<text x="29" y="145" font-size="18" fill="#162238" font-weight="700" text-anchor="start">C768</text><text x="170" y="120" font-size="14" fill="#475569" font-weight="400" text-anchor="start">两轮超过 25k</text><circle cx="485.88" cy="142" r="6.5" fill="#235ab4" stroke="#ffffff" stroke-width="1.4"/><circle cx="583.02" cy="142" r="6.5" fill="#235ab4" stroke="#ffffff" stroke-width="1.4"/><circle cx="594.81" cy="150" r="6.5" fill="#235ab4" stroke="#ffffff" stroke-width="1.4"/>
+<text x="29" y="218" font-size="18" fill="#162238" font-weight="700" text-anchor="start">C1024</text><text x="170" y="193" font-size="14" fill="#475569" font-weight="400" text-anchor="start">两轮平均 TTFT 都超过 11 秒</text><circle cx="248.96" cy="215" r="6.5" fill="#94a8c7" stroke="#ffffff" stroke-width="1.4"/><circle cx="489.70" cy="215" r="6.5" fill="#94a8c7" stroke="#ffffff" stroke-width="1.4"/>
+<text x="29" y="291" font-size="14" fill="#475569" font-weight="400" text-anchor="start">横轴显示 18k–27k。并发点采用各自的服务容量与图档。</text>
+</svg>

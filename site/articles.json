@@ -1029,7 +1029,7 @@
     "role": "deep"
   },
   "docs/performance/deepseek-v41-flash-128k-hot-decode-tuning.md": {
-    "summary": "从部署、C48 的第一轮 AISBench 基线写起，追到 C112 的长测拐点、Prefill 补位、DSpark 验证宽度和 C256 复跑，用十张图串起 128K/1K 热缓存的完整调优过程。",
+    "summary": "从 C48 基线和补位调度写起，追到 MegaMoE、专家重排、图回放和 128-token 尾页折叠。八卡最终全程 28,500.16 tok/s，配十二张图。",
     "category": "调优实践",
     "tags": [
       "DeepSeek-V4.1-Flash",
@@ -1041,7 +1041,7 @@
     ],
     "topic": "performance",
     "role": "deep",
-    "seo_title": "DeepSeek-V4.1-Flash 128K 热缓存解码吞吐调优",
-    "seo_summary": "单机 8 张 Ascend NPU 上的 DeepSeek-V4.1-Flash 128K/1K 调优实录，从配置与缓存校验、AISBench 加压，到 SGLang 稳态复跑和 profiling。"
+    "seo_title": "DeepSeek-V4.1-Flash 128K 解码调优实录（八卡全程 28,500 tok/s）",
+    "seo_summary": "DeepSeek-V4.1-Flash 的单机八卡 128K/1K 解码调优，从并发与补位到 W4A8 MegaMoE、专家布局和重复尾页折叠。同 C768/N6144 的最终两轮全程 28,500.16 tok/s。"
   }
 }
