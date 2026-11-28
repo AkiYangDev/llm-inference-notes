@@ -1086,5 +1086,19 @@
     "topic": "performance",
     "role": "entry",
     "seo_summary": "通过单条补批和集中补批的调度时间线，解释 SGLang 补批间隔、低批量阈值，以及如何用 C112 日志和 TTFT、TPOT 选择策略。"
+  },
+  "docs/performance/engram-e8m0-int64-leftshift-ascend-950.md": {
+    "summary": "沿 Engram PyTorch gather 路径与 PR #53702，解释 int32 左移为何在 Ascend 950DT 上触发 int64 LeftShift，以及用常量乘法替换的位级证明与三层实测边界。",
+    "category": "调优实践",
+    "tags": [
+      "Engram",
+      "Ascend 950",
+      "SGLang",
+      "DeepSeek-V4.1-Flash",
+      "算子替换"
+    ],
+    "topic": "performance",
+    "role": "deep",
+    "seo_summary": "分析 SGLang PR #53702：Ascend 950DT 上 Engram E8M0 解码为何触发 int64 LeftShift，用 int32 常量乘法替换的防溢出与位级证明，以及微基准、trace 与八卡热前缀压测边界。"
   }
 }
