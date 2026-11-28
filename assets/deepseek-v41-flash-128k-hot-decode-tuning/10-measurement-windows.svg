@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 270" role="img" aria-labelledby="title description" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="270" viewBox="0 0 720 270" role="img" aria-labelledby="title description" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
 <title id="title">换了压测工具，先核对稳态窗口怎么取</title>
 <desc id="description">AISBench原生稳态63.79秒、9759输出token每秒；SGLang原生稳态35.11秒、9442输出token每秒。</desc>
 <rect x="0" y="0" width="720.00" height="270" rx="0" fill="#ffffff" />

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 329" role="img" aria-labelledby="communication-title communication-desc" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="329" viewBox="0 0 720 329" role="img" aria-labelledby="communication-title communication-desc" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
   <title id="communication-title">局部通信变快，正式吞吐下降</title>
   <desc id="communication-desc">DeepEP与ascend_ops对比，短profiling的dispatch与combine并集14.24到10.26毫秒，verify跨度47.23到45.43毫秒。正式整场吞吐11184到10763，稳态12211到11631 tok/s。</desc>
   <rect x="0" y="0" width="720" height="329" rx="0" fill="#ffffff" />

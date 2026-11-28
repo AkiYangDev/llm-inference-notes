@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 264" role="img" aria-labelledby="workload-title workload-desc" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="264" viewBox="0 0 720 264" role="img" aria-labelledby="workload-title workload-desc" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
   <title id="workload-title">长输入里只剩最后一页需要重算</title>
   <desc id="workload-desc">每条输入共131072 token，缓存命中130944，新算128，后接1024输出。横条示意，不按长度比例。</desc>
   <rect x="0" y="0" width="720" height="264" rx="0" fill="#ffffff" />

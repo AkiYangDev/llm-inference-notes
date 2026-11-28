@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 365" role="img" aria-labelledby="title description" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="365" viewBox="0 0 720 365" role="img" aria-labelledby="title description" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
 <title id="title">短测能继续加并发，长测在 C112 附近变慢</title>
 <desc id="description">N256下C48、64、80、96、112的稳态输出分别3658、4077、4757、5931、6929 token每秒。N768旧调度C112、120、128分别5631、5476、5499，上限192的C112为4805。</desc>
 <rect x="0" y="0" width="720.00" height="365" rx="0" fill="#ffffff" />
