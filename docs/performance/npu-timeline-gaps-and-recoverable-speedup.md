@@ -1,16 +1,14 @@
 # NPU 时间线里有 19% 空隙，为什么不能直接得到 19% 加速？
 
-rank0 约 2.085 秒的 Decode trace，有 391.37ms 未被记录的 device 任务覆盖，占 18.77%；rank1 为 20.68%。这给了一个可查的方向，还没给出可删时间。
+打开一段大约 2.085 秒的 rank0 Decode trace，一眼就能看到不少空白。算下来，整段窗口里有 391.37ms 没有被任何已记录的 device 任务覆盖，占比 18.77%；旁边的 rank1 更是达到 20.68%。看到这两个数字，第一反应往往是设备闲了快两成，把空隙填满，吞吐就能直接往上抬一截。
 
-继续关联 Host、源码后，一些空隙重叠 collective，另一些靠近 metadata 准备。能具体追到的两次小 Tensor 拷贝，相关 Host 成本全窗口仅约 3ms，已经远小于最初的 19%。
+顺着这些白区一路关联到 Host trace 和源码，画面却完全不是那么回事。最大的一块空隙其实和跨卡 collective 高度重叠，另一些则紧贴着 metadata 准备。等我们一层层剥到真正能对上号的两处小 Tensor 拷贝时，对应的 Host 时长在整段两秒窗口里加起来只有约 3ms，和最初看到的 19% 已经差了两个数量级。
 
-这里复用2026年10月20日DeepSeek-V4-Flash、Ascend 910C冻结材料，只分析rank0/1，没有新采trace、运行模型。数值、范围见[摘录](../../assets/npu-timeline-gaps-and-recoverable-speedup/evidence.json)。
+这篇复盘复用了 2026 年 10 月 20 日冻结的 DeepSeek-V4-Flash（Ascend 910C）profiling 材料，仅基于 rank0 和 rank1 的既有数据进行核算，没有重新采集 trace，也没有重跑模型。全部原始数值与边界说明整理在[证据摘录](../../assets/npu-timeline-gaps-and-recoverable-speedup/evidence.json)中。
 
 ## 1. 先把“19%”的分母和覆盖范围写出来
 
-输入为两个 Rank 的`kernel_details.csv`和 Host trace。把 device 开始、Duration 转成区间，同 Rank 全部已记录 stream 取并集，再从窗口扣除。
-
-观察窗口 W、任务区间 I，定义为：
+谈空隙之前，得先把这 19% 是怎么算出来的交代清楚。分析输入是两个 Rank 各自的 `kernel_details.csv` 与 Host trace。具体做法是把每条 device 任务的起始时间和 Duration 转成时间区间，对同一个 Rank 下所有已记录 stream 的区间取并集，再用整个观察窗口 `W` 减去这个并集。
 
 ```text
 recorded_busy = union(I_1, I_2, ...)
@@ -18,7 +16,7 @@ recorded_gap  = W - recorded_busy
 gap_ratio     = length(recorded_gap) / length(W)
 ```
 
-毫秒口径结果：
+按毫秒口径算下来，两个 Rank 的完整对照如下。
 
 | 统计量 | rank0 | rank1 |
 | --- | ---: | ---: |
@@ -30,50 +28,46 @@ gap_ratio     = length(recorded_gap) / length(W)
 | kernel Duration 算术和 | 2319.7540 | 2286.0664 |
 | Duration + Wait 算术和 | 2734.9002 | 2738.0109 |
 
-记录除 AI Core，还含 Vector、AI CPU、通信任务。只筛 AI Core 会漏掉活动；已覆盖也可能在轮询、等待，不表示一直高效计算。
+看表的时候有两处口径容易踩坑。第一，这里的记录并不只包含 AI Core，还涵盖 Vector、AI CPU 和通信任务；如果随手只筛 AI Core，会把其他执行单元的活动漏算成空白。第二，区间“被覆盖”也不代表芯片一直在满负荷做有效计算，设备任务完全可能处在轮询或等待状态；反过来，Event、Notify 这类底层同步如果没被导出，时间线上的白区里同样可能藏着未被记录的活动。
 
-18.77% 因此只描述本 Rank 的记录覆盖。Event/Notify 等若没导出，白区还可能有没被表达的活动。
+所以 18.77% 只是本 Rank 上“已记录任务没有覆盖到的比例”。它指出了一个值得追查的方向，但离“可删除的时间”还隔着好几道关。
 
 ## 2. 同一段时间，为什么会有四种“耗时”
 
-rank0 Duration 相加 2319.75ms，大于 2085.29ms 墙时，重叠 stream 重复计算同一毫秒；并集 1693.92ms 只数一次。
+上面那张表里有一个乍看违背直觉的数字。rank0 的窗口墙时只有 2085.29ms，所有 kernel 的 Duration 直接加起来却高达 2319.75ms，比整段录制时间还长。原因很简单，多个 stream 并发执行时，同一毫秒会被同时计入好几个算子；而区间并集 1693.92ms 对重叠时段只数一次，所以绝不会超过墙时。
 
-用构造的教学图说明，非实测截图：
+下面用一张构造的教学示意图把这几种口径拉开看（非实测截图）。
 
 ![跨 stream 并集与跨 rank 空隙交集的教学示意](../../assets/npu-timeline-gaps-and-recoverable-speedup/interval-scope-example.svg)
 
-图上 A 共 7ms、B 共 4ms，加和 11ms，合并只覆盖 9ms，窗口 10ms。任务和、覆盖、墙时各有分母。
+图里上半部分，stream A 累计跑了 7ms，stream B 累计跑了 4ms，算术和是 11ms；把两条流合并到 10ms 的窗口里，实际只覆盖了 9ms，剩下 1ms 空白。算子累加和、时间线覆盖与真实墙时，三者的分母本来就不一样。
 
-Wait 也不能简单接在 Duration 后当独占执行。任务等依赖时，别流可能在跑，多任务也可能等同一件事，累加会重复计时。
+`Wait` 字段更容易被误用。千万不要把 `Wait` 直接接在 `Duration` 后面当成设备的独占执行时间。某条流上的任务干等依赖时，别的流完全可以正常在跑；多个任务也可能同时等着同一个信号，直接累加只会把同一段等待反复算好几遍。
 
-因此保留 wall、busy union、Duration sum、Duration+Wait sum。最后一项帮助找等待任务，单有 op_summary 累计值则连区间并集也重建不了。
-
-解析先用 Decimal 减共同原点，再算局部区间，避免大绝对微秒时间戳低精度相减。早期约 0.42ms 差异由此修正，属于解析修复。
+因此日常核算时，最好把 wall、busy union、Duration sum 和 Duration+Wait sum 这四笔账同时留着。最后一项很适合拿来快速揪出“等得最久”的任务，而如果手里只有 `op_summary` 那种汇总累计表，连最基本的区间并集都还原不出来。顺带提一个解析细节，原始微秒时间戳是非常大的绝对数值，直接用普通浮点相减会丢精度；我们改用 `Decimal` 先减去共同原点再算局部区间，早期出现过的约 0.42ms 偏差就是靠这步修掉的，纯属解析口径修正。
 
 ## 3. 空隙后面的算子，未必制造了这段空隙
 
-rank0 最大 gap 约 9.405ms，相邻任务为：
+有了可靠的区间，接下来就挑最大的那一块白区往下挖。rank0 上单次最大的空隙大约是 9.405ms，紧挨着它前后落地的两个任务长这样。
 
 | 位置 | 原始任务名 | stream | Task ID | 执行时长（μs） | 记录 Wait（μs） |
 | --- | --- | ---: | ---: | ---: | ---: |
 | 空隙前 | `assign_req_to_token_pool` | 27 | 3426 | 2.72 | 230.15 |
 | 空隙后 | `aclnnIndex_IndexCheck_IndexCheck` | 30 | 12336 | 2.96 | 9404.53 |
 
-IndexCheck 自身仅 2.96μs，约 9.4ms 在 Wait 字段里。它承接了等待，不足以说明它制造了等待。
+盯紧第二行。`aclnnIndex_IndexCheck_IndexCheck` 自己真正执行只花了 2.96μs，那整整 9.4ms 全躺在它的 Wait 字段里。换个角度想，它只是排在空隙后面、被迫承接了等待的受害者，完全不能说明是这个算子本身慢了 9.4ms。
 
-Host 的`gloo:all_gather`与该段重叠 85.4%。Task ID、stream、时间、`connection_id`还能关联前后`Node@launch`，因此优先追跨 Rank Host collective。哪个 peer 晚到、网络带宽多少，尚未测出。
+把视线抬回 Host 侧，线索立刻浮出来了。在这段空隙里，Host 上的 `gloo:all_gather` 与之重叠了 85.4%。再结合 Task ID、stream、时间戳和 `connection_id`，还能把前后的 `Node@launch` 提交事件串起来。到这一步，排查方向就该转向跨 Rank 的 Host collective，而不是去折腾 `IndexCheck` 算子。至于当时到底是哪个 peer 晚到了、网络带宽跑了多少，手头的冻结材料没有覆盖，目前无法下结论。
 
-另一类 Fill→Clamp，Fill 1.44μs、Clamp 3.00μs，中间 540.86μs，stream43、Task ID 21924/21925。Host 出现`aten::to`、`_to_copy`、`copy_`，指向输入准备，半毫秒并非 Clamp 执行。
+把同样的排查方式套到另一类频繁出现的空隙上，情况又有变化。在 `Fill→Clamp` 这组相邻任务里，Fill 仅耗时 1.44μs，Clamp 也只有 3.00μs，中间却横着一段 540.86μs 的空白（位于 stream 43，Task ID 21924 与 21925）。对照同一时刻的 Host trace，能看到一连串 `aten::to`、`_to_copy` 和 `copy_`，指向的是输入数据准备，那半毫秒并不是 Clamp 在慢慢算。
 
-任务区间是直接记录，提交关联提供锚点，因果还要靠依赖。宽 Scheduler 标记仅包住某段，本次已排除它，避免把外层范围误当来源。
+读时间线时要把三层证据分清楚。设备任务区间是直接记录，提交关联提供对齐锚点，而真正的因果必须靠数据或同步依赖来确认。像外层很宽的 Scheduler 标记，它只是把整段代码框了进去，本次分析特意把它排除了，免得把外层范围误认成空隙的真正制造者。
 
 ## 4. 从动态端点追到两次拷贝，收益预算反而缩小了
 
-dynamic→dynamic 端点占未覆盖时间 88.28%、89.41%，因此先查动态准备。dynamic 标签却未必等于 Graph 外，缺 Model ID 的任务也可能穿插 replay。
+如果把所有空隙按前后任务的类型归类，两端都是 `dynamic` 的空隙占了未覆盖时间的 88.28%（rank0）和 89.41%（rank1）。看到这个占比，顺理成章会先去查动态准备路径。不过 `dynamic` 标签并不严格等同于“在 Graph 外面”，缺少 Model ID 的零散任务也可能穿插在 Graph replay 中间。反过来，两端同为 `Model47` 的空隙最大只有 4.22μs 和 5.34μs，没有发现超过 100μs 的断档；但这也只限定了端点类别，想确认整个 Graph47 内部到底有没有大空隙，还得结合 replay 的起止和嵌套记录一起查。
 
-两端同为 Model47 的 gap 最大 4.22μs、5.34μs，没见 100μs 以上。这只限定端点类别，整个 Graph47 内部是否有大 gap，还需 replay 起止、嵌套记录。
-
-两 Rank 各 28 组 Fill→Clamp：Clamp 为 FLOAT `[bs]`，之后比较相同 bs，之前有两次 int64 `[16]`准备，与保存 DSpark 路径对应：
+沿着动态端点继续收网，我们在两个 Rank 上各捞出 28 组重复出现的 `Fill→Clamp` 结构。每次都是先准备两次 `int64 [16]` 张量，紧接着 Clamp 处理 `FLOAT [bs]`，再跟一个相同 `bs` 的比较操作。把这套形状和顺序拿去比对当时保存的 DSpark 代码，正好贴合下面这条调用链。
 
 ```text
 DraftBlockProposer._run_forward
@@ -82,9 +76,9 @@ DraftBlockProposer._run_forward
   → draft model forward / graph
 ```
 
-`_fill_dp_moe_sync_metadata`创建全局 Token、logprob Token 两份 Host 向量并复制，随后采样准备 clamp 温度、建 greedy mask。两个 helper 与安装源 SHA 一致，形状、顺序支持关联；未开 Python stack，尚无完整调用栈。
+具体来说，`_fill_dp_moe_sync_metadata` 在 Host 侧构造了全局 Token 和 logprob Token 两份向量并执行拷贝，随后采样准备阶段把温度做 clamp 并构建 greedy mask。这两个 helper 与当时安装源码的 SHA 完全一致，张量形状与先后顺序都支持这条关联；只是采集时没开 Python stack，还拿不到完整的运行时调用栈作为绝对实锤。
 
-这类结构的相关时间为：
+但把这组结构的耗时单独算出来之后，预期很快收窄了。
 
 | 指标 | rank0 | rank1 |
 | --- | ---: | ---: |
@@ -93,55 +87,53 @@ DraftBlockProposer._run_forward
 | 两向量对应 host `_to_copy` 时长累计（ms） | 3.3663 | 3.1080 |
 | 占各自整个采样窗口 | 0.1614% | 0.1490% |
 
-391ms 总 gap、11ms Fill→Clamp gap、3ms Host copy 相关时间，各统计不同对象。合包最多减少其中部分准备、提交，`_to_copy`还可能含等待，并非全是 DMA。
+一路追下来，潜在收益的体量一步步缩小。整段窗口的未覆盖空白是 391ms，收敛到这 28 组 `Fill→Clamp` 空隙只剩约 11ms，再落到两份向量对应的 Host `_to_copy` 相关时长，一共才 3ms 出头，占整段窗口大约 0.16%。而且这三组数原本统计的就不是同一个对象，即便动手把两次拷贝合包，最多也只能省下其中一部分准备和提交开销，何况 `_to_copy` 耗时里还可能夹杂着同步等待，未必全是纯 DMA 传输。
 
-全局、logprob 向量未必相等，batch、接受、Token 数也在变化，不能随意删、跨批缓存；异步还要保护引用、覆盖顺序。考虑到成本小，本轮降低合包优先级，没有为它重启或报告加速。
+再算一笔改动风险账。全局 Token 向量和 logprob Token 向量在逻辑上未必相等，batch 大小、草稿接受数和 Token 数又在每轮动态变化，既不能随手删掉一份，也不能直接跨批缓存；如果改成异步处理，还得小心护住张量引用和覆盖顺序。收益天花板只有千分之一点六，改动却要碰同步和内存语义，我们在这一轮直接把合包的优先级调低了，既没有为它重启服务，也没有宣称任何加速收益。
 
 ## 5. 一个 rank 的空白，为什么不是整机可消除的时间
 
-各 Rank gap 为 G，全组同时未覆盖取各 G 交集。下半图两个 Rank 各 20% 空白，位置错开，交集仍为 0。
+就算抛开上面那个 0.16% 的局部案例，回到 18.77% 这个大数字本身，单卡时间线上的空白依然不能直接换算成整机收益。
 
-求交还需时钟对齐、同一 Rank 范围、同一阶段窗口。本次只有 rank0/1 完整材料，没有所有参与者的共同时间、覆盖证明，所以没报全组空闲率。
+把每个 Rank 的空白区间集合记为 `G`，整组卡“同时闲着”的时间，只能取所有 `G` 的交集。回头看前面那张教学示意图的下半部分，两个 Rank 各自都有 20% 的空白，但只要位置互相错开，交集照样可以是 0。真要跨卡求交，前提还得满足时钟已经对齐、涵盖所有参与计算的 Rank、且落在同一个业务阶段窗口内。这次冻结材料只有 rank0 和 rank1 完整，既没有全体参与者的公共时间基线，也没有全组覆盖证明，所以这里绝不硬报所谓的“全组空闲率”。
 
-即使共同空白存在，也可能是必要 Host 决策、同步；没有共同空白，别的 Rank 也可能只跑不影响完成的旁路。交集判断同时覆盖，关键路径才回答谁拖慢完成。
+更深一层看，空白交集本身也不能直接画等号给关键路径。哪怕所有卡真的在同一毫秒一起空了，那段空白也可能是躲不开的 Host 调度决策或同步栅栏；反过来，就算没有共同空白，某张卡正在跑的也可能只是不影响整轮结束时间的旁路任务。交集只回答“大家是不是同时没活干”，只有关键路径才回答“究竟谁拖慢了最终完成”。
 
-PD还取决于P交付、D组批、客户端供给。[尾块合批实验](decode-fast-throughput-limited-by-prefill.md)就曾在TPOT略升时提高系统输出，D局部等待少了未必有更多工作。
+放到 PD 分离架构里，制约还要再多一层。Decode 的端到端产出不只看自己卡上紧不紧凑，还受 Prefill 的 KV 交付节奏、Decode 组批策略和客户端供给牵制。比如之前在[尾块合批实验](decode-fast-throughput-limited-by-prefill.md)里就遇到过相反的现象，TPOT 略微上升，整套系统的输出吞吐反而高了。Decode 局部少等几毫秒，上游没送来新活，吞吐照样涨不上去。
 
-假设固定工作真的删掉`0.19T`，吞吐倍率是`1/0.81≈1.2346`，约+23.46%。这只演示算术，本次没测可删关键路径时间，不作为预测、上界。
+顺便澄清一个常被口算误导的数字。有人会直接拿 `19%` 去做倒数运算，假设固定工作量真的能删掉 `0.19T`，吞吐倍率是 `1/0.81 ≈ 1.2346`，也就是约 `+23.46%`。这个算式只能用来演示阿姆达尔定律的算术换算，由于本次根本没有测出“可删除的关键路径时间”，`+23.46%` 既不是预测，也不是合法的收益上界。
 
 ## 6. 旧 trace 与采集扰动，还会再改变一次判断
 
-trace 对应`0.0.0.dev18433+gce0a8fea5.d20261013`及当时适配，IndexCache 关，D 草稿 3/Verify 4、Graph`[1,2,4,8,12,16]`，尚无档位 6、G5/Compact。后续配置不能继承 18.77% 这个值。
+把这份分析拿去指导今天的调优之前，还有两道现实边界必须标清楚。
 
-采集CPU+NPU、Level1、PipeUtilization，`record_shapes=True`、`with_stack=False`。[PyTorch Profiler 文档](https://docs.pytorch.org/docs/2.14/profiler.html)、[Ascend 服务采集说明](https://github.com/Ascend/msserviceprofiler/blob/60b77faa071b16e54b76dc27d470206d63820980/docs/en/msserviceprofiler_serving_tuning_instruct.md#L81-L90)说明记录有开销，只能据此保留扰动可能，未量本次大小。
+首先是版本和配置已经变了。这份 trace 来自 `0.0.0.dev18433+gce0a8fea5.d20261013` 以及当时的适配代码，彼时 IndexCache 处于关闭状态，Decode 跑的是草稿 3 / Verify 4、Graph 档位 `[1,2,4,8,12,16]`，既还没有档位 6，也没有后来的 G5 和 Compact 改动。后续的新配置绝不能直接把 18.77% 这个历史数字继承过去。
 
-本轮没有采集开关配对，不能认定 19% 由 profiler 造成，也不能当作未采集服务。2.085 秒、28 标记更没有覆盖完整 AISBench native 与 AL、Draft/Verify 周期。
-
-原计划 160 请求，实际产物核为 640 成功，采用实际身份；profiling 轮未记成正式性能分。
+其次是采样器本身的观测扰动。这次采集同时打开了 CPU+NPU、Level1 和 PipeUtilization，并设置了 `record_shapes=True`、`with_stack=False`。无论是 [PyTorch Profiler 文档](https://docs.pytorch.org/docs/2.14/profiler.html) 还是 [Ascend 服务采集说明](https://github.com/Ascend/msserviceprofiler/blob/60b77faa071b16e54b76dc27d470206d63820980/docs/en/msserviceprofiler_serving_tuning_instruct.md#L81-L90)，都明确提到开启采集会引入额外开销。因为本轮没有做“开采集 vs 关采集”的配对对照，我们既不能一口咬定这 19% 是 profiler 造成的，也不能把这份数据当成无采集时的真实线上表现。再加上 2.085 秒的窗口和 28 组标记，根本覆盖不完一轮完整的 AISBench native 压测，也覆盖不全平均接受长度（AL）与 Draft/Verify 的完整周期。另外在核对实验身份时发现，这轮原计划发 160 条请求，最终产物核实为 640 条成功，本文按实际身份记录，同时不把这次 profiling 跑出的成绩记作正式性能分。
 
 ## 7. 怎样把空隙变成一个值得做的实验
 
-下一候选先问具体来源：两向量准备是否真造成重复 gap，哪些输入不变，是 Host 晚提交、还是设备等 peer。不同来源才对应不同改动。
+聊到这里，并不是说时间线里的空白不值得查，而是说要把“看着碍眼”变成“值得动代码”，中间必须补齐一套提问顺序。
 
-现有形状、顺序、提交锚点、源码支持部分关联，仍缺动态路径唯一来源、跨 Rank 对应、未采集成本，它们影响改哪里、值不值得。
+拿到下一组候选时，先追问具体来源，那两次向量准备到底是不是重复空隙的直接元凶？哪些输入在轮次之间其实不变？设备停下来究竟是因为 Host 晚提交了，还是在死等别的 peer？不同根因对应完全不同的改法。就本次材料来看，张量形状、出现顺序、提交锚点和源码匹配已经撑起了一部分关联，但动态路径的唯一来源、全组跨 Rank 对应关系，以及关掉 profiler 后的真实开销仍然缺位，而这三块恰恰决定了“该改哪”和“值不值得改”。
 
-若验证合包，先核 Host 调用和准备时间是否减少，再同数据、缓存、采样、并发测未采集的 TTFT、TPOT、ITL、E2E、whole/native。同步、metadata、输出语义继续保持。
+如果以后在别的场景下确实要验证拷贝合包，验收也得分两步走。第一步先确认 Host 调用次数和准备耗时真的降下来了；第二步再在关闭采集的前提下，保持数据集、缓存命中、采样参数和并发完全一致，实测 TTFT、TPOT、ITL、E2E 和 whole/native 吞吐，并确保同步语义、metadata 和最终输出没有任何偏移。
 
-[纯 CPU 区间脚本](../../examples/npu-gap-accounting/gap_accounting.py)、[教学 CSV](../../examples/npu-gap-accounting/example.csv)可从仓库根复算：
+想亲手复算单卡时间线的四种耗时口径，可以直接在仓库根目录运行附带的[纯 CPU 区间脚本](../../examples/npu-gap-accounting/gap_accounting.py)和[教学 CSV](../../examples/npu-gap-accounting/example.csv)。
 
 ```bash
 python examples/npu-gap-accounting/gap_accounting.py examples/npu-gap-accounting/example.csv
 ```
 
-示例 wall 10ms、Duration sum 11ms、union 9ms、gap 1ms。脚本处理所有记录、显式窗口、边界裁剪，只解决单 CSV 区间，未解决跨 Rank 时钟、漏采、关键路径、因果。
+这组示例数据会输出 wall 10ms、Duration sum 11ms、union 9ms、gap 1ms。脚本涵盖了全量记录解析、显式窗口设定和边界裁剪，但它只解决单个 CSV 里的区间账目，跨 Rank 时钟对齐、漏采事件、关键路径和因果定位，仍然要靠实验设计去回答。
 
-最终留下的是两次拷贝的较具体关联，以及因成本很小而降低的优先级。下次可从这份局部证据继续，无需先为未测定的 19% 收益冷启动。
+回头看这趟排查，我们没有变出一个 19% 的魔法加速，但把模糊的大空白拆成了一组有据可查的局部证据，确认了那两次小拷贝占总窗口不到 0.2%，也果断把它的优化优先级压了下来。下次再面对同类 trace，可以直接接着这份证据往下查，不用再为一个未经核实的 19% 盲目重启服务。
 
 ## 配套数据与延伸阅读
 
-- [rank0/1 四种时间统计 CSV](../../assets/npu-timeline-gaps-and-recoverable-speedup/rank-clocks.csv)、[脱敏证据 JSON](../../assets/npu-timeline-gaps-and-recoverable-speedup/evidence.json)：原数值、任务锚点、采集配置、源码 SHA 与未观测项。
-- [在 Ascend 910C 上分析 DSpark](deepseek-v4-speculative-decoding-ascend-profiling.md)：阶段、Graph 与 NPU 时间线的对应方法。
-- [Graph、多流与通信的执行依赖](deepseek-v4-speculative-ascend-performance-critical-path-analysis.md)：进一步理解关键路径与重叠。
-- [合理优化没有吞吐收益的负例](ascend-910c-inference-tuning-negative-results-and-stop-rules.md)：如何用实验改变优先级。
+- [rank0/1 四种时间统计 CSV](../../assets/npu-timeline-gaps-and-recoverable-speedup/rank-clocks.csv) 与 [脱敏证据 JSON](../../assets/npu-timeline-gaps-and-recoverable-speedup/evidence.json) 保存了本文的全部原始数值、任务锚点、采集配置、源码 SHA 与未观测项。
+- [在 Ascend 910C 上分析 DSpark](deepseek-v4-speculative-decoding-ascend-profiling.md) 介绍了阶段、Graph 与 NPU 时间线的对应方法。
+- [Graph、多流与通信的执行依赖](deepseek-v4-speculative-ascend-performance-critical-path-analysis.md) 进一步拆解了关键路径与重叠关系。
+- [合理优化没有吞吐收益的负例](ascend-910c-inference-tuning-negative-results-and-stop-rules.md) 讨论了如何根据实测结果及时调整优化优先级。
 
 [返回性能分析](README.md)
