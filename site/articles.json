@@ -1072,5 +1072,19 @@
     "topic": "performance",
     "role": "deep",
     "seo_summary": "用 DeepSeek-V4.1-Flash 的 Ascend 八卡 128K 实测，从单请求草稿接受讲到 Graph padding、验证轮时和吞吐持平线，附两个试算器。"
+  },
+  "docs/performance/decode-batch-prefill-refill.md": {
+    "summary": "用两条调度时间线和 C112 实测，看懂补批间隔、低批量提前放行，以及怎么查 TTFT 和 TPOT。",
+    "category": "调优实践",
+    "tags": [
+      "SGLang",
+      "调度",
+      "Prefill",
+      "Decode",
+      "DeepSeek-V4.1-Flash"
+    ],
+    "topic": "performance",
+    "role": "entry",
+    "seo_summary": "通过单条补批和集中补批的调度时间线，解释 SGLang 补批间隔、低批量阈值，以及如何用 C112 日志和 TTFT、TPOT 选择策略。"
   }
 }

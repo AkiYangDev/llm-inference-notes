@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="265" viewBox="0 0 500 265" role="img" aria-labelledby="refill-timeline-title refill-timeline-desc">
+  <title id="refill-timeline-title">两种补批节奏下的调度顺序</title>
+  <desc id="refill-timeline-desc">一有空位就补时，A 完成后先 Prefill E，B 完成后再 Prefill F。等一轮再补时，A、B 连着两轮 Decode 后一起 Prefill E 和 F。格子只表示轮次，不表示持续时间。</desc>
+  <rect x=".5" y=".5" width="499" height="264" rx="14" fill="#ffffff" stroke="#dce3eb"/>
+  <g font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif" fill="#15283e">
+    <text x="22" y="32" font-size="16" fill="#4b5e76">调度轮次 →</text>
+    <g fill="#4b5e76" font-size="16" text-anchor="middle">
+      <text x="64" y="59">1</text><text x="157" y="59">2</text><text x="250" y="59">3</text><text x="343" y="59">4</text><text x="436" y="59">5</text>
+    </g>
+    <text x="22" y="88" font-size="20" font-weight="700">一有空位就补</text>
+    <text x="22" y="180" font-size="20" font-weight="700">等一轮再补</text>
+    <text x="478" y="87" text-anchor="end" font-size="15" fill="#4b5e76">接两次新请求</text>
+    <text x="478" y="179" text-anchor="end" font-size="15" fill="#4b5e76">两条一起接</text>
+    <g fill="#eef2f6" stroke="#d5dfeb">
+      <rect x="22" y="100" width="84" height="54" rx="6"/><rect x="208" y="100" width="84" height="54" rx="6"/><rect x="394" y="100" width="84" height="54" rx="6"/>
+      <rect x="22" y="192" width="84" height="54" rx="6"/><rect x="115" y="192" width="84" height="54" rx="6"/><rect x="301" y="192" width="84" height="54" rx="6"/><rect x="394" y="192" width="84" height="54" rx="6"/>
+    </g>
+    <g fill="#dbeafa" stroke="#9ebee5">
+      <rect x="115" y="100" width="84" height="54" rx="6"/><rect x="301" y="100" width="84" height="54" rx="6"/>
+      <rect x="208" y="192" width="84" height="54" rx="6"/>
+    </g>
+    <g text-anchor="middle" font-size="16" font-weight="650">
+      <text x="64" y="123">Decode</text><text x="157" y="123" fill="#174b87">Prefill</text><text x="250" y="123">Decode</text><text x="343" y="123" fill="#174b87">Prefill</text><text x="436" y="123">Decode</text>
+      <text x="64" y="215">Decode</text><text x="157" y="215">Decode</text><text x="250" y="215" fill="#174b87">Prefill</text><text x="343" y="215">Decode</text><text x="436" y="215">Decode</text>
+    </g>
+    <g text-anchor="middle" font-size="15" fill="#4b5e76">
+      <text x="64" y="143">A 完成</text><text x="157" y="143">接 E</text><text x="250" y="143">B 完成</text><text x="343" y="143">接 F</text><text x="436" y="143">恢复四条</text>
+      <text x="64" y="235">A 完成</text><text x="157" y="235">B 完成</text><text x="250" y="235">接 E、F</text><text x="343" y="235">恢复四条</text><text x="436" y="235">继续生成</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="235" viewBox="0 0 500 235" role="img" aria-labelledby="refill-count-title refill-count-desc">
+  <title id="refill-count-title">同一 C112 负载下的 Prefill 批次构成</title>
+  <desc id="refill-count-desc">原配置一共 427 批，其中单请求 217、多请求 210。间隔 8 阈值 2 一共 353 批，其中单请求 97、多请求 256。两次都处理 768 条请求。</desc>
+  <rect x=".5" y=".5" width="499" height="234" rx="14" fill="#ffffff" stroke="#dce3eb"/>
+  <g font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif" fill="#15283e">
+    <text x="23" y="34" font-size="20" font-weight="700">同样 768 条，怎么进 Prefill 批</text>
+    <text x="23" y="73" font-size="17">原配置</text>
+    <text x="477" y="73" text-anchor="end" font-size="17" font-weight="700">共 427 批</text>
+    <rect x="23" y="85" width="231" height="36" fill="#24558e"/>
+    <rect x="254" y="85" width="223" height="36" fill="#e4edf7"/>
+    <text x="138.5" y="109" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">217</text>
+    <text x="365.5" y="109" text-anchor="middle" font-size="18" font-weight="700">210</text>
+    <text x="23" y="151" font-size="17">间隔 8、阈值 2</text>
+    <text x="477" y="151" text-anchor="end" font-size="17" font-weight="700">共 353 批</text>
+    <rect x="23" y="163" width="103" height="36" fill="#24558e"/>
+    <rect x="126" y="163" width="272" height="36" fill="#e4edf7"/>
+    <text x="74.5" y="187" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">97</text>
+    <text x="262" y="187" text-anchor="middle" font-size="18" font-weight="700">256</text>
+    <rect x="23" y="212" width="13" height="13" rx="2" fill="#24558e"/>
+    <text x="44" y="224" font-size="15" fill="#4b5e76">一批只接一条</text>
+    <rect x="157" y="212" width="13" height="13" rx="2" fill="#e4edf7" stroke="#d5dfeb"/>
+    <text x="178" y="224" font-size="15" fill="#4b5e76">一批接两条或更多</text>
+  </g>
+</svg>
