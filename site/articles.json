@@ -1029,7 +1029,7 @@
     "role": "deep"
   },
   "docs/performance/deepseek-v41-flash-128k-hot-decode-tuning.md": {
-    "summary": "从 C48 基线和补位调度写起，追到 MegaMoE、专家重排、图回放和 128-token 尾页折叠。八卡最终全程 28,500.16 tok/s，配十二张图。",
+    "summary": "从 C48 起步，沿补批、专家布局、尾页折叠、Engram 和 92 图档走到八卡单轮全程 30,345.12 tok/s。",
     "category": "调优实践",
     "tags": [
       "DeepSeek-V4.1-Flash",
@@ -1041,8 +1041,8 @@
     ],
     "topic": "performance",
     "role": "deep",
-    "seo_title": "DeepSeek-V4.1-Flash 128K 解码调优实录（八卡全程 28,500 tok/s）",
-    "seo_summary": "DeepSeek-V4.1-Flash 的单机八卡 128K/1K 解码调优，从并发与补位到 W4A8 MegaMoE、专家布局和重复尾页折叠。同 C768/N6144 的最终两轮全程 28,500.16 tok/s。"
+    "seo_title": "DeepSeek-V4.1-Flash 128K 解码调优实录（八卡全程突破 30,000 tok/s）",
+    "seo_summary": "DeepSeek-V4.1-Flash 单机八卡 128K/1K 解码调优。同 C768/N6144 负载依次记录尾页折叠、Engram、92 图档与最终单轮全程 30,345.12 tok/s。"
   },
   "docs/performance/inference-tuning-next-experiment.md": {
     "summary": "从 DeepSeek-V4.1-Flash 的 C48 基线讲到 30,000 tok/s 单轮过线，复盘如何用补批日志、全程和稳态、设备 trace 选下一组对照。",

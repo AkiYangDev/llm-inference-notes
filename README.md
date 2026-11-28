@@ -69,7 +69,7 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 
 - [专家计数都采到了，为什么导出还会失败？](docs/performance/expert-count-export-hccl-gloo.md)：沿一次HCCL导出故障，解释异步错误、CPU/Gloo整数归约、真实多worker验证和循环计数的使用边界。
 
-- [DeepSeek-V4.1-Flash 128K 解码调优实录（八卡全程 28,500 tok/s）](docs/performance/deepseek-v41-flash-128k-hot-decode-tuning.md)：从 C48 基线和补位调度写起，追到 MegaMoE、专家重排、图回放和 128-token 尾页折叠。八卡最终全程 28,500.16 tok/s，配十二张图。
+- [DeepSeek-V4.1-Flash 128K 解码调优实录（八卡全程突破 30,000 tok/s）](docs/performance/deepseek-v41-flash-128k-hot-decode-tuning.md)。从 C48 起步，沿补批、专家布局、尾页折叠、Engram 和 92 图档走到八卡单轮全程 30,345.12 tok/s。
 - [推理吞吐提升卡住时，下一组实验怎么选？](docs/performance/inference-tuning-next-experiment.md)：从 DeepSeek-V4.1-Flash 的 C48 基线讲到 30,000 tok/s 单轮过线，复盘如何用补批日志、全程和稳态、设备 trace 选下一组对照。
 - [投机解码怎么配档？从一份 DSpark 启动配置讲起](docs/performance/dspark-speculative-decoding-tuning.md)。从四个草稿、五行验证讲起，手算 92 请求档和 γ3、γ4、γ5 的吞吐持平线，再看八卡 128K 实测。
 - [解码批次空出一个位置，为什么不立刻补一条请求？](docs/performance/decode-batch-prefill-refill.md)。用两条调度时间线和 C112 实测，看懂补批间隔、低批量提前放行，以及怎么查 TTFT 和 TPOT。

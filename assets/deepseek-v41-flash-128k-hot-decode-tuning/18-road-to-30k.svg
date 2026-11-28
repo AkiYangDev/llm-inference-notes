@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="308" viewBox="0 0 520 308" role="img" aria-labelledby="road30-title road30-desc" font-family="system-ui, Microsoft YaHei, PingFang SC, sans-serif">
+<title id="road30-title">C768/N6144 八卡全程与原生稳态</title>
+<desc id="road30-desc">尾页折叠 28,500.16 和 29,245.51；Engram 29,553.51 和 30,398.04；92 档带诊断钩子 30,018.59 和 30,727.63；移除钩子 30,345.12 和 31,026.95 tok/s。前三组各两轮，最后一组一轮。横轴从 28,000 起。</desc>
+<rect x=".5" y=".5" width="519" height="307" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="20.00" y="33" font-size="21" font-weight="700" fill="#17283e" text-anchor="start">八卡全程怎样过了 30,000 tok/s</text>
+<text x="20.00" y="58" font-size="14" font-weight="400" fill="#4b5e76" text-anchor="start">C768 / N6144 · 同一 128K / 1K 热前缀</text>
+<line x1="156.00" x2="156.00" y1="75" y2="249" stroke="#dce3eb"/>
+<text x="156.00" y="268" font-size="13" font-weight="400" fill="#4b5e76" text-anchor="middle">28,000</text>
+<line x1="260.69" x2="260.69" y1="75" y2="249" stroke="#dce3eb"/>
+<text x="260.69" y="268" font-size="13" font-weight="400" fill="#4b5e76" text-anchor="middle">29,000</text>
+<line x1="365.38" x2="365.38" y1="75" y2="249" stroke="#607ba1" stroke-dasharray="5 4"/>
+<text x="365.38" y="268" font-size="13" font-weight="400" fill="#4b5e76" text-anchor="middle">30,000</text>
+<line x1="470.06" x2="470.06" y1="75" y2="249" stroke="#dce3eb"/>
+<text x="470.06" y="268" font-size="13" font-weight="400" fill="#4b5e76" text-anchor="middle">31,000</text>
+<text x="20.00" y="105" font-size="15" font-weight="400" fill="#17283e" text-anchor="start">尾页折叠</text>
+<line x1="208.36" x2="286.39" y1="100" y2="100" stroke="#9db0cc" stroke-width="2"/>
+<circle cx="208.36" cy="100" r="5.4" fill="#235ab4"/>
+<rect x="281.19" y="94.80" width="10.4" height="10.4" rx="1" fill="#fff" stroke="#235ab4" stroke-width="1.4"/>
+<text x="20.00" y="147" font-size="15" font-weight="400" fill="#17283e" text-anchor="start">再改 Engram</text>
+<line x1="318.63" x2="407.04" y1="142" y2="142" stroke="#9db0cc" stroke-width="2"/>
+<circle cx="318.63" cy="142" r="5.4" fill="#235ab4"/>
+<rect x="401.84" y="136.80" width="10.4" height="10.4" rx="1" fill="#fff" stroke="#235ab4" stroke-width="1.4"/>
+<text x="20.00" y="189" font-size="15" font-weight="400" fill="#17283e" text-anchor="start">再加 92 档</text>
+<line x1="367.32" x2="441.55" y1="184" y2="184" stroke="#9db0cc" stroke-width="2"/>
+<circle cx="367.32" cy="184" r="5.4" fill="#235ab4"/>
+<rect x="436.35" y="178.80" width="10.4" height="10.4" rx="1" fill="#fff" stroke="#235ab4" stroke-width="1.4"/>
+<text x="20.00" y="231" font-size="15" font-weight="650" fill="#17283e" text-anchor="start">移除诊断钩子</text>
+<line x1="401.51" x2="472.88" y1="226" y2="226" stroke="#9db0cc" stroke-width="2"/>
+<circle cx="401.51" cy="226" r="5.4" fill="#235ab4"/>
+<rect x="467.68" y="220.80" width="10.4" height="10.4" rx="1" fill="#fff" stroke="#235ab4" stroke-width="1.4"/>
+<circle cx="26" cy="288" r="5" fill="#235ab4"/>
+<text x="39.00" y="293" font-size="13" font-weight="400" fill="#4b5e76" text-anchor="start">全程</text>
+<rect x="91" y="283" width="10" height="10" rx="1" fill="#fff" stroke="#235ab4"/>
+<text x="109.00" y="293" font-size="13" font-weight="400" fill="#4b5e76" text-anchor="start">原生稳态</text>
+<text x="500.00" y="293" font-size="13" font-weight="400" fill="#4b5e76" text-anchor="end">横轴单位 tok/s</text>
+</svg>

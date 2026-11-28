@@ -132,6 +132,6 @@ Engram 两轮合并到 29,553.51，离 30,000 还差 446.49 tok/s，换成平均
 
 以 C112 为例，可以把实验单写成一句话。服务容量、图档、C 和输入都沿用短测，把 N 从 256 拉到 768，看原来的吞吐能维持多久。如果掉下来，先查每次补批接了几条请求。这样即使数字没有变好，跑完也知道下一次该对比哪一段。
 
-完整配置和截至 28,500 tok/s 的过程见 [DeepSeek-V4.1-Flash 128K 解码调优实录](deepseek-v41-flash-128k-hot-decode-tuning.md)。
+从 C48 到八卡全程越过 30,000 tok/s 的过程见 [DeepSeek-V4.1-Flash 128K 解码调优实录](deepseek-v41-flash-128k-hot-decode-tuning.md)。
 
 DSpark 的提案数、验证行数和 Graph 档位怎样算，见 [投机解码怎么配档？](dspark-speculative-decoding-tuning.md)。
