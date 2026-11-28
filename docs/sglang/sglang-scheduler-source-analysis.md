@@ -1,8 +1,8 @@
 # SGLang Scheduler：请求怎样组批、执行和持续生成
 
-两条请求的输入都长六个 token，一条没有命中缓存，另一条复用了前三个位置的 KV。这一轮如果能放在一起，模型实际要计算的是九行输入。下一轮开始生成时，同样两条请求又只需要两行输入。
+假设现在进来两条请求，输入长度都是 6 个 token，其中一条完全没有命中前缀缓存，另一条复用了前 3 个位置的 KV。如果这一轮可以把它们并在一起算，模型实际需要计算的是 9 行输入；等到下一轮转入生成阶段，同样这两条请求又只需要 2 行输入。
 
-Scheduler 要选出这一轮执行哪些请求、各计算哪一段，再把结果接回请求，留到下一轮。下面跟着这两条请求，从等待队列走到持续 Decode。完整的接入和返回过程见 [请求生命周期](sglang-ascend-request-lifecycle.md)。
+SGLang Scheduler 干的正是这件持续拼装的工作，每轮选出哪些请求上车、每条各自算哪一段，等模型跑完再把新吐出来的 token 接回原请求，留给下一轮继续推进。下面我们就跟着这两条具体请求，从等待队列一路走到持续 Decode。关于服务接入和流式返回的完整前后链路，可以配合查阅[请求生命周期](sglang-ascend-request-lifecycle.md)。
 
 <details markdown="1">
 <summary>源码版本与阅读范围</summary>
@@ -15,7 +15,7 @@ Scheduler 要选出这一轮执行哪些请求、各计算哪一段，再把结�
 
 ## 谁留在队列，谁进入本轮 batch
 
-普通 `event_loop_normal()` 不断接收请求、选批、执行、处理结果。省去空闲、暂停等分支，循环主干如下。
+在常规模式下，[`Scheduler.event_loop_normal()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L1932-L1963) 做的事情非常规整，就是不断接收新请求、挑选本轮批次、丢给设备执行，再处理返回结果。省去空闲与暂停等分支后，主循环的骨架只有四步。
 
 ```text
 ingest_requests()
@@ -33,7 +33,7 @@ process_batch_result(batch, result)
 下一轮
 ```
 
-`get_next_batch_to_run()` 返回一个 `NextBatchPlan`，其中 `batch_to_run` 是本轮要执行的工作。`running_batch` 留着仍在生成的请求，每轮再选执行集合，一条请求不必独占设备直到生成结束。[`Scheduler.event_loop_normal()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L1932-L1963)
+每一轮里，[`get_next_batch_to_run()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L3648-L3794) 会返回一个 `NextBatchPlan`，其中的 `batch_to_run` 就是这一轮真正交付执行的工作。为了不让单条请求一直霸占设备直到吐完最后一个字，调度器在内部维护了三个关键集合，数据流向如下。
 
 ```mermaid
 flowchart TD
@@ -50,21 +50,17 @@ flowchart TD
     Z --> O[输出 / 完成]
 ```
 
-新请求先在 `waiting_queue` 等接纳。`running_batch` 主要放持续生成、还需 Decode 的请求，`last_batch` 则记住上一轮实际执行过的 batch。上一轮如果是 Prefill / Extend，下一次选批可以把它并入 `running_batch`，继续生成。[`get_next_batch_to_run()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L3648-L3794)
+刚到达的新请求先留在 `waiting_queue` 等接纳；`running_batch` 存着已经进入持续生成、还需要继续 Decode 的请求；`last_batch` 则记住上一轮实际跑过的那一批。如果上一轮刚跑完一批 Prefill / Extend，下一次选批就可以把它们并进 `running_batch` 继续往下生成。不过，一条请求还在 `running_batch` 里并不代表它每一轮都一定能上场，新请求的抢占、已有请求的状态、剩余 KV 空间和单轮 Token 预算，都会决定这一轮到底挑谁。
 
-不过，请求还没生成完，不保证本轮就能执行。新请求、已有请求的状态、KV 空间和 Token 预算，都影响本轮选择。
-
-`event_loop_overlap()` 会交错安排上一轮 CPU 结果处理和下一轮设备工作。两轮工作有了重叠，输入与结果的交接也就多了依赖；每份结果仍得对应回原请求。[源码](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L1966-L2021)
+如果开启了重叠调度，[`event_loop_overlap()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L1966-L2021) 会把上一轮 CPU 侧的结果后处理和下一轮设备前向交错排开。两轮计算叠在一起跑之后，输入与结果的交接多了一层时序依赖，但无论怎么重叠，最终每份采样结果仍必须准确对应回原请求。
 
 <a id="_2"></a>
 
 ## 接入时创建的 Req 会一直保留
 
-TokenizerManager 准备好 `TokenizedGenerateReqInput` 后，把它发给 Scheduler。分发器进入 `handle_generate_request()`，创建这条请求的 `Req`。[源码：dispatcher](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L1752-L1764)
+请求在进入调度队列之前，先由 TokenizerManager 打包成 `TokenizedGenerateReqInput` 发给 Scheduler。经由[请求分发入口](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L1752-L1764)转入 `handle_generate_request()` 后，调度器会为这条请求[创建专属的 `Req` 对象](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L2776-L2845)。
 
-原输入、已生成输出、采样要求、缓存进度和停止条件都存在 `Req` 里。启用 LoRA、会话、reasoning、logprob 时，相应的可选信息也在这里绑定。[源码：创建 Req](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L2776-L2845)
-
-[`Req` 定义](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_batch.py#L977-L1060) 中，与这条生成过程直接相关的字段如下。
+这条请求的原始输入、已生成输出、采样参数、缓存进度和停止条件全都挂在 `Req` 上；如果开启了 LoRA、会话状态、reasoning 或 logprob，对应的可选字段也在这里一并绑定。在[`Req` 定义](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_batch.py#L977-L1060)中，与生成推进最直接相关的字段集中在下面这几项。
 
 | 字段 | 含义 |
 | --- | --- |
@@ -76,11 +72,9 @@ TokenizerManager 准备好 `TokenizedGenerateReqInput` 后，把它发给 Schedu
 | `kv` | 这条请求自己的 KV 相关状态 |
 | `finished_reason` | 请求是否以及为什么结束 |
 
-Prefill 产生的首个输出、后续 Decode 的输出，都会追加到同一个 `Req.output_ids`。换了一批同行的请求，自己的进度还在，直到 EOS、长度上限或中止等条件让请求结束。
+之后不管是 Prefill 产出的第一枚 token，还是后续多轮 Decode 采出来的 token，都会持续追加到同一个 `Req.output_ids` 里。哪怕每一轮同批执行的其他请求换了一茬，它自己的进度始终保留，直到命中 EOS、长度上限或外部中止才退出。
 
-校验通过后调用 `_add_request_to_queue(req)`。这条非 PD 普通请求进入 `waiting_queue`，同时记下入队时间。[源码：入队](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L3277-L3292)
-
-这时请求刚走到等待队列。
+校验通过之后，代码调用[`_add_request_to_queue(req)`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L3277-L3292)把这条非 PD 普通请求推进 `waiting_queue` 并打上入队时间戳。
 
 ```text
 TokenizedGenerateReqInput
@@ -92,25 +86,19 @@ TokenizedGenerateReqInput
     waiting_queue
 ```
 
-入队还没拿到本轮的计算与缓存空间。接下来的 admission 检查决定接纳多少输入。
+走到这里，请求只是拿到了排队号，还没有拿到任何计算额度和 KV 槽位，真正决定它这一轮能算多少输入的是下一关的 admission 检查。
 
 <a id="_3"></a>
 
 ## Prefill 怎样选出这九行输入
 
-`get_new_batch_prefill()` / `_get_new_batch_prefill_raw()` 为新的 Prefill 选择候选，确定每条能接纳的输入范围，组成 batch。[源码](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L3816-L3901)
+当调度器准备接纳新请求时，[`get_new_batch_prefill()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L3816-L3901) 会从等待队列里挑候选、确定每条的输入区间并打包成批。具体筛选分成三步。
 
-候选顺序先由 `SchedulePolicy.calc_priority()` 调整。这份实现支持 FCFS，也有 LPM、HRRN、shortest-prefill-first 等 cache-aware 策略，需要时会在这里准备 Prefix Cache 匹配信息。[源码：调度策略](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_policy.py#L259-L341)
+第一步是排队顺序。[`SchedulePolicy.calc_priority()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_policy.py#L259-L341) 负责给候选请求排优先级，除了基础的 FCFS，还支持 LPM、HRRN、shortest-prefill-first 这类感知前缀缓存的策略，需要时也会在这里提前准备好 Prefix Cache 的匹配信息。
 
-接纳预算交给 `PrefillAdder`。它读取 page size、前缀缓存、KV 分配器和正在运行的请求，并受 Prefill Token、chunk 和请求数限制约束；放进一条，就扣掉相应预算。[源码：PrefillAdder](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_policy.py#L620-L664)
+第二步是核对预算。接纳记账由 [`PrefillAdder`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_policy.py#L620-L664) 负责，它综合读取 page size、前缀缓存状态、KV 分配器和当前正在运行的请求，在 Prefill Token 上限、chunk 大小和并发请求数上限的约束下，每放进来一条就扣掉对应的预算。这里有一点很实际，命中前缀缓存确实能省掉这几段输入的前向计算，但历史 KV 和后续输出仍然要占显存空间，所以单看 Prompt 总长度并不足以决定一条请求要扣多少预算。
 
-命中前缀能省掉一部分输入计算，请求的历史状态和后续输出仍得占空间。所以 Prompt 总长度还不足以说明这条请求需要多少预算。
-
-`req.init_next_round_input(self.tree_cache)` 刷新完整输入，查找可复用前缀，把命中的位置记到 `prefix_indices` 等字段，再确定剩余待计算区间。[源码：Prefix Cache 匹配](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_batch.py#L1556-L1657)
-
-`PrefillAdder.add_one_req()` 结合未缓存输入、潜在后续输出和分页开销，调用 `_select_prefill_admission()`。Prompt 太长时可以只接纳一个 chunk，其余输入留给后面的轮次。[源码：admission](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_policy.py#L1232-L1430)
-
-接纳结果由 `_commit_prefill_admission()` 写回请求，区间起点是已复用前缀的长度，终点再加上本轮新输入的长度。
+第三步是逐条切定区间。每考察一条候选请求，代码先通过[`req.init_next_round_input(self.tree_cache)`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_batch.py#L1556-L1657) 刷新完整输入并查找可复用前缀，把命中的位置记入 `prefix_indices`，由此划出剩余待计算的范围。接着 [`PrefillAdder.add_one_req()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_policy.py#L1232-L1430) 把未缓存输入、潜在后续输出和分页开销算到一起，调用 `_select_prefill_admission()`；如果整条 Prompt 太长，就只接纳一个 chunk，剩下部分留给后续轮次。确定接纳后，[`_commit_prefill_admission()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_policy.py#L1432-L1452) 把区间写回请求，起点是已复用前缀长度，终点加上本轮新输入长度，并把该请求加入 `can_run_list`、扣减剩余预算。
 
 ```python
 req.set_extend_range(
@@ -119,29 +107,23 @@ req.set_extend_range(
 )
 ```
 
-请求随后进入 `can_run_list`，剩余预算扣减。[源码](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_policy.py#L1432-L1452)
-
-把开头的两条请求代入，整数只作 Token ID 代号。假设 R2 命中前三个位置的 KV，这里演示长度关系，不代表 DeepSeek-V4 专用缓存支持三个 Token 粒度的匹配。
+把开头的两条具体请求代入进来（下面的整数仅作 Token ID 示意；这里假设 R2 命中前 3 个位置的 KV，用来演示长度关系，不代表 DeepSeek-V4 专用缓存支持 3-token 粒度的匹配）。
 
 | 请求 | 当前完整序列 | 已命中的 Prefix Cache | 本轮 `extend_range` | 本轮要计算 |
 | --- | --- | ---: | --- | ---: |
 | R1 | `[11,12,13,14,15,16]` | 0 token | `[0,6)` | 6 token |
 | R2 | `[21,22,23,24,25,26]` | 3 token | `[3,6)` | 3 token |
 
-预算允许时，R1 送六行，R2 送后三行，形成 `can_run_list = [R1, R2]`。两条序列总长都是六，本轮要算的新增输入合起来是九。
+预算足够时，R1 拿出 6 行，R2 拿出后 3 行，组成 `can_run_list = [R1, R2]`。两条请求总长都是 6，但本轮真正需要送进模型算的新增输入一共是 9 行。
 
-这份接纳结果用来创建并准备 `ScheduleBatch`。
+接下来在 [`Scheduler._get_new_batch_prefill_raw()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L4063-L4111) 中，这份接纳清单会被组装成真正的 [`ScheduleBatch`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_batch.py#L2305-L2393) 并调用扩展准备。
 
 ```python
 new_batch = ScheduleBatch.init_new(can_run_list, ...)
 new_batch.prepare_for_extend()
 ```
 
-创建过程在 [`Scheduler._get_new_batch_prefill_raw()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L4063-L4111)。
-
-`prepare_for_extend()` 把各请求的区间整理成本轮字段。此时部分输入还在暂存，没有全部变成 NPU 最后读取的 Tensor。[源码](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_batch.py#L2686-L2753) [`ScheduleBatch` 定义](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_batch.py#L2305-L2393)
-
-本例整理后的字段如下。
+[`prepare_for_extend()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_batch.py#L2686-L2753) 把两条请求的区间整理成下面这组批次字段。
 
 | Batch 字段 | 示例 |
 | --- | --- |
@@ -153,7 +135,7 @@ new_batch.prepare_for_extend()
 | Prefill 输入 | R1 的 6 个 token + R2 未命中的 3 个 token |
 | `out_cache_loc` | 为这 9 个新增 KV token 分配的写入位置 |
 
-固定版本在 `prepare_for_extend()` 里先把扁平输入放入 pinned CPU staging，存成 `prefill_input_ids_cpu`，`self.input_ids` 暂留 `None`。设备 Tensor 到后面的执行入口再准备。[源码](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_batch.py#L2686-L2728) [字段写入](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_batch.py#L2870-L2915)
+读这一段源码时有一个很容易看漏的细节。在这个固定版本里，[`prepare_for_extend()` 先把扁平化的输入放进 pinned CPU staging](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_batch.py#L2686-L2728)，在[字段写入阶段](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_batch.py#L2870-L2915)存为 `prefill_input_ids_cpu`，而 `self.input_ids` 此时暂时还是 `None`，真正变成 NPU 读取的设备 Tensor 要等到后面的执行入口。
 
 ```mermaid
 flowchart TD
@@ -167,30 +149,26 @@ flowchart TD
     E --> T[CPU pinned input staging · seq_lens / prefix_lens / out_cache_loc]
 ```
 
-这时 `seq_lens` 已经记下两条完整序列的长度，`extend_lens` 记下各自新增多少，`out_cache_loc` 也有了九个新增 KV 的写入位置。调度已经选好计算范围，只是 input IDs 还在 CPU。
+到这里，`seq_lens` 记下了两条完整序列的长度，`extend_lens` 记下了各自新增的 token 数，`out_cache_loc` 也为这 9 个新增 KV 分好了写入槽位。调度层已经算清了范围，只等后面把 CPU 上的输入搬进设备。
 
 <a id="prefill-decode"></a>
 
 ## T1 和 T2 成为下一轮 Decode 的输入
 
-假设这九行 Prefill 已经算完，两条请求各采样出 `T1`、`T2`，还没满足停止条件。下一次普通 Decode 消费的就是这两枚输出，整段 Prompt 不用再送一遍。
+假设这 9 行 Prefill 已经顺利算完，两条请求各自采样出了首枚输出 `T1` 和 `T2`，且都还没触发停止条件。到了下一次普通 Decode，模型只需吃进这两枚新输出，前面那段 Prompt 不用再算一遍。
 
-它们也可能先等一轮。普通 `get_next_batch_to_run()` 会先尝试准备新的 Prefill。
+不过它们也不一定立刻在下一轮就能执行。在常规的[`get_next_batch_to_run()` 主路径](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L3736-L3794)里，调度器会先尝试有没有新的 Prefill 可以组批。
 
 ```python
 prefill_plan = self.get_new_batch_prefill(running_batch)
 new_batch = prefill_plan.batch_to_run
 ```
 
-拿到 `new_batch`，主路径优先执行它；没有新 Prefill、`running_batch` 又非空，才调用 `update_running_batch()` 继续 Decode。[源码](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L3736-L3794)
+只要拿到了 `new_batch`，主路径就会优先跑 Prefill；只有没有新 Prefill、同时 `running_batch` 非空时，才会转去调用 [`update_running_batch()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L4193-L4275) 推进 Decode。Continuous Batching 让请求可以逐轮加入、完成或退出，执行集合始终动态变化，至于新 Prefill 能不能和 Decode 拼进同一个物理 batch，还要看后面提到的 Mixed 分支。
 
-Continuous Batching 让请求逐轮加入、完成或退出，执行集合不断变化。新 Prefill 是否和 Decode 混成同一个物理 batch，还取决于下面的 Mixed 分支条件。
+`update_running_batch()` 先把已经结束的请求剔除干净，再核算剩余请求做一轮 Decode 所需的 KV 空间。空间充裕就直接走 [`prepare_for_decode()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_batch.py#L3504-L3566)；一旦显存吃紧，调度器会主动 retract 一部分请求，回收它们的 KV 并重新塞回队列。比如 R1 和 R2 都还没说完，但空间只够留一条，另一条就会被暂时撤回，后续需要重新排队并结合缓存策略恢复，绝不能把它当成正常结束。
 
-`update_running_batch()` 滤掉已完成请求，再查 Decode 所需 KV。空间够就走 `batch.prepare_for_decode()`；不够时可以 retract 一部分请求，释放空间、重新入队。[源码](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L4193-L4275)
-
-例如 R1、R2 都没结束，空间却不够继续，两条中的一条可能被 retract。它从当前运行集合退出，之后还要结合入队和缓存策略恢复，不能当作已经成功完成。
-
-还能继续的请求由 `prepare_for_decode()` 分配新位置的缓存，推进执行长度。
+留下来继续跑的请求，在 `prepare_for_decode()` 里完成四件状态切换。
 
 | 动作 | 为什么 |
 | --- | --- |
@@ -199,9 +177,7 @@ Continuous Batching 让请求逐轮加入、完成或退出，执行集合不断
 | `seq_lens = seq_lens + 1` | 每条序列向前推进一个位置 |
 | 清理 Prefill 专属状态 | 避免上一阶段的输入或 CP 元数据泄漏进 Decode |
 
-[源码：`prepare_for_decode()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_batch.py#L3504-L3566)
-
-结果处理已经将 `T1`、`T2` 写进各自的 `req.output_ids`。这次 Decode 的 batch size 仍是二，新输入却只有两行，它们各在本序列的位置六，计算后再预测后续输出。
+因为上一轮的结果处理已经把 `T1` 和 `T2` 写进了各自的 `req.output_ids`，这次 Decode 虽然 batch size 仍然是 2，但送进来的新输入只有 2 行，分别落在各自序列的位置 6，算完后继续预测下一枚 `T1'` 和 `T2'`。
 
 ```mermaid
 sequenceDiagram
@@ -222,17 +198,13 @@ sequenceDiagram
     Note over S,R: 未结束则继续下一轮 Decode
 ```
 
-满足 mixed-style Chunked Prefill 条件时，新输入和 Decode tail 可以同轮执行。代码先为 `running_batch` 做 `prepare_for_decode()`，再用 `new_batch.mix_with_running(running_batch)`，把 tail 作为 1-token extend 加入，设置 `forward_mode=MIXED`。[源码](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L4130-L4163) [`mix_with_running()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_batch.py#L3096-L3167)
+如果部署满足 mixed-style Chunked Prefill 的条件，新请求的输入块和正在生成的 Decode tail 也可以合并到同一轮。在[混合批次分支](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L4130-L4163)中，代码先对 `running_batch` 执行 `prepare_for_decode()`，再调用 [`new_batch.mix_with_running(running_batch)`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/schedule_batch.py#L3096-L3167)，把这些 Decode tail 当成长度为 1 的 extend 拼进去，同时把模式设为 `forward_mode=MIXED`。
 
 <a id="schedulebatch-forwardbatch"></a>
 
 ## input_ids 到执行入口才变成设备输入
 
-轮到 `run_batch()`，Scheduler 与 Worker 开始把选好的计划交给模型，暂存的输入也在这里逐步准备好。
-
-`Scheduler.run_batch()` 调用 `resolve_forward_inputs()`，按本轮模式取得输入。[源码：run_batch 主路径](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L4337-L4598)
-
-三种模式的来源不同。
+前面提到调度刚结束时 `ScheduleBatch.input_ids` 还可能是 `None`，真正把输入变成设备张量，发生在 [`Scheduler.run_batch()` 主路径](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/scheduler.py#L4337-L4598) 调用 [`resolve_forward_inputs()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/overlap_utils.py#L82-L119) 的那一刻。三种执行模式的输入来源各不相同。
 
 | 模式 | `input_ids` 从哪里来 |
 | --- | --- |
@@ -240,9 +212,7 @@ sequenceDiagram
 | Decode | 从 `FutureMap.output_tokens_buf` 取上一轮采样 token |
 | Mixed | Prefill staging 与正在 Decode 的 tail token 拼起来 |
 
-Prefill 走 pinned CPU staging 的 H2D，普通 Decode 可直接读上一轮设备结果缓冲，Mixed 再拼上 tail；对应分支在 [ `resolve_forward_inputs()` ](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/overlap_utils.py#L82-L119)。
-
-因此调度结束和 forward 入口看到的 `input_ids` 会不一样。
+Prefill 把 pinned CPU 暂存的数据做一次 H2D 拷贝，普通 Decode 直接从上一轮的设备输出缓冲取 token（避免无谓的回主机绕路），Mixed 则把两路拼在一起。
 
 ```text
 调度阶段：
@@ -254,9 +224,9 @@ forward 入口：
 ScheduleBatch.input_ids 已物化为本轮设备输入
 ```
 
-把解析留到 forward 附近，可以沿执行流安排 Prefill H2D、上一轮采样交接和当前计算。调度时看到 `input_ids=None`，要结合这个准备时机理解，不能据此认定输入丢失。
+把输入物化推迟到 forward 门前，是为了让 Prefill H2D、上一轮采样结果交接与当前轮计算能沿设备执行流顺滑衔接。调试调度器时如果看到 `input_ids=None`，先核对代码是不是还没走到 `resolve_forward_inputs()`，别误以为输入丢了。
 
-接着 `Scheduler.run_batch()` 调用 `forward_batch_generation(batch)`，普通 Tensor Parallel Worker 构造本轮的 `ForwardBatch`。
+输入就绪后，`Scheduler.run_batch()` 把批次交给 [`TpModelWorker.forward_batch_generation()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/tp_worker.py#L631-L678)，由它把调度对象转译成面向执行层的 [`ForwardBatch`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/model_executor/forward_batch_info.py#L468-L605) 再送进模型。
 
 ```python
 forward_batch = ForwardBatch.init_new(
@@ -268,9 +238,7 @@ forward_batch = ForwardBatch.init_new(
 out = self.model_runner.forward(forward_batch)
 ```
 
-[源码：`TpModelWorker.forward_batch_generation()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/managers/tp_worker.py#L631-L678)
-
-模型拿到的是按这一次执行组织的输入，以及相应位置、长度和缓存信息。[`ForwardBatch` 定义](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/model_executor/forward_batch_info.py#L468-L605)
+到了执行层，模型真正关心的字段收敛成下面这张清单。
 
 | 字段 | 执行层关心什么 |
 | --- | --- |
@@ -283,9 +251,7 @@ out = self.model_runner.forward(forward_batch)
 | `sampling_info` | 采样阶段需要的 batch 信息 |
 | `spec_info` | 若启用投机推理，本轮需要的额外状态 |
 
-`ForwardBatch.init_new()` 借用或整理 `ScheduleBatch` 字段，补出执行所需的派生信息。Decode positions 根据当前 `seq_lens` 计算，Extend 则使用 `extend_prefix_lens`、`extend_seq_lens` 和 `extend_num_tokens`。[源码](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/model_executor/forward_batch_info.py#L847-L1073)
-
-跨轮进度保存在 `Req`，本轮计划在 `ScheduleBatch`，交到模型的是 `ForwardBatch`。结果最终还会回到原请求。
+在 [`ForwardBatch.init_new()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/model_executor/forward_batch_info.py#L847-L1073) 里，代码会复用或整理 `ScheduleBatch` 的字段并补齐派生信息，例如 Decode 的 `positions` 直接由当前 `seq_lens` 推出，Extend 则依赖 `extend_prefix_lens`、`extend_seq_lens` 和 `extend_num_tokens`。把三层对象的职责放在一起看非常清晰，`Req` 保存跨轮长期进度，`ScheduleBatch` 承载调度器的本轮计划，`ForwardBatch` 则是交给模型的一次性执行快照。
 
 ```mermaid
 flowchart TD
@@ -303,15 +269,15 @@ flowchart TD
     O -->|process_batch_result| R
 ```
 
-`ModelRunner.forward()` 收到输入，`_forward_raw()` 再按模式和能力分派到 Graph Replay、Prefill Graph 或 Eager Runner。[源码：`ModelRunner.forward()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/model_executor/model_runner.py#L1703-L1799) [执行分派](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/model_executor/model_runner.py#L1849-L1947)
+接着 [`ModelRunner.forward()`](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/model_executor/model_runner.py#L1703-L1799) 接管输入，并通过[`_forward_raw()` 执行分派](https://github.com/sgl-project/sglang/blob/5c69e32abe013fa1b913022682a3104c79105f37/python/sglang/srt/model_executor/model_runner.py#L1849-L1947) 按模式与能力落到 Graph Replay、Prefill Graph 或 Eager Runner。
 
 <a id="_4"></a>
 
 ## 采样结果回到同一个 Req
 
-模型返回后，结果处理器追加 `req.output_ids`，更新完成状态。Prefill 的首 Token 到这里成为后续 Decode 的输入，执行 batch 可以重建，这条请求的进度接着往前走。
+模型前向和采样完成后，结果处理器把本轮产出的 token 追加进对应的 `req.output_ids` 并刷新完成标记。Prefill 吐出的第一枚 token 从这里接力成为后续 Decode 的输入；下一轮哪怕执行批次彻底重组，这条请求依然顺着自己的 `Req` 状态继续往前走。
 
-EOS、停止条件、长度上限或中止让请求退出，其余请求下一轮还要过空间与预算检查。释放资源、留下可复用前缀，各自遵循相应缓存策略。
+一旦命中 EOS、自定义停止条件、长度上限或外部中止，请求就正式退出并按缓存策略释放资源、保留可复用前缀；其余未结束的请求则在下一轮重新接受显存与预算检查。
 
 ```mermaid
 stateDiagram-v2
@@ -325,7 +291,7 @@ stateDiagram-v2
     Finished --> [*]
 ```
 
-九行 Prefill 最后怎样得到两行待采样 Logits，可以接着看 [ModelRunner 的九 Token 示例](sglang-modelrunner-source-analysis.md)。这里的 Scheduler 已经把两条请求的执行区间、缓存位置和下一轮输入衔接起来。
+至此，Scheduler 已经把两条请求的计算区间、KV 写入槽位和下一轮输入完整串了起来。至于那 9 行 Prefill 输入进入模型之后怎样变成 2 行待采样的 Logits，可以继续阅读[ModelRunner 的九 Token 示例](sglang-modelrunner-source-analysis.md)。
 
 <a id="_5"></a>
 

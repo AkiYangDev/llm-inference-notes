@@ -1,20 +1,16 @@
 # 模型怎样跨多卡运行：从显存容量到 TP、DP Attention 与 EP
 
-DeepSeek-V4-Flash 每 Token 约激活 13B 参数，常驻权重却要按约 304B 总参数安排。当前没用到的专家，下一条请求仍可能选中。容量放得下之后，才轮到多张卡怎样共同计算。
+DeepSeek-V4-Flash 每处理一个 Token 只激活大约 13B 参数，但线上部署时，常驻显存里的权重必须按约 304B 的总参数来安排。因为这一轮没有被路由选中的专家，下一条请求随时可能用到。只有先把“这么多权重和状态往哪放”算明白，才谈得上多张卡怎样分工去算。
 
-TP 分矩阵，普通 DP 分请求，EP 分专家。同一批 Rank 还可以在 Attention、MoE 阶段使用不同布局。下面先估算 HBM 需要容纳什么，再把这些分工接成一层 Forward。
+落到具体并行策略上，TP 负责拆分矩阵，普通 DP 负责复制请求处理能力，EP 负责把众多专家分散到不同设备上。更关键的是，同一批物理 Rank 在模型不同层里还可以切换视角，Attention 阶段按一种方式编组，走进 MoE 阶段又换成另一种布局。下面先从 HBM 容量账算起，再一步步把这些分工接成完整的一层 Forward。
 
-并行语义固定参考 `sgl-project/sglang @ 176dbcb85d3b7737564e4911947035cc0af65f0a`，核对日期为 2026-09-21。模型规模、Ascend 支持参考 SGLang 官方文档。本文只讨论推理部署。
+本文涉及的并行语义固定参考 `sgl-project/sglang @ 176dbcb85d3b7737564e4911947035cc0af65f0a`，核对日期为 2026-09-21，模型规模与 Ascend 硬件支持信息参考 SGLang 官方文档，全篇仅讨论推理部署场景。
 
 ## 一、显存需要容纳哪些内容
 
-SGLang cookbook 给出的 `DeepSeek-V4-Flash-0731` 约有 304B Total Parameters、13B Active Parameters。
+SGLang cookbook 给出的 `DeepSeek-V4-Flash-0731` 规格大约是 304B Total Parameters 和 13B Active Parameters。这两个数字很容易混在一起，其实口径完全不同。304B 统计的是整套模型的所有参数，13B 则是单个 Token 做一次前向计算真正激活的部分。只要采用常规常驻部署，哪怕某批专家在这一步完全轮空，权重依然要留在服务能随时访问的设备 HBM 里。本文后续估算均以权重常驻 HBM 为前提；如果引入权重卸载和按需装载，读取调度与执行流水需要单独设计。
 
-304B 数整套模型，13B 数一个 Token 前向激活的参数。未被本次路由选中的专家，也要留在服务可访问的位置。
-
-以下按相关权重常驻设备 HBM 计算。权重卸载、按需装载则需要另外安排读取和执行。
-
-先只用总参数量、位宽估算，不额外累加已包含在总参数中的 Embedding，也暂不计 Scale、对齐、Runtime Buffer：
+先按总参数量和理想位宽算一个最保守的静态下界。这里不再重复累加已经包含在 304B 里的 Embedding，也暂不计入量化 Scale、内存对齐和 Runtime 缓冲。
 
 | 权重精度 | 理想化每参数字节数 | 304B 参数的权重下界 |
 | --- | ---: | ---: |
@@ -22,21 +18,13 @@ SGLang cookbook 给出的 `DeepSeek-V4-Flash-0731` 约有 304B Total Parameters�
 | W8 / INT8 | 1 Byte | 约 304 GB |
 | 4 bit | 0.5 Byte | 约 152 GB |
 
-表中 GB 为十进制，`1 GB = 10^9 Byte`，与工具的 GiB 比较前要换算。这是理想位宽下的下界，实际还有量化 Scale、未量化部分、布局、对齐。ModelSlim W8/W4 缩小对应权重，KV、workspace、Runtime 占用仍需分别计算。
+表里用的是十进制 GB（`1 GB = 10^9 Byte`），和命令行工具常见的 GiB 对照前要先做单位换算。即便如此，这组数字也只是理论底线，真实部署里还会叠加量化 Scale、保留未量化的层、特定排布格式和字节对齐。像 ModelSlim 的 W8/W4 量化能压低对应权重的占用，但 KV Cache、workspace 和框架 Runtime 依然要另算。
 
-SGLang Ascend 文档用 `A3 Series`，按每卡 2 个 die、每 die 64 GB device memory 描述资源。本文统一称 Ascend 910C，同时保留文档名称便于核对。`tp_size` 数参与计算的逻辑 device / die，物理卡数再按双 die 换算。
+拿硬件容量对照一下，多卡的必要性立刻就出来了。SGLang 的 Ascend 文档把 `A3 Series` 描述为每张物理卡含 2 个 die、每个 die 带 64 GB device memory（本文统一称为 Ascend 910C，同时保留文档名称便于对照）。需要注意，`tp_size` 统计的是参与计算的逻辑 device / die 数，换算成物理卡数还要按双 die 折算。一张双 die 卡合起来有 128 GB 显存，而且分属两个独立 die 的本地 HBM；哪怕直接按总量算，也远装不下约 304 GB 的 304B W8 理论权重。
 
-双 die 卡合计 128 GB，分别属于两个设备的本地 HBM。即使只比较总量，也小于约 304 GB 的 304B W8 理论权重。
+何况显存里装的远不只是权重。推理跑起来之后，KV Cache、activations / hidden states、Attention 与 MoE 的临时 workspace、通信 buffer、Graph 静态缓冲全都要占位置，另外还要给显存分配器的空闲保留块和碎片留足余量。核算时有个容易算重的细节，allocator 报告的 `reserved` 已经包含当前活跃分配，估算额外开销时只应计入“未使用的保留部分”和碎片，避免把权重和 KV 重复算两遍。针对 DeepSeek-V4，KV 状态还拆成 SWA 和压缩历史，容量随并发和上下文长度变化，不能拿标准 MHA 的估算公式直接套用。
 
-实际还要放下 KV、activations/hidden states、Attention/MoE workspace、通信 buffer、Graph 静态 buffer，并为分配器空闲保留块、碎片留余量。
-
-allocator 的 `reserved` 已包含活跃分配。估算额外空间只加未使用的保留部分、碎片，才不会把权重、KV 再算一遍。
-
-V4 状态还分 SWA、压缩历史，容量随并发、上下文改变，不能直接套普通 MHA 公式。权重放下，只完成了部署的一部分。
-
-在权重常驻 HBM 的条件下，多卡先解决这笔容量需求。
-
-每个 Rank 仍持有自己的本地权重、Tensor、缓存，跨设备使用的数据要通过 collective、点对点通信交换。
+因此在权重常驻 HBM 的前提下，多卡最先解决的是容量问题。一旦把模型拆到多张卡上，每个 Rank 只守着自己的本地权重、Tensor 和缓存，只要下一步计算需要用到其他设备上的数据，就必须通过 collective 或点对点通信来交换。
 
 ```mermaid
 flowchart TD
@@ -50,11 +38,11 @@ flowchart TD
     R2 <-->|collective / P2P| R3
 ```
 
-所以多卡分工需要同时回答数据在哪里、谁执行、何时交换。
+多卡并行的设计，说到底都在同时回答三个问题，数据放在哪张卡上、计算由谁执行、跨卡数据在什么时候交换。
 
 ## 二、TP、DP 与 EP 分别切什么
 
-TP 切 Tensor 的权重与计算，普通 DP 将请求交给模型副本，EP 则分配专家权重。
+把常见的三种并行策略摆到一张表里，分工其实非常清楚。TP 沿特征维度切开矩阵权重和计算，普通 DP 把不同请求交给独立的模型副本，EP 则按专家把 MoE 的庞大权重拆散到各张卡上。
 
 | 并行方式 | 主要切分对象 | 最先解决的问题 | 一个 Token 的直觉 |
 | --- | --- | --- | --- |
@@ -62,11 +50,9 @@ TP 切 Tensor 的权重与计算，普通 DP 将请求交给模型副本，EP �
 | **DP** | Request / Batch | 请求多，需要更高吞吐 | 不同 Replica 处理不同请求 |
 | **EP** | MoE Expert ownership | Expert 权重太多，不能全部复制 | Token 被 Router 发给持有目标 Expert 的 Rank |
 
-MoE 的 Dense / 共享部分可以用 TP 分片，专家可以按 EP 分散，两者沿不同维度减少单 Rank 权重。
+在 MoE 模型里，Dense 层和共享权重可以用 TP 分片，数量庞大的路由专家可以交给 EP 分散，两者沿互不冲突的维度帮单张卡减负。组合起来之后，同一个 Decoder Layer 在 Attention 阶段按请求与特征切分，到了 MoE 阶段又按专家归属重新解释同一批 Rank。
 
-组合之后，同一 Decoder Layer 的 Attention 按请求、特征布局，MoE 再按专家归属解释这些 Rank。
-
-固定实现开启 DPA 时有 `tp_size = attn_dp_size × attn_cp_size × attn_tp_size`；MoE 则有 `tp_size = moe_dp_size × moe_ep_size × moe_tp_size`。派生逻辑见 [`runtime_context.py`](https://github.com/sgl-project/sglang/blob/176dbcb85d3b7737564e4911947035cc0af65f0a/python/sglang/srt/runtime_context.py#L249-L377)。
+在固定版本的 [`runtime_context.py`](https://github.com/sgl-project/sglang/blob/176dbcb85d3b7737564e4911947035cc0af65f0a/python/sglang/srt/runtime_context.py#L249-L377) 中，开启 DPA 后，Attention 视角满足 `tp_size = attn_dp_size × attn_cp_size × attn_tp_size`，MoE 视角则满足 `tp_size = moe_dp_size × moe_ep_size × moe_tp_size`。
 
 ```mermaid
 flowchart TD
@@ -84,13 +70,11 @@ flowchart TD
     M --> MTP["moe_tp"]
 ```
 
-两个乘积描述同一批 model-parallel Rank。阶段切换时，数据也要转换成下一模块能消费的布局。
+这两个乘积描述的是同一批 model-parallel Rank。正因为同一组卡在两个阶段扮演了不同角色，每当数据从 Attention 跨入 MoE、或从 MoE 回到下一层 Attention 时，都需要经过相应的通信把张量换成下一模块能消费的布局。
 
 ## 三、TP：拆分矩阵计算，再合并结果
 
-以 Linear / GEMM 的 `Y = XW` 看 TP。
-
-沿 W 输出维做 Column Parallel，拆为 `W = [W0 | W1]`。两个 Rank 各存 shard，分别算 `Y0 = XW0`、`Y1 = XW1`。
+看 TP 最直观的方式是拿一个 Linear / GEMM 矩阵乘 `Y = XW` 来拆解。如果沿权重 `W` 的输出维度做 Column Parallel，把 `W` 竖着切成 `W = [W0 | W1]`，那么 Rank 0 和 Rank 1 各自只存一半权重，拿同样的输入分别算出 `Y0 = XW0` 和 `Y1 = XW1`。
 
 ```mermaid
 flowchart LR
@@ -102,49 +86,33 @@ flowchart LR
     Y1 --> NEXT
 ```
 
-若这块矩阵能均匀分为 8-way TP，各 Rank 就只保存约 `1/8` 权重，并分担对应计算。
+按同样的道理，如果这块权重能均匀做 8-way TP，每张卡就只需要存约 `1/8` 的权重，同时只承担对应的那一份计算。不过这个 `1/8` 只针对这块可均匀分片的矩阵，整套模型里往往还混着复制存放的权重以及按 EP 切分的专家，单 Rank 最终占用多少 HBM，仍要结合具体结构、TP / EP 组合、量化方案和运行时实现一起核算。
 
-这个比例只适用于这块可分片矩阵。
+拆开算完之后，结果还要按后续模块的要求决定怎么汇总。比如紧跟在后面的 Row Parallel 会先在各卡上算出局部和（partial output），再做跨卡归约。如果下游需要完整的 replicated Tensor，就把结果合并回来；如果下游能直接消费分片状态，就可以把通信省掉或推迟。平时日志里频繁出现的 AllReduce、AllGather 和 ReduceScatter，本质上都是在响应这些不同的布局交接需求。
 
-模型里还可能有复制权重、EP 专家，最终单 Rank HBM 仍取决于结构、TP/EP、量化与实现。
-
-分片结果还要按需要交换。例如 Row Parallel 先产生 partial output，再归约。后续需要完整 replicated Tensor，就恢复结果；能继续消费 shard，则可保留分片。AllReduce、AllGather、ReduceScatter 对应这些不同布局需求。
-
-TP 分摊权重、计算，也引入跨设备结果交换。
-
-宽度太小，容量不够；过大又可能让 GEMM 过碎，通信、同步占比上升。合适宽度需要权衡这两类成本。
+TP 的权衡点也很明确。并行宽度太小，显存装不下或者单步算得太慢；宽度拉得太大，单卡上的 GEMM 又会被切得过碎，跨卡通信与同步的占比会迅速抬头。合适的 TP 宽度，就是在容量、单卡计算效率和通信开销之间找平衡。
 
 ## 四、普通 DP 与 DP Attention 怎样分配请求
 
-一份模型已经可运行，普通 DP 再复制服务能力。
+当一份模型已经能靠 TP 顺畅跑起来，想继续拉高并发吞吐时，最直接的办法就是普通 DP，多起几份独立副本，每个 Replica 各自接不同的 Request / Batch。比如一份模型需要 `TP=8` 共 8 个 device worker，配置普通 `DP=2` 就是拉起两组互不相干的 TP8 副本，每组各持有一套完整的 TP shards。第二组增加的是并发处理能力，并不会给第一组多腾出一点模型存储空间。
 
-每个 Replica 处理不同 Request / Batch。
+但在 SGLang 里读到 `--dp-size` 时必须多留个心眼，它既可能指普通 Native DP，也可能配合 `--enable-dp-attention` 用于 DP Attention（DPA）。官方的 DPA 只在 Attention 阶段做数据并行，每个 shard 各自管好自己那批请求和 KV Cache，走出 Attention 之后再把数据桥接到 FFN / MoE 的布局。
 
-假设一份模型要 8 个 device worker，`TP=8`，普通 DP=2 就是两组独立 TP8 副本，各有完整一套 TP shards。
-
-第二组继续容纳另一份模型，扩大并发服务能力，并不会给第一组扩展存储。
-
-SGLang 的 `--dp-size` 还可能用于 DP Attention。官方 DPA 只在 Attention 部分做数据并行：各 shard 处理自己的请求、KV，再将数据接到 FFN / MoE 布局。
-
-同样写 `TP16 / DP8`，是否开启 DPA 会改变设备、请求的组织：
+同样在配置里写着 `TP16` 和 `DP8`，开不开 DPA，实际动用的设备数和组织方式完全不同。
 
 | 配置 | 含义（忽略 PP 等其他维度） | device worker 直觉 |
 | --- | --- | ---: |
 | `TP16 + DP8`，普通 Native DP | 8 套完整的 16-way TP Replica | 约 128 |
 | `TP16 + DP8 + DPA` | 1 个 16-way model-parallel world，Attention 内重解释为 DP8 × TP2 | 16 |
 
-固定代码派生为：
+对照固定版本的派生公式，差别就很清楚。
 
 ```python
 attn_dp_size = dp_size if enable_dp_attention else 1
 attn_tp_size = tp_size // attn_dp_size // attn_cp_size
 ```
 
-`tp_size=16`、`dp_size=8`、`enable_dp_attention=True`、`attn_cp_size=1` 时：
-
-`attn_dp_size = 8`，`attn_tp_size = 16 / 8 / 1 = 2`。
-
-总计仍为 16 个 model-parallel Rank，Attention 形成 8 个请求组，每组 2 个 Attention-TP Rank：
+代入 `tp_size=16`、`dp_size=8`、`enable_dp_attention=True`、`attn_cp_size=1`，算出来的结果是 `attn_dp_size = 8`、`attn_tp_size = 16 / 8 / 1 = 2`。整组服务总共还是只有 16 个 model-parallel Rank，只不过在 Attention 阶段被划成了 8 个请求组，每组由 2 个 Attention-TP Rank 搭档计算。
 
 | attn_dp_rank | attn_tp_rank=0 | attn_tp_rank=1 |
 | ---: | --- | --- |
@@ -157,25 +125,15 @@ attn_tp_size = tp_size // attn_dp_size // attn_cp_size
 | 6 | Rank12 | Rank13 |
 | 7 | Rank14 | Rank15 |
 
-这 8 组都在原来的 16 Rank 内。
-
-固定官方 [`dp_dpa_smg_guide.mdx`](https://github.com/sgl-project/sglang/blob/176dbcb85d3b7737564e4911947035cc0af65f0a/docs/docs/advanced_features/dp_dpa_smg_guide.mdx) 区分了普通 DP 完整副本与 DPA：后者独立处理 Attention batch、KV，在 MoE 中又常与 EP 组合。
-
-读配置先确定 DP 的用法，再数 Replica、组内 TP，设备数量才不会算错。
+这 8 个组全部落在原来的 16 个 Rank 内部。在固定版本的官方 [`dp_dpa_smg_guide.mdx`](https://github.com/sgl-project/sglang/blob/176dbcb85d3b7737564e4911947035cc0af65f0a/docs/docs/advanced_features/dp_dpa_smg_guide.mdx) 里，也特意把普通 DP 的完整副本与 DPA 拆开说明，后者独立处理各自的 Attention batch 和 KV Cache，到了 MoE 层又经常与 EP 配合使用。以后拿到一份并行配置，先确认 DP 到底是完整副本还是 DPA，再去数 Replica 和组内 TP，卡数才不会算错。
 
 ## 五、EP：让 Token 找到对应专家
 
-到了 MoE，分配对象变成专家。
+走到 MoE 层，切分的对象从请求和矩阵换成了专家。
 
-Dense FFN 让 Token 经过同一套 MLP；MoE Router 为每 Token 选少量专家，因而可以有 304B 总参数、约 13B 激活参数。
+普通 Dense FFN 里，所有 Token 都要穿过同一套 MLP；而在 MoE 里，Router 只会为每个 Token 挑出少量几个专家，这也是为什么模型总参数能做到 304B，每步实际激活却只有约 13B。EP 做的事情就是把这批专家权重分散存到各张卡上，比如 Rank 0 负责一部分，Rank 1 负责另一部分。真实系统里还会叠加 shared experts、热门专家副本以及 EPLB 动态重排，所以某一个专家眼下究竟在哪张卡上，必须以当前路由映射为准，未必按编号连续、均匀地排布。
 
-EP 将专家权重分给各 Rank，例如 Rank 0 持有一组，Rank 1 持有另一组。
-
-实际还可能有 shared experts、副本、EPLB 重排，当前专家归属要按映射确定，未必连续、均匀地放在每卡。
-
-Token A 在 Rank 0，Router 选中了 Rank 2 的 Expert 37，就需要将 Hidden State 送去计算，再把贡献送回后续需要的位置。
-
-DeepEP 等 A2A backend 的典型执行为：
+只要 Token 和它被选中的专家不在同一张卡上，跨卡搬运就不可避免。假设 Token A 眼下在 Rank 0，Router 把它派给了驻留在 Rank 2 的 Expert 37，系统就得把它的 Hidden State 发到 Rank 2 做完专家前馈，再把算出来的贡献传回后续需要它的位置。以 DeepEP 这类 A2A backend 为例，整段执行会走完下面这条链路。
 
 ```mermaid
 flowchart TD
@@ -186,22 +144,20 @@ flowchart TD
     C --> O["MoE Output"]
 ```
 
-多 Rank 同时访问远端专家，Dispatch / Combine 形成 All-to-All 类交换。固定 EP 文档将 DeepEP 定义为 MoE token shuffling 的高效 A2A backend。
+多张卡同时向彼此发数据、再收回结果，Dispatch 和 Combine 就构成了典型的 All-to-All 通信。固定版本的 EP 文档直接把 DeepEP 定义为专门面向 MoE token shuffling 的高效 A2A backend。需要把两个概念分开，EP 决定的是“专家归谁管”，而 backend 决定的是“跨卡数据具体怎么搬”。比如 `none` backend 可以退回去走 AllReduce 或 AllGather，而 DeepEP、Ascend FuseEP 等 A2A backend 各自都有特定的准入前提。
 
-EP 规定专家归属，backend 决定具体交换。固定 `none` backend 可以走 AllReduce / AllGather，DeepEP、Ascend FuseEP 等 A2A backend 则各有准入条件。
-
-该版本文档要求 DeepEP 等 A2A backend 满足 `ep_size = tp_size`。概念配置 `TP16 + DPA8 + EP16`、`moe_dp_size=1`，因此可以形成：
+在这个固定版本的文档里，使用 DeepEP 等 A2A backend 要求满足 `ep_size = tp_size`。如果给出一组 `TP16 + DPA8 + EP16`、`moe_dp_size=1` 的概念配置，同一批 16 个 Rank 在两个阶段呈现出的逻辑布局就会像下面这样。
 
 | 阶段 | 同一组 16 Rank 的逻辑布局 |
 | --- | --- |
 | Attention | `8 Attention-DP × 2 Attention-TP` |
 | MoE | `1 MoE-DP × 16 EP × 1 MoE-TP` |
 
-设备相同，组织方式随模块改变：有时共同计算一条请求，有时各自处理请求，有时接收路由到本地专家的行。
+物理设备自始至终是那 16 张卡，只是组织视角跟着模块切换了，一会两两搭档协作算一条请求，一会各组独立跑自己的请求，一会又变成 16 个专家持有者接收来自全组的路由行。
 
 ## 六、从权重分布回到一次 Forward
 
-用 16 Rank 概念配置串起一层：
+把前面拆开的几个概念拼回同一层 Decoder Layer，用这组 16 Rank 的概念配置走一遍数据流。
 
 ```text
 tp_size = 16
@@ -212,11 +168,9 @@ ep_size = 16
 moe_a2a_backend = deepep
 ```
 
-这里只示意数据流，不是完整启动命令。忽略 PP、PD、投机解码，部署时还需满足模型、精度、backend 条件。
+需要说明，这几行只用来示意逻辑数据流，并不是可直接粘贴运行的完整启动命令，这里略去了 PP、PD 分离和投机解码，实际部署还需要同时满足具体模型、量化精度和通信 backend 的约束。
 
-Attention 以 `8 DP × 2 Attention-TP` 运行。各 Attention-DP 处理自己的请求、KV，组内两个 Rank 协作完成分片计算。
-
-进入 MoE，Router 选专家，DeepEP dispatch 到 owner，combine 回专家输出，再为下一层恢复 Attention 布局。
+请求进来之后，Attention 阶段按 `8 DP × 2 Attention-TP` 展开，8 个 Attention-DP 组各自处理自己的请求与 KV，每组内部的两个 Rank 协作完成分片矩阵计算。走出 Attention 切进 MoE 之前，先经过布局转换，随后 Router 为每个 Token 选出目标专家，DeepEP 通过 Dispatch 把隐藏状态送到持有对应专家的 Rank 做 `EP16` 计算，再用 Combine 收回各专家的输出，最后恢复成下一层 Attention 需要的布局。
 
 ```mermaid
 flowchart TD
@@ -230,11 +184,11 @@ flowchart TD
     G --> N["Next Decoder Layer"]
 ```
 
-TP、EP 分摊了不同权重，Attention 与专家布局之间也增加交换。容量够不够、计算省多少、通信花多久，共同决定增加设备后的收益。
+回头看整条链路，多卡从来不是“卡越多线性越快”的简单加法。TP 和 EP 帮单卡摊薄了不同维度的权重和算力压力，同时也在 Attention 和 MoE 布局切换之间引入了实实在在的跨卡数据交换。显存能不能装下、计算能省下多少、通信又额外花掉多久，把这三笔账合在一起算，才决定加卡之后到底有没有拿到正向收益。
 
 ### 继续阅读
 
-后续可以先读 Rank 坐标，再看 collective 搬运，最后接上完整阶段转换：
+顺着这篇的并行分工，下面三篇可以依次把 Rank 坐标、集合通信搬运和完整阶段转换接起来。
 
 1. [SGLang Rank 与 Group：读懂 TP、DP Attention 和 EP 坐标](sglang-rank-group-deepseek-v4.md)
 2. [SGLang 里的 AllReduce、AllGather、ReduceScatter、All-to-All 到底在搬什么？](sglang-collectives-deepseek-v4.md)
