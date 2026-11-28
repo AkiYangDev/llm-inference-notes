@@ -1,8 +1,8 @@
 # 在 Ascend 910C 上分析 DSpark：从阶段计时到 NPU 时间线
 
-`target_verify_gpu_ms` 没有覆盖 Ascend 上的一整轮 DSpark。本文固定版本里，Accept、Finalize、TP Sync 和 Commit 都在 Verify 计时段之外。Verify 看起来不慢，下一轮输出也可能还在等这些尾部工作。
+在 Ascend 910C 上看 DSpark 的性能日志，很容易被 `target_verify_gpu_ms` 骗到。这个数字看起来不算慢，端到端 TPOT 却依然居高不下。翻开源码就会发现，在本文固定版本里，Accept、Finalize、TP Sync 和 Commit 全都落在 Verify 计时段之外。Verify 跑完了，下一轮输出其实还在等这截未计入的尾部工作。
 
-阶段 Event、主机计时、算子累计时长，覆盖的范围又各不相同。把它们对应到同一轮稳定 Decode，才能找到挡住下一次输出的依赖。这篇沿源码解释这些边界，并给出采集与对照方法。
+更麻烦的是，阶段 Event、主机墙钟计时和设备算子累计时长，三者量的是完全不同的口径。只有把它们钉回同一轮稳定 Decode 的时间线上，才能看清究竟哪一段挡住了下一次输出。下文沿源码理清这些计时边界，并给出一套在 Ascend 上可落地的采集与对照方法。
 
 <details markdown="1">
 <summary>源码版本与阅读范围</summary>
@@ -15,7 +15,7 @@
 
 ### 一轮执行的起止
 
-Decode 主线由 [DSparkWorkerV2](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/speculative/dspark_components/dspark_worker_v2.py) 组织，执行关系如下。
+DSpark 的 Decode 主循环由 [DSparkWorkerV2](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/speculative/dspark_components/dspark_worker_v2.py) 编排，每轮从已提交历史起步，依次走过窗口分配、候选提议、验证布局、Target Verify、接受与提交，再拼出下一轮输入：
 
 ~~~mermaid
 flowchart TD
@@ -31,7 +31,7 @@ flowchart TD
     J --> A
 ~~~
 
-源码在 Draft、Target Verify 入口和出口插入阶段记录。
+源码只在 Draft 和 Target Verify 的入口与出口套上了阶段观测器：
 
 ~~~python
 with self._draft_context(), self._observers.segment(InfoSegment.DRAFT):
@@ -41,20 +41,7 @@ with self._observers.segment(InfoSegment.TARGET_VERIFY):
     target_verify = ...
 ~~~
 
-按职责可以分出下面几部分。
-
-~~~text
-DSpark Step
-├── Draft segment
-├── Target Verify segment
-└── Segment 外部的 Accept / Commit / 其他工作
-~~~
-
-逻辑分解常写成 `T_step = T_draft + T_verify + T_accept + T_commit`。
-
-执行时各部分未必串行。异步多流可以重叠，Event 量起止区间，Kernel duration 累计工作量，它们不能直接互换成墙钟时间。
-
-这几种时间的覆盖范围如下。
+从计时覆盖面看，一整步被切成了三块：Draft segment、Target Verify segment，以及落在两者之外的 Accept、Commit 和其他规划工作。我们做心智拆解时常写 `T_step = T_draft + T_verify + T_accept + T_commit`，但真实执行未必严格串行。异步多流可以重叠，Event 量的是起止区间，Kernel duration 累加的是算子工作量，三者彼此不等，不能直接互相换算：
 
 ~~~text
 Kernel Duration Sum
@@ -66,7 +53,7 @@ End-to-End Step Wall Time
 
 ### Event 时间覆盖什么
 
-`STEP`、`DRAFT`、`TARGET_VERIFY` 使用设备 Event 记录起止，[dspark_observability.py](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/speculative/dspark_components/dspark_observability.py) 中的主要动作如下。
+`STEP`、`DRAFT` 和 `TARGET_VERIFY` 三个阶段在 [dspark_observability.py](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/speculative/dspark_components/dspark_observability.py) 里都是用设备 Event 记录起止，等到读取统计时再同步 End Event 并求差：
 
 ~~~python
 start = torch.cuda.Event(enable_timing=True)
@@ -78,8 +65,6 @@ end = torch.cuda.Event(enable_timing=True)
 end.record()
 ~~~
 
-之后读取记录，才等待 End、计算 elapsed。
-
 ~~~python
 end.synchronize()
 elapsed_ms = start.elapsed_time(end)
@@ -87,13 +72,11 @@ elapsed_ms = start.elapsed_time(end)
 
 <a id="npu-transfer_to_npu"></a>
 
-CUDA 风格名字经 NPU 兼容层映射。标准 SRT NPU 初始化先 `from torch_npu.contrib import transfer_to_npu`，再用 `torch.cuda.is_available = lambda: False` 恢复 capability 判断，防止兼容层使其误报 CUDA 可用。[npu/utils.py](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/hardware_backend/npu/utils.py)
-
-Ascend PyTorch 的兼容模块把部分 `torch.cuda` 接口映射到 `torch_npu.npu`，因此这里的 `torch.cuda.Event` 实际落到 NPU Event。[transfer_to_npu.py](https://github.com/Ascend/pytorch/blob/77037e26c8b39b4d5e1856bb23d601b67f7ee5a9/torch_npu/contrib/transfer_to_npu.py)
+看到代码里写着 `torch.cuda.Event` 不必意外。在标准 SRT NPU 初始化流程里，[npu/utils.py](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/hardware_backend/npu/utils.py) 先导入 `from torch_npu.contrib import transfer_to_npu`，再把 `torch.cuda.is_available` 覆写回 `lambda: False`，防止兼容层导致上层误判成 CUDA 环境。借助 Ascend PyTorch 的 [transfer_to_npu.py](https://github.com/Ascend/pytorch/blob/77037e26c8b39b4d5e1856bb23d601b67f7ee5a9/torch_npu/contrib/transfer_to_npu.py)，这里的 `torch.cuda.Event` 实际会落到 NPU Event。
 
 <a id="event-elapsed-kernel-duration"></a>
 
-`record()` 把起止 Event 放到当前执行流。`draft_gpu_ms` 量 Draft 入口到出口在该流上的设备 elapsed，Target Verify 同理。side stream 若在 End 前通过依赖汇合，它的工作或等待就会进入区间；工作若跨过 End，完整 Kernel duration 则超出这个 segment。
+`record()` 把起止 Event 打在当前执行流上，因此 `draft_gpu_ms` 量的是当前流从 Draft 入口到出口的设备 elapsed，`target_verify_gpu_ms` 同理。如果某条 side stream 在 End 之前通过依赖汇合回主链，它的耗时或等待会被自然包进这段区间；反过来，如果某个异步任务跨过了 End 才结束，它的完整 Kernel duration 就会超出这个 segment：
 
 ~~~text
 Current Stream:
@@ -110,72 +93,36 @@ Draft Start Event
 Draft End Event ◄───────────────────────┘
 ~~~
 
-所以 Event 可以对应源码阶段的设备时间，却既不是 Python wall time，也不是各流 Busy Time 之和，更不是 Draft、Verify 全部 Kernel duration 的简单累计。阶段记录与算子统计，需要先对齐区间再比较。
+所以 Event 给出的是“源码阶段对应的当前流设备跨度”，它既不是 Python 侧的墙钟时间，也不是所有流的 Busy Time 之和，更不等于 Draft 或 Verify 全部算子时长的简单累加。把阶段表和算子汇总放到一起看之前，必须先对齐各自覆盖的时间窗。
 
 <a id="endsynchronize-draft-verify"></a>
 
-segment 退出只记 End，`end.synchronize()` 到后面的 `_drain_pending()` 才执行。计时没有在 Draft→Verify 边界立刻插入 Device Synchronize。详细观测仍有开销，常规压测和 Profile 结果分别保留。
+另外，退出 segment 时只负责打下 End Event，`end.synchronize()` 会延迟到后续 `_drain_pending()` 才真正执行，因此计时本身不会在 Draft → Verify 边界硬插一次设备同步。不过详细观测仍有额外开销，做基准压测和抓 Profile 建议分开保留数据。
 
 <a id="gpu"></a>
 
-`step_gpu_ms`、`draft_gpu_ms`、`target_verify_gpu_ms` 可以同时记录，后两项之和却不保证等于整步。固定 Ascend 的 Accept、Finalize、TP Sync、Commit 在这两个 segment 外，还需要在时间线上定位。
+即便同时记录 `step_gpu_ms`、`draft_gpu_ms` 和 `target_verify_gpu_ms`，后两项相加也并不等于整步耗时。在固定版本的 Ascend 路径上，Accept、Finalize、TP Sync 和 Commit 都在这两个 segment 之外，必须到设备时间线上逐个找出来。
 
 ## 二、采集稳定的 Decode 窗口
 
 ### DSpark Observability 的记录
 
-框架阶段记录用来缩小稳定的慢窗口，设备 trace 再解释其中发生了什么。
-
-可用记录项如下。
-
-~~~text
-core
-step_cpu_time
-step_gpu_time
-draft_gpu_time
-target_verify_gpu_time
-reqs
-~~~
-
-Profile 环境的设置示例如下。
+高效排查的顺序是先粗后细：先用框架内置的阶段记录框住稳定的慢窗口，再拉设备 trace 去放大看里面究竟卡在哪。DSpark Observability 支持 `core`、`step_cpu_time`、`step_gpu_time`、`draft_gpu_time`、`target_verify_gpu_time` 和 `reqs` 等记录项，可在 Profile 环境中按需开启：
 
 ~~~bash
 export SGLANG_DSPARK_DEBUG_DUMP=core,step_cpu_time,step_gpu_time,draft_gpu_time,target_verify_gpu_time,reqs
 ~~~
 
-[DecodeStepRecord](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/speculative/dspark_components/dspark_observability.py) 包含下面这些字段。
+[DecodeStepRecord](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/speculative/dspark_components/dspark_observability.py) 会在每一步吐出 batch 级形状（`forward_ct`、`bs`、`mode`、`num_verify_tokens`、`verify_tokens_local`、`verify_tokens_dp_synced`、`verify_tokens_graph_key`）、四项步级耗时（`step_cpu_ms`、`step_gpu_ms`、`draft_gpu_ms`、`target_verify_gpu_ms`），以及请求级的 `prefix_len`、`verify_len`、`acc_len`、`correct_drafts`、`commit_lens` 等明细。
 
-~~~text
-forward_ct
-bs
-mode
-num_verify_tokens
-verify_tokens_local
-verify_tokens_dp_synced
-verify_tokens_graph_key
-
-step_cpu_ms
-step_gpu_ms
-draft_gpu_ms
-target_verify_gpu_ms
-
-request-level:
-prefix_len
-verify_len
-acc_len
-correct_drafts
-commit_lens
-...
-~~~
-
-同一稳定窗口里，把 forward_ct、阶段时间、未归属差值、暴露通信、Replay 间隙、Commit Length、TPOT 并列，可以对齐每轮成本。阶段表例如下面这样记录。
+在同一个稳定窗口里，建议把每一步的形状、阶段耗时、未归属差值与平均提交长度并排整理成表：
 
 | Step | BS | Verify Tokens | Step GPU | Draft GPU | Verify GPU | Unattributed Step Time | Avg Commit |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | N | ... | ... | ... | ... | ... | ... | ... |
 | N+1 | ... | ... | ... | ... | ... | ... | ... |
 
-未归属差值按下面的式子计算。
+其中未归属差值定义为：
 
 ~~~text
 Unattributed Step Time
@@ -187,39 +134,19 @@ Draft GPU
 Target Verify GPU
 ~~~
 
-差值能提示两个计时段以外发生变化，具体工作还得在时间线上找到。
-
-NPU 的 Accept、Commit 位于 Verify 之外，是这里的一部分排查对象。
+这个差值是一个很好的警报器：一旦它显著膨胀，就说明两个主计时段之外的工作变重了。由于 Ascend 上的 Accept 和 Commit 正好落在 Verify 之外，它们往往是首要排查目标，具体耗时仍要回设备时间线逐段核实。
 
 #### step_cpu_ms 不是 NPU Event 时间
 
-`step_cpu_ms` 用主机 monotonic clock 计算步间隔。
-
-它可能大于 `step_gpu_ms`，单靠这个不等式，还不能判定 Event 或 Profiler 有误。
-
-两种计时之间也可能包含下面这些工作。
-
-~~~text
-Host preparation
-Scheduler
-CPU-side wait
-D2H / synchronization
-Observability overhead
-~~~
+看记录时常碰到一个困惑：`step_cpu_ms` 算出来比 `step_gpu_ms` 还大，是不是 Event 记错了？并不是。`step_cpu_ms` 走的是主机 monotonic clock，记录的是整步间隔，中间自然会夹杂 Host preparation、Scheduler 调度、CPU 侧等待、D2H 同步以及 Observability 自身开销。单凭两者不相等，不能反推 Event 或 Profiler 有误。
 
 ### 采集 SGLang Ascend Trace
 
-SGLang Ascend 的采集入口见 [Ascend Performance Profiling Guide](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/docs/docs/hardware-platforms/ascend-npus/optimization/profiling.mdx)。
-
-环境设置示例如下。
+具体的 trace 采集方式可参考 [Ascend Performance Profiling Guide](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/docs/docs/hardware-platforms/ascend-npus/optimization/profiling.mdx)。先指定输出目录，等权重加载、通信初始化、Graph Capture、Warmup、Prefill 和头几步波动期都走完后，再触发一段短而稳的 Decode 采集：
 
 ~~~bash
 export SGLANG_TORCH_PROFILER_DIR=/tmp/dsv4_dspark_profile
 ~~~
-
-加载、通信初始化、Graph Capture、Warmup、Prefill 和初始 Decode 完成后，再取稳定部分。
-
-采集请求示例如下。
 
 ~~~bash
 curl -X POST http://127.0.0.1:30000/start_profile \
@@ -233,49 +160,38 @@ curl -X POST http://127.0.0.1:30000/start_profile \
   }'
 ~~~
 
-CPU/GPU activity 名称也经 torch_npu 兼容层映射到对应 NPU activity。
+请求里写的 `CPU` 和 `GPU` activity 名称同样会经 `torch_npu` 兼容层映射到对应的 NPU activity。
 
 #### detailed_annotations 还记录了什么
 
-BS 只有请求数，Verify 的实际工作量还会随下面这些条件变化。
-
-~~~text
-verify width / verify_lens
-prefix length
-ragged layout
-graph padding
-N_Q
-N_KV
-~~~
-
-因此两个相同 BS 的 step，也可能执行不同设备工作。
+打开 `detailed_annotations` 非常必要。光看 `BS` 只能知道有几条请求，却看不出 Verify 真正的计算负载。随着 `verify width` / `verify_lens`、`prefix length`、`ragged layout`、`graph padding` 以及 `N_Q`、`N_KV` 的变化，两个 `BS` 完全相同的 step，在设备上跑出来的计算量可能相差甚远。
 
 ### 进入设备时间线
 
-Draft、Verify 哪段变慢，或两个 segment 以外时间增加，可以先从内部记录看出来。设备时间线则把这些区间与同一轮工作对应，再显示具体等待。
+拿到内部阶段记录和设备 trace 后，按四个落点依次对齐，通常很快就能把瓶颈钉住：
 
 <a id="step-wall-window"></a>
 <a id="forward_ct-bs-verify-tokens-dspark-record"></a>
 
-取稳定的 Step N、N+1、N+2，划定各步墙钟区间，用 `forward_ct`、BS、Verify Token 数匹配 DSpark record。验证宽度、历史长度也要对齐，相同 BS 不代表同样负载。
+首先，挑出连续稳定的 `Step N`、`N+1`、`N+2`，划出各自的墙钟区间，用 `forward_ct`、`BS` 和 Verify Token 数把 trace 里的步号与 DSpark record 严丝合缝地对上，同时核对验证宽度和历史长度，避免把负载不同的两步混在一起比。
 
 <a id="target-verify-eager-tail"></a>
 
-固定 NPU 的 Accept、Commit 没有 folded 进 Verify Graph。未归属差值增加时，Verify Graph 结束后的区间可能出现 Accept、Sync、Commit 工作，需要逐项对应实际事件。
+其次，紧盯 Target Verify 结束后的区域。固定版本的 NPU 路径没有把 Accept 和 Commit 折叠进 Verify Graph，一旦未归属差值变大，就需要在这段 eager 尾部里逐项核对 Accept、TP Sync 与 Commit 的实际起止。
 
 <a id="replay-host-gap-graphupdate"></a>
 
-Replay 前的 Host gap 则关联 batch、buffer、metadata、bucket 和 launch。DSV4 绕过了 generic `graph.update`，它的准备路径与 generic 分支不同。
+第三，检查 Replay 之前的 Host gap。它关联 batch 组装、输入 buffer、metadata、graph bucket 与 launch 开销；尤其要注意，DSV4 绕过了 generic `graph.update`，它的准备路径和通用分支并不相同。
 
 <a id="deepep"></a>
 
-通信有发起、in-flight、hook / wait 几个时刻。数据在消费前到齐，暴露等待就可能很少；到了消费点仍未到，才继续阻塞下游。通信任务总时长不能直接代表这一轮被它阻塞多久。
+最后，再看通信事件。一次通信横跨发起、in-flight 和 hook / wait 多个时刻：数据如果在消费点前已经到齐，暴露在关键路径上的等待可能微乎其微；只有到了消费点还没回来，才会真正把下游卡住。因此通信算子的总时长，绝不能直接画等号当作这一轮被通信阻塞的时间。
 
 ## 三、区分 Verify Graph 与图外工作
 
 ### Accept 与 Commit 的位置
 
-共享实现的 `DsparkVerifyEpilogue` 能把接受、Finalize、输出与部分 Commit 注入 Verify 捕获，Ascend 是否使用由 Worker 创建条件决定。[dspark_verify.py](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/speculative/dspark_components/dspark_verify.py) [dspark_worker_v2.py](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/speculative/dspark_components/dspark_worker_v2.py)
+在共享源码 [dspark_verify.py](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/speculative/dspark_components/dspark_verify.py) 中确实存在 `DsparkVerifyEpilogue`，可以把 Accept、Finalize、输出构造乃至部分 Commit 折叠进 Verify 捕获图里。但 Ascend 上到底启不启用，取决于 [dspark_worker_v2.py](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/speculative/dspark_components/dspark_worker_v2.py) 的创建守卫：
 
 <a id="guard-is_cuda"></a>
 
@@ -288,11 +204,11 @@ if (
     self._verify_epilogue = DsparkVerifyEpilogue(...)
 ~~~
 
-这个条件要求真实 `is_cuda()`，NPU 初始化却已将 `torch.cuda.is_available` 设回 False，所以固定 Ascend 910C 路径不创建 `DsparkVerifyEpilogue`。`fold_eligible` 首先要求 `verify_epilogue is not None`，因此 `fold_eligible`、`folded_accept`、`folded_commit` 都为 False。
+这里明确要求真实的 `is_cuda()`。前面提过，NPU 初始化已经把 `torch.cuda.is_available` 设回了 `False`，所以固定版本的 Ascend 910C 压根不会创建 `DsparkVerifyEpilogue`。由于 `fold_eligible` 的第一条前提就是 `verify_epilogue is not None`，最终 `fold_eligible`、`folded_accept` 与 `folded_commit` 全都是 `False`。
 
 <a id="folded_accept-folded_commit-npu-false"></a>
 
-Target Verify 以后仍有下面这段 eager tail。
+因此，Ascend 910C 在 Target Verify 结束之后，必定会走出下面这一整串图外 eager tail：
 
 ~~~text
 Target Verify
@@ -310,21 +226,19 @@ BuildOutTokens
 commit_hidden()
 ~~~
 
-Accept、Finalize、SpecTpSync、Commit 没计入 `target_verify_gpu_ms`。`step_gpu_ms - draft_gpu_ms - target_verify_gpu_ms` 还可能带规划、阶段间隙，多流也影响加法关系，因此先记作未归属时间，不能全部命名为 Commit。
-
-trace 里需要逐个对应 Accept kernels、SpecTpSync、Finalize Accept Lens、BuildOutTokens、KV/hidden commit，以及其他 segment 外设备工作，差值才有了具体边界。
+这串工作全都没算进 `target_verify_gpu_ms`。但反过来也要谨慎：`step_gpu_ms - draft_gpu_ms - target_verify_gpu_ms` 里除了这段尾部，还可能混着规划耗时、阶段间空泡，多流并行也会破坏简单加减关系。因此先把差值记作“未归属时间”，再到 trace 里把 Accept kernels、`SpecTpSync`、`FinalizeAcceptLens`、`BuildOutTokens`、KV/hidden commit 以及其他 segment 外设备工作逐个标出来，才能准确划分边界，不要一上来就把全部差值都扣在 Commit 头上。
 
 <a id="cuda-folded-path"></a>
 
-CUDA folded path 还要求 proposal folded、Greedy、无额外 logits adjustment、无模拟接受、无 Grammar、Graph 可运行和合适模式，Commit 另须 `epilogue.folds_commit`。它可以用于代码对照，条件并不描述这里的 Ascend 910C 时间线。
+顺带提一句，CUDA 的 folded path 也有一整串附加前提（proposal folded、Greedy、无额外 logits adjustment、无模拟接受、无 Grammar、Graph 可运行及模式匹配，折叠 Commit 还额外要求 `epilogue.folds_commit`）。读源码时可以拿它做对照，但千万别把那套条件套到这里的 Ascend 910C 时间线上。
 
 ### Replay 前的准备工作
 
-NPU Runner 有 TARGET_VERIFY 的 `actual_seq_kvlen` 定义，generic backend 也实现 update，DSV4 却不一定经过这些接口。[npu_graph_runner.py](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/hardware_backend/npu/graph_runner/npu_graph_runner.py) 中的模型分派决定实际进入哪个 backend。
+查 Replay 前的 Host gap 时，另一个容易走偏的地方是把账算到 generic `graph.update` 上。虽然 NPU Runner 确实给 `TARGET_VERIFY` 定义了 `actual_seq_kvlen`，通用后端也实现了 update，但实际走哪条路，由 [npu_graph_runner.py](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/hardware_backend/npu/graph_runner/npu_graph_runner.py) 的模型分派说了算。
 
 <a id="generic-npu-graph-update"></a>
 
-generic 路径将 update 提交到线程，随即等 `update_future.result()`，之后才 replay。采用该分支时，update 仍是 Host 前置依赖，可能形成 pre-replay gap。[npu_cudagraph_backend.py](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/hardware_backend/npu/graph_runner/npu_cudagraph_backend.py)
+在 [npu_cudagraph_backend.py](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/hardware_backend/npu/graph_runner/npu_cudagraph_backend.py) 的通用分支里，框架会把 `graph.update` 丢进线程池，紧接着用 `update_future.result()` 同步等它做完再 replay，走这条分支时 update 确实可能制造 pre-replay gap：
 
 ~~~python
 update_future = self._update_executor.submit(
@@ -337,7 +251,7 @@ graph.replay()
 
 <a id="deepseek-v4"></a>
 
-DSA、V4 被排除在这个 generic 分支外。
+然而 DSA 和 DeepSeek-V4 被显式排在了这个通用分支之外：
 
 ~~~python
 if not (
@@ -349,29 +263,25 @@ else:
     output = self.backend.replay(graph_key, forward_batch)
 ~~~
 
-V4 直接调 `backend.replay(...)`，不走 `replay_with_input_update(...)`。因此它的 Host 间隙，要由自身准备和等待解释，不能先算到 generic `graph.update` 上。
+V4 直接调用 `backend.replay(...)`，不走 `replay_with_input_update(...)`，所以它的 Host 间隙不能先入为主地怪到 generic `graph.update` 头上。
 
 <a id="dsv4-kv-query-metadata-backend"></a>
 
-实时数据仍要更新。DSV4 backend 按模式和 live batch 刷新 `actual_seq_lengths_q`、`actual_seq_lengths_q_pa`、`actual_seq_lengths_kv`、block tables 与 kernel metadata，Verify 还用 `draft_token_num` 形成 Query 几何。[ascend_dsv4_backend.py](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/hardware_backend/npu/attention/ascend_dsv4_backend.py)
-
-这里先刷新 graph-bound buffers / DSV4 metadata，再 `backend.replay(graph_key, forward_batch)`，与 `NPUGraph.update(actual_seq_kvlen)` 后 replay 是不同流程。
+不走 generic update，并不代表实时输入不用刷新。在 [ascend_dsv4_backend.py](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/hardware_backend/npu/attention/ascend_dsv4_backend.py) 中，DSV4 backend 会根据当前模式和 live batch 刷新 `actual_seq_lengths_q`、`actual_seq_lengths_q_pa`、`actual_seq_lengths_kv`、block tables 和 kernel metadata，在 Verify 模式下还会用 `draft_token_num` 构造 Query 几何。先刷新 graph-bound buffers 和 DSV4 metadata、再调 `backend.replay(graph_key, forward_batch)`，与 `NPUGraph.update(actual_seq_kvlen)` 后 replay 是两条完全不同的流程。
 
 <a id="dsv4-replay-host-gap"></a>
 
-Replay 之前还包括调度 batch、Graph bucket / shape key、输入缓冲和 metadata 的准备。
-
-`ScheduleBatch` / `ForwardBatch`、`input_ids`、`positions`、`seq_lens`、`out_cache_loc`，以及 DP、speculative、DSV4 Attention metadata，都要对应到本轮。allocator、Python 和隐含同步也可能在 Replay launch 前形成间隙，实际阻塞位置由时间线确认。
+回到时间线排查，DSV4 在 Replay launch 前依然需要完成 batch 组织、Graph bucket / shape key 匹配，以及 `ScheduleBatch` / `ForwardBatch`、`input_ids`、`positions`、`seq_lens`、`out_cache_loc` 和 DP、speculative、DSV4 Attention metadata 的准备。内存分配器、Python 逻辑甚至隐含同步都可能在这里撕出 Host 间隙，具体堵在哪个函数上，还是要以实际 trace 为准。
 
 ## 四、在时间线上寻找暴露的通信
 
 ### Launch、独立计算与 Wait
 
-`async_finish`、`recv_hook` 能把等待推后，间隔里有独立工作，通信才可能被覆盖。接口写着异步，还不足以说明节省了多少设备时间。
+看到代码里挂着 `async_finish` 或 `recv_hook`，很容易默认通信已经被隐藏了。其实异步接口只负责“把等待推迟”，发起和等待之间必须塞得进足够多的独立计算，通信才真能被盖住。
 
 <a id="ascend-zbal-dispatcher"></a>
 
-NPU 配置 ZBAL local memory，Dispatcher 按下面的分支选 Buffer。上层仍走 `dispatch_a/b`、`combine_a/b`，替换底层通信资源。[deepep.py](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/layers/moe/token_dispatcher/deepep.py)
+在 [deepep.py](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/layers/moe/token_dispatcher/deepep.py) 中，如果 NPU 启用了 ZBAL local memory，Dispatcher 会把底层 `Buffer` 和 `Config` 替换成 ZBAL 的 adaptor，上层调用形态依然保持 `dispatch_a/b` 与 `combine_a/b`：
 
 ~~~python
 if _use_zbal:
@@ -383,7 +293,7 @@ else:
 
 <a id="deepep-mode-auto-decode-target_verify-low_latency"></a>
 
-`--deepep-mode auto` 经 `DeepEPMode.resolve()`，在 Decode / TARGET_VERIFY 变成 low_latency，在 Prefill / Extend 变成 normal。DSpark Verify 因而要继续跟 low-latency recv-hook。[DeepEPMode.resolve()](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/layers/moe/utils.py)
+模式选择则由 [DeepEPMode.resolve()](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/layers/moe/utils.py) 决定：配置 `--deepep-mode auto` 时，Prefill / Extend 落到 `NORMAL`，Decode 和 `TARGET_VERIFY` 都会落到 `LOW_LATENCY`：
 
 ~~~python
 if is_extend_in_batch:
@@ -394,11 +304,11 @@ else:
 
 <a id="normal-modeasync_finish-stream-dependency"></a>
 
-Normal 模式的 `dispatch_a` 捕获 previous_event，`dispatch_b` 取布局、执行 dispatch。`async_finish` 用 `event.current_stream_wait()` 排依赖，Combine 类似。comm stream 可以先排进工作，当前流到消费结果时再等；同批专家计算仍依赖收齐输入。
+在 Normal 模式下，`dispatch_a` 捕获 `previous_event`，`dispatch_b` 取布局并执行 dispatch，`async_finish` 通过 `event.current_stream_wait()` 排布流依赖（Combine 类似）：通信流可以先跑起来，当前流等到要消费数据时再同步，同批专家计算自然仍须等输入收齐。
 
 <a id="low-latency-moderecv_hook"></a>
 
-Low-latency 设置 `async_finish=False`、`return_recv_hook=True`。`dispatch_a` 发起通信、返回 hook，`dispatch_b` 到消费点调 hook，确认 recv data 可用。Combine 也可以把等待推迟到相应消费点。
+DSpark Verify 实际走的是 Low-latency 路径，它固定设置 `async_finish=False`、`return_recv_hook=True`。`dispatch_a` 发出通信请求后立刻返回一个 `hook`，`dispatch_b` 拖到真正消费数据之前再调用 `hook()` 确认接收完成（Combine 同理）：
 
 ~~~text
 dispatch_a
@@ -416,11 +326,11 @@ hook()
 recv data 可消费
 ~~~
 
-发起到消费之间放得进独立计算，就有重叠机会。传输本身未必变快，变化的是等待落在哪里。
+注意看中间那个窗口：传输本身的物理耗时未必变短，真正决定端到端收益的，是这段窗口里到底有没有放得进的独立计算。
 
 <a id="deepseek-v4-decode-target_verify-tbo"></a>
 
-TBO 利用 A/B 边界，在一组 batch 通信时切到另一组计算。下面只画机制。
+讲到通信隐藏，常有人会联想到 TBO（Two-Batch Overlap）在 A/B 两个微批之间交替让路：
 
 ~~~text
 Batch A dispatch_a
@@ -432,19 +342,17 @@ Batch B compute
 Batch A dispatch_b
 ~~~
 
-固定 V4 策略只支持 EXTEND，注释写着 `DeepseekV4 TBO only supports prefill (EXTEND)`，也记录了 Decode TBO 未实现及相关 regression、Graph capture 问题。这些来自上游注释，本文没有重新执行实验。[operations_strategy.py](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/batch_overlap/operations_strategy.py)
+但翻看固定版本的 [operations_strategy.py](https://github.com/sgl-project/sglang/blob/ab03a8e7eb82d35907bfbeb645bf0af8b4ce290e/python/sglang/srt/batch_overlap/operations_strategy.py)，源码注释已经写死 `DeepseekV4 TBO only supports prefill (EXTEND)`，同时记明了 Decode TBO 尚未实现以及相关的回归和 Graph capture 问题（此处援引上游注释，本文未另行复测）。
 
 <a id="side-stream-work"></a>
 <a id="shared-expert-routed-expert-overlap"></a>
 <a id="low-latency-combine-overlap_args"></a>
 
-Decode / Verify 中还可能由其他路径重叠，例如不依赖当前 recv 的 side-stream 计算、shared 与 routed expert 并行，或上层配置的 low-latency Combine `overlap_args`。它们各有触发与汇合条件，不能与 TBO、recv_hook 混作一个开关。
-
-`T_comm_total` 是通信总时长，`T_comm_exposed` 是仍暴露在关键路径上的等待，后者才直接挡住下游。
+当然，Decode / Verify 阶段依然存在其他形态的重叠，比如不依赖当前 recv 的 side-stream 计算、shared expert 与 routed expert 并行，或者上层配置的 low-latency Combine `overlap_args`。它们各自有独立的触发和汇合条件，分析时间线时不要跟 TBO 或 `recv_hook` 揉成一团。最终落到耗时核算上，要把通信总时长 `T_comm_total` 和暴露在关键路径上的等待 `T_comm_exposed` 严格分开，真正拖慢本轮的是后者。
 
 ### 把各阶段放回同一轮
 
-把这些工作放回同一轮，是下面的关系。
+把前面拆出的 Host 准备、两个 Event segment、Graph Replay、DeepEP 通信和图外 eager 尾部合到同一张执行视图里，就可以直接拿去给 msprof 或 MindStudio 做阶段标注了：
 
 ~~~text
 Host / Scheduler
@@ -483,13 +391,11 @@ Host / Scheduler
 └─ publish / next draft metadata
 ~~~
 
-DSV4 在 Replay 前实际经过的是 live metadata / bound buffers→replay。
-
-这些边界可以用于 msprof / MindStudio 的阶段标注。
+记住图里 Replay 前的 DSV4 路径是“刷新 live metadata / bound buffers → replay”，而 Target Verify End Event 下方的 Accept 与 Commit 在当前 NPU 版本里全都是图外 eager 执行。
 
 ## 五、把耗时与有效输出放在一起
 
-整轮成本可写成下面的关系。
+单看某一轮的墙钟时间还不够，投机解码的收益取决于“单位时间真正推进了多少有效输出”。一整轮的墙钟耗时由整条关键路径决定：
 
 ~~~text
 T_step_wall
@@ -505,7 +411,7 @@ CriticalPath(
 )
 ~~~
 
-再除以有效产出。
+再把这笔时间摊到本轮正式提交的 Token 数上，就得到有效推进速率与单请求的近似有效 TPOT：
 
 ~~~text
 Effective Progress Rate
@@ -515,8 +421,6 @@ Committed Tokens
 Step Wall Time
 ~~~
 
-对单请求，可以作下面的近似。
-
 ~~~text
 Effective TPOT
 ≈
@@ -525,23 +429,13 @@ Step Wall Time
 Average Commit Length
 ~~~
 
-AL 提高时，周期成本也可能一同增加。
-
-例如扩大 Block，增加了下面这些工作。
-
-~~~text
-Draft Cost ↑
-Verify Query Tokens ↑
-MoE Work ↑
-DeepEP Exposed Comm ↑
-Commit Cost ↑
-~~~
-
-若周期耗时的增长快于有效提交长度的增长，单位输出成本仍会上升。
+这正是调大 DSpark Block 时常出现“AL 涨了、TPOT 反而变慢”的根源。扩大 Block 在拉高平均提交长度的同时，也会一并抬高 Draft 成本、Verify Query Token 数、MoE 计算量、DeepEP 暴露通信以及 Commit 开销。只要单步墙钟时间的增幅跑赢了有效提交长度的增幅，单位输出成本就会往上走。
 
 ## 六、设计对照实验并核对结果
 
 ### 控制实验变量
+
+想在 Ascend 910C 上做出站得住脚的结论，每次对照只动一个自变量：
 
 | 实验 | 控制变量 | 主要观察 |
 | --- | --- | --- |
@@ -551,24 +445,11 @@ Commit Cost ↑
 | DeepEP low_latency 对照 | 通信配置 | Total Comm、Exposed Comm、hook / wait 位置 |
 | Low vs High Concurrency | 模型参数不变 | 瓶颈是否从 Host/Graph 转向 MoE/Communication |
 
-每组保留相同口径的这些数据。
-
-~~~text
-SGLang commit
-model checkpoint
-server args
-TP / DP / EP layout
-concurrency
-input / output length
-DSpark config
-Graph config
-DeepEP mode
-Profiler config
-~~~
-
-运行条件对齐，阶段与执行依赖的变化才有可比性。
+每组实验都固定记录同一套元数据（`SGLang commit`、`model checkpoint`、`server args`、`TP / DP / EP layout`、`concurrency`、`input / output length`、`DSpark config`、`Graph config`、`DeepEP mode` 与 `Profiler config`），只有运行条件完全对齐，跨组比较阶段耗时和执行依赖才有意义。
 
 ### 按现象选择检查点
+
+拿到 trace 后，可以按观察到的时间线现象直接跳到对应的检查点：
 
 | Timeline 现象 | 先检查什么 | 一起对齐的量 |
 | --- | --- | --- |
@@ -580,7 +461,7 @@ Profiler config
 | 多流出现重叠 | 汇合点在等待谁 | 关键路径与整轮耗时 |
 | Kernel 累计时长增加 | 并发工作是否增加 | 累计工作量与墙钟时间 |
 
-从现象到解释，可以沿下面的检查路径。
+把整条从宏观指标到微观算子的排查链路串起来，每次调优最终都要回到同一个终点：究竟哪一段挡住了下一次输出，改完之后关键路径缩了多少毫秒，有效提交长度有没有跟着变化。
 
 ~~~mermaid
 flowchart TD
@@ -606,7 +487,7 @@ flowchart TD
     N --> O[Effective TPOT]
 ~~~
 
-对照最后要回答的是，哪段挡住下一次输出，调整后关键路径缩短多少，有效提交长度是否改变。图外 Eager、通信与 Host 准备都要落到同轮的耗时和产出。
+无论是图外 eager 尾部、暴露通信还是 Replay 前的 Host 准备，只有同时落到同轮耗时与有效产出上，优化收益才算站得住脚。
 
 ### 固定源码入口
 
@@ -629,7 +510,7 @@ flowchart TD
 
 ### 延伸阅读
 
-相关专题可连着阅读。
+相关专题可连着阅读：
 
 1. [DeepSeek-V4 Speculative Decoding 源码解析：Draft → Verify → Accept/Reject](../speculative-decoding/deepseek-v4-speculative-decoding-source-analysis.md)
 2. [DeepSeek-V4 Speculative Decoding 性能解析：为什么 Speculative Decoding 不一定更快？](deepseek-v4-speculative-performance-analysis.md)
