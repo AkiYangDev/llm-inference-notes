@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="219" viewBox="0 0 456 219" role="img" aria-labelledby="backend-split-title backend-split-desc">
+  <title id="backend-split-title">按执行路径选后端</title>
+  <desc id="backend-split-desc">后续保留的组合为 target prefill 用 AllToAllV，target decode 用 MegaMoE，draft decode 用 MC2 low-latency。</desc>
+  <rect x=".5" y=".5" width="455" height="218" rx="14" fill="#fff" stroke="#dce3eb"/>
+  <g fill="#15283e" font-family="system-ui, 'Microsoft YaHei', sans-serif">
+  <text x="20" y="31" font-size="16" font-weight="700">Target 和 Draft 分开选后端</text>
+  <text x="20" y="56" font-size="13" fill="#46597a">执行路径</text>
+  <text x="247" y="56" font-size="13" fill="#46597a">保留的后端</text>
+  <rect x="20" y="68" width="171" height="37" rx="8" fill="#f1f5fb"/>
+  <rect x="237" y="68" width="199" height="37" rx="8" fill="#f1f5fb"/>
+  <text x="33" y="92" font-size="15" font-weight="650">Target Prefill</text>
+  <text x="250" y="92" font-size="15" font-weight="700" fill="#1f63b5">AllToAllV</text>
+  <path d="M194 86.5H230m-5 -4l5 4-5 4" fill="none" stroke="#647c9e" stroke-width="1.5"/>
+  <rect x="20" y="115" width="171" height="37" rx="8" fill="#f1f5fb"/>
+  <rect x="237" y="115" width="199" height="37" rx="8" fill="#e8f4f1"/>
+  <text x="33" y="139" font-size="15" font-weight="650">Target Decode</text>
+  <text x="250" y="139" font-size="15" font-weight="700" fill="#06786c">MegaMoE</text>
+  <path d="M194 133.5H230m-5 -4l5 4-5 4" fill="none" stroke="#647c9e" stroke-width="1.5"/>
+  <rect x="20" y="162" width="171" height="37" rx="8" fill="#f1f5fb"/>
+  <rect x="237" y="162" width="199" height="37" rx="8" fill="#f1f5fb"/>
+  <text x="33" y="186" font-size="15" font-weight="650">Draft Decode</text>
+  <text x="250" y="186" font-size="15" font-weight="700" fill="#1f63b5">MC2 low-latency</text>
+  <path d="M194 180.5H230m-5 -4l5 4-5 4" fill="none" stroke="#647c9e" stroke-width="1.5"/>
+  </g>
+</svg>

@@ -1043,5 +1043,20 @@
     "role": "deep",
     "seo_title": "DeepSeek-V4.1-Flash 128K 解码调优实录（八卡全程 28,500 tok/s）",
     "seo_summary": "DeepSeek-V4.1-Flash 的单机八卡 128K/1K 解码调优，从并发与补位到 W4A8 MegaMoE、专家布局和重复尾页折叠。同 C768/N6144 的最终两轮全程 28,500.16 tok/s。"
+  },
+  "docs/performance/inference-tuning-next-experiment.md": {
+    "summary": "从 DeepSeek-V4.1-Flash 的 C48 基线讲到 30,000 tok/s 单轮过线，复盘如何用补批日志、全程和稳态、设备 trace 选下一组对照。",
+    "category": "调优实践",
+    "tags": [
+      "DeepSeek-V4.1-Flash",
+      "SGLang",
+      "Ascend",
+      "DSpark",
+      "吞吐",
+      "Profiling"
+    ],
+    "topic": "performance",
+    "role": "deep",
+    "seo_summary": "DeepSeek-V4.1-Flash 单机八卡 128K 推理调优，从 C48 到 C768，结合九张图说明如何在加并发、查补批和改算子之间选下一组实验。"
   }
 }

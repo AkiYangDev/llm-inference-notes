@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="260" viewBox="0 0 456 260" role="img" aria-labelledby="live-shape-title live-shape-desc">
+  <title id="live-shape-title">同样的图档，实际请求数不同</title>
+  <desc id="live-shape-desc">两版每 rank Verify 图都是 480 行。旧独立采样实际 96 条请求，MegaMoE 合计区间中位数 25.88 ms；新独立采样实际 87 至 92 条，MegaMoE 合计区间中位数 30.69 ms。采样负载不同。</desc>
+  <rect x=".5" y=".5" width="455" height="259" rx="14" fill="#fff" stroke="#dce3eb"/>
+  <g fill="#15283e" font-family="system-ui, 'Microsoft YaHei', sans-serif">
+  <text x="20" y="31" font-size="16" font-weight="700">两版 Verify 图均为 480 行 / rank</text>
+  <text x="20" y="60" font-size="14" fill="#46597a">每 rank 实际请求数</text>
+  <rect x="122" y="78" width="277" height="84" rx="5" fill="#f1f5fb"/>
+  <text x="20" y="105" font-size="14" font-weight="700">尾页折叠</text>
+  <text x="20" y="143" font-size="14" font-weight="700">加 Engram</text>
+  <path d="M126 79V161" fill="none" stroke="#dee6f0" />
+  <text x="126" y="185" font-size="12" fill="#46597a" text-anchor="middle">80</text>
+  <path d="M193 79V161" fill="none" stroke="#dee6f0" />
+  <text x="193" y="185" font-size="12" fill="#46597a" text-anchor="middle">84</text>
+  <path d="M260 79V161" fill="none" stroke="#dee6f0" />
+  <text x="260" y="185" font-size="12" fill="#46597a" text-anchor="middle">88</text>
+  <path d="M327 79V161" fill="none" stroke="#dee6f0" />
+  <text x="327" y="185" font-size="12" fill="#46597a" text-anchor="middle">92</text>
+  <path d="M394 79V161" fill="none" stroke="#dee6f0" />
+  <text x="394" y="185" font-size="12" fill="#46597a" text-anchor="middle">96</text>
+  <path d="M126 101H394M126 140H394" fill="none" stroke="#dee6f0" />
+  <circle cx="394" cy="101" r="5.1" fill="#1f63b5"/>
+  <text x="406" y="106" font-size="13" font-weight="700" fill="#1f63b5">96</text>
+  <path d="M243.25 140H327" fill="none" stroke="#06786c" stroke-width="2"/>
+  <circle cx="243.25" cy="140" r="4.6" fill="#06786c"/>
+  <circle cx="327" cy="140" r="4.6" fill="#06786c"/>
+  <text x="285.13" y="130" font-size="13" font-weight="700" fill="#06786c" text-anchor="middle">87–92</text>
+  <path d="M20 203H436" fill="none" stroke="#dee6f0" />
+  <text x="20" y="229" font-size="14" fill="#46597a">MegaMoE 合计区间</text>
+  <text x="434" y="229" font-size="16" font-weight="700" text-anchor="end">25.88 → 30.69 ms</text>
+  </g>
+</svg>

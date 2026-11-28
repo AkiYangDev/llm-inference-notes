@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="284" viewBox="0 0 456 284" role="img" aria-labelledby="early-c-title early-c-desc">
+  <title id="early-c-title">早期五档并发压测</title>
+  <desc id="early-c-desc">固定 256 条请求，从 C48 到 C112 的稳态输出依次为 3658、4077、4757、5931、6929 tok/s，平均 TPOT 分别为 12.5、13.4、13.5、14.5、13.6 ms。</desc>
+  <rect x=".5" y=".5" width="455" height="283" rx="14" fill="#fff" stroke="#dce3eb"/>
+  <g fill="#15283e" font-family="system-ui, 'Microsoft YaHei', sans-serif">
+  <text x="20" y="31" font-size="16" font-weight="700">从 C48 加到 C112</text>
+  <text x="435" y="31" font-size="13" fill="#46597a" text-anchor="end">固定 N256</text>
+  <text x="20" y="54" font-size="13" fill="#46597a">稳态输出（tok/s）</text>
+  <path d="M60 192H433" fill="none" stroke="#dee6f0" />
+  <text x="51" y="196" font-size="12" fill="#46597a" text-anchor="end">0</text>
+  <path d="M60 162H433" fill="none" stroke="#dee6f0" />
+  <text x="51" y="166" font-size="12" fill="#46597a" text-anchor="end">2k</text>
+  <path d="M60 132H433" fill="none" stroke="#dee6f0" />
+  <text x="51" y="136" font-size="12" fill="#46597a" text-anchor="end">4k</text>
+  <path d="M60 102H433" fill="none" stroke="#dee6f0" />
+  <text x="51" y="106" font-size="12" fill="#46597a" text-anchor="end">6k</text>
+  <path d="M60 72H433" fill="none" stroke="#dee6f0" />
+  <text x="51" y="76" font-size="12" fill="#46597a" text-anchor="end">8k</text>
+  <rect x="75" y="137.13" width="40" height="54.87" rx="3" fill="#1f63b5"/>
+  <text x="95" y="130.13" font-size="13" font-weight="700" text-anchor="middle">3,658</text>
+  <text x="95" y="215" font-size="14" font-weight="700" text-anchor="middle">C48</text>
+  <text x="95" y="265" font-size="14" text-anchor="middle">12.5</text>
+  <rect x="150" y="130.84" width="40" height="61.16" rx="3" fill="#1f63b5"/>
+  <text x="170" y="123.84" font-size="13" font-weight="700" text-anchor="middle">4,077</text>
+  <text x="170" y="215" font-size="14" font-weight="700" text-anchor="middle">C64</text>
+  <text x="170" y="265" font-size="14" text-anchor="middle">13.4</text>
+  <rect x="225" y="120.64" width="40" height="71.36" rx="3" fill="#647c9e"/>
+  <text x="245" y="113.64" font-size="13" font-weight="700" text-anchor="middle">4,757</text>
+  <text x="245" y="215" font-size="14" font-weight="700" text-anchor="middle">C80</text>
+  <text x="245" y="265" font-size="14" text-anchor="middle">13.5</text>
+  <rect x="300" y="103.03" width="40" height="88.97" rx="3" fill="#647c9e"/>
+  <text x="320" y="96.03" font-size="13" font-weight="700" text-anchor="middle">5,931</text>
+  <text x="320" y="215" font-size="14" font-weight="700" text-anchor="middle">C96</text>
+  <text x="320" y="265" font-size="14" text-anchor="middle">14.5</text>
+  <rect x="375" y="88.07" width="40" height="103.93" rx="3" fill="#06786c"/>
+  <text x="395" y="81.07" font-size="13" font-weight="700" text-anchor="middle">6,929</text>
+  <text x="395" y="215" font-size="14" font-weight="700" text-anchor="middle">C112</text>
+  <text x="395" y="265" font-size="14" text-anchor="middle">13.6</text>
+  <text x="20" y="244" font-size="13" fill="#46597a">稳态平均 TPOT（ms）</text>
+  </g>
+</svg>

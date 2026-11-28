@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="292" viewBox="0 0 456 292" role="img" aria-labelledby="results-title results-desc">
+  <title id="results-title">两版各两轮正式压测，比较全程和稳态输出</title>
+  <desc id="results-desc">尾页折叠版全程 28,356.84、28,644.94，稳态 29,250.60、29,240.37。再加 Engram 改动后全程 29,033.89、30,092.06，稳态 30,091.86、30,706.12。单位均为 tok/s。</desc>
+  <rect x="0.5" y="0.5" width="455" height="291" rx="14" fill="#fff" stroke="#dce3eb"/>
+  <g font-family="system-ui, 'Microsoft YaHei', sans-serif" fill="#15283e">
+    <text x="20" y="31" font-size="16" font-weight="700">新版稳态都过线，全程过线一轮</text>
+    <rect x="105" y="71" width="326" height="150" rx="4" fill="#f5f8fc"/>
+    <g stroke="#dee6f0">
+      <path d="M105 71v150M213.67 71v150M431 71v150"/>
+      <path d="M105 101h326M105 128h326M105 169h326M105 196h326"/>
+    </g>
+    <path d="M322.33 71v150" stroke="#40546b" stroke-dasharray="4 4"/>
+    <text x="322.33" y="61" text-anchor="middle" font-size="13" font-weight="700">30,000 目标</text>
+    <g font-size="13">
+      <text x="20" y="103" font-weight="700">全程</text>
+      <text x="20" y="172" font-weight="700">稳态</text>
+      <text x="105" y="241" text-anchor="middle">28,000</text>
+      <text x="213.67" y="241" text-anchor="middle">29,000</text>
+      <text x="322.33" y="241" text-anchor="middle">30,000</text>
+      <text x="431" y="241" text-anchor="middle">31,000</text>
+    </g>
+    <g fill="none" stroke="#42618d" stroke-width="2">
+      <path d="M143.78 101h31.3M239.79 167l1.11 5"/>
+      <circle cx="143.78" cy="101" r="4.3" fill="#fff"/>
+      <circle cx="175.08" cy="101" r="4.3" fill="#fff"/>
+      <circle cx="239.79" cy="167" r="4.3" fill="#fff"/>
+      <circle cx="240.90" cy="174" r="4.3" fill="#fff"/>
+      <circle cx="27" cy="269" r="4.3" fill="#fff"/>
+    </g>
+    <g fill="#06786c" stroke="#06786c" stroke-width="2">
+      <path d="M217.35 128h114.99M332.32 196h66.74"/>
+      <circle cx="217.35" cy="128" r="4.3"/>
+      <circle cx="332.34" cy="128" r="4.3"/>
+      <circle cx="332.32" cy="196" r="4.3"/>
+      <circle cx="399.06" cy="196" r="4.3"/>
+      <circle cx="126" cy="269" r="4.3"/>
+    </g>
+    <text x="38" y="274" font-size="13">尾页折叠</text>
+    <text x="137" y="274" font-size="13">再加 Engram 改动</text>
+    <text x="436" y="274" text-anchor="end" font-size="13" fill="#46597a">输出 tok/s</text>
+  </g>
+</svg>

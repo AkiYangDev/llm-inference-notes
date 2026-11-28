@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="238" viewBox="0 0 456 238" role="img" aria-labelledby="comm-trade-title comm-trade-desc">
+  <title id="comm-trade-title">局部通信更快，全程输出更低</title>
+  <desc id="comm-trade-desc">C224 把 DeepEP 切换到 MC2，独立 profiling 的通信区间从 14.24 到 10.26 ms，正式全程从 11184.13 到 10762.68 tok/s，正式 AL 从 4.215 到 4.037。</desc>
+  <rect x=".5" y=".5" width="455" height="237" rx="14" fill="#fff" stroke="#dce3eb"/>
+  <g fill="#15283e" font-family="system-ui, 'Microsoft YaHei', sans-serif">
+  <text x="20" y="31" font-size="16" font-weight="700">同一轮取舍中的两个读数</text>
+  <text x="255" y="57" font-size="14" font-weight="700" fill="#46597a" text-anchor="middle">DeepEP</text>
+  <text x="388" y="57" font-size="14" font-weight="700" fill="#46597a" text-anchor="middle">MC2</text>
+  <rect x="20" y="69" width="416" height="55" rx="8" fill="#f1f5fb"/>
+  <rect x="20" y="131" width="416" height="55" rx="8" fill="#e8f4f1"/>
+  <text x="33" y="92" font-size="14" font-weight="700">Dispatch + Combine</text>
+  <text x="33" y="112" font-size="12" fill="#46597a">独立 profiling · ms</text>
+  <text x="254" y="103" font-size="17" font-weight="700" text-anchor="middle">14.24</text>
+  <text x="320" y="102" font-size="16" fill="#46597a" text-anchor="middle">→</text>
+  <text x="388" y="103" font-size="17" font-weight="700" fill="#06786c" text-anchor="middle">10.26</text>
+  <text x="33" y="154" font-size="14" font-weight="700">八卡输出</text>
+  <text x="33" y="174" font-size="12" fill="#46597a">正式全程 · tok/s</text>
+  <text x="254" y="165" font-size="16" font-weight="700" text-anchor="middle">11,184.13</text>
+  <text x="320" y="165" font-size="16" fill="#46597a" text-anchor="middle">→</text>
+  <text x="388" y="165" font-size="16" font-weight="700" fill="#915111" text-anchor="middle">10,762.68</text>
+  <text x="33" y="215" font-size="14" fill="#46597a">正式 AL</text>
+  <text x="254" y="215" font-size="14" text-anchor="middle">4.215</text>
+  <text x="320" y="215" font-size="15" fill="#46597a" text-anchor="middle">→</text>
+  <text x="388" y="215" font-size="14" text-anchor="middle">4.037</text>
+  </g>
+</svg>

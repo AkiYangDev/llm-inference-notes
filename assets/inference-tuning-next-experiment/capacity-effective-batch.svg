@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="259" viewBox="0 0 456 259" role="img" aria-labelledby="capacity-live-title capacity-live-desc">
+  <title id="capacity-live-title">C1024 的实际 Decode 批量</title>
+  <desc id="capacity-live-desc">两轮客户端稳态平均在途分别为 1022.66 和 1022.27，接近客户端上限 1024。每 rank 新配置容量 128，实际 Decode 批量均值分别为 93.32 和 90.45，旧 C768 的配置容量是 96。</desc>
+  <rect x=".5" y=".5" width="455" height="258" rx="14" fill="#fff" stroke="#dce3eb"/>
+  <g fill="#15283e" font-family="system-ui, 'Microsoft YaHei', sans-serif">
+  <text x="20" y="31" font-size="16" font-weight="700">客户端接近满载，解码批量仍有空位</text>
+  <text x="20" y="55" font-size="13" fill="#46597a">C1024 两轮的客户端稳态均值均超过 1,022 条</text>
+  <text x="20" y="86" font-size="14" font-weight="700">每 rank 实际 Decode 批量（条）</text>
+  <text x="20" y="113" font-size="13">第一轮</text>
+  <text x="20" y="151" font-size="13">第二轮</text>
+  <rect x="78" y="99" width="348.16" height="20" rx="4" fill="#f1f5fb"/>
+  <rect x="78" y="99" width="253.82" height="20" rx="4" fill="#1f63b5"/>
+  <text x="323.82" y="113.4" font-size="12" font-weight="700" fill="#fff" text-anchor="end">93.32</text>
+  <rect x="78" y="137" width="348.16" height="20" rx="4" fill="#f1f5fb"/>
+  <rect x="78" y="137" width="246.02" height="20" rx="4" fill="#647c9e"/>
+  <text x="316.02" y="151.4" font-size="12" font-weight="700" fill="#fff" text-anchor="end">90.45</text>
+  <path d="M78 160V170H426.16V160" fill="none" stroke="#aab9cc" />
+  <path d="M339.12 93V173" fill="none" stroke="#647c9e" stroke-dasharray="4 4" stroke-width="1.4"/>
+  <text x="78" y="188" font-size="13" fill="#46597a" text-anchor="middle">0</text>
+  <text x="339.12" y="188" font-size="13" font-weight="700" text-anchor="middle">96</text>
+  <text x="426.16" y="188" font-size="13" font-weight="700" text-anchor="middle">128</text>
+  <path d="M20 206H436" fill="none" stroke="#dee6f0" />
+  <text x="20" y="231" font-size="14" fill="#46597a">旧 C768 容量 96 · 新 C1024 容量 128</text>
+  </g>
+</svg>

@@ -60,6 +60,7 @@
 - [NPU 时间线里有 19% 空隙，为什么不能直接得到 19% 加速？](npu-timeline-gaps-and-recoverable-speedup.md)：用真实rank0/1区间统计与小拷贝定位，区分记录空隙、跨rank等待、采集扰动与可回收关键路径时间。
 
 - [DeepSeek-V4.1-Flash 128K 解码调优实录（八卡全程 28,500 tok/s）](deepseek-v41-flash-128k-hot-decode-tuning.md)：从 C48 基线和补位调度写起，追到 MegaMoE、专家重排、图回放和 128-token 尾页折叠。八卡最终全程 28,500.16 tok/s，配十二张图。
+- [推理吞吐提升卡住时，下一组实验怎么选？](inference-tuning-next-experiment.md)：从 DeepSeek-V4.1-Flash 的 C48 基线讲到 30,000 tok/s 单轮过线，复盘如何用补批日志、全程和稳态、设备 trace 选下一组对照。
 
 - [128K 输入、90% 前缀缓存：怎样把压测场景真正跑准](128k-prefix-cache-benchmark-calibration.md)：沿真实 tokenizer 核长、共享区与独立后缀、seed/check 和正式 usage，解释预测前缀与实际命中的差别。
 

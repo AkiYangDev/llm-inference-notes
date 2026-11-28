@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="256" viewBox="0 0 456 256" role="img" aria-labelledby="c112-title c112-desc">
+  <title id="c112-title">C112 的三次长测</title>
+  <desc id="c112-desc">客户端并发 112，每轮 768 条。放宽服务容量后稳态输出 4804.83 tok/s，恢复容量和图档后 5630.72，随后改变补批节奏后 6678.63。最初 256 条短测是 6928.69，单独作参考。</desc>
+  <rect x=".5" y=".5" width="455" height="255" rx="14" fill="#fff" stroke="#dce3eb"/>
+  <g font-family="system-ui, 'Microsoft YaHei', sans-serif" fill="#15283e">
+    <text x="20" y="30" font-size="16" font-weight="700">C112 · 768 条的三次长测</text>
+    <text x="436" y="30" text-anchor="end" font-size="13" fill="#46597a">AISBench 稳态 tok/s</text>
+    <g font-size="14">
+      <text x="20" y="60">放宽服务容量</text>
+      <text x="436" y="60" text-anchor="end" font-weight="700">4,804.83</text>
+      <text x="20" y="118">恢复容量和图档</text>
+      <text x="436" y="118" text-anchor="end" font-weight="700">5,630.72</text>
+      <text x="20" y="176">固定容量，调整补批</text>
+      <text x="436" y="176" text-anchor="end" font-weight="700">6,678.63</text>
+    </g>
+    <g fill="#edf2f7">
+      <rect x="20" y="70" width="416" height="11" rx="4"/>
+      <rect x="20" y="128" width="416" height="11" rx="4"/>
+      <rect x="20" y="186" width="416" height="11" rx="4"/>
+    </g>
+    <rect x="20" y="70" width="285.54" height="11" rx="4" fill="#647c9e"/>
+    <rect x="20" y="128" width="334.63" height="11" rx="4" fill="#1f63b5"/>
+    <rect x="20" y="186" width="396.90" height="11" rx="4" fill="#06786c"/>
+    <path d="M20 215H436" stroke="#dce3eb"/>
+    <text x="20" y="237" font-size="13" fill="#46597a">同并发的 256 条短测为 6,928.69 tok/s</text>
+  </g>
+</svg>

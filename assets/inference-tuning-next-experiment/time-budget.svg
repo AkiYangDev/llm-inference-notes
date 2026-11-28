@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="309" viewBox="0 0 456 309" role="img" aria-labelledby="budget-title budget-desc">
+  <title id="budget-title">全程时间缺口与补批检查的重叠</title>
+  <desc id="budget-desc">目标用时 209.72 秒。第一轮差 12.15 秒，第二轮差 9.92 秒。若差额都从各自记录的 53 组补批里省，每组要省 229 或 187 毫秒。另一次单卡样本中，主机 equality 调用共 207.38 毫秒，203.24 毫秒与设备工作重叠。</desc>
+  <rect x="0.5" y="0.5" width="455" height="308" rx="14" fill="#fff" stroke="#dce3eb"/>
+  <g font-family="system-ui, 'Microsoft YaHei', sans-serif" fill="#15283e">
+    <text x="20" y="31" font-size="16" font-weight="700">两轮都要压进 209.72 秒</text>
+    <rect x="20" y="49" width="202" height="84" rx="8" fill="#f1f5fb"/>
+    <rect x="234" y="49" width="202" height="84" rx="8" fill="#f1f5fb"/>
+    <g font-size="13" fill="#46597a">
+      <text x="33" y="69">第一轮，观察到 53 组补批</text>
+      <text x="247" y="69">第二轮，观察到 53 组补批</text>
+      <text x="33" y="119">全从补批省，约 229 ms/组</text>
+      <text x="247" y="119">全从补批省，约 187 ms/组</text>
+    </g>
+    <g font-size="22" font-weight="750" fill="#1652a5">
+      <text x="33" y="96">差 12.15 s</text>
+      <text x="247" y="96">差 9.92 s</text>
+    </g>
+    <path d="M20 156H436" stroke="#dce3eb"/>
+    <text x="20" y="183" font-size="16" font-weight="700">另一组样本里，设备大多还在工作</text>
+    <text x="20" y="207" font-size="13" fill="#46597a">单卡的主机 equality 调用合计 207.38 ms</text>
+    <rect x="20" y="222" width="416" height="22" rx="5" fill="#f3bb72"/>
+    <path d="M25 222h402.7v22H25a5 5 0 0 1-5-5v-12a5 5 0 0 1 5-5Z" fill="#1f63b5"/>
+    <rect x="20" y="257" width="11" height="11" rx="2" fill="#1f63b5"/>
+    <text x="38" y="267" font-size="13">与设备活动重叠 203.24 ms</text>
+    <rect x="20" y="282" width="11" height="11" rx="2" fill="#f3bb72"/>
+    <text x="38" y="292" font-size="13">其余约 4.13 ms</text>
+  </g>
+</svg>
