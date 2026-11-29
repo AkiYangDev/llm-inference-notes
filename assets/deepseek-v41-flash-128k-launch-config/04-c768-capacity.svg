@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="297" viewBox="0 0 520 297" role="img" aria-labelledby="cap-title cap-desc" font-family="system-ui, Microsoft YaHei, PingFang SC, sans-serif">
+<title id="cap-title">C768 扩容时，三个数字一起改</title>
+<desc id="cap-desc">服务上限 768，分给八张卡得到单卡最大图档 96。每条请求需要五个验证位置，得到每卡最大 480 行，派发容量至少覆盖最大验证图。</desc>
+<rect x="0.5" y="0.5" width="519" height="296" rx="12" fill="#ffffff" stroke="#dbe3ee"/>
+<text x="22" y="40" font-size="25" fill="#17283e" font-weight="700" text-anchor="start">C768 扩容时，三个数字一起改</text>
+<text x="22" y="68" font-size="17" fill="#4b5e76" font-weight="500" text-anchor="start">同一个批次，从服务上限算到每卡派发容量</text>
+<rect x="22" y="84" width="476" height="42" rx="8" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="39" y="112" font-size="20" fill="#17283e" font-weight="500" text-anchor="start">服务运行上限</text>
+<text x="480" y="112" font-size="22" fill="#17283e" font-weight="690" text-anchor="end">768 条</text>
+<rect x="22" y="149" width="476" height="42" rx="8" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="39" y="177" font-size="20" fill="#17283e" font-weight="500" text-anchor="start">单卡最大图档</text>
+<text x="480" y="177" font-size="22" fill="#17283e" font-weight="690" text-anchor="end">96 条</text>
+<rect x="22" y="214" width="476" height="42" rx="8" fill="#eff5ff" stroke="#dbe3ee"/>
+<text x="39" y="242" font-size="20" fill="#17283e" font-weight="500" text-anchor="start">单卡最大验证图</text>
+<text x="480" y="242" font-size="22" fill="#235ab4" font-weight="690" text-anchor="end">480 行</text>
+<path d="M259 129 L259 146 M256 141 L259 146 L262 141" stroke="#4b5e76" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="276" y="143" font-size="15" fill="#4b5e76" font-weight="500" text-anchor="start">除以 8 张卡</text>
+<path d="M259 194 L259 211 M256 206 L259 211 L262 206" stroke="#4b5e76" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="276" y="208" font-size="15" fill="#4b5e76" font-weight="500" text-anchor="start">乘以 5 个验证位置</text>
+<text x="22" y="280" font-size="17" fill="#4b5e76" font-weight="500" text-anchor="start">派发容量至少覆盖这一档的最大验证图</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="272" viewBox="0 0 520 272" role="img" aria-labelledby="tier-title tier-desc" font-family="system-ui, Microsoft YaHei, PingFang SC, sans-serif">
+<title id="tier-title">为什么在 88 和 96 之间加 92？</title>
+<desc id="tier-desc">两条按行数绘制的横条。96 档包含 450 行有效与 30 行填充，92 档包含同样的 450 行有效与 10 行填充。</desc>
+<rect x="0.5" y="0.5" width="519" height="271" rx="12" fill="#ffffff" stroke="#dbe3ee"/>
+<text x="22" y="40" font-size="25" fill="#17283e" font-weight="700" text-anchor="start">为什么在 88 和 96 之间加 92？</text>
+<text x="22" y="68" font-size="17" fill="#4b5e76" font-weight="500" text-anchor="start">最忙的一张卡实际有 90 条，每条占 5 行验证位置</text>
+<text x="22" y="104" font-size="19" fill="#17283e" font-weight="670" text-anchor="start">96 档 · 图共 480 行</text>
+<text x="494" y="104" font-size="19" fill="#235ab4" font-weight="660" text-anchor="end">填充 30 行</text>
+<rect x="22" y="112" width="405" height="29" rx="0" fill="#d7e7ff"/>
+<rect x="427" y="112" width="27" height="29" rx="0" fill="#235ab4"/>
+<text x="224.5" y="133" font-size="18" fill="#17283e" font-weight="500" text-anchor="middle">450 行有效</text>
+<text x="22" y="174" font-size="19" fill="#17283e" font-weight="670" text-anchor="start">92 档 · 图共 460 行</text>
+<text x="494" y="174" font-size="19" fill="#235ab4" font-weight="660" text-anchor="end">填充 10 行</text>
+<rect x="22" y="182" width="405" height="29" rx="0" fill="#d7e7ff"/>
+<rect x="427" y="182" width="9" height="29" rx="0" fill="#235ab4"/>
+<text x="224.5" y="203" font-size="18" fill="#17283e" font-weight="500" text-anchor="middle">450 行有效</text>
+<text x="22" y="248" font-size="16" fill="#4b5e76" font-weight="500" text-anchor="start">深蓝色是为固定图形状补齐的行</text>
+</svg>

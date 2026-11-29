@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="268" viewBox="0 0 520 268" role="img" aria-labelledby="c48-title c48-desc" font-family="system-ui, Microsoft YaHei, PingFang SC, sans-serif">
+<title id="c48-title">48、64、128 分别在哪儿改？</title>
+<desc id="c48-desc">客户端在 AISBench 设置并发 48。服务端设置运行上限 64。数据集放入 128 条正式请求。</desc>
+<rect x="0.5" y="0.5" width="519" height="267" rx="12" fill="#ffffff" stroke="#dbe3ee"/>
+<text x="22" y="40" font-size="25" fill="#17283e" font-weight="700" text-anchor="start">48、64、128 分别在哪儿改？</text>
+<text x="22" y="68" font-size="17" fill="#4b5e76" font-weight="500" text-anchor="start">第一次正式压测 · C48/N128</text>
+<rect x="22" y="86" width="476" height="45" rx="8" fill="#eff5ff" stroke="#dbe3ee"/>
+<text x="38" y="115" font-size="19" fill="#17283e" font-weight="500" text-anchor="start">压测端 · AISBench</text>
+<text x="480" y="115" font-size="22" fill="#235ab4" font-weight="670" text-anchor="end">并发 48</text>
+<rect x="22" y="142" width="476" height="45" rx="8" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="38" y="171" font-size="19" fill="#17283e" font-weight="500" text-anchor="start">服务端 · SGLang</text>
+<text x="480" y="171" font-size="22" fill="#17283e" font-weight="670" text-anchor="end">运行上限 64</text>
+<rect x="22" y="198" width="476" height="45" rx="8" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="38" y="227" font-size="19" fill="#17283e" font-weight="500" text-anchor="start">正式数据集</text>
+<text x="480" y="227" font-size="22" fill="#17283e" font-weight="670" text-anchor="end">128 条请求</text>
+</svg>

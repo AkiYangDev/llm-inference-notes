@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="272" viewBox="0 0 520 272" role="img" aria-labelledby="refill-title refill-desc" font-family="system-ui, Microsoft YaHei, PingFang SC, sans-serif">
+<title id="refill-title">两条新请求，分两次补还是攒一批？</title>
+<desc id="refill-desc">示意中 E、F 都在等待。立即补位依次处理 E 的输入、解码一轮、处理 F 的输入。集中补批先解码一轮，再一起处理 E 和 F 的输入，随后继续解码。</desc>
+<rect x="0.5" y="0.5" width="519" height="271" rx="12" fill="#ffffff" stroke="#dbe3ee"/>
+<text x="22" y="40" font-size="25" fill="#17283e" font-weight="700" text-anchor="start">两条新请求，分两次补还是攒一批？</text>
+<text x="22" y="68" font-size="17" fill="#4b5e76" font-weight="500" text-anchor="start">方格表示调度顺序，按等宽绘制</text>
+<text x="22" y="98" font-size="19" fill="#17283e" font-weight="650" text-anchor="start">空一个位置就补</text>
+<text x="22" y="184" font-size="19" fill="#17283e" font-weight="650" text-anchor="start">先生成一轮，再补两条</text>
+<rect x="22" y="110" width="148" height="46" rx="8" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="96" y="140" font-size="20" fill="#17283e" font-weight="500" text-anchor="middle">补 E</text>
+<path d="M171 133 L184 133 M179 130 L184 133 L179 136" stroke="#4b5e76" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="186" y="110" width="148" height="46" rx="8" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="260" y="140" font-size="20" fill="#17283e" font-weight="500" text-anchor="middle">解码一轮</text>
+<path d="M335 133 L348 133 M343 130 L348 133 L343 136" stroke="#4b5e76" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="350" y="110" width="148" height="46" rx="8" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="424" y="140" font-size="20" fill="#17283e" font-weight="500" text-anchor="middle">补 F</text>
+<rect x="22" y="196" width="148" height="46" rx="8" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="96" y="226" font-size="20" fill="#17283e" font-weight="500" text-anchor="middle">解码一轮</text>
+<path d="M171 219 L184 219 M179 216 L184 219 L179 222" stroke="#4b5e76" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="186" y="196" width="148" height="46" rx="8" fill="#eff5ff" stroke="#235ab4"/>
+<text x="260" y="226" font-size="20" fill="#235ab4" font-weight="680" text-anchor="middle">补 E 和 F</text>
+<path d="M335 219 L348 219 M343 216 L348 219 L343 222" stroke="#4b5e76" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="350" y="196" width="148" height="46" rx="8" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="424" y="226" font-size="20" fill="#17283e" font-weight="500" text-anchor="middle">解码一轮</text>
+<text x="22" y="259" font-size="16" fill="#4b5e76" font-weight="500" text-anchor="start">补位时先处理新请求的输入</text>
+</svg>

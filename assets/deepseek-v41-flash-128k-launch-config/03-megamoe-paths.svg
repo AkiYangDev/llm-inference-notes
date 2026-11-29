@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="276" viewBox="0 0 520 276" role="img" aria-labelledby="moe-title moe-desc" font-family="system-ui, Microsoft YaHei, PingFang SC, sans-serif">
+<title id="moe-title">切后端后，三个阶段分别走哪条路？</title>
+<desc id="moe-desc">主模型 Prefill 走 AllToAllV，主模型生成阶段使用 MegaMoE fused_op，草稿模型使用 MC2 low_latency。切换的是这一组路径。</desc>
+<rect x="0.5" y="0.5" width="519" height="275" rx="12" fill="#ffffff" stroke="#dbe3ee"/>
+<text x="22" y="40" font-size="25" fill="#17283e" font-weight="700" text-anchor="start">切后端后，三个阶段分别走哪条路？</text>
+<text x="22" y="68" font-size="17" fill="#4b5e76" font-weight="500" text-anchor="start">C304 实测 · 主模型和草稿模型可分开选后端</text>
+<rect x="22" y="89" width="476" height="48" rx="8" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="37" y="120" font-size="20" fill="#17283e" font-weight="500" text-anchor="start">主模型 · 处理输入</text>
+<path d="M210 113 L240 113 M235 110 L240 113 L235 116" stroke="#4b5e76" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="482" y="120" font-size="20" fill="#17283e" font-weight="550" text-anchor="end">AllToAllV</text>
+<rect x="22" y="146" width="476" height="48" rx="8" fill="#eff5ff" stroke="#dbe3ee"/>
+<text x="37" y="177" font-size="20" fill="#17283e" font-weight="500" text-anchor="start">主模型 · 生成阶段</text>
+<path d="M210 170 L240 170 M235 167 L240 170 L235 173" stroke="#4b5e76" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="482" y="177" font-size="20" fill="#235ab4" font-weight="670" text-anchor="end">MegaMoE · fused_op</text>
+<rect x="22" y="203" width="476" height="48" rx="8" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="37" y="234" font-size="20" fill="#17283e" font-weight="500" text-anchor="start">草稿模型</text>
+<path d="M210 227 L240 227 M235 224 L240 227 L235 230" stroke="#4b5e76" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="482" y="234" font-size="20" fill="#17283e" font-weight="550" text-anchor="end">MC2 low_latency</text>
+</svg>

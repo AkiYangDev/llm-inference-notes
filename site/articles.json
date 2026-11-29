@@ -1028,6 +1028,20 @@
     "topic": "distributed",
     "role": "deep"
   },
+  "docs/performance/deepseek-v41-flash-128k-launch-config.md": {
+    "summary": "先用 C48 跑出基线，再按实测改并发、补批、DSpark、MoE 后端和图档。附起步和最终两份启动脚本。",
+    "category": "调优实践",
+    "tags": [
+      "DeepSeek-V4.1-Flash",
+      "SGLang",
+      "Ascend",
+      "DSpark",
+      "前缀缓存",
+      "吞吐"
+    ],
+    "topic": "performance",
+    "role": "entry"
+  },
   "docs/performance/deepseek-v41-flash-128k-hot-decode-tuning.md": {
     "summary": "从 C48 起步，沿补批、专家布局、尾页折叠、Engram 和 92 图档走到八卡单轮全程 30,345.12 tok/s。",
     "category": "调优实践",
