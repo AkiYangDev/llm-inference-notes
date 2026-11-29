@@ -18,4 +18,9 @@ for fence in ('```', '~~~'):
     assert 'math-block' not in output and '<pre><code' in output
 assert 'math-block' not in render('An unmatched delimiter:\n\n$$\nx_y')
 assert render('$$\nx\n$$\n\n$$\ny\n$$').count('class="math-block"') == 2
+inline = r'\(p_i < q_i\)'
+assert '<span class="math-inline">p_i &lt; q_i</span>' in render('Compare ' + inline + '.')
+assert 'math-inline' not in render('\x60' + inline + '\x60')
+assert 'math-inline' not in render('~~~text\n' + inline + '\n~~~')
+assert 'math-inline' not in render(r'\(p_i has no closing delimiter')
 print('Math checks passed: TeX preserved, HTML escaped and fenced examples excluded.')

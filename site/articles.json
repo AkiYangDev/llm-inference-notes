@@ -5,7 +5,8 @@
     "tags": [
       "EPLB",
       "GPU/NPU",
-      "实现对比"
+      "实现对比",
+      "SGLang"
     ],
     "topic": "distributed",
     "role": "deep"
@@ -27,7 +28,8 @@
     "tags": [
       "EPLB",
       "FP4",
-      "NZ格式"
+      "NZ",
+      "Ascend 950PR"
     ],
     "topic": "performance",
     "role": "deep"
@@ -80,7 +82,7 @@
     "category": "性能分析",
     "tags": [
       "EPLB",
-      "PD分离",
+      "PD 分离",
       "参数设计"
     ],
     "topic": "performance",
@@ -125,7 +127,9 @@
     "tags": [
       "EPLB",
       "工程演进",
-      "源码评审"
+      "源码评审",
+      "SGLang",
+      "Ascend"
     ],
     "topic": "performance",
     "role": "deep"
@@ -148,7 +152,7 @@
     "tags": [
       "EPLB",
       "TPOT",
-      "PD分离",
+      "PD 分离",
       "吞吐"
     ],
     "topic": "performance",
@@ -292,7 +296,7 @@
       "SGLang",
       "DeepSeek-V4",
       "MoE",
-      "Expert Parallel"
+      "专家并行"
     ],
     "topic": "sglang",
     "role": "advanced"
@@ -385,7 +389,8 @@
       "Ascend 910C",
       "W8A8",
       "ModelSlim",
-      "CANN"
+      "CANN",
+      "SGLang"
     ],
     "topic": "ascend",
     "role": "advanced"
@@ -398,7 +403,8 @@
       "Ascend 910C",
       "W8A8",
       "CANN Tiling",
-      "Profiling"
+      "Profiling",
+      "SGLang"
     ],
     "topic": "performance",
     "role": "deep"
@@ -409,6 +415,7 @@
     "tags": [
       "DeepSeek-V4",
       "DSpark",
+      "投机解码",
       "Ragged Verify",
       "STS",
       "SPS",
@@ -650,7 +657,7 @@
       "Ascend 910C",
       "SGLang",
       "性能调优",
-      "Prefix Cache"
+      "前缀缓存"
     ],
     "topic": "performance",
     "role": "advanced",
@@ -664,7 +671,7 @@
       "SGLang",
       "Ascend 950DT",
       "PD 分离",
-      "DSPARK",
+      "DSpark",
       "性能调优"
     ],
     "topic": "performance",
@@ -718,7 +725,7 @@
     "tags": [
       "Ascend 910C",
       "SGLang",
-      "PD分离",
+      "PD 分离",
       "性能调优",
       "工程复盘"
     ],
@@ -764,7 +771,7 @@
       "SGLang",
       "MoE",
       "EPLB",
-      "PD分离"
+      "PD 分离"
     ],
     "topic": "performance",
     "role": "advanced",
@@ -851,7 +858,7 @@
       "Ascend 910C",
       "DeepSeek-V4",
       "Context Parallelism",
-      "PD分离",
+      "PD 分离",
       "性能调优"
     ],
     "topic": "performance",
@@ -878,7 +885,7 @@
     "tags": [
       "DeepSeek-V4",
       "Ascend 910C",
-      "Prefix Cache",
+      "前缀缓存",
       "PD 分离",
       "KV Cache"
     ],
@@ -909,7 +916,7 @@
       "Ascend 910C",
       "EPLB",
       "MoE",
-      "Expert Parallel"
+      "专家并行"
     ],
     "topic": "distributed",
     "role": "deep",
@@ -1114,20 +1121,6 @@
     "role": "deep",
     "seo_summary": "用 DeepSeek-V4.1-Flash 的 Ascend 八卡 128K 实测，从单请求草稿接受讲到 Graph padding、验证轮时和吞吐持平线，附两个试算器。"
   },
-  "docs/performance/sglang-concurrency-vs-decode-batch.md": {
-    "summary": "从 C48 的小例子讲清客户端在途、服务运行上限和实际 Decode 批量，附 C1024 两轮日志和排队诊断。",
-    "category": "调优实践",
-    "tags": [
-      "SGLang",
-      "Decode",
-      "Batch",
-      "性能指标",
-      "DeepSeek-V4.1-Flash"
-    ],
-    "topic": "performance",
-    "role": "entry",
-    "seo_summary": "用 C48/N256 与 C1024/N3072 两组实测解释 SGLang 客户端并发、服务运行上限、实际 Decode 批量与 TTFT，附七张图和日志排查方法。"
-  },
   "docs/performance/sglang-ascend-moe-prefill-target-draft-backends.md": {
     "summary": "从三项启动参数看懂主模型和草稿的 MoE 路径，附两份 AscendOps 配置、草稿捕图排查和 C304/C8 对照。",
     "category": "调优实践",
@@ -1223,5 +1216,19 @@
     "topic": "performance",
     "role": "deep",
     "seo_summary": "分析 SGLang PR #53702：Ascend 950DT 上 Engram E8M0 解码为何触发 int64 LeftShift，用 int32 常量乘法替换的防溢出与位级证明，以及微基准、trace 与八卡热前缀压测边界。"
+  },
+  "docs/performance/sglang-concurrency-vs-decode-batch.md": {
+    "summary": "从 C48 的小例子讲清客户端在途、服务运行上限和实际 Decode 批量，附 C1024 两轮日志和排队诊断。",
+    "category": "调优实践",
+    "tags": [
+      "SGLang",
+      "Decode",
+      "Batch",
+      "性能指标",
+      "DeepSeek-V4.1-Flash"
+    ],
+    "topic": "performance",
+    "role": "entry",
+    "seo_summary": "用 C48/N256 与 C1024/N3072 两组实测解释 SGLang 客户端并发、服务运行上限、实际 Decode 批量与 TTFT，附七张图和日志排查方法。"
   }
 }

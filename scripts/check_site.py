@@ -19,7 +19,7 @@ REDIRECT_INDEXES = {
 class Page(HTMLParser):
     def __init__(self, text):
         super().__init__(); self.meta = {}; self.links = []; self.schema = ''; self.in_schema = False
-        self.ids = set(); self.assets = []; self.h1_count = 0
+        self.ids = set(); self.assets = []; self.h1_count = 0; self.diagram_images = []
         self.feed(text)
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -28,6 +28,8 @@ class Page(HTMLParser):
             self.ids.add(a['id'])
         if tag == 'h1': self.h1_count += 1
         if tag in ('img', 'script') and a.get('src'): self.assets.append(a['src'])
+        if tag == 'img' and a.get('data-svg-theme') in ('light', 'dark'):
+            self.diagram_images.append(a)
         if tag == 'meta': self.meta[a.get('name', a.get('property'))] = a.get('content', '')
         if tag in ('a', 'link') and 'href' in a: self.links.append(a)
         if tag == 'script' and a.get('type') == 'application/ld+json': self.in_schema = True
@@ -51,7 +53,12 @@ for path in pages:
         target_url = ORIGIN + BASE + target_route
         assert canonical == [target_url], (relative, 'redirect canonical')
         assert 'noindex' in page.meta.get('robots', ''), (relative, 'redirect robots')
-        assert target_url in urls, (relative, 'redirect target missing from sitemap')
+        if target_route.startswith('tags/'):
+            target_page = parsed_pages[ROOT / target_route / 'index.html']
+            assert 'noindex' in target_page.meta['robots'] and target_url not in urls
+            assert target_url in [a['href'] for a in target_page.links if a.get('rel') == 'canonical']
+        else:
+            assert target_url in urls, (relative, 'redirect target missing from sitemap')
     else:
         assert page.h1_count == 1, (relative, 'Expected one main heading')
         assert canonical == [ORIGIN + BASE + route], (relative, 'canonical')
@@ -82,7 +89,10 @@ for path in pages:
         if url.fragment and target in parsed_pages:
             assert unquote(url.fragment) in parsed_pages[target].ids, (relative, 'Missing anchor', href)
 
-tag_pages = [p for p in pages if p.relative_to(ROOT).as_posix().startswith('tags/')]
+tag_pages = [
+    p for p in pages if p.relative_to(ROOT).as_posix().startswith('tags/')
+    and p.relative_to(ROOT).as_posix() not in REDIRECT_INDEXES
+]
 assert len(urls) == len(pages) - 1 - len(REDIRECT_INDEXES) - len(tag_pages)
 items = ET.parse(ROOT / 'feed.xml').findall('./channel/item')
 article_pages = [
@@ -137,6 +147,15 @@ for tag in {t for a in articles for t in a['tags']}:
     assert set(parsed.urls) == {a['url'] for a in articles if tag in a['tags']}, tag
     assert parsed.active == [BASE + route], (tag, parsed.active)
 
+for topic in {a['topic_id'] for a in articles}:
+    route = f'topics/{topic}/'
+    parsed = Cards((ROOT / route / 'index.html').read_text(encoding='utf-8'))
+    assert set(parsed.urls) == {a['url'] for a in articles if a['topic_id'] == topic}, topic
+
+assert all(
+    'Ascend' in a['tags'] for a in articles if any(t.startswith('Ascend ') for t in a['tags'])
+), 'Ascend platform tag omits articles with model-specific tags'
+
 for role in ROLES:
     route = f'levels/{role}/'
     parsed = Cards((ROOT / route / 'index.html').read_text(encoding='utf-8'))
@@ -144,7 +163,7 @@ for role in ROLES:
     assert parsed.active == [BASE + route], (role, parsed.active)
 
 for page in pages: Cards(page.read_text(encoding='utf-8'))
-print('Tag/role membership, selected filters and non-nested navigation checks passed.')
+print('Topic/tag/role membership, selected filters and non-nested navigation checks passed.')
 
 # Public article cards, formulas and highlighting must survive without a CDN.
 import struct
@@ -163,11 +182,24 @@ for path in article_pages:
     assert 'id="toc-dialog"' in content, ('Missing mobile directory', path)
 assert math_count > 0 and code_count > 0, 'Static math/code rendering did not run'
 vendor = ROOT / 'assets/vendor'
-mermaid_entries = list(vendor.glob('mermaid.*.js'))
-assert len(mermaid_entries) == 1 and (vendor / 'katex.min.css').is_file()
+assert not list(vendor.glob('mermaid*.js')) and (vendor / 'katex.min.css').is_file()
 app_asset, = (ROOT / 'assets').glob('app.*.js')
-assert f"'vendor/{mermaid_entries[0].name}'" in app_asset.read_text(encoding='utf-8')
+assert 'vendor/mermaid' not in app_asset.read_text(encoding='utf-8')
 assert (vendor / 'fonts').is_dir()
 assert 'cdn.jsdelivr.net' not in (REPO_ROOT / 'site/assets/app.js').read_text(encoding='utf-8')
 assert (ROOT / 'guides/index.html').is_file()
-print(f'Reading checks passed: {len(covers)} unique PNG cards, {math_count} formula blocks, local rendering assets and mobile directories.')
+diagram_count = 0
+for path, page in parsed_pages.items():
+    count = path.read_text(encoding='utf-8').count('class="diagram-source"')
+    diagram_count += count
+    for theme in ('light', 'dark'):
+        images = [image for image in page.diagram_images if image['data-svg-theme'] == theme]
+        assert len(images) == count, (path, theme, count, len(images))
+        for image in images:
+            assert image['src'].startswith(BASE + 'assets/diagrams/')
+            svg = ET.parse(ROOT / image['src'].removeprefix(BASE)).getroot()
+            assert svg.tag == '{http://www.w3.org/2000/svg}svg'
+            assert float(svg.attrib['width']) == int(image['width']) > 0
+            assert float(svg.attrib['height']) == int(image['height']) > 0
+assert diagram_count > 0, 'Static Mermaid rendering did not run'
+print(f'Reading checks passed: {len(covers)} unique PNG cards, {math_count} formulas, {diagram_count} Mermaid diagrams in two themes.')

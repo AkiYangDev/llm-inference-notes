@@ -13,5 +13,8 @@
     "highlight.js": "11.11.1",
     "katex": "0.16.22",
     "mermaid": "11.4.1"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
   }
 }

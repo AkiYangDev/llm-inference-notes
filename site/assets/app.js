@@ -7,10 +7,9 @@ const dark = () => document.documentElement.dataset.theme === 'dark';
 const toast = message => { const node = $('.toast'); node.textContent = message; node.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => node.classList.remove('show'), 2400); };
 function themeLabel() { const label = dark() ? '切换浅色模式' : '切换深色模式'; theme.setAttribute('aria-label', label); theme.title = label; }
 themeLabel();
-let updateDiagrams = () => {};
-theme.addEventListener('click', () => { const next = dark() ? 'light' : 'dark'; document.documentElement.dataset.theme = next; try { localStorage.setItem('aki-theme', next); } catch {} themeLabel(); updateDiagrams(); });
+theme.addEventListener('click', () => { const next = dark() ? 'light' : 'dark'; document.documentElement.dataset.theme = next; try { localStorage.setItem('aki-theme', next); } catch {} themeLabel(); });
 const media = matchMedia('(prefers-color-scheme: dark)');
-media.addEventListener('change', event => { try { if (localStorage.getItem('aki-theme')) return; } catch {} document.documentElement.dataset.theme = event.matches ? 'dark' : 'light'; themeLabel(); updateDiagrams(); });
+media.addEventListener('change', event => { try { if (localStorage.getItem('aki-theme')) return; } catch {} document.documentElement.dataset.theme = event.matches ? 'dark' : 'light'; themeLabel(); });
 
 const search = $('#search-dialog'), input = $('#search-input'), results = $('#search-results');
 let indexPromise, searchRevision = 0, searchTimer, searchLimit = 15, searchOpener;
@@ -113,103 +112,37 @@ if ($('.prose')) {
   let scheduled = false;
   const update = () => { const doc = document.documentElement; progress.style.width = (doc.scrollTop / Math.max(1, doc.scrollHeight - doc.clientHeight) * 100) + '%'; let current = headings[0]; for (const heading of headings) { if (!heading.getClientRects().length) continue; if (heading.getBoundingClientRect().top < $('.header').getBoundingClientRect().height + 110) current = heading; else break; } for (const link of links) { const selected = current && decodeURIComponent(link.hash.slice(1)) === current.id; link.classList.toggle('current', !!selected); if (selected) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); } scheduled = false; };
   window.addEventListener('scroll', () => { if (!scheduled) { scheduled = true; requestAnimationFrame(update); } }, {passive:true}); window.addEventListener('resize', update); update();
-  // Formulas and highlighting are static HTML. Only interactive diagrams need JS.
-  (async () => {
-    const diagrams = [...document.querySelectorAll('.diagram')].map(diagram => {
-      const node = $('.mermaid', diagram), status = $('.diagram-status', diagram);
-      const details = $('.diagram-source', diagram), button = $('.expand-diagram', diagram);
-      const source = $('pre', details).textContent;
-      button.addEventListener('click', () => {
-        const svg = $('svg', node);
-        if (svg) openDiagram(svg, button);
-      });
-      return {node, status, details, button, source};
-    });
-    if (!diagrams.length) return;
-
-    function showStatus({status}, message) {
-      status.hidden = !message;
-      status.textContent = message;
-    }
-
-    function showError(diagram, message) {
-      diagram.node.hidden = true;
-      diagram.button.hidden = true;
-      diagram.details.hidden = false;
-      showStatus(diagram, message);
-    }
-
-    diagrams.forEach(diagram => showStatus(diagram, '正在绘制流程图…'));
-    try {
-      const {default:mermaid} = await import(new URL('vendor/mermaid.js', import.meta.url));
-      let rendering = false, pending = false, generation = 0;
-      updateDiagrams = async () => {
-        if (rendering) { pending = true; return; } rendering = true;
-        do {
-          pending = false; const isDark = dark();
-          mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'base',themeVariables:{primaryColor:isDark?'#263a59':'#eaf0ff',primaryTextColor:isDark?'#e6edf9':'#243554',primaryBorderColor:isDark?'#6e8fbb':'#9aafd9',lineColor:isDark?'#a4b6d0':'#6a7f9e',secondaryColor:isDark?'#1b2a42':'#f4f7fc',tertiaryColor:isDark?'#22314b':'#ffffff',edgeLabelBackground:isDark?'#19263a':'#f4f7fc',clusterBkg:isDark?'#17263c':'#f4f7fc',clusterBorder:isDark?'#405777':'#d0daec',fontFamily:'sans-serif',fontSize:'15px'},flowchart:{htmlLabels:false}});
-          for (const diagram of diagrams) {
-            const {node, source, details, button} = diagram;
-            try {
-              const {svg} = await mermaid.render('engineering-graph-' + (++generation), source);
-              node.innerHTML = svg;
-              const graphic = $('svg', node);
-              graphic.setAttribute('role', 'img');
-              graphic.setAttribute('aria-label', '本节工程流程图');
-              node.hidden = false;
-              button.hidden = false;
-              details.hidden = true;
-              showStatus(diagram, '');
-            } catch {
-              showError(diagram, '暂时无法绘制流程图。');
-            }
-          }
-        } while (pending);
-        rendering = false;
-        // Re-align deep links after diagrams change the document height.
-        if (location.hash && !updateDiagrams.aligned) { updateDiagrams.aligned = true; requestAnimationFrame(() => requestAnimationFrame(() => { const fragment = safeFragment(location.hash); const target = document.getElementById(fragment) || document.getElementById(fragment.match(/^(code-\d+)-L\d+$/)?.[1]); if (target) window.scrollTo({top:window.scrollY + target.getBoundingClientRect().top - $('.header').getBoundingClientRect().height - 24, behavior:'instant'}); })); }
-      };
-      await updateDiagrams();
-    } catch {
-      for (const diagram of diagrams) showError(diagram, '流程图加载失败，请刷新页面重试。');
-    }
-  })();
 }
 let zoom = 1;
 let diagramOpener;
 function openDiagram(source, opener) {
   const view = $('#diagram-view'), clone = source.cloneNode(true);
-  if (source.tagName === 'IMG') {
-    clone.width = source.naturalWidth;
-    clone.height = source.naturalHeight;
-    clone.loading = 'eager';
-    clone.addEventListener('load', applyZoom, {once:true});
-  }
+  clone.width = source.naturalWidth;
+  clone.height = source.naturalHeight;
+  clone.loading = 'eager';
+  clone.addEventListener('load', applyZoom, {once:true});
   view.replaceChildren(clone);
   diagramOpener = opener;
   $('#diagram-dialog').showModal();
   zoom = 1;
   applyZoom();
-  if (source.tagName === 'IMG') {
-    zoom = Math.min(2, Math.max(1, source.naturalWidth / parseFloat(clone.style.width)));
-    applyZoom();
-  }
+  zoom = Math.min(2, Math.max(1, source.naturalWidth / parseFloat(clone.style.width)));
+  applyZoom();
   view.scrollTo(0, 0);
 }
 function applyZoom() {
-  const view = $('#diagram-view'), figure = view.querySelector('svg, img');
+  const view = $('#diagram-view'), figure = view.querySelector('img');
   if (figure) {
-    const box = figure.tagName === 'IMG' ? {width:figure.naturalWidth || figure.width, height:figure.naturalHeight || figure.height} : figure.viewBox.baseVal;
+    const width = figure.naturalWidth || figure.width, height = figure.naturalHeight || figure.height;
     const room = Math.max(150, innerHeight * .68 - 40);
-    const ratio = box.width && box.height ? box.width / box.height : 1;
+    const ratio = width && height ? width / height : 1;
     const fitWidth = Math.min(Math.max(100, view.clientWidth - 40), room * ratio);
     figure.style.width = fitWidth * zoom + 'px';
   }
   $('.zoom-out').disabled = zoom <= .5;
   $('.zoom-in').disabled = zoom >= 3;
 }
-// Linked article images use the same viewer as Mermaid; the original URL remains
-// available without JavaScript and through modified clicks or the context menu.
+// Linked article images, including Mermaid SVGs, open in the same viewer.
 for (const img of document.querySelectorAll('.prose a > img')) {
   const link = img.parentElement;
   if (!/\.(svg|png|jpe?g|webp|gif|avif)$/i.test(new URL(link.href).pathname)) continue;
@@ -323,19 +256,27 @@ if ($('.series-pager')) { const hint = document.createElement('p'); hint.classNa
 // Remember a stable section anchor and its local offset, not the whole page height.
 if (document.body.classList.contains('article-page') && !document.body.classList.contains('skill-page')) {
   const positionKey = 'aki-position-v1:' + location.pathname;
-  const panel = $('.resume-reading');
+  const resume = $('.resume-position'), forget = $('.forget-position');
   let previous;
   try { previous = JSON.parse(localStorage.getItem(positionKey) || 'null'); } catch {}
   if (previous && typeof previous.anchor === 'string' && document.getElementById(previous.anchor) && Number.isFinite(previous.offset) && !location.hash) {
-    panel.hidden = false;
-    $('.resume-position').addEventListener('click', () => {
+    resume.hidden = false;
+    forget.hidden = false;
+    resume.addEventListener('click', () => {
       const heading = document.getElementById(previous.anchor);
+      resume.hidden = true;
       window.scrollTo({top:Math.max(0, window.scrollY + heading.getBoundingClientRect().top + Math.min(Math.max(previous.offset,0),3000)),behavior:'instant'});
-      panel.hidden = true;
     });
   }
   let timer, allowSave=true;
-  $('.forget-position')?.addEventListener('click', () => { try {localStorage.removeItem(positionKey);} catch {} panel.hidden=true; allowSave=false; clearTimeout(timer); toast('已清除上次阅读位置'); });
+  forget.addEventListener('click', () => {
+    try { localStorage.removeItem(positionKey); } catch {}
+    resume.hidden = forget.hidden = true;
+    allowSave = false;
+    clearTimeout(timer);
+    forget.closest('details').querySelector('summary').focus();
+    toast('已清除上次阅读位置');
+  });
   function savePosition() {
     if (!allowSave || window.scrollY < 250) return;
     const headings=[...document.querySelectorAll('.prose h2,.prose h3')];

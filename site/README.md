@@ -4,7 +4,7 @@
 
 ## 构建与预览
 
-需要 Python 3.12+、Node.js 22.13+ 和 pnpm 11.25.0。Linux 构建机还需要中文字体，Ubuntu 可安装 `fonts-noto-cjk`；Windows 使用系统微软雅黑，macOS 使用苹方。字体只在构建分享卡片时使用，读者无需下载中文字体。
+需要 Python 3.12+、Node.js 22.13+、pnpm 11.25.0 和 Playwright Chromium。构建分享卡和流程图需要中文字体。Ubuntu 可安装 `fonts-noto-cjk`，Windows 和 macOS 分别使用系统微软雅黑和苹方。
 
 在仓库根目录执行：
 
@@ -12,13 +12,14 @@
 python3 -m pip install -r site/requirements.txt
 npm install -g pnpm@11.25.0
 pnpm install --frozen-lockfile --ignore-scripts
+pnpm exec playwright install --only-shell chromium
 python3 site/build.py
 python3 scripts/serve_site.py --port 8876
 ```
 
 打开 `http://127.0.0.1:8876/llm-inference-notes/`。预览只监听本机回环地址；修改后重新构建并刷新。生成目录 `_site/` 和 `node_modules/` 不提交。
 
-构建末尾运行 `scripts/enhance_site.mjs`：代码高亮和 KaTeX 公式生成静态 HTML，Mermaid 及其分块、公式样式和字体随站点托管。依赖版本固定在 `package.json` 和 `pnpm-lock.yaml`，构建时从包管理仓库安装，读者打开文章不依赖第三方 CDN。开源许可随生成资源保留。
+构建末尾由 `scripts/enhance_site.mjs` 生成静态代码高亮、KaTeX 公式和两套 Mermaid SVG。GitHub Actions 安装 Chromium 的同时补齐 Linux 运行依赖。已有 Edge 的本地构建环境也可将 `SITE_RENDER_BROWSER` 设为 `msedge`。如果某张图渲染失败，构建会报告文件和图的序号。开源许可随生成资源保留。
 
 ## 内容入口与元数据
 
@@ -27,7 +28,9 @@ python3 scripts/serve_site.py --port 8876
 - `/series/` 展示完整系列，`site/series.json` 维护顺序、简短标题和介绍。
 - `site/articles.json` 维护每篇文章的摘要、专题、标签和阅读层级；文章缺少元数据时构建失败。
 
-四种层级为入门、进阶、深入研究和速查，对应 `entry`、`advanced`、`deep`、`reference`。层级帮助选择阅读深度，专题用于归档，系列说明推荐顺序。阅读地图不是运行时调用图。
+每篇文章归入一个主专题，可以加多个内容标签。首页优先展示跨专题的常用标签，标签页和首页都按实际收录的文章计数。带 Ascend 型号标签的文章也收录在 Ascend 标签页。统一使用 `DSpark`、`PD 分离`、`前缀缓存`、`专家并行` 和 `NZ`，历史标签链接由 `site/redirects.json` 保留。
+
+四种层级为入门、进阶、深入研究和速查，对应 `entry`、`advanced`、`deep`、`reference`。层级帮助选择阅读深度，系列说明推荐顺序。阅读地图不是运行时调用图。
 
 首页将精选入口与最新发表的三篇文章分开展示；既有文章重写不会被当作新文章。文章列表保留最近更新排序。
 
@@ -37,7 +40,9 @@ python3 scripts/serve_site.py --port 8876
 
 桌面使用右侧目录；手机保留文首折叠目录，并提供随时打开的“本页目录”。选择章节后关闭弹窗，定位对应标题。搜索或外部链接指向折叠的实现细节时，会先展开祖先区块再定位。
 
-宽表格保留局部横向滚动，实际溢出时显示提示；正文配图由本站托管，按需加载。Mermaid 和链接到图片文件的正文配图可放大、缩小及适应窗口，Esc 关闭后恢复焦点。禁用 JavaScript 时正文、高亮代码、公式及图片原链接仍可阅读；Mermaid 保留源码描述。
+宽表格保留局部横向滚动，实际溢出时显示提示。正文配图和 Mermaid SVG 由本站托管，按需加载。点击图片可放大，Esc 关闭后恢复焦点。禁用 JavaScript 时仍可查看静态图、打开原图及展开 Mermaid 源码。
+
+短数学表达式用 `\(...\)`，长推导使用独立公式块。正文中的命令参数、字段名和代码标识符用行内代码。
 
 搜索按文章与章节建立索引，每篇只显示一个最佳结果。标题优先，再看章节标题和正文；结果可定位章节。中英文术语别名统一常见写法，如“首字延迟 / TTFT”“KVCache / KV Cache”“PD分离 / PD 分离”；TPOT 与 ITL、AL 与接受率保持独立。首次显示 15 篇，可继续加载其余结果。目录里的关键词可直接带入全文搜索。
 
@@ -45,7 +50,7 @@ python3 scripts/serve_site.py --port 8876
 
 ## 阅读记录与主题
 
-主题默认跟随系统，手动切换后保留偏好，Mermaid 随主题重绘。字号支持 16–22px，并提供专注阅读、代码复制、代码行链接和章节链接复制。
+主题默认跟随系统，手动切换后保留偏好，并显示相应主题的 Mermaid SVG。字号支持 16–22px，并提供专注阅读、代码复制、代码行链接和章节链接复制。
 
 已读标记、稍后读、字号与阅读位置只存于当前浏览器。不会根据滚动到底自动标记已读；用户在文末主动标记，可撤销。首页在存在记录时显示继续阅读入口。不登录、不跨设备同步，清除站点数据会删除记录。网站没有访问统计或跟踪脚本。
 

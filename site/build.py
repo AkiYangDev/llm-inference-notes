@@ -1,4 +1,5 @@
 """Build the public reading site from published Markdown; no client framework required."""
+from collections import Counter
 from pathlib import Path
 from urllib.parse import quote
 from html.parser import HTMLParser
@@ -22,6 +23,7 @@ BASE = '/llm-inference-notes/'
 ORIGIN = 'https://akiyangdev.github.io'
 REPO = 'https://github.com/AkiYangDev/llm-inference-notes'
 TOPICS = {'sglang': 'SGLang', 'pr-reviews': 'PR 精读', 'ascend': 'Ascend', 'fundamentals': '推理基础', 'distributed': '分布式推理', 'speculative-decoding': '投机解码', 'performance': '性能分析'}
+HOME_TAGS = ('SGLang', 'Ascend', '投机解码', 'EPLB', 'DSpark', 'PD 分离')
 CONTENT_ROLES = {
     'entry': {'label': '入门', 'description': '从具体问题开始，理解推理系统的基础概念，找到适合自己的第一篇文章。'},
     'advanced': {'label': '进阶', 'description': '从概念走向实现，适合已经掌握基础概念后继续进入 SGLang 与 DeepSeek 工程链路。'},
@@ -35,9 +37,12 @@ def esc(value):
     return html.escape(str(value), quote=True)
 
 
-def title_html(title):
+def title_html(title, *, article_heading=False):
     text = esc(title)
-    for term in ('Chat Completion', 'DeepSeek-V4', 'Ascend NPU', 'KV Cache', '热前缀压测'):
+    terms = ('Chat Completion', 'DeepSeek-V4', 'Ascend NPU', 'KV Cache', '热前缀压测')
+    if article_heading:
+        terms += ('为什么性能不同', '从计算形状', '执行开销')
+    for term in terms:
         text = text.replace(term, f'<span class="keep">{term}</span>')
     return text
 
@@ -134,7 +139,7 @@ def bookmark_button(url, title):
 
 
 def reading_toolbar(url, title):
-    return f'''<details class="reading-settings" name="article-options" hidden><summary>阅读设置</summary><div class="reading-toolbar article-option-panel" role="group" aria-label="阅读工具">{bookmark_button(url, title)}<div class="font-controls"><span>字号</span><button class="font-smaller" aria-label="减小正文字号">A−</button><output class="font-value" aria-live="polite">18</output><button class="font-larger" aria-label="增大正文字号">A+</button></div><button class="focus-toggle" aria-pressed="false">专注阅读</button></div></details>'''
+    return f'''<details class="reading-settings" name="article-options" hidden><summary>阅读设置</summary><div class="reading-toolbar article-option-panel" role="group" aria-label="阅读工具">{bookmark_button(url, title)}<div class="font-controls"><span>字号</span><button class="font-smaller" aria-label="减小正文字号">A−</button><output class="font-value" aria-live="polite">18</output><button class="font-larger" aria-label="增大正文字号">A+</button></div><button class="focus-toggle" aria-pressed="false">专注阅读</button><button type="button" class="forget-position" hidden>清除上次阅读位置</button></div></details>'''
 
 
 def related_articles(article, articles):
@@ -152,9 +157,7 @@ def render_document(path, routes):
     md = markdown.Markdown(extensions=['fenced_code', 'tables', 'toc', 'sane_lists', 'md_in_html', MathBlocksExtension()], extension_configs={'toc': {'permalink': False}})
     rendered = md.convert(re.sub(r'^# .+\n', '', source, count=1))
     diagram = (
-        '<div class="diagram"><div class="mermaid" hidden></div>'
-        '<p class="diagram-status" role="status">启用 JavaScript 后可查看流程图。</p>'
-        '<button type="button" class="expand-diagram" hidden>放大查看</button>'
+        '<div class="diagram">'
         r'<details class="diagram-source"><summary>查看 Mermaid 源码</summary><pre>\1</pre></details></div>'
     )
     rendered = re.sub(r'<pre><code class="language-mermaid">([\s\S]*?)</code></pre>', diagram, rendered)
@@ -310,9 +313,7 @@ def build():
     shutil.copy2(ROOT / 'site/assets/style.css', OUT / f'assets/style.{version}.css')
     shutil.copy2(ROOT / 'site/assets/search.mjs', OUT / f'assets/search.{version}.mjs')
     app = (ROOT / 'site/assets/app.js').read_text(encoding='utf-8')
-    app = app.replace("'./search.mjs'", f"'./search.{version}.mjs'").replace(
-        "'vendor/mermaid.js'", f"'vendor/mermaid.{version}.js'"
-    )
+    app = app.replace("'./search.mjs'", f"'./search.{version}.mjs'")
     (OUT / f'assets/app.{version}.js').write_text(app, encoding='utf-8')
     for path in (ROOT / 'assets').rglob('*'):
         if path.is_file() and path.suffix.lower() in ('.svg', '.png', '.jpg', '.jpeg', '.webp', '.gif'):
@@ -377,9 +378,13 @@ def build():
             raise ValueError(f'Missing or invalid content role for {path}: {role!r}')
         a['role'] = role
         a['role_label'] = CONTENT_ROLES[role]['label']
-        a['tags'] = entry.get('tags', [topic])
-        if not isinstance(a['tags'], list) or not a['tags'] or any(not isinstance(t, str) or not t.strip() for t in a['tags']) or len(set(a['tags'])) != len(a['tags']):
+        tags = entry.get('tags', [topic])
+        if not isinstance(tags, list) or not tags or any(not isinstance(t, str) or not t.strip() for t in tags) or len(set(tags)) != len(tags):
             raise ValueError(f'Invalid tags for {path}')
+        a['tags'] = tags.copy()
+        # Keep model-specific chips on the article while indexing them under the platform.
+        if 'Ascend' not in tags and any(tag.startswith('Ascend ') for tag in tags):
+            a['tags'].append('Ascend')
         articles.append(a)
         current_path = article_path
         dates = history(ROOT, path)
@@ -389,7 +394,7 @@ def build():
         series_nav = series_navigation(current_series, current_path)
         pager = series_pager(current_series, current_path)
         if current_series:
-            series_nav = f'<details class="article-series"><summary>系列阅读 · {esc(current_series["title"])}<span>展开篇目</span></summary>{series_nav}</details>'
+            series_nav = f'<details class="article-series" name="article-options"><summary aria-label="系列篇目">系列</summary><div class="article-option-panel series-option-panel">{series_nav}</div></details>'
         pager = f'<div class="reading-actions"><button class="reading-complete" data-article-url="{url}" aria-pressed="false">标记为已读</button><a class="text-link" href="{BASE}series/">返回阅读地图 →</a></div>' + pager
         published = dates.get('published')
         stamp = f'<time datetime="{esc(published)}">{published[:10]}</time>' if published else ''
@@ -398,23 +403,23 @@ def build():
 <div class="article-column">
 <nav class="breadcrumbs" aria-label="当前位置"><a href="{BASE}articles/">文章</a><span aria-hidden="true">/</span><a href="{BASE}topics/{topic_id}/">{esc(topic)}</a></nav>
 <header class="article-header">
-<h1>{title_html(title)}</h1>
+<h1>{title_html(title, article_heading=True)}</h1>
 <div class="article-header-meta">
 <div class="article-meta"><span class="article-author"><img src="{BASE}assets/whale-note-avatar.webp" width="36" height="36" alt="" decoding="async">AkiYang</span>{stamp}<span>约 {minutes} 分钟阅读</span></div>
 <div class="article-options">
+<button type="button" class="resume-position" hidden>继续阅读</button>
 {reading_toolbar(url, title)}
 <details class="source-details" name="article-options"><summary>版本与标签</summary>
 <div class="article-option-panel">
 {source_status(source)}{publication}
 <div class="article-meta"><a href="{REPO}/blob/main/{article_path}" target="_blank" rel="noopener noreferrer">GitHub 原文 ↗</a><button class="copy-link">复制链接</button></div>
-<nav class="article-tags header-tags" aria-label="文章标签"><a class="content-tag" href="{BASE}levels/{a['role']}/">{esc(a['role_label'])}</a>{tag_links(a["tags"])}</nav>
+<nav class="article-tags header-tags" aria-label="文章标签"><a class="content-tag" href="{BASE}levels/{a['role']}/">{esc(a['role_label'])}</a>{tag_links(tags)}</nav>
 </div>
 </details>
-</div>
-</div>
-<div class="resume-reading" hidden><button class="resume-position">继续上次阅读</button><button class="forget-position">清除位置</button><span>位置仅保存在当前浏览器</span></div>
-</header>
 {series_nav}
+</div>
+</div>
+</header>
 <details class="mobile-toc"><summary>本页目录 <span aria-hidden="true">⌄</span></summary>{md.toc}</details>
 <article class="prose">{rendered}</article>
 {pager}<!--related-articles-->
@@ -430,7 +435,7 @@ def build():
     for a in articles:
         output = OUT / a['url'].removeprefix(BASE) / 'index.html'
         output.write_text(output.read_text(encoding='utf-8').replace('<!--related-articles-->', related_articles(a, articles)), encoding='utf-8')
-    # Preserve legacy article URLs after information-architecture moves.
+    # Preserve legacy article and tag URLs after reorganizing the archives.
     # GitHub Pages cannot emit HTTP 301 responses, so old routes are static
     # noindex redirect pages with a canonical link to the new location.
     redirects_path = ROOT / 'site/redirects.json'
@@ -442,7 +447,8 @@ def build():
         canonical = ORIGIN + target
         dest = OUT / old_route / 'index.html'
         dest.parent.mkdir(parents=True, exist_ok=True)
-        redirect_html = f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><meta name="description" content="文章已迁移到新的专题目录。"><link rel="canonical" href="{canonical}"><noscript><meta http-equiv="refresh" content="0; url={target}"></noscript><title>文章已迁移 · AkiYang</title><script>location.replace({json.dumps(target)} + location.search + location.hash);</script></head><body><main><p>文章已迁移到新的专题目录。</p><p><a href="{target}">前往新地址</a></p></main></body></html>'''
+        message = '此标签已合并。' if old_route.startswith('tags/') else '文章已迁移到新的专题目录。'
+        redirect_html = f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><meta name="description" content="{message}"><link rel="canonical" href="{canonical}"><noscript><meta http-equiv="refresh" content="0; url={target}"></noscript><title>地址已更新 · AkiYang</title><script>location.replace({json.dumps(target)} + location.search + location.hash);</script></head><body><main><p>{message}</p><p><a href="{target}">前往新地址</a></p></main></body></html>'''
         dest.write_text(redirect_html, encoding='utf-8')
 
     topics = sorted({a['topic_id'] for a in articles})
@@ -466,10 +472,15 @@ def build():
     latest = sorted(articles, key=lambda a: (a.get('published', ''), a['url']), reverse=True)[:3]
     latest_rows = ''.join(article_row(a, recent=True) for a in latest)
     featured_rows = ''.join(article_row(by_path[p]) for p in discovery['featured'])
-    topic_counts = {t: sum(a['topic_id'] == t for a in articles) for t in topics}
+    topic_counts = Counter(a['topic_id'] for a in articles)
+    tag_counts = Counter(tag for a in articles for tag in a['tags'])
     topic_links = ''.join(
         f'<a href="{BASE}topics/{t}/">{esc(TOPICS[t])}<span>{topic_counts[t]} 篇</span></a>'
         for t in TOPICS if t in topic_counts
+    )
+    home_tag_links = ''.join(
+        f'<a href="{BASE}tags/{tag_slug(tag)}/">{esc(tag)}<span>{tag_counts[tag]} 篇</span></a>'
+        for tag in HOME_TAGS if tag in tag_counts
     )
     skills_section = f"""<section class="home-skills wrap" aria-labelledby="home-skills-title">
 <div class="section-heading"><h2 id="home-skills-title">工程方法</h2><a class="text-link" href="{BASE}skills/">全部 Skills</a></div>
@@ -508,7 +519,13 @@ def build():
 <a class="text-link" href="{BASE}series/">查看阅读地图 <span aria-hidden="true">→</span></a>
 </section>
 <section class="home-topics" aria-labelledby="topics-title">
-<h2 id="topics-title">专题</h2><nav class="topic-tiles" aria-labelledby="topics-title">{topic_links}</nav>
+<h2 id="topics-title">按标签找文章</h2>
+<p class="home-index-note">同一标签可以收录不同主专题的文章。</p>
+<nav class="topic-tiles" aria-labelledby="topics-title">{home_tag_links}</nav>
+<details class="home-topic-archive">
+<summary>按主专题浏览</summary>
+<nav class="topic-tiles" aria-label="主专题归档">{topic_links}</nav>
+</details>
 </section>
 </aside>
 </div>
@@ -530,7 +547,7 @@ def build():
     (OUT / 'series').mkdir(exist_ok=True)
     (OUT / 'series/index.html').write_text(shell('源码阅读地图', series_page, 'series-index-page', 'series/'), encoding='utf-8')
     (OUT / 'index.html').write_text(shell(SITE_NAME, body), encoding='utf-8')
-    all_tags = sorted({tag for a in articles for tag in a['tags']}, key=str.casefold)
+    all_tags = sorted(tag_counts, key=str.casefold)
     archive_routes = (
         [(None, None, None)]
         + [(t, None, None) for t in topics]
@@ -546,11 +563,14 @@ def build():
         ]
         label = TOPICS.get(topic_id, topic_id) if topic_id else '文章目录'
         route = f'topics/{topic_id}/' if topic_id else 'articles/'
-        description = f'{label}相关文章：源码分析、执行链路与推理工程实践。' if topic_id else '按入门、进阶、深入研究和速查浏览，或按专题找到当前问题。'
+        description = f'主专题为「{label}」的文章。' if topic_id else '按主专题、阅读层级或内容标签浏览全部文章。'
+        across_topics = ''
+        if topic_id and label in tag_counts and tag_counts[label] > len(selected):
+            across_topics = f'<a class="text-link" href="{BASE}tags/{tag_slug(label)}/">按「{esc(label)}」标签跨专题查找 · {tag_counts[label]} 篇 →</a>'
         if active_tag:
             label = active_tag
             route = f'tags/{tag_slug(active_tag)}/'
-            description = f'{label}相关文章：从基础原理到源码与性能实践。'
+            description = f'带有「{label}」标签的文章，覆盖不同主专题。'
         if active_role:
             label = CONTENT_ROLES[active_role]['label']
             route = f'levels/{active_role}/'
@@ -566,11 +586,11 @@ def build():
             + f'>{esc(spec["label"])}<span>{sum(a["role"] == role for a in articles)}</span></a>'
             for role, spec in CONTENT_ROLES.items()
         )
-        tag_filters = ''.join(f'<a href="{BASE}tags/{tag_slug(t)}/"' + (' aria-current="page"' if active_tag == t else '') + f'>{esc(t)}<span>{sum(t in a["tags"] for a in articles)}</span></a>' for t in all_tags)
+        tag_filters = ''.join(f'<a href="{BASE}tags/{tag_slug(t)}/"' + (' aria-current="page"' if active_tag == t else '') + f'>{esc(t)}<span>{tag_counts[t]}</span></a>' for t in all_tags)
         if not topic_id and not active_tag and not active_role:
             selected.sort(key=lambda a: list(CONTENT_ROLES).index(a['role']))
         archive_cards = ''.join(article_row(a) for a in selected)
-        page = f'''<main id="main" class="archive wrap"><div class="archive-heading"><div><h1>{esc(label)}</h1><p>{esc(description)}</p></div><a class="text-link" href="{BASE}series/">按顺序阅读 →</a></div><div class="archive-layout"><aside class="archive-sidebar" aria-label="文章分类"><details class="catalog-filters" open><summary>浏览分类<span aria-hidden="true">⌄</span></summary><div class="catalog-filter-body"><span class="filter-label">专题</span><nav class="topic-filters" aria-label="筛选专题">{filters}</nav><span class="filter-label">阅读层级</span><nav class="tag-filters role-filters" aria-label="筛选阅读层级">{role_filters}</nav><details class="tag-disclosure"{' open' if active_tag else ''}><summary>全部标签 <span>{len(all_tags)}</span></summary><nav class="tag-filters" aria-label="筛选内容标签">{tag_filters}</nav></details></div></details></aside><section class="archive-results" aria-label="文章列表"><h2 class="sr-only">文章列表</h2><div class="catalog-tools" hidden><label class="catalog-query"><span class="sr-only">筛选当前目录</span><input id="catalog-query" type="search" placeholder="筛选标题、摘要、标签…" autocomplete="off"></label><label class="catalog-sort-label"><span class="sr-only">文章排序</span><select id="catalog-sort"><option value="recommended">推荐顺序</option><option value="updated">最近更新</option><option value="shortest">阅读时间短 → 长</option></select></label><button class="saved-filter" aria-pressed="false">稍后读</button><button class="catalog-reset" aria-label="重置筛选">重置</button></div><div class="catalog-status"><span data-catalog-count aria-live="polite">{len(selected)} 篇文章</span><button class="archive-search" hidden>搜索全文 ↗</button></div><div class="archive-list">{archive_cards}</div><div class="catalog-empty" hidden><span class="mascot mascot-lost" aria-hidden="true"></span><h2>没有找到符合条件的文章</h2><p>换个关键词，或清除“稍后读”筛选。收藏仅保存在当前浏览器。</p><button class="catalog-clear">清除筛选</button><a href="{BASE}articles/">查看全部文章</a></div></section></div></main>'''
+        page = f'''<main id="main" class="archive wrap"><div class="archive-heading"><div><h1>{esc(label)}</h1><p>{esc(description)}</p>{across_topics}</div><a class="text-link" href="{BASE}series/">按顺序阅读 →</a></div><div class="archive-layout"><aside class="archive-sidebar" aria-label="文章分类"><details class="catalog-filters" open><summary>浏览分类<span aria-hidden="true">⌄</span></summary><div class="catalog-filter-body"><span class="filter-label">主专题</span><nav class="topic-filters" aria-label="筛选主专题">{filters}</nav><span class="filter-label">阅读层级</span><nav class="tag-filters role-filters" aria-label="筛选阅读层级">{role_filters}</nav><details class="tag-disclosure"{' open' if active_tag else ''}><summary>跨专题标签 <span>{len(all_tags)}</span></summary><nav class="tag-filters" aria-label="筛选内容标签">{tag_filters}</nav></details></div></details></aside><section class="archive-results" aria-label="文章列表"><h2 class="sr-only">文章列表</h2><div class="catalog-tools" hidden><label class="catalog-query"><span class="sr-only">筛选当前目录</span><input id="catalog-query" type="search" placeholder="筛选标题、摘要、标签…" autocomplete="off"></label><label class="catalog-sort-label"><span class="sr-only">文章排序</span><select id="catalog-sort"><option value="recommended">推荐顺序</option><option value="updated">最近更新</option><option value="shortest">阅读时间短 → 长</option></select></label><button class="saved-filter" aria-pressed="false">稍后读</button><button class="catalog-reset" aria-label="重置筛选">重置</button></div><div class="catalog-status"><span data-catalog-count aria-live="polite">{len(selected)} 篇文章</span><button class="archive-search" hidden>搜索全文 ↗</button></div><div class="archive-list">{archive_cards}</div><div class="catalog-empty" hidden><span class="mascot mascot-lost" aria-hidden="true"></span><h2>没有找到符合条件的文章</h2><p>换个关键词，或清除“稍后读”筛选。收藏仅保存在当前浏览器。</p><button class="catalog-clear">清除筛选</button><a href="{BASE}articles/">查看全部文章</a></div></section></div></main>'''
         dest = OUT / route / 'index.html'
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(shell(label, page, 'archive-page', route, description, indexable=not bool(active_tag)), encoding='utf-8')
@@ -596,7 +616,7 @@ def build():
     error = f'<main id="main" class="error-page wrap"><span class="mascot mascot-lost" aria-hidden="true"></span><span class="eyebrow">404 / PAGE NOT FOUND</span><h1>这一页，游到别处去了。</h1><p>链接可能已经变更，可以从文章目录继续阅读。</p><a class="button-primary" href="{BASE}articles/">浏览文章 →</a></main>'
     (OUT / '404.html').write_text(shell('页面未找到', error, route='404.html'), encoding='utf-8')
     feeds(OUT, articles, ORIGIN, BASE)
-    subprocess.run(['node', str(ROOT / 'scripts/enhance_site.mjs'), version], cwd=ROOT, check=True)
+    subprocess.run(['node', str(ROOT / 'scripts/enhance_site.mjs')], cwd=ROOT, check=True)
     print(f'Built {len(articles)} article(s), {len(topics)} topic(s), {len(skills)} skill(s) into {OUT}')
 
 if __name__ == '__main__':

@@ -9,5 +9,10 @@
   "articles/sglang/deepseek-v4-speculative-performance-analysis/": "articles/performance/deepseek-v4-speculative-performance-analysis/",
   "articles/sglang/deepseek-v4-speculative-ascend-performance-critical-path-analysis/": "articles/performance/deepseek-v4-speculative-ascend-performance-critical-path-analysis/",
   "articles/sglang/deepseek-v4-speculative-distributed-consistency-source-analysis/": "articles/distributed/deepseek-v4-speculative-distributed-consistency-source-analysis/",
-  "articles/sglang/deepseek-v4-dspark-parallel-layout-analysis/": "articles/distributed/deepseek-v4-dspark-parallel-layout-analysis/"
+  "articles/sglang/deepseek-v4-dspark-parallel-layout-analysis/": "articles/distributed/deepseek-v4-dspark-parallel-layout-analysis/",
+  "tags/f5605e308c6a/": "tags/d1d55d812151/",
+  "tags/cf8bb30e4924/": "tags/83968d54627c/",
+  "tags/5d14c2f54e87/": "tags/8d1f10ee7ba1/",
+  "tags/6cd0f30143f6/": "tags/f89faf5fb5cc/",
+  "tags/699873490ca6/": "tags/613c0e36acaa/"
 }

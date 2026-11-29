@@ -1,8 +1,11 @@
-"""Preserve display TeX before Markdown interprets escapes and underscores."""
+"""Preserve TeX before Markdown interprets escapes and underscores."""
 import html
 import re
+from xml.etree import ElementTree
 from markdown.extensions import Extension
+from markdown.inlinepatterns import InlineProcessor
 from markdown.preprocessors import Preprocessor
+from markdown.util import AtomicString
 
 
 class DisplayMath(Preprocessor):
@@ -17,6 +20,15 @@ class DisplayMath(Preprocessor):
         return source.split('\n')
 
 
+class InlineMath(InlineProcessor):
+    def handleMatch(self, match, data):
+        node = ElementTree.Element('span', {'class': 'math-inline'})
+        node.text = AtomicString(match.group(1))
+        return node, match.start(0), match.end(0)
+
+
 class MathBlocksExtension(Extension):
     def extendMarkdown(self, md):
         md.preprocessors.register(DisplayMath(md), 'display_math', 24)
+        # Backticks take precedence. TeX then runs before backslash escapes.
+        md.inlinePatterns.register(InlineMath(r'\\\((.+?)\\\)', md), 'inline_math', 185)

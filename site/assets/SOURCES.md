@@ -91,7 +91,8 @@
 
 上一版 Q 版动画移到插画来源页，点击播放。
 
-## 首页文章标题字体
+## 标题字体
 
 - [Inter](https://rsms.me/inter/) 使用 Google Fonts 提供的 500 字重拉丁语子集，许可原文见 [INTER-OFL.txt](INTER-OFL.txt)。
 - [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC) 使用 Google Fonts 按已有文章标题字符生成的 500 字重子集，许可原文见 [NOTO-SANS-SC-OFL.txt](NOTO-SANS-SC-OFL.txt)。新标题中的子集外字符按本地字体栈显示。
+- [Noto Serif SC](https://fonts.google.com/noto/specimen/Noto+Serif+SC) 使用 650 字重 WOFF2 子集，覆盖当前文章标题和常用栏目字样。子集外的字符由本地字体栈补齐。许可见 [NOTO-SERIF-SC-OFL.txt](NOTO-SERIF-SC-OFL.txt)。
