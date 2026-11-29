@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="276" viewBox="0 0 540 276" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">C8 每卡一条时，生成速度怎样？</title>
+<desc id="description">反向启动后复测。分段两批为 5.55 和 5.85 ms/token，融合两批为 6.26 和 6.01 ms/token。每个点表示一批平均 TPOT。</desc>
+<rect x="0.5" y="0.5" width="539" height="275" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="725" fill="#17283e">C8 每卡一条时，生成速度怎样？</text>
+<text x="22" y="68" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">反序启动复测，两种后端各跑两批。</text>
+<text x="22" y="132" text-anchor="start" font-size="19" font-weight="700" fill="#17283e">分段</text>
+<text x="22" y="195" text-anchor="start" font-size="19" font-weight="700" fill="#17283e">融合</text>
+<path d="M149 126 H496 M149 190 H496" fill="none" stroke="#d1ddeb" stroke-width="1.5"/>
+<circle cx="201.0499999999998" cy="126" r="6" fill="#8a9bb0"/>
+<text x="201.0499999999998" y="114" text-anchor="middle" font-size="18" font-weight="660" fill="#17283e">5.55</text>
+<circle cx="305.14999999999975" cy="126" r="6" fill="#8a9bb0"/>
+<text x="305.14999999999975" y="114" text-anchor="middle" font-size="18" font-weight="660" fill="#17283e">5.85</text>
+<circle cx="360.6699999999998" cy="190" r="6" fill="#235ab4"/>
+<text x="360.6699999999998" y="178" text-anchor="middle" font-size="18" font-weight="660" fill="#235ab4">6.01</text>
+<circle cx="447.4199999999998" cy="190" r="6" fill="#235ab4"/>
+<text x="447.4199999999998" y="178" text-anchor="middle" font-size="18" font-weight="660" fill="#235ab4">6.26</text>
+<path d="M149 215 H496 M149 211 V219 M496 211 V219" fill="none" stroke="#98abc1" stroke-width="1.5"/>
+<text x="149" y="240" text-anchor="middle" font-size="15" font-weight="500" fill="#4b5e76">5.4 ms/token</text>
+<text x="518" y="240" text-anchor="end" font-size="15" font-weight="500" fill="#4b5e76">6.4 ms/token</text>
+<text x="22" y="262" text-anchor="start" font-size="16" font-weight="500" fill="#4b5e76">轴为平均 TPOT，数值越低，首 token 后生成越快。</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="332" viewBox="0 0 540 332" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">草稿的专家形状为什么要单独看？</title>
+<desc id="description">同一个专家并行组，主模型 384 个专家 top6，每卡48；草稿128个 top3，每卡16。旧融合路径同组期望48，草稿权重实有16；兼容构造让主模型保留 fused_op，草稿 Decode 走 low_latency。</desc>
+<rect x="0.5" y="0.5" width="539" height="331" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="725" fill="#17283e">草稿的专家形状为什么要单独看？</text>
+<text x="22" y="66" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">八卡复现，主模型和草稿共用专家并行组。</text>
+<rect x="22" y="84" width="239" height="93" rx="7" fill="#eff5ff" stroke="#235ab4"/>
+<rect x="279" y="84" width="239" height="93" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="37" y="111" text-anchor="start" font-size="20" font-weight="700" fill="#235ab4">主模型</text>
+<text x="294" y="111" text-anchor="start" font-size="20" font-weight="700" fill="#17283e">草稿模型</text>
+<text x="37" y="139" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">384 个专家，Top-6</text>
+<text x="294" y="139" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">128 个专家，Top-3</text>
+<text x="37" y="163" text-anchor="start" font-size="18" font-weight="720" fill="#235ab4">每卡 48 个</text>
+<text x="294" y="163" text-anchor="start" font-size="18" font-weight="720" fill="#17283e">每卡 16 个</text>
+<rect x="22" y="196" width="496" height="49" rx="7" fill="#fff1ef" stroke="#e8c4bf"/>
+<text x="37" y="225" text-anchor="start" font-size="18" font-weight="650" fill="#974238">共走融合时，草稿算子期望 48，权重实际是 16。</text>
+<rect x="22" y="261" width="496" height="53" rx="7" fill="#eff5ff" stroke="#235ab4"/>
+<text x="37" y="283" text-anchor="start" font-size="17" font-weight="700" fill="#235ab4">按角色分流后</text>
+<text x="37" y="304" text-anchor="start" font-size="17" font-weight="500" fill="#235ab4">主模型验证保留融合，草稿 Decode 跑 MC2。</text>
+</svg>

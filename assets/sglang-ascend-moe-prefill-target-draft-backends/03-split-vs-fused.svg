@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="270" viewBox="0 0 540 270" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">两种后端都要做派发、计算、合并</title>
+<desc id="description">分段路径分别执行派发、专家前馈计算、合并。融合路径将它们放进 MegaMoE 算子。图块宽度表示步骤而非耗时。</desc>
+<rect x="0.5" y="0.5" width="539" height="269" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="725" fill="#17283e">两种后端都要做派发、计算、合并</text>
+<text x="22" y="67" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">画的是步骤及算子边界，方块宽度不表示时间。</text>
+<text x="22" y="102" text-anchor="start" font-size="19" font-weight="700" fill="#17283e">分段路径</text>
+<rect x="22" y="114" width="151" height="46" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<rect x="194" y="114" width="152" height="46" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<rect x="367" y="114" width="151" height="46" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="97.5" y="143" text-anchor="middle" font-size="18" font-weight="650" fill="#17283e">派发给专家</text>
+<text x="270" y="143" text-anchor="middle" font-size="18" font-weight="650" fill="#17283e">专家前馈计算</text>
+<text x="442" y="143" text-anchor="middle" font-size="18" font-weight="650" fill="#17283e">合并结果</text>
+<path d="M177 136 h13 m-5 -4 l5 4 -5 4" fill="none" stroke="#8a9bb0" stroke-width="1.5"/>
+<path d="M350 136 h13 m-5 -4 l5 4 -5 4" fill="none" stroke="#8a9bb0" stroke-width="1.5"/>
+<text x="22" y="198" text-anchor="start" font-size="19" font-weight="700" fill="#235ab4">融合路径</text>
+<rect x="22" y="210" width="496" height="42" rx="7" fill="#eff5ff" stroke="#235ab4"/>
+<text x="270" y="237" text-anchor="middle" font-size="19" font-weight="680" fill="#235ab4">MegaMoE  ·  派发 + 专家计算 + 合并</text>
+</svg>

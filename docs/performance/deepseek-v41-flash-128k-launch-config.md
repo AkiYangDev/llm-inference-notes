@@ -174,11 +174,11 @@ C112/N256 虽然跑出了 6,928.69 tok/s，但它的稳态窗口其实只盖了�
     --moe-ascend-ops-config '{"prefill":"alltoallv","decode":"fused_op"}' \
 ```
 
-这里 JSON 里的 `prefill` 和 `decode` 管的是主模型两条路径，草稿模型在这个实测构建里会走到 MC2 `low_latency`。重启服务后，务必看一眼日志确认主模型和草稿模型各自都完成了图捕获，再放流量。
+主模型和草稿都选了 `ascend_ops`，两边会读这份阶段 JSON。实测构建在构造草稿专家层时会根据专家形状选择 MC2 `low_latency`，主模型 Decode 继续走融合。重启后，查启动日志确认两套图都捕完，再放流量。 [三项 MoE 启动参数怎么分别配](sglang-ascend-moe-prefill-target-draft-backends.md)
 
 [![主模型输入走 AllToAllV，生成走 MegaMoE fused_op，草稿走 MC2 low_latency](../../assets/deepseek-v41-flash-128k-launch-config/03-megamoe-paths.svg)](../../assets/deepseek-v41-flash-128k-launch-config/03-megamoe-paths.svg)
 
-*图 3　JSON 里的 prefill、decode 对应主模型的两条路径。草稿模型由实测构建选到 MC2。*
+*图 3　实测构建下的三条执行路径。主模型按阶段 JSON 选择，草稿由构造逻辑选到 MC2。*
 
 在 C304/N1536、间隔 40、图档到 38、两边都开着图回放准备融合的条件下，切完这组主/草稿后端，两轮全程合并从 **12,623.33 涨到 13,301.92 tok/s（+5.4%）**。
 

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="316" viewBox="0 0 540 316" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">C304 只换主模型 Decode 的结果</title>
+<desc id="description">八卡正式两轮合并的全程吞吐，分段 12779.35，融合 13548.89，提高 6.02%。平均首 token 4963.85 到 5123.62 毫秒，平均 TPOT 16.89 到 15.87 毫秒。</desc>
+<rect x="0.5" y="0.5" width="539" height="315" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="725" fill="#17283e">C304 只换主模型 Decode 的结果</text>
+<text x="22" y="67" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">每种后端两轮，Prefill 和草稿路径保持相同。</text>
+<text x="22" y="103" text-anchor="start" font-size="19" font-weight="700" fill="#17283e">全程输出吞吐</text>
+<text x="518" y="103" text-anchor="end" font-size="20" font-weight="725" fill="#235ab4">+6.02%</text>
+<text x="22" y="137" text-anchor="start" font-size="17" font-weight="500" fill="#17283e">分段</text>
+<rect x="80" y="118" width="251.18" height="28" rx="4" fill="#dce8f9" stroke="none"/>
+<text x="518" y="138" text-anchor="end" font-size="18" font-weight="670" fill="#17283e">12,779.35 tok/s</text>
+<text x="22" y="173" text-anchor="start" font-size="17" font-weight="670" fill="#235ab4">融合</text>
+<rect x="80" y="154" width="266.31" height="28" rx="4" fill="#235ab4" stroke="none"/>
+<text x="518" y="174" text-anchor="end" font-size="18" font-weight="710" fill="#235ab4">13,548.89 tok/s</text>
+<rect x="22" y="203" width="496" height="91" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="37" y="230" text-anchor="start" font-size="19" font-weight="700" fill="#17283e">平均首 token</text>
+<text x="505" y="230" text-anchor="end" font-size="19" font-weight="680" fill="#17283e">4,963.85 → 5,123.62 ms</text>
+<text x="37" y="270" text-anchor="start" font-size="19" font-weight="700" fill="#17283e">平均 TPOT</text>
+<text x="505" y="270" text-anchor="end" font-size="19" font-weight="720" fill="#235ab4">16.89 → 15.87 ms/token</text>
+</svg>

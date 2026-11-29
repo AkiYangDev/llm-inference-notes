@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="319" viewBox="0 0 540 319" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">三个参数分别选哪一层？</title>
+<desc id="description">moe-a2a-backend 为主模型选择家族。使用 AscendOps 时阶段 JSON 按 Prefill 与 Decode 选模式，并可能被草稿使用。speculative-moe-a2a-backend 为草稿选择后端家族。</desc>
+<rect x="0.5" y="0.5" width="539" height="318" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="725" fill="#17283e">三个参数分别选哪一层？</text>
+<text x="22" y="67" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">以正文里的 AscendOps 配置为例。</text>
+<rect x="22" y="84" width="496" height="61" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="39" y="110" text-anchor="start" font-size="18" font-weight="700" fill="#17283e" font-family="Consolas, ui-monospace, monospace">--moe-a2a-backend</text>
+<text x="39" y="132" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">先选主模型的后端家族。</text>
+<rect x="22" y="154" width="496" height="61" rx="7" fill="#eff5ff" stroke="#235ab4"/>
+<text x="39" y="180" text-anchor="start" font-size="18" font-weight="700" fill="#235ab4" font-family="Consolas, ui-monospace, monospace">--moe-ascend-ops-config</text>
+<text x="39" y="202" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">在 AscendOps 内按 Prefill、Decode 指定模式。</text>
+<rect x="22" y="224" width="496" height="61" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="39" y="250" text-anchor="start" font-size="18" font-weight="700" fill="#17283e" font-family="Consolas, ui-monospace, monospace">--speculative-moe-a2a-backend</text>
+<text x="39" y="272" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">选草稿模型的后端家族。</text>
+<text x="22" y="305" text-anchor="start" font-size="16" font-weight="500" fill="#4b5e76">两边都选 AscendOps 时，还要核对草稿实际读到的阶段模式。</text>
+</svg>

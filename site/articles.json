@@ -1114,6 +1114,20 @@
     "role": "deep",
     "seo_summary": "用 DeepSeek-V4.1-Flash 的 Ascend 八卡 128K 实测，从单请求草稿接受讲到 Graph padding、验证轮时和吞吐持平线，附两个试算器。"
   },
+  "docs/performance/sglang-ascend-moe-prefill-target-draft-backends.md": {
+    "summary": "从三项启动参数看懂主模型和草稿的 MoE 路径，附两份 AscendOps 配置、草稿捕图排查和 C304/C8 对照。",
+    "category": "调优实践",
+    "tags": [
+      "SGLang",
+      "MoE",
+      "Ascend 950DT",
+      "DSpark",
+      "DeepSeek-V4.1-Flash"
+    ],
+    "topic": "performance",
+    "role": "entry",
+    "seo_summary": "DeepSeek-V4.1-Flash 单机八卡实测，讲清 SGLang 的三个 MoE 参数怎样配置 Prefill、主模型 Decode 和 DSpark 草稿，附兼容条件与不同批量的吞吐、延迟对照。"
+  },
   "docs/performance/sglang-deepep-dispatch-capacity-96-to-480.md": {
     "summary": "从 DSpark 的 5 个验证位置手算派发容量，区分图档、DeepEP 缓冲和 MC2 补齐，附 C896 排查与 C256 对照。",
     "category": "调优实践",
