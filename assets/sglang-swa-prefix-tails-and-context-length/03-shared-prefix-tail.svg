@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="272" viewBox="0 0 540 272" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">缓存到哪儿，SWA 尾部就跟到哪儿</title>
+<desc id="description">两条请求共用同一长前缀。第二条在相同边界接上不同后缀。续算时用到公共前缀最右侧的 SWA KV。</desc>
+<rect x="0.5" y="0.5" width="539" height="271" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="730" fill="#17283e">缓存到哪儿，SWA 尾部就跟到哪儿</text>
+<text x="22" y="66" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">旧请求把公共前缀算完，新请求从同一边界接续。</text>
+<text x="22" y="115" text-anchor="start" font-size="17" font-weight="650" fill="#17283e">旧请求</text>
+<text x="22" y="179" text-anchor="start" font-size="17" font-weight="650" fill="#17283e">新请求</text>
+<rect x="100" y="88" width="241" height="42" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<rect x="252" y="88" width="89" height="42" rx="3" fill="#eff5ff" stroke="#235ab4"/>
+<rect x="354" y="88" width="164" height="42" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<rect x="100" y="152" width="241" height="42" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<rect x="252" y="152" width="89" height="42" rx="3" fill="#eff5ff" stroke="#235ab4"/>
+<rect x="354" y="152" width="164" height="42" rx="7" fill="#fff" stroke="#dbe3ee"/>
+<text x="176" y="115" text-anchor="middle" font-size="17" font-weight="500" fill="#17283e">共享长前缀</text>
+<text x="176" y="179" text-anchor="middle" font-size="17" font-weight="500" fill="#17283e">复用长前缀</text>
+<text x="297" y="115" text-anchor="middle" font-size="17" font-weight="650" fill="#235ab4">SWA 尾部</text>
+<text x="297" y="179" text-anchor="middle" font-size="17" font-weight="650" fill="#235ab4">SWA 尾部</text>
+<text x="436" y="115" text-anchor="middle" font-size="17" font-weight="500" fill="#17283e">旧问题</text>
+<text x="436" y="179" text-anchor="middle" font-size="17" font-weight="500" fill="#17283e">新问题</text>
+<path d="M341 81 V210" fill="none" stroke="#235ab4" stroke-width="1.5" stroke-dasharray="3 4"/>
+<path d="M341 210 v10 h-72" fill="none" stroke="#235ab4" stroke-width="1.5"/>
+<text x="22" y="227" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">命中边界右边开始算新问题</text>
+<text x="22" y="254" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">接续计算还会用到边界左侧、最近一窗的 KV。</text>
+</svg>

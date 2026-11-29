@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="245" viewBox="0 0 540 245" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">一条 128K 请求需要多少位置？</title>
+<desc id="description">输入 131,072 token、最大输出 1,024，合计 132,096。服务上限 135,168，余量 3,072。末尾放大示意，不等比例。</desc>
+<rect x="0.5" y="0.5" width="539" height="244" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="730" fill="#17283e">一条 128K 请求需要多少位置？</text>
+<text x="22" y="67" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">输入末尾放大示意，色块不等比例</text>
+<rect x="22" y="88" width="229" height="73" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<rect x="251" y="88" width="112" height="73" rx="0" fill="#e0ebfc" stroke="#b9cdec"/>
+<rect x="363" y="88" width="155" height="73" rx="7" fill="#fff" stroke="#dbe3ee"/>
+<text x="137" y="116" text-anchor="middle" font-size="17" font-weight="500" fill="#17283e">已分词的输入</text>
+<text x="137" y="145" text-anchor="middle" font-size="23" font-weight="700" fill="#17283e">131,072</text>
+<text x="307" y="116" text-anchor="middle" font-size="17" font-weight="500" fill="#17283e">最多生成</text>
+<text x="307" y="145" text-anchor="middle" font-size="23" font-weight="720" fill="#235ab4">1,024</text>
+<text x="441" y="116" text-anchor="middle" font-size="17" font-weight="500" fill="#17283e">配置余量</text>
+<text x="441" y="145" text-anchor="middle" font-size="23" font-weight="700" fill="#17283e">3,072</text>
+<path d="M22 172 v8 H363 v-8" fill="none" stroke="#8596ac" stroke-width="1.5"/>
+<path d="M22 209 v6 H518 v-6" fill="none" stroke="#235ab4" stroke-width="1.5"/>
+<text x="22" y="204" text-anchor="start" font-size="18" font-weight="650" fill="#17283e">输入 + 输出 = 132,096</text>
+<text x="518" y="230" text-anchor="end" font-size="18" font-weight="670" fill="#235ab4">服务配置上限 135,168 token</text>
+</svg>

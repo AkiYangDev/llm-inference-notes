@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="260" viewBox="0 0 540 260" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">热前缀 C768，尾部预留怎么算？</title>
+<desc id="description">公式推算。单 rank 上限 96。默认 4 倍得到 384 份，98,304 槽位。显式 16 份为 4,096 槽位。</desc>
+<rect x="0.5" y="0.5" width="539" height="259" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="730" fill="#17283e">热前缀 C768，尾部预留怎么算？</text>
+<text x="22" y="66" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">普通 cap 模式，Radix Cache 开启，每 rank 上限 96 条。</text>
+<text x="22" y="104" text-anchor="start" font-size="17" font-weight="620" fill="#17283e">未显式指定</text>
+<text x="518" y="104" text-anchor="end" font-size="17" font-weight="700" fill="#17283e">384 份 · 98,304 槽位</text>
+<rect x="22" y="118" width="496" height="29" rx="4" fill="#dfe8f4" stroke="none"/>
+<text x="22" y="180" text-anchor="start" font-size="17" font-weight="630" fill="#17283e">显式填 16</text>
+<text x="518" y="180" text-anchor="end" font-size="17" font-weight="700" fill="#235ab4">16 份 · 4,096 槽位</text>
+<rect x="22" y="193" width="20.67" height="29" rx="4" fill="#235ab4" stroke="none"/>
+<text x="22" y="245" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">按源码推算尾部这一项。两条从同一个零点画起。</text>
+</svg>

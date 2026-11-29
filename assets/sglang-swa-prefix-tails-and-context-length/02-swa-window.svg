@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="242" viewBox="0 0 540 242" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">SWA 读取最近的一窗</title>
+<desc id="description">示意滑窗包含四个位置，从 3 到 6 移到 4 到 7。更早的信息可以由 DeepSeek-V4.1 的压缩路径处理。</desc>
+<rect x="0.5" y="0.5" width="539" height="241" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="730" fill="#17283e">SWA 读取最近的一窗</text>
+<text x="22" y="66" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">用 4 个位置示意。蓝色是当前 SWA 窗口。</text>
+<text x="22" y="121" text-anchor="start" font-size="18" font-weight="620" fill="#17283e">到位置 6</text>
+<rect x="140" y="91" width="41" height="43" rx="6" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="160.5" y="119" text-anchor="middle" font-size="18" font-weight="500" fill="#4b5e76">1</text>
+<rect x="187" y="91" width="41" height="43" rx="6" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="207.5" y="119" text-anchor="middle" font-size="18" font-weight="500" fill="#4b5e76">2</text>
+<rect x="234" y="91" width="41" height="43" rx="6" fill="#eff5ff" stroke="#235ab4"/>
+<text x="254.5" y="119" text-anchor="middle" font-size="18" font-weight="690" fill="#235ab4">3</text>
+<rect x="281" y="91" width="41" height="43" rx="6" fill="#eff5ff" stroke="#235ab4"/>
+<text x="301.5" y="119" text-anchor="middle" font-size="18" font-weight="690" fill="#235ab4">4</text>
+<rect x="328" y="91" width="41" height="43" rx="6" fill="#eff5ff" stroke="#235ab4"/>
+<text x="348.5" y="119" text-anchor="middle" font-size="18" font-weight="690" fill="#235ab4">5</text>
+<rect x="375" y="91" width="41" height="43" rx="6" fill="#eff5ff" stroke="#235ab4"/>
+<text x="395.5" y="119" text-anchor="middle" font-size="18" font-weight="690" fill="#235ab4">6</text>
+<rect x="422" y="91" width="41" height="43" rx="6" fill="#fff" stroke="#dbe3ee"/>
+<text x="442.5" y="119" text-anchor="middle" font-size="18" font-weight="500" fill="#4b5e76">7</text>
+<rect x="469" y="91" width="41" height="43" rx="6" fill="#fff" stroke="#dbe3ee"/>
+<text x="489.5" y="119" text-anchor="middle" font-size="18" font-weight="500" fill="#4b5e76">8</text>
+<text x="22" y="181" text-anchor="start" font-size="18" font-weight="620" fill="#17283e">到位置 7</text>
+<rect x="140" y="151" width="41" height="43" rx="6" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="160.5" y="179" text-anchor="middle" font-size="18" font-weight="500" fill="#4b5e76">1</text>
+<rect x="187" y="151" width="41" height="43" rx="6" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="207.5" y="179" text-anchor="middle" font-size="18" font-weight="500" fill="#4b5e76">2</text>
+<rect x="234" y="151" width="41" height="43" rx="6" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="254.5" y="179" text-anchor="middle" font-size="18" font-weight="500" fill="#4b5e76">3</text>
+<rect x="281" y="151" width="41" height="43" rx="6" fill="#eff5ff" stroke="#235ab4"/>
+<text x="301.5" y="179" text-anchor="middle" font-size="18" font-weight="690" fill="#235ab4">4</text>
+<rect x="328" y="151" width="41" height="43" rx="6" fill="#eff5ff" stroke="#235ab4"/>
+<text x="348.5" y="179" text-anchor="middle" font-size="18" font-weight="690" fill="#235ab4">5</text>
+<rect x="375" y="151" width="41" height="43" rx="6" fill="#eff5ff" stroke="#235ab4"/>
+<text x="395.5" y="179" text-anchor="middle" font-size="18" font-weight="690" fill="#235ab4">6</text>
+<rect x="422" y="151" width="41" height="43" rx="6" fill="#eff5ff" stroke="#235ab4"/>
+<text x="442.5" y="179" text-anchor="middle" font-size="18" font-weight="690" fill="#235ab4">7</text>
+<rect x="469" y="151" width="41" height="43" rx="6" fill="#fff" stroke="#dbe3ee"/>
+<text x="489.5" y="179" text-anchor="middle" font-size="18" font-weight="500" fill="#4b5e76">8</text>
+<text x="22" y="222" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">窗口右移一格，位置 3 离开这条支路的窗口。</text>
+</svg>

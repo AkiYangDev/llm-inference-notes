@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="298" viewBox="0 0 540 298" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">冷输入加大 SWA 池后，分块更整齐</title>
+<desc id="description">一条 131,072 token 的冷输入。基线 15 块含七个 512 token 小块；64 份预留使八块连续跑满每块 16,384。平均 TTFT 由 15,550.39 降至 14,618.61 毫秒。</desc>
+<rect x="0.5" y="0.5" width="539" height="297" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="730" fill="#17283e">冷输入加大 SWA 池后，分块更整齐</text>
+<text x="22" y="67" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">同样 131,072 个输入 token，每行表示一条请求。</text>
+<text x="22" y="106" text-anchor="start" font-size="18" font-weight="700" fill="#17283e">默认 0 份，池 17,024 槽位</text>
+<text x="518" y="106" text-anchor="end" font-size="18" font-weight="700" fill="#17283e">15 块</text>
+<rect x="22" y="117" width="62" height="27" fill="#d6e4f6" stroke="#b6cbe5" stroke-width=".65"/>
+<rect x="84" y="117" width="1.9375" height="27" fill="#235ab4" stroke="none" stroke-width=".65"/>
+<rect x="85.9375" y="117" width="61.515625" height="27" fill="#d6e4f6" stroke="#b6cbe5" stroke-width=".65"/>
+<rect x="147.453125" y="117" width="1.9375" height="27" fill="#235ab4" stroke="none" stroke-width=".65"/>
+<rect x="149.390625" y="117" width="61.515625" height="27" fill="#d6e4f6" stroke="#b6cbe5" stroke-width=".65"/>
+<rect x="210.90625" y="117" width="1.9375" height="27" fill="#235ab4" stroke="none" stroke-width=".65"/>
+<rect x="212.84375" y="117" width="61.515625" height="27" fill="#d6e4f6" stroke="#b6cbe5" stroke-width=".65"/>
+<rect x="274.359375" y="117" width="1.9375" height="27" fill="#235ab4" stroke="none" stroke-width=".65"/>
+<rect x="276.296875" y="117" width="61.515625" height="27" fill="#d6e4f6" stroke="#b6cbe5" stroke-width=".65"/>
+<rect x="337.8125" y="117" width="1.9375" height="27" fill="#235ab4" stroke="none" stroke-width=".65"/>
+<rect x="339.75" y="117" width="61.515625" height="27" fill="#d6e4f6" stroke="#b6cbe5" stroke-width=".65"/>
+<rect x="401.265625" y="117" width="1.9375" height="27" fill="#235ab4" stroke="none" stroke-width=".65"/>
+<rect x="403.203125" y="117" width="61.515625" height="27" fill="#d6e4f6" stroke="#b6cbe5" stroke-width=".65"/>
+<rect x="464.71875" y="117" width="1.9375" height="27" fill="#235ab4" stroke="none" stroke-width=".65"/>
+<rect x="466.65625" y="117" width="51.34375" height="27" fill="#d6e4f6" stroke="#b6cbe5" stroke-width=".65"/>
+<text x="22" y="181" text-anchor="start" font-size="18" font-weight="700" fill="#17283e">显式 64 份，池 33,408 槽位</text>
+<text x="518" y="181" text-anchor="end" font-size="18" font-weight="700" fill="#17283e">8 块</text>
+<rect x="22" y="192" width="62" height="27" fill="#d6e4f6" stroke="#b6cbe5" stroke-width=".65"/>
+<rect x="84" y="192" width="62" height="27" fill="#edf3fc" stroke="#b6cbe5" stroke-width=".65"/>
+<rect x="146" y="192" width="62" height="27" fill="#d6e4f6" stroke="#b6cbe5" stroke-width=".65"/>
+<rect x="208" y="192" width="62" height="27" fill="#edf3fc" stroke="#b6cbe5" stroke-width=".65"/>
+<rect x="270" y="192" width="62" height="27" fill="#d6e4f6" stroke="#b6cbe5" stroke-width=".65"/>
+<rect x="332" y="192" width="62" height="27" fill="#edf3fc" stroke="#b6cbe5" stroke-width=".65"/>
+<rect x="394" y="192" width="62" height="27" fill="#d6e4f6" stroke="#b6cbe5" stroke-width=".65"/>
+<rect x="456" y="192" width="62" height="27" fill="#edf3fc" stroke="#b6cbe5" stroke-width=".65"/>
+<rect x="22" y="232" width="13" height="13" rx="2" fill="#235ab4" stroke="none"/>
+<text x="45" y="244" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">深蓝表示 512 token 的小块。</text>
+<text x="22" y="277" text-anchor="start" font-size="20" font-weight="700" fill="#235ab4">平均 TTFT  15,550.39 → 14,618.61 ms</text>
+</svg>

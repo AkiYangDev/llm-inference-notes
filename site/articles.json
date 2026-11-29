@@ -1114,6 +1114,19 @@
     "role": "deep",
     "seo_summary": "用 DeepSeek-V4.1-Flash 的 Ascend 八卡 128K 实测，从单请求草稿接受讲到 Graph padding、验证轮时和吞吐持平线，附两个试算器。"
   },
+  "docs/performance/sglang-swa-prefix-tails-and-context-length.md": {
+    "summary": "用 128K 实测算上下文长度和 SWA 尾部预算，再用冷 Prefill 对照看分块和首 token 时间。",
+    "category": "调优实践",
+    "tags": [
+      "SGLang",
+      "KV Cache",
+      "Prefill",
+      "DeepSeek-V4.1-Flash"
+    ],
+    "topic": "performance",
+    "role": "entry",
+    "seo_summary": "解释 SGLang 的 context-length 和 swa-prefix-tails，手算 128K 输入、1K 输出的长度余量和滑动窗口 KV 预留，附八卡冷 Prefill 对照。"
+  },
   "docs/performance/sglang-prefill-decode-interval-tuning.md": {
     "summary": "从一次补批画到两个启动参数，用轮耗时估间隔、用本地请求数选阈值，再看 C112 和 C144 怎么测。",
     "category": "调优实践",

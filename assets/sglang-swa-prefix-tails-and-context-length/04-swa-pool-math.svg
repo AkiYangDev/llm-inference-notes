@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="275" viewBox="0 0 540 275" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">SWA 池先留基础预算，再加尾部预算</title>
+<desc id="description">活动请求和在途分块有基础预算。每份尾部由 128 槽位滑窗和 128 槽位分页余量组成。16 份增加 4,096 槽位。</desc>
+<rect x="0.5" y="0.5" width="539" height="274" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="730" fill="#17283e">SWA 池先留基础预算，再加尾部预算</text>
+<text x="22" y="67" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">按请求上限算池时，每个 Attention DP rank 单独计算。</text>
+<rect x="22" y="88" width="224" height="73" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<rect x="290" y="88" width="228" height="73" rx="7" fill="#eff5ff" stroke="#235ab4"/>
+<text x="134" y="118" text-anchor="middle" font-size="20" font-weight="700" fill="#17283e">基础预算</text>
+<text x="134" y="144" text-anchor="middle" font-size="16" font-weight="500" fill="#4b5e76">活动请求、在途 Prefill</text>
+<text x="268" y="134" text-anchor="middle" font-size="25" font-weight="670" fill="#4b5e76">+</text>
+<text x="404" y="118" text-anchor="middle" font-size="20" font-weight="700" fill="#235ab4">尾部预留</text>
+<text x="404" y="144" text-anchor="middle" font-size="16" font-weight="500" fill="#235ab4">份数 ×（滑窗 + 一页）</text>
+<path d="M404 162 v15" fill="none" stroke="#235ab4" stroke-width="1.5"/>
+<rect x="22" y="178" width="496" height="54" rx="7" fill="#fff" stroke="#b9cdec"/>
+<text x="270" y="212" text-anchor="middle" font-size="22" font-weight="700" fill="#235ab4">16 × (128 + 128) = 4,096 槽位</text>
+<text x="22" y="253" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">增量折合 32 页，每页 128 槽位。</text>
+</svg>

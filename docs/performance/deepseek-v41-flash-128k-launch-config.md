@@ -8,7 +8,7 @@
 
 | 调优动作 | 关键参数 / 环境变量 | 起步基线（C48） | 最终推荐（C768） | 对应阶段实测效果 |
 | --- | --- | --- | --- | --- |
-| 显存与分块基线 | `--mem-fraction-static` / `--max-total-tokens` / `--chunked-prefill-size` | `0.84` / `524288` / `32768` | 保持不变，补 `--swa-prefix-tails 16 --context-length 135168` | 稳住 128K 预热不 OOM，缩小 chunk 到 `16384` 会掉速 |
+| 显存与分块基线 | `--mem-fraction-static` / `--max-total-tokens` / `--chunked-prefill-size` | `0.84` / `524288` / `32768` | 保持不变，补 `--swa-prefix-tails 16 --context-length 135168` | C768 按这组配置完成三轮。C256 单独缩小 Prefill 分块的对照掉速 |
 | 补批防打断 | `--prefill-decode-interval` / `--prefill-decode-interval-min-bs` | 未开启 | `40` / `2`（高并发）；首字敏感可先试 `32` / `2` | C112 加 `8/2` 全程 **+16.2%**、稳态 **+18.6%**；C224 从 `24` 拉到 `32` 全程 **+16.3%** |
 | 收窄验证图 | `--speculative-num-draft-tokens` / `--speculative-dspark-block-size` | `6` / `5`（5 草稿 6 验证） | `5` / `4`（4 草稿 5 验证） | C224 单卡验证图从 168 行压到 140 行，全程 9,486 → 9,619 tok/s |
 | 拆分 MoE 后端 | `--moe-a2a-backend` / `--moe-ascend-ops-config` | `deepep` + `auto` | `ascend_ops` + `'{"prefill":"alltoallv","decode":"fused_op"}'` | C304 主模型 Decode 切 MegaMoE（草稿走 MC2），两轮全程 **+5.4%**（需对应构建） |
@@ -211,7 +211,7 @@ export SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK=288
 | C640 | 640 | 80 | 400 | 20,537.38 | 4.057 / 4.150 |
 | C768 | 768 | 96 | 480 | 25,088.36 | 4.106 / 4.122 / 4.054 |
 
-这几档每轮都发 3,072 条，维持 4 草稿 / 5 验证（正式严格接受率未采到），静态显存比例 0.84、KV 池上限 524,288 token 和 Prefill 分块 32,768 都沿用原值；另外从 C640 起加上了 `--swa-prefix-tails 16`，C768 补了 `--context-length 135168`。我们也试过更高的并发：C896 在长前缀预热时显存不足，C1024 虽然跑通了，全程却掉回 **19,462–23,920 tok/s**，所以最终回到 C768。
+这几档每轮都发 3,072 条，维持 4 草稿 / 5 验证（正式严格接受率未采到），静态显存比例 0.84、KV 池上限 524,288 token 和 Prefill 分块 32,768 都沿用原值；另外从 C640 起加上了 `--swa-prefix-tails 16`，C768 补了 `--context-length 135168`。这两个参数怎样算、冷输入为什么有时还要扩大 SWA 池，见 [上下文上限与 SWA 尾部预算](sglang-swa-prefix-tails-and-context-length.md)。我们也试过更高的并发，C896 在长前缀预热时显存不足，C1024 虽然跑通了，全程却掉回 **19,462–23,920 tok/s**，所以最终回到 C768。
 
 ## 最后补 92 图档，八卡单轮过 30,000
 
