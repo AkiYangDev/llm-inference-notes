@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="379" viewBox="0 0 560 379" role="img" aria-labelledby="02-threshold-worked-example-title 02-threshold-worked-example-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="02-threshold-worked-example-title">五轮生成同样的 17 个 token</title><desc id="02-threshold-worked-example-desc">五轮新增 1、4、5、4、3。间隔 1 逐轮发，间隔 8 在第 1、3、5 轮发 1、9、7 个。</desc>
+<rect x="0.5" y="0.5" width="559" height="378" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="38" font-size="25" fill="#17283e" text-anchor="start" font-weight="750">五轮生成同样的 17 个 token</text>
+<text x="24" y="67" font-size="17" fill="#4b5e76" text-anchor="start" font-weight="500">教学示意 · 每格数字是 token 数，等表示本轮暂不发</text>
+<text x="24" y="119" font-size="18" fill="#4b5e76" text-anchor="start" font-weight="500">生成轮次</text>
+<text x="24" y="178" font-size="18" fill="#17283e" text-anchor="start" font-weight="650">本轮新增</text>
+<text x="24" y="235" font-size="18" fill="#17283e" text-anchor="start" font-weight="650">间隔 1 发</text>
+<text x="24" y="292" font-size="18" fill="#235ab4" text-anchor="start" font-weight="750">间隔 8 发</text>
+<text x="174" y="119" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">1</text>
+<rect x="145" y="149" width="58" height="41" rx="6" fill="#f4f7fb" stroke="none"/><text x="174.0" y="176.5" font-size="20" fill="#17283e" text-anchor="middle" font-weight="650">1</text>
+<rect x="145" y="205" width="58" height="41" rx="6" fill="#f4f7fb" stroke="none"/><text x="174.0" y="232.5" font-size="20" fill="#4b5e76" text-anchor="middle" font-weight="650">1</text>
+<rect x="145" y="261" width="58" height="44" rx="6" fill="#e7effb" stroke="none"/><text x="174.0" y="290.0" font-size="20" fill="#235ab4" text-anchor="middle" font-weight="650">1</text>
+<text x="252" y="119" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">2</text>
+<rect x="223" y="149" width="58" height="41" rx="6" fill="#f4f7fb" stroke="none"/><text x="252.0" y="176.5" font-size="20" fill="#17283e" text-anchor="middle" font-weight="650">4</text>
+<rect x="223" y="205" width="58" height="41" rx="6" fill="#f4f7fb" stroke="none"/><text x="252.0" y="232.5" font-size="20" fill="#4b5e76" text-anchor="middle" font-weight="650">4</text>
+<rect x="223" y="261" width="58" height="44" rx="6" fill="#f6f8fb" stroke="none"/><text x="252.0" y="290.0" font-size="20" fill="#4b5e76" text-anchor="middle" font-weight="650">等</text>
+<text x="330" y="119" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">3</text>
+<rect x="301" y="149" width="58" height="41" rx="6" fill="#f4f7fb" stroke="none"/><text x="330.0" y="176.5" font-size="20" fill="#17283e" text-anchor="middle" font-weight="650">5</text>
+<rect x="301" y="205" width="58" height="41" rx="6" fill="#f4f7fb" stroke="none"/><text x="330.0" y="232.5" font-size="20" fill="#4b5e76" text-anchor="middle" font-weight="650">5</text>
+<rect x="301" y="261" width="58" height="44" rx="6" fill="#e7effb" stroke="none"/><text x="330.0" y="290.0" font-size="20" fill="#235ab4" text-anchor="middle" font-weight="650">9</text>
+<text x="408" y="119" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">4</text>
+<rect x="379" y="149" width="58" height="41" rx="6" fill="#f4f7fb" stroke="none"/><text x="408.0" y="176.5" font-size="20" fill="#17283e" text-anchor="middle" font-weight="650">4</text>
+<rect x="379" y="205" width="58" height="41" rx="6" fill="#f4f7fb" stroke="none"/><text x="408.0" y="232.5" font-size="20" fill="#4b5e76" text-anchor="middle" font-weight="650">4</text>
+<rect x="379" y="261" width="58" height="44" rx="6" fill="#f6f8fb" stroke="none"/><text x="408.0" y="290.0" font-size="20" fill="#4b5e76" text-anchor="middle" font-weight="650">等</text>
+<text x="486" y="119" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">5</text>
+<rect x="457" y="149" width="58" height="41" rx="6" fill="#f4f7fb" stroke="none"/><text x="486.0" y="176.5" font-size="20" fill="#17283e" text-anchor="middle" font-weight="650">3</text>
+<rect x="457" y="205" width="58" height="41" rx="6" fill="#f4f7fb" stroke="none"/><text x="486.0" y="232.5" font-size="20" fill="#4b5e76" text-anchor="middle" font-weight="650">3</text>
+<rect x="457" y="261" width="58" height="44" rx="6" fill="#e7effb" stroke="none"/><text x="486.0" y="290.0" font-size="20" fill="#235ab4" text-anchor="middle" font-weight="650">7</text>
+<line x1="24" y1="324" x2="536" y2="324" stroke="#dbe3ee" stroke-width="1"/>
+<text x="24" y="353" font-size="17" fill="#4b5e76" text-anchor="start" font-weight="500">第一轮先发</text>
+<text x="278" y="353" font-size="17" fill="#235ab4" text-anchor="middle" font-weight="650">第 3 轮跨过门槛</text>
+<text x="535" y="353" font-size="17" fill="#4b5e76" text-anchor="end" font-weight="500">第 5 轮结束</text>
+</svg>

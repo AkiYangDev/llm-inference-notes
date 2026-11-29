@@ -894,6 +894,20 @@
     "seo_title": "128K 已经命中 90% 前缀缓存，为什么推理仍然不轻松？",
     "seo_summary": "缓存后只剩 12292 个新位置，它们仍接在 128K 历史上。沿 Query、压缩状态与 PD 交接解释剩余工作。"
   },
+  "docs/performance/sglang-stream-interval-throughput.md": {
+    "summary": "用七张图讲清生成、发包和刷新，附请求级 stream_interval 配法、SSE 探针和八卡 1 对 8 实测。",
+    "category": "调优实践",
+    "tags": [
+      "SGLang",
+      "流式输出",
+      "性能指标",
+      "DSpark",
+      "DeepSeek-V4.1-Flash"
+    ],
+    "topic": "performance",
+    "role": "entry",
+    "seo_summary": "用 DeepSeek-V4.1-Flash 同服务实测讲清 SGLang stream_interval 的首个更新、聚合门槛和结束发送，比较客户端 CPU、SSE 更新间隔、TTFT、TPOT 与八卡吞吐。"
+  },
   "docs/performance/sglang-stream-acceptance-cache-timing.md": {
     "summary": "8 条请求带了投机开关，却没有返回明细。从服务字段追到客户端写盘，解释尾部事件怎样影响原计时。",
     "category": "压测实践",

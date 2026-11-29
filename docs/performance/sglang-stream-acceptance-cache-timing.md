@@ -16,7 +16,7 @@
 
 解析出来的事件也不全是正文。普通文本在 `choices[].delta.content`，reasoning 有相应字段；这份聊天服务还会在末尾发送 `choices=[]` 的 `sglext` 事件，再按配置返回 usage。它们没有可显示的文字，却仍然经过响应流。
 
-一次投机验证可能接受多个 token，文本解码和缓冲又可能合并输出。于是，SSE 事件数远少于 completion token 数是正常现象。两个事件相隔多久，描述的是客户端看到事件的节奏，不能直接换成一个 token 的生成时间。
+一次投机验证可能接受多个 token，文本解码和缓冲又可能合并输出。于是，SSE 事件数远少于 completion token 数是正常现象。两个事件相隔多久，描述的是客户端看到事件的节奏，不能直接换成一个 token 的生成时间。 [同一服务把 stream_interval 从 1 改到 8 的对照](sglang-stream-interval-throughput.md)
 
 ## 二、先确认字段走到了哪一层
 

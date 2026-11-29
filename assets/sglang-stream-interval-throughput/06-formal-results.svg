@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="405" viewBox="0 0 560 405" role="img" aria-labelledby="06-formal-results-title 06-formal-results-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="06-formal-results-title">CPU 少用约 12%，吞吐基本持平</title><desc id="06-formal-results-desc">全程输出从 11122.24 到 11052.23 tok/s，客户端 CPU 从 58.263 到 51.075 秒。</desc>
+<rect x="0.5" y="0.5" width="559" height="404" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="38" font-size="25" fill="#17283e" text-anchor="start" font-weight="750">CPU 少用约 12%，吞吐基本持平</text>
+<text x="24" y="67" font-size="17" fill="#4b5e76" text-anchor="start" font-weight="500">同一八卡服务 · 每档一轮 · C224 / N1536</text>
+<text x="24" y="102" font-size="22" fill="#17283e" text-anchor="start" font-weight="740">八卡全程输出</text>
+<text x="534" y="102" font-size="19" fill="#4b5e76" text-anchor="end" font-weight="750">-0.63%</text>
+<text x="24" y="148" font-size="18" fill="#17283e" text-anchor="start" font-weight="650">间隔 1</text>
+<rect x="116" y="124" width="295" height="30" rx="6" fill="#f4f7fb" stroke="none"/>
+<rect x="116" y="124" width="262.484930438953" height="30" rx="6" fill="#4b5e76" stroke="none"/>
+<text x="535" y="147" font-size="18" fill="#17283e" text-anchor="end" font-weight="700">11,122.24 tok/s</text>
+<line x1="24" y1="236" x2="536" y2="236" stroke="#dbe3ee" stroke-width="1"/>
+<text x="24" y="195" font-size="18" fill="#17283e" text-anchor="start" font-weight="650">间隔 8</text>
+<rect x="116" y="171" width="295" height="30" rx="6" fill="#f4f7fb" stroke="none"/>
+<rect x="116" y="171" width="260.83266043243754" height="30" rx="6" fill="#235ab4" stroke="none"/>
+<text x="535" y="194" font-size="18" fill="#17283e" text-anchor="end" font-weight="700">11,052.23 tok/s</text>
+<text x="24" y="265" font-size="22" fill="#17283e" text-anchor="start" font-weight="740">客户端 CPU 用时</text>
+<text x="534" y="265" font-size="19" fill="#235ab4" text-anchor="end" font-weight="750">-12.34%</text>
+<text x="24" y="311" font-size="18" fill="#17283e" text-anchor="start" font-weight="650">间隔 1</text>
+<rect x="116" y="287" width="295" height="30" rx="6" fill="#f4f7fb" stroke="none"/>
+<rect x="116" y="287" width="264.4243846153846" height="30" rx="6" fill="#4b5e76" stroke="none"/>
+<text x="535" y="310" font-size="18" fill="#17283e" text-anchor="end" font-weight="700">58.263 s</text>
+<text x="24" y="358" font-size="18" fill="#17283e" text-anchor="start" font-weight="650">间隔 8</text>
+<rect x="116" y="334" width="295" height="30" rx="6" fill="#f4f7fb" stroke="none"/>
+<rect x="116" y="334" width="231.8019230769231" height="30" rx="6" fill="#235ab4" stroke="none"/>
+<text x="535" y="357" font-size="18" fill="#17283e" text-anchor="end" font-weight="700">51.075 s</text>
+</svg>

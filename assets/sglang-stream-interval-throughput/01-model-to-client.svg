@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="342" viewBox="0 0 560 342" role="img" aria-labelledby="01-model-to-client-title 01-model-to-client-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="01-model-to-client-title">一轮生成，怎样变成一次刷新</title><desc id="01-model-to-client-desc">模型先提交 token，服务决定是否发送，客户端收到 SSE 事件后再展示。</desc>
+<rect x="0.5" y="0.5" width="559" height="341" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="38" font-size="25" fill="#17283e" text-anchor="start" font-weight="750">一轮生成，怎样变成一次刷新</text>
+<text x="24" y="67" font-size="17" fill="#4b5e76" text-anchor="start" font-weight="500">SGLang 原生流式接口 · 三处各有自己的节奏</text>
+<rect x="32" y="90" width="496" height="59" rx="6" fill="#f4f7fb" stroke="none"/>
+<text x="55" y="127" font-size="25" fill="#4b5e76" text-anchor="start" font-weight="750">1</text>
+<text x="100" y="127" font-size="21" fill="#17283e" text-anchor="start" font-weight="700">模型提交 token</text>
+<text x="510" y="127" font-size="18" fill="#4b5e76" text-anchor="end" font-weight="600">一轮可能生成多枚</text>
+<rect x="32" y="174" width="496" height="59" rx="6" fill="#e7effb" stroke="none"/>
+<text x="55" y="211" font-size="25" fill="#235ab4" text-anchor="start" font-weight="750">2</text>
+<text x="100" y="211" font-size="21" fill="#17283e" text-anchor="start" font-weight="700">服务判断要不要发</text>
+<text x="510" y="211" font-size="18" fill="#235ab4" text-anchor="end" font-weight="600">待发达到门槛就发</text>
+<rect x="32" y="258" width="496" height="59" rx="6" fill="#e1f2ee" stroke="none"/>
+<text x="55" y="295" font-size="25" fill="#147167" text-anchor="start" font-weight="750">3</text>
+<text x="100" y="295" font-size="21" fill="#17283e" text-anchor="start" font-weight="700">客户端收到 SSE</text>
+<text x="510" y="295" font-size="18" fill="#147167" text-anchor="end" font-weight="600">再交给界面展示</text>
+<line x1="280" y1="149" x2="280" y2="170" stroke="#4b5e76" stroke-width="2"/><path d="M275 162 L280 170 L285 162" fill="none" stroke="#4b5e76" stroke-width="2"/>
+<line x1="280" y1="233" x2="280" y2="254" stroke="#4b5e76" stroke-width="2"/><path d="M275 246 L280 254 L285 246" fill="none" stroke="#4b5e76" stroke-width="2"/>
+</svg>

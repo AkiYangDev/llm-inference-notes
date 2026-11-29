@@ -27,6 +27,8 @@ t0              t1          t2          t3        …        tm
 
 ## 二、TPOT 摊的是 token，ITL 数的是事件间隔
 
+如果在 SGLang 原生压测里看到 TPOT 和 ITL 很接近，可以用另一组同服务实测对照读法。 [stream_interval 实测与逐 token 归一化 ITL](sglang-stream-interval-throughput.md)
+
 假设一条请求最终输出了 `L` 个 token，[DefaultPerfSummarizer._calc_perf_data](https://github.com/AISBench/benchmark/blob/e00d1f758310c45580576af291a3126919776c89/ais_bench/benchmark/summarizers/default_perf.py) 按下面四条公式给出单请求指标。
 
 | 指标 | 单请求计算方式 | 读数含义 |

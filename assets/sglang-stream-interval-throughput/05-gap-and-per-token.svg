@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="332" viewBox="0 0 560 332" role="img" aria-labelledby="05-gap-and-per-token-title 05-gap-and-per-token-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="05-gap-and-per-token-title">同一次等待，可以有两个读数</title><desc id="05-gap-and-per-token-desc">两个事件相隔 80 毫秒，后一事件新增 8 个 token。等待总长 80 毫秒，摊销后 10 毫秒每 token。</desc>
+<rect x="0.5" y="0.5" width="559" height="331" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="38" font-size="25" fill="#17283e" text-anchor="start" font-weight="750">同一次等待，可以有两个读数</text>
+<text x="24" y="67" font-size="17" fill="#4b5e76" text-anchor="start" font-weight="500">一次更新带多个 token 时，先核对指标怎么数</text>
+<line x1="38" y1="172" x2="520" y2="172" stroke="#dbe3ee" stroke-width="2"/>
+<circle cx="54" cy="172" r="7" fill="#147167"/>
+<circle cx="500" cy="172" r="7" fill="#235ab4"/>
+<text x="28" y="130" font-size="20" fill="#147167" text-anchor="start" font-weight="700">收到首 token</text>
+<text x="531" y="130" font-size="20" fill="#235ab4" text-anchor="end" font-weight="740">又收到 8 个</text>
+<line x1="54" y1="190" x2="54" y2="209" stroke="#4b5e76" stroke-width="1.5"/>
+<line x1="500" y1="190" x2="500" y2="209" stroke="#4b5e76" stroke-width="1.5"/>
+<line x1="54" y1="202" x2="500" y2="202" stroke="#4b5e76" stroke-width="2"/>
+<text x="277" y="235" font-size="23" fill="#17283e" text-anchor="middle" font-weight="750">实际隔了 80 ms</text>
+<rect x="79" y="255" width="402" height="52" rx="6" fill="#e7effb" stroke="none"/><text x="280.0" y="288.0" font-size="20" fill="#235ab4" text-anchor="middle" font-weight="650">80 ÷ 8 = 10 ms/token</text>
+</svg>

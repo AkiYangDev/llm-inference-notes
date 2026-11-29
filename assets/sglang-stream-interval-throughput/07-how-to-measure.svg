@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="335" viewBox="0 0 560 335" role="img" aria-labelledby="07-how-to-measure-title 07-how-to-measure-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="07-how-to-measure-title">先看怎么刷新，再看整场性能</title><desc id="07-how-to-measure-desc">先做短请求量样本的更新体验，再固定正式负载比较吞吐、延迟、客户端 CPU。</desc>
+<rect x="0.5" y="0.5" width="559" height="334" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="38" font-size="25" fill="#17283e" text-anchor="start" font-weight="750">先看怎么刷新，再看整场性能</text>
+<text x="24" y="67" font-size="17" fill="#4b5e76" text-anchor="start" font-weight="500">保留同一服务和负载参数，才好比较两个间隔</text>
+<rect x="24" y="97" width="512" height="89" rx="6" fill="#e7effb" stroke="none"/>
+<text x="42" y="133" font-size="22" fill="#235ab4" text-anchor="start" font-weight="740">单条请求</text>
+<text x="42" y="161" font-size="18" fill="#4b5e76" text-anchor="start" font-weight="500">看首个和第二个更新隔多久</text>
+<text x="519" y="132" font-size="20" fill="#235ab4" text-anchor="end" font-weight="650">测刷新节奏</text>
+<rect x="24" y="219" width="512" height="91" rx="6" fill="#f4f7fb" stroke="none"/>
+<text x="42" y="255" font-size="22" fill="#17283e" text-anchor="start" font-weight="740">同负载压测</text>
+<text x="42" y="283" font-size="18" fill="#4b5e76" text-anchor="start" font-weight="500">看全程、稳态、延迟和 CPU</text>
+<text x="519" y="254" font-size="20" fill="#4b5e76" text-anchor="end" font-weight="650">测吞吐与资源</text>
+<line x1="280" y1="189" x2="280" y2="213" stroke="#4b5e76" stroke-width="2"/><path d="M275 205 L280 213 L285 205" fill="none" stroke="#4b5e76" stroke-width="2"/>
+</svg>

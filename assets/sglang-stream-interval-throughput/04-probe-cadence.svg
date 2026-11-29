@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="434" viewBox="0 0 560 434" role="img" aria-labelledby="04-probe-cadence-title 04-probe-cadence-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="04-probe-cadence-title">间隔 8 的更新数更少</title><desc id="04-probe-cadence-desc">按 1、8、8、1 顺序跑了四条探针。更新次数为 39、17、17、29，中位间隔 23.07、46.70、46.43、23.06 毫秒。</desc>
+<rect x="0.5" y="0.5" width="559" height="433" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="38" font-size="25" fill="#17283e" text-anchor="start" font-weight="750">间隔 8 的更新数更少</text>
+<text x="24" y="67" font-size="17" fill="#4b5e76" text-anchor="start" font-weight="500">同一服务的四条顺序探针，每行对应一条请求</text>
+<text x="24" y="110" font-size="18" fill="#4b5e76" text-anchor="start" font-weight="500">请求档位</text>
+<text x="190" y="110" font-size="17" fill="#4b5e76" text-anchor="start" font-weight="500">新增更新次数</text>
+<text x="535" y="110" font-size="17" fill="#4b5e76" text-anchor="end" font-weight="500">中位间隔</text>
+<line x1="24" y1="125" x2="536" y2="125" stroke="#dbe3ee" stroke-width="1"/>
+<text x="24" y="161" font-size="19" fill="#17283e" text-anchor="start" font-weight="650">1 · 间隔 1</text>
+<rect x="190" y="137" width="185" height="25" rx="6" fill="#f4f7fb" stroke="none"/>
+<rect x="190" y="137" width="180.375" height="25" rx="6" fill="#4b5e76" stroke="none"/>
+<text x="415" y="158" font-size="19" fill="#4b5e76" text-anchor="end" font-weight="750">39</text>
+<text x="535" y="158" font-size="19" fill="#4b5e76" text-anchor="end" font-weight="750">23.07 ms</text>
+<line x1="24" y1="181" x2="536" y2="181" stroke="#dbe3ee" stroke-width="1"/>
+<text x="24" y="217" font-size="19" fill="#17283e" text-anchor="start" font-weight="650">2 · 间隔 8</text>
+<rect x="190" y="193" width="185" height="25" rx="6" fill="#f4f7fb" stroke="none"/>
+<rect x="190" y="193" width="78.625" height="25" rx="6" fill="#235ab4" stroke="none"/>
+<text x="415" y="214" font-size="19" fill="#235ab4" text-anchor="end" font-weight="750">17</text>
+<text x="535" y="214" font-size="19" fill="#235ab4" text-anchor="end" font-weight="750">46.70 ms</text>
+<line x1="24" y1="237" x2="536" y2="237" stroke="#dbe3ee" stroke-width="1"/>
+<text x="24" y="273" font-size="19" fill="#17283e" text-anchor="start" font-weight="650">3 · 间隔 8</text>
+<rect x="190" y="249" width="185" height="25" rx="6" fill="#f4f7fb" stroke="none"/>
+<rect x="190" y="249" width="78.625" height="25" rx="6" fill="#235ab4" stroke="none"/>
+<text x="415" y="270" font-size="19" fill="#235ab4" text-anchor="end" font-weight="750">17</text>
+<text x="535" y="270" font-size="19" fill="#235ab4" text-anchor="end" font-weight="750">46.43 ms</text>
+<line x1="24" y1="293" x2="536" y2="293" stroke="#dbe3ee" stroke-width="1"/>
+<text x="24" y="329" font-size="19" fill="#17283e" text-anchor="start" font-weight="650">4 · 间隔 1</text>
+<rect x="190" y="305" width="185" height="25" rx="6" fill="#f4f7fb" stroke="none"/>
+<rect x="190" y="305" width="134.125" height="25" rx="6" fill="#4b5e76" stroke="none"/>
+<text x="415" y="326" font-size="19" fill="#4b5e76" text-anchor="end" font-weight="750">29</text>
+<text x="535" y="326" font-size="19" fill="#4b5e76" text-anchor="end" font-weight="750">23.06 ms</text>
+<line x1="24" y1="349" x2="536" y2="349" stroke="#dbe3ee" stroke-width="1"/>
+<text x="24" y="379" font-size="17" fill="#4b5e76" text-anchor="start" font-weight="500">首个到第二个更新</text>
+<text x="24" y="407" font-size="18" fill="#4b5e76" text-anchor="start" font-weight="500">间隔 1 · 约 16 ms</text>
+<text x="535" y="407" font-size="18" fill="#235ab4" text-anchor="end" font-weight="700">间隔 8 · 156–180 ms</text>
+</svg>

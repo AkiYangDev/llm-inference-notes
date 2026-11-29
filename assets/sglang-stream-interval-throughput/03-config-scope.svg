@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="353" viewBox="0 0 560 353" role="img" aria-labelledby="03-config-scope-title 03-config-scope-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="03-config-scope-title">同一服务可以对照两档</title><desc id="03-config-scope-desc">主进程保持默认的流式间隔 1；已有支持的原生接口请求打开流式并可在 sampling_params 填 8。</desc>
+<rect x="0.5" y="0.5" width="559" height="352" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="38" font-size="25" fill="#17283e" text-anchor="start" font-weight="750">同一服务可以对照两档</text>
+<text x="24" y="67" font-size="17" fill="#4b5e76" text-anchor="start" font-weight="500">原生接口示例 · 保持同一进程，逐请求改一个字段</text>
+<rect x="25" y="94" width="510" height="63" rx="6" fill="#f4f7fb" stroke="none"/>
+<text x="43" y="122" font-size="19" fill="#17283e" text-anchor="start" font-weight="700">启动脚本</text>
+<text x="515" y="132" font-size="20" fill="#4b5e76" text-anchor="end" font-weight="650">--stream-interval 1</text>
+<text x="43" y="144" font-size="16" fill="#4b5e76" text-anchor="start" font-weight="500">设服务默认值</text>
+<rect x="25" y="175" width="510" height="70" rx="6" fill="#e7effb" stroke="none"/>
+<text x="43" y="204" font-size="18" fill="#235ab4" text-anchor="start" font-weight="700">/generate 请求</text>
+<text x="43" y="230" font-size="17" fill="#4b5e76" text-anchor="start" font-weight="500">stream = true</text>
+<text x="515" y="215" font-size="17" fill="#235ab4" text-anchor="end" font-weight="500">sampling_params</text>
+<text x="515" y="236" font-size="19" fill="#235ab4" text-anchor="end" font-weight="700">stream_interval = 8</text>
+<line x1="280" y1="246" x2="280" y2="270" stroke="#4b5e76" stroke-width="2"/><path d="M275 262 L280 270 L285 262" fill="none" stroke="#4b5e76" stroke-width="2"/>
+<rect x="88" y="281" width="384" height="47" rx="6" fill="#e1f2ee" stroke="none"/><text x="280.0" y="311.5" font-size="20" fill="#147167" text-anchor="middle" font-weight="650">这条请求按 8 处理</text>
+</svg>
