@@ -107,4 +107,4 @@ DSpark 决定**这一轮验证哪些位置**。eager 和图回放决定**这一�
 
 所以，再遇到“MegaMoE 对 Decode 有用吗”，可以先问得更具体一点：**每张卡这一步有几行？这些行发给哪些专家？从准备输入到结果回来，总共用了多久？** 这三问能同时解释两件看似矛盾的事：满载的 DSpark 服务里，专家更早交付，用户更快收到后续 token；每卡只剩一条时，同一个融合后端也可能让用户等得更久。
 
-**实验资料。** 证据包含四场正式压测、低并发反序复测、逐层时间戳和固定路由计时。解压后，把 `trace-comparison.json` 导入 Perfetto 可以放大查看同一层的设备任务。速度之外，同样的 64 道 GSM8K 数学题，分段答对 46 道、融合答对 44 道（1 道由错变对，3 道由对变错）；24 道 128K 长文检索两边全对。这批题只够说明个别输出发生了变化。[下载实验证据与时间线](https://raw.githubusercontent.com/AkiYangDev/llm-inference-notes/main/assets/deepseek-v41-flash-megamoe-decode/profiling-evidence.zip)
+**实验资料。** 证据包含四场正式压测、低并发反序复测、逐层时间戳和固定路由计时。解压后，把 `trace-comparison.json` 导入 Perfetto 可以放大查看同一层的设备任务。速度之外，同样的 64 道 GSM8K 数学题，分段答对 46 道、融合答对 44 道（1 道由错变对，3 道由对变错）；24 道 128K 长文检索两边全对。这批题只够说明个别输出发生了变化。[下载实验证据与时间线](https://akiyangdev.github.io/llm-inference-notes/assets/megamoe-decode-profiling-evidence.zip)
