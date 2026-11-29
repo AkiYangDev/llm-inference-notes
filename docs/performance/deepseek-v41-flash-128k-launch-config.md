@@ -235,6 +235,8 @@ export SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK=288
 
 </details>
 
+想给自己的服务补一档，可以先按实际批量分布算一遍。 [SGLang 解码图档怎么配？](deepseek-v41-flash-decode-graph-buckets.md)
+
 ## 拿自己的负载复测
 
 上面的每一步都适合拿自己的流量做一次小成本 A/B 验证。以最容易复现的“C112 加补批参数”为例，按这三步就能验出来：

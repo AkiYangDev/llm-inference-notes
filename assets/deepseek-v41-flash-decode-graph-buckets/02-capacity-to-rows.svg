@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="284" viewBox="0 0 520 284" role="img" aria-labelledby="shape-title shape-desc" font-family="system-ui, Microsoft YaHei, PingFang SC, sans-serif">
+<title id="shape-title">从服务上限算到单卡验证图</title>
+<desc id="shape-desc">服务上限 768 条，分到八个注意力 rank，每卡最多 96 条请求，因此最大图档定为 96。每条按 5 个位置验证，单卡最大验证图 480 行。</desc>
+<rect x="0.5" y="0.5" width="519" height="283" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="38" font-size="24" font-weight="700" fill="#17283e" text-anchor="start">从服务上限算到单卡验证图</text>
+<text x="22" y="66" font-size="17" font-weight="500" fill="#4b5e76" text-anchor="start">C768 · 8 个注意力分组 · 固定验证宽度 5</text>
+<rect x="22" y="86" width="476" height="43" rx="8" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="37" y="114" font-size="18" font-weight="500" fill="#17283e" text-anchor="start">服务端运行上限</text>
+<text x="482" y="114" font-size="21" font-weight="680" fill="#17283e" text-anchor="end">768 条</text>
+<rect x="22" y="150" width="476" height="43" rx="8" fill="#eff5ff" stroke="#dbe3ee"/>
+<text x="37" y="178" font-size="18" font-weight="500" fill="#17283e" text-anchor="start">每卡请求上限 / 最大图档</text>
+<text x="482" y="178" font-size="21" font-weight="680" fill="#235ab4" text-anchor="end">96 条 / 96 档</text>
+<rect x="22" y="214" width="476" height="43" rx="8" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="37" y="242" font-size="18" font-weight="500" fill="#17283e" text-anchor="start">这张验证图的形状</text>
+<text x="482" y="242" font-size="21" font-weight="680" fill="#17283e" text-anchor="end">480 行</text>
+<path d="M260 130 V147 m-4 -5 l4 5 l4 -5" stroke="#4b5e76" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="276" y="143" font-size="15" font-weight="500" fill="#4b5e76" text-anchor="start">÷ 8 个注意力分组</text>
+<path d="M260 194 V211 m-4 -5 l4 5 l4 -5" stroke="#4b5e76" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="276" y="207" font-size="15" font-weight="500" fill="#4b5e76" text-anchor="start">× 5 个验证位置</text>
+</svg>

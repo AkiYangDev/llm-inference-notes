@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="316" viewBox="0 0 520 316" role="img" aria-labelledby="candidate-title candidate-desc" font-family="system-ui, Microsoft YaHei, PingFang SC, sans-serif">
+<title id="candidate-title">加 90 还是加 92？先算覆盖了多少轮</title>
+<desc id="candidate-desc">假设总共 100 轮，最大批量 89 到 90 的有 30 轮，91 到 92 的有 50 轮，93 到 96 的有 20 轮。加 90 只改前 30 轮，加 92 可改前 80 轮。</desc>
+<rect x="0.5" y="0.5" width="519" height="315" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="38" font-size="24" font-weight="700" fill="#17283e" text-anchor="start">加 90 还是加 92？先算覆盖了多少轮</text>
+<text x="22" y="66" font-size="17" font-weight="500" fill="#4b5e76" text-anchor="start">演算示例 · 每轮只记录八卡中最大的实际批量</text>
+<rect x="22" y="90" width="142.79999999999998" height="61" rx="0" fill="#d7e7ff" stroke="#dbe3ee"/>
+<text x="93.39999999999999" y="115" font-size="16" font-weight="500" fill="#17283e" text-anchor="middle">89–90 条</text>
+<text x="93.39999999999999" y="138" font-size="17" font-weight="680" fill="#17283e" text-anchor="middle">30 轮</text>
+<rect x="164.79999999999998" y="90" width="238" height="61" rx="0" fill="#eff5ff" stroke="#dbe3ee"/>
+<text x="283.79999999999995" y="115" font-size="16" font-weight="500" fill="#17283e" text-anchor="middle">91–92 条</text>
+<text x="283.79999999999995" y="138" font-size="17" font-weight="680" fill="#17283e" text-anchor="middle">50 轮</text>
+<rect x="402.79999999999995" y="90" width="95.19999999999999" height="61" rx="0" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="450.4" y="115" font-size="16" font-weight="500" fill="#17283e" text-anchor="middle">93–96 条</text>
+<text x="450.4" y="138" font-size="17" font-weight="680" fill="#17283e" text-anchor="middle">20 轮</text>
+<text x="22" y="185" font-size="19" font-weight="650" fill="#17283e" text-anchor="start">补 90</text>
+<text x="495" y="185" font-size="18" font-weight="500" fill="#4b5e76" text-anchor="end">30 轮改档</text>
+<rect x="22" y="196" width="476" height="10" rx="4" fill="#f3f6fa" stroke="none"/>
+<rect x="22" y="196" width="142.79999999999998" height="10" rx="4" fill="#7699c4" stroke="none"/>
+<text x="22" y="241" font-size="19" font-weight="690" fill="#235ab4" text-anchor="start">补 92</text>
+<text x="495" y="241" font-size="18" font-weight="670" fill="#235ab4" text-anchor="end">80 轮改档</text>
+<rect x="22" y="252" width="476" height="10" rx="4" fill="#f3f6fa" stroke="none"/>
+<rect x="22" y="252" width="380.79999999999995" height="10" rx="4" fill="#235ab4" stroke="none"/>
+<text x="22" y="293" font-size="17" font-weight="500" fill="#4b5e76" text-anchor="start">覆盖轮数还要乘每轮少补的行数</text>
+</svg>
