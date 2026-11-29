@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="309" viewBox="0 0 540 309" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">先看失败出在哪一步</title>
+<desc id="description">捕图形状错查图档及后端；长 Prefill 显存分配失败查显存余量和实际分块；池页不足或排队查池、命中和实际运行批量。</desc>
+<rect x="0.5" y="0.5" width="539" height="308" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="725" fill="#17283e">先看失败出在哪一步</text>
+<text x="22" y="67" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">把最早一条异常与对应 rank 记在一起。</text>
+<rect x="22" y="86" width="496" height="55" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="38" y="110" text-anchor="start" font-size="19" font-weight="700" fill="#17283e">捕图形状报错</text>
+<text x="38" y="132" text-anchor="start" font-size="16" font-weight="500" fill="#4b5e76">核对图档 × 验证宽度，以及后端可接受的容量。</text>
+<rect x="22" y="153" width="496" height="55" rx="7" fill="#eff5ff" stroke="#235ab4"/>
+<text x="38" y="177" text-anchor="start" font-size="19" font-weight="700" fill="#235ab4">短请求过了，长 Prefill 设备 OOM</text>
+<text x="38" y="199" text-anchor="start" font-size="16" font-weight="500" fill="#4b5e76">看最吃紧 rank 的运行余量和真实分块。</text>
+<rect x="22" y="220" width="496" height="55" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="38" y="244" text-anchor="start" font-size="19" font-weight="700" fill="#17283e">长请求排队，运行批上不去</text>
+<text x="38" y="266" text-anchor="start" font-size="16" font-weight="500" fill="#4b5e76">查池占用、前缀命中、请求槽位和实际运行批。</text>
+<text x="22" y="295" text-anchor="start" font-size="16" font-weight="500" fill="#4b5e76">改变一项配置，用相同的长输入预热与复测。</text>
+</svg>

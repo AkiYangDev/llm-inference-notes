@@ -211,7 +211,7 @@ export SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK=288
 | C640 | 640 | 80 | 400 | 20,537.38 | 4.057 / 4.150 |
 | C768 | 768 | 96 | 480 | 25,088.36 | 4.106 / 4.122 / 4.054 |
 
-这几档每轮都发 3,072 条，维持 4 草稿 / 5 验证（正式严格接受率未采到），静态显存比例 0.84、KV 池上限 524,288 token 和 Prefill 分块 32,768 都沿用原值；另外从 C640 起加上了 `--swa-prefix-tails 16`，C768 补了 `--context-length 135168`。这两个参数怎样算、冷输入为什么有时还要扩大 SWA 池，见 [上下文上限与 SWA 尾部预算](sglang-swa-prefix-tails-and-context-length.md)。我们也试过更高的并发，C896 在长前缀预热时显存不足，C1024 虽然跑通了，全程却掉回 **19,462–23,920 tok/s**，所以最终回到 C768。
+这几档每轮都发 3,072 条，维持 4 草稿 / 5 验证（正式严格接受率未采到），静态显存比例 0.84、KV 池上限 524,288 token 和 Prefill 分块 32,768 都沿用原值；另外从 C640 起加上了 `--swa-prefix-tails 16`，C768 补了 `--context-length 135168`。这两个参数怎样算、冷输入为什么有时还要扩大 SWA 池，见 [上下文上限与 SWA 尾部预算](sglang-swa-prefix-tails-and-context-length.md)。我们也试过更高的并发，C896 在长前缀预热时显存不足，C1024 虽然跑通了，全程却掉回 **19,462–23,920 tok/s**，所以最终回到 C768。 捕图报错、真实预热 OOM 和运行批量不涨时各查什么，见[三个容量参数的排查实录](sglang-serving-capacity-128k-warmup-oom.md)。
 
 ## 最后补 92 图档，八卡单轮过 30,000
 

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="270" viewBox="0 0 540 270" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">并发 768，实际每卡跑几条？</title>
+<desc id="description">客户端并发表示尚未结束的请求。服务端配置上限 768 在八个 Attention DP rank 折算为每 rank 96。实际解码批从运行日志读出。</desc>
+<rect x="0.5" y="0.5" width="539" height="269" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="725" fill="#17283e">并发 768，实际每卡跑几条？</text>
+<text x="22" y="67" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">C768 的配置算例，Attention DP8</text>
+<rect x="22" y="86" width="496" height="54" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="38" y="113" text-anchor="start" font-size="19" font-weight="700" fill="#17283e">客户端并发 768</text>
+<text x="510" y="119" text-anchor="end" font-size="16" font-weight="500" fill="#4b5e76">最多等 768 条返回</text>
+<rect x="22" y="150" width="496" height="55" rx="7" fill="#eff5ff" stroke="#235ab4"/>
+<text x="38" y="182" text-anchor="start" font-size="22" font-weight="720" fill="#235ab4">服务运行上限 768 ÷ 8 rank = 96 条/rank</text>
+<path d="M270 206 v12 m-4 -5 l4 5 4 -5" fill="none" stroke="#235ab4" stroke-width="1.5"/>
+<rect x="22" y="219" width="496" height="35" rx="7" fill="#fff" stroke="#dbe3ee"/>
+<text x="270" y="243" text-anchor="middle" font-size="18" font-weight="650" fill="#17283e">每轮实际 Decode 批量  →  看运行日志</text>
+</svg>

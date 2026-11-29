@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="268" viewBox="0 0 540 268" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">0.84 从哪里开始算？</title>
+<desc id="description">示意值。加载前可用 64 GiB，权重等常驻 36 GiB，当前空闲 28 GiB。按 0.84 配置，KV 池可用预算 17.76 GiB，运行时预留 10.24 GiB。</desc>
+<rect x="0.5" y="0.5" width="539" height="267" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="725" fill="#17283e">0.84 从哪里开始算？</text>
+<text x="22" y="67" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">演算用 GiB，加载前可用显存为 64。</text>
+<text x="22" y="104" text-anchor="start" font-size="18" font-weight="700" fill="#17283e">加载权重后</text>
+<rect x="22" y="117" width="279" height="36" rx="4" fill="#f3f6fa" stroke="#dbe3ee"/>
+<rect x="301" y="117" width="217" height="36" rx="4" fill="#eff5ff" stroke="#dbe3ee"/>
+<text x="161.5" y="141" text-anchor="middle" font-size="17" font-weight="620" fill="#17283e">权重等常驻 36</text>
+<text x="409.5" y="141" text-anchor="middle" font-size="17" font-weight="680" fill="#235ab4">当前可用 28</text>
+<text x="22" y="183" text-anchor="start" font-size="18" font-weight="700" fill="#17283e">用 0.84 算池</text>
+<rect x="22" y="195" width="279" height="36" rx="4" fill="#f3f6fa" stroke="#dbe3ee"/>
+<rect x="301" y="195" width="137.64" height="36" rx="3" fill="#235ab4" stroke="none"/>
+<rect x="438.64" y="195" width="79.36" height="36" rx="3" fill="#dce8f9" stroke="#dbe3ee"/>
+<text x="161" y="219" text-anchor="middle" font-size="17" font-weight="620" fill="#17283e">权重等常驻 36</text>
+<text x="369.8" y="219" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">KV 预算 17.76</text>
+<text x="479" y="219" text-anchor="middle" font-size="16" font-weight="700" fill="#235ab4">10.24</text>
+<text x="22" y="253" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">运行时余量 10.24 = 64 × (1 − 0.84)</text>
+</svg>

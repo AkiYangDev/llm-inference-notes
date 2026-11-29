@@ -78,6 +78,7 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 - [解码批次空出一个位置，为什么不立刻补一条请求？](docs/performance/decode-batch-prefill-refill.md)。用两条调度时间线和 C112 实测，看懂补批间隔、低批量提前放行，以及怎么查 TTFT 和 TPOT。
 - [SGLang 补批怎么调？算清 Prefill 能等几轮，再定什么时候提前接请求](docs/performance/sglang-prefill-decode-interval-tuning.md)。从一次补批画到两个启动参数，用轮耗时估间隔、用本地请求数选阈值，再看 C112 和 C144 怎么测。
 - [128K 输入、1K 输出，SGLang 的上下文上限和 SWA 尾部预算怎么配？](docs/performance/sglang-swa-prefix-tails-and-context-length.md)。用 128K 实测算上下文长度和 SWA 尾部预算，再用冷 Prefill 对照看分块和首 token 时间。
+- [服务能启动，128K 预热为什么会 OOM？SGLang 的三个容量参数怎么配](docs/performance/sglang-serving-capacity-128k-warmup-oom.md)。用 128K 预热的实测，从静态显存、KV 池容量算到每卡运行批量，再按第一条异常决定改哪个参数。
 - [为什么 Engram 在 Ascend 950 上用乘法替代左移？](docs/performance/engram-e8m0-int64-leftshift-ascend-950.md)：沿 Engram PyTorch gather 路径与 PR #53702，讲清 `exps << 23` 在 Ascend 950DT 上落到 `int64` `LeftShift` 的现象、`exponent * (1 << 23)` 的防溢出与位级等价性，以及微基准、trace 和热前缀服务三层证据边界。
 
 - [128K 输入、90% 前缀缓存：怎样把压测场景真正跑准](docs/performance/128k-prefix-cache-benchmark-calibration.md)：从首轮实际命中不足九成，到多 DP 预热、逐条验收和成本记录，展开 128K/1K 缓存场景的校准过程。

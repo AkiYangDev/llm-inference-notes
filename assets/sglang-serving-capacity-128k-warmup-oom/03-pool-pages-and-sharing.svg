@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="278" viewBox="0 0 540 278" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">同样两条 128K，输入占多少页？</title>
+<desc id="description">每页 128 token。独立两条输入各需 1024 页。共享同一个前缀时两条共用 1023 页，末尾各一页，合计 1025 页。</desc>
+<rect x="0.5" y="0.5" width="539" height="277" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="725" fill="#17283e">同样两条 128K，输入占多少页？</text>
+<text x="22" y="67" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">只数同一 rank 的输入逻辑页，每页 128 token。</text>
+<text x="22" y="102" text-anchor="start" font-size="18" font-weight="700" fill="#17283e">各算各的长输入</text>
+<text x="518" y="102" text-anchor="end" font-size="18" font-weight="700" fill="#17283e">合计 2,048 页</text>
+<rect x="22" y="115" width="244" height="42" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<rect x="274" y="115" width="244" height="42" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="144" y="142" text-anchor="middle" font-size="18" font-weight="500" fill="#17283e">请求 A  1,024 页</text>
+<text x="396" y="142" text-anchor="middle" font-size="18" font-weight="500" fill="#17283e">请求 B  1,024 页</text>
+<text x="22" y="191" text-anchor="start" font-size="18" font-weight="700" fill="#235ab4">复用同一份长前缀</text>
+<text x="518" y="191" text-anchor="end" font-size="18" font-weight="700" fill="#235ab4">合计 1,025 页</text>
+<rect x="22" y="204" width="290" height="42" rx="7" fill="#eff5ff" stroke="#235ab4"/>
+<rect x="320" y="204" width="94" height="42" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<rect x="422" y="204" width="96" height="42" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="167" y="231" text-anchor="middle" font-size="18" font-weight="700" fill="#235ab4">公共前缀 1,023 页</text>
+<text x="367" y="231" text-anchor="middle" font-size="16" font-weight="500" fill="#17283e">A 尾 1 页</text>
+<text x="470" y="231" text-anchor="middle" font-size="16" font-weight="500" fill="#17283e">B 尾 1 页</text>
+<text x="22" y="265" text-anchor="start" font-size="16" font-weight="500" fill="#4b5e76">尾页为示意宽度。输出增长和其它池的预算另外算。</text>
+</svg>

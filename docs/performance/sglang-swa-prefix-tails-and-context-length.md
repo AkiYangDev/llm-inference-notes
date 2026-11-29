@@ -123,3 +123,5 @@ rg -n 'DSV4 SWA sizing|swa_size=|context_len=|max_total_num_tokens=|Prefill batc
 3. **冷输入的实际分块比每卡有效配置碎得多。** 先确认日志里是否存在 SWA 容量紧张，再用完全相同的数据和路由试大一档尾部预算。把 SWA 池槽位数、每条分块次数和 TTFT 并排记下来，不要看到本文的 64 就直接照抄。
 
 面对 128K/1K 场景，先把单条上下文长度算到能完整跑完输入加输出，再拿自己的热前缀回访结果或冷 Prefill 分块日志，决定 SWA 池究竟该收窄还是放宽。
+
+想继续看多条长请求如何分摊在设备上，可以接着读[静态显存、KV 池和运行请求上限怎么配](sglang-serving-capacity-128k-warmup-oom.md)。

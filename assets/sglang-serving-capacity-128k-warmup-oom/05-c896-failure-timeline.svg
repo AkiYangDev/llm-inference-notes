@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="320" viewBox="0 0 540 320" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">C896 的两次失败发生在不同阶段</title>
+<desc id="description">第一次启动捕图时，草稿后端拒绝 560 行。调整主模型和草稿容量后通过捕图和短请求。长前缀预热时先设备 OOM，随后部分其他 rank 通信超时。未完成正式压测。</desc>
+<rect x="0.5" y="0.5" width="539" height="319" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="725" fill="#17283e">C896 的两次失败发生在不同阶段</text>
+<text x="22" y="68" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">按先后重绘，节点间距不代表耗时。</text>
+<path d="M37 92 V269" fill="none" stroke="#b2c0d2" stroke-width="1.5"/>
+<circle cx="37" cy="103" r="5" fill="#9c4039"/>
+<text x="58" y="108" text-anchor="start" font-size="19" font-weight="700" fill="#17283e">第一次捕图</text>
+<text x="518" y="108" text-anchor="end" font-size="17" font-weight="500" fill="#9c4039">草稿后端收到 560 行，形状超限</text>
+<circle cx="37" cy="152" r="5" fill="#235ab4"/>
+<text x="58" y="157" text-anchor="start" font-size="19" font-weight="700" fill="#17283e">调整主／草稿容量</text>
+<text x="518" y="157" text-anchor="end" font-size="17" font-weight="500" fill="#4b5e76">捕图和短请求通过</text>
+<circle cx="37" cy="201" r="5" fill="#9c4039"/>
+<text x="58" y="206" text-anchor="start" font-size="19" font-weight="700" fill="#17283e">128K 预热</text>
+<text x="518" y="206" text-anchor="end" font-size="17" font-weight="500" fill="#9c4039">先出现设备分配失败</text>
+<circle cx="37" cy="250" r="5" fill="#235ab4"/>
+<text x="58" y="255" text-anchor="start" font-size="19" font-weight="700" fill="#17283e">跨卡报错</text>
+<text x="518" y="255" text-anchor="end" font-size="17" font-weight="500" fill="#4b5e76">其他 rank 随后出现通信超时</text>
+<rect x="22" y="275" width="496" height="32" rx="6" fill="#fff1ef" stroke="#e9c9c4"/>
+<text x="270" y="297" text-anchor="middle" font-size="17" font-weight="700" fill="#9c4039">未进入正式压测</text>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="253" viewBox="0 0 540 253" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">启动之后，还有一次真实负载检查</title>
+<desc id="description">模型和 KV 池先常驻，接着捕获解码图。短请求检查基本路径，真实 128K 预热才会带来长 Prefill 的临时占用。</desc>
+<rect x="0.5" y="0.5" width="539" height="252" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="725" fill="#17283e">启动之后，还有一次真实负载检查</text>
+<text x="22" y="67" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">一套服务从启动到开始 128K 测试</text>
+<rect x="22" y="91" width="239" height="64" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<rect x="279" y="91" width="239" height="64" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="38" y="117" text-anchor="start" font-size="19" font-weight="700" fill="#17283e">1  加载权重、分 KV 池</text>
+<text x="38" y="140" text-anchor="start" font-size="16" font-weight="500" fill="#4b5e76">准备长期占用的显存</text>
+<text x="295" y="117" text-anchor="start" font-size="19" font-weight="700" fill="#17283e">2  捕获 Decode 图</text>
+<text x="295" y="140" text-anchor="start" font-size="16" font-weight="500" fill="#4b5e76">按启动时的解码形状准备</text>
+<path d="M263 121 h14 m-5 -4 l5 4 -5 4" fill="none" stroke="#8194ad" stroke-width="1.5"/>
+<path d="M398 155 v9 H142 v16 m-4 -5 l4 5 4 -5" fill="none" stroke="#8194ad" stroke-width="1.5"/>
+<rect x="22" y="181" width="239" height="60" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<rect x="279" y="181" width="239" height="60" rx="7" fill="#eff5ff" stroke="#235ab4"/>
+<text x="38" y="206" text-anchor="start" font-size="19" font-weight="700" fill="#17283e">3  短请求检查</text>
+<text x="38" y="229" text-anchor="start" font-size="16" font-weight="500" fill="#4b5e76">确认接口能跑通</text>
+<text x="295" y="206" text-anchor="start" font-size="19" font-weight="700" fill="#235ab4">4  真实 128K 预热</text>
+<text x="295" y="229" text-anchor="start" font-size="16" font-weight="500" fill="#4b5e76">长 Prefill 带来新的瞬时占用</text>
+<path d="M263 210 h14 m-5 -4 l5 4 -5 4" fill="none" stroke="#8194ad" stroke-width="1.5"/>
+</svg>

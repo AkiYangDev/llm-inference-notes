@@ -1114,6 +1114,19 @@
     "role": "deep",
     "seo_summary": "用 DeepSeek-V4.1-Flash 的 Ascend 八卡 128K 实测，从单请求草稿接受讲到 Graph padding、验证轮时和吞吐持平线，附两个试算器。"
   },
+  "docs/performance/sglang-serving-capacity-128k-warmup-oom.md": {
+    "summary": "用 128K 预热的实测，从静态显存、KV 池容量算到每卡运行批量，再按第一条异常决定改哪个参数。",
+    "category": "调优实践",
+    "tags": [
+      "SGLang",
+      "显存",
+      "KV Cache",
+      "DeepSeek-V4.1-Flash"
+    ],
+    "topic": "performance",
+    "role": "entry",
+    "seo_summary": "用 C768、C896 和 C1024 的实测解释 SGLang 的 mem-fraction-static、max-total-tokens、max-running-requests，区分捕图形状错与 128K 预热 OOM。"
+  },
   "docs/performance/sglang-swa-prefix-tails-and-context-length.md": {
     "summary": "用 128K 实测算上下文长度和 SWA 尾部预算，再用冷 Prefill 对照看分块和首 token 时间。",
     "category": "调优实践",
