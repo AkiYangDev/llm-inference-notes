@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="269" viewBox="0 0 540 269" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">一行输入怎样走过两个专家？</title>
+<desc id="description">本地一行输入经路由选择专家。Dispatch 把数据送往两个示意 rank，Combine 将各专家结果按权重合成原来的一行。</desc>
+<rect x="0.5" y="0.5" width="539" height="268" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="725" fill="#17283e">一行输入怎样走过两个专家？</text>
+<text x="22" y="67" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">抽取一个 MoE 层，示意选中两个专家。</text>
+<rect x="22" y="114" width="110" height="58" rx="7" fill="#eff5ff" stroke="#235ab4"/>
+<text x="77" y="139" text-anchor="middle" font-size="18" font-weight="680" fill="#235ab4">一行输入</text>
+<text x="77" y="160" text-anchor="middle" font-size="15" font-weight="500" fill="#4b5e76">本地 rank</text>
+<rect x="208" y="92" width="124" height="44" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<rect x="208" y="154" width="124" height="44" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="270" y="120" text-anchor="middle" font-size="17" font-weight="650" fill="#17283e">rank A 专家</text>
+<text x="270" y="182" text-anchor="middle" font-size="17" font-weight="650" fill="#17283e">rank B 专家</text>
+<rect x="408" y="114" width="110" height="58" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="463" y="139" text-anchor="middle" font-size="18" font-weight="680" fill="#17283e">一行输出</text>
+<text x="463" y="160" text-anchor="middle" font-size="15" font-weight="500" fill="#4b5e76">按权重合并</text>
+<path d="M132 143 h26 m0 0 v-29 h50 m-6 -4 l6 4 -6 4 M158 143 v34 h50 m-6 -4 l6 4 -6 4" fill="none" stroke="#235ab4" stroke-width="1.5"/>
+<path d="M332 114 h50 v29 h26 m-6 -4 l6 4 -6 4 M332 177 h50 v-34" fill="none" stroke="#8596ad" stroke-width="1.5"/>
+<text x="163" y="220" text-anchor="middle" font-size="17" font-weight="700" fill="#235ab4">Dispatch 派发</text>
+<text x="380" y="220" text-anchor="middle" font-size="17" font-weight="700" fill="#17283e">Combine 合并</text>
+<text x="22" y="250" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">派发容量按左侧的输入行计。</text>
+</svg>

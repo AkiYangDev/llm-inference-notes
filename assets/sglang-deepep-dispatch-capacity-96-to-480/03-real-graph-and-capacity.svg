@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="294" viewBox="0 0 540 294" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">同样 90 条请求，图可以有两种形状</title>
+<desc id="description">最忙 rank 有九十条真实请求，宽度五，有四百五十个有效位置。旧 96 档额外填 30 行，新增的 92 档仅填十行，最大档仍是 96。</desc>
+<rect x="0.5" y="0.5" width="539" height="293" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="725" fill="#17283e">同样 90 条请求，图可以有两种形状</text>
+<text x="22" y="67" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">演算用主模型宽度 5，两个条形共用比例。</text>
+<text x="22" y="105" text-anchor="start" font-size="18" font-weight="700" fill="#17283e">用旧的 96 档</text>
+<text x="518" y="105" text-anchor="end" font-size="17" font-weight="700" fill="#17283e">480 行 · 填 30 行</text>
+<rect x="22" y="117" width="465" height="34" rx="4" fill="#dce8f9" stroke="none"/>
+<rect x="487" y="117" width="31" height="34" rx="2" fill="#a8b9cf" stroke="none"/>
+<text x="249" y="140" text-anchor="middle" font-size="17" font-weight="650" fill="#235ab4">450 行有效</text>
+<text x="22" y="188" text-anchor="start" font-size="18" font-weight="700" fill="#17283e">用新增的 92 档</text>
+<text x="518" y="188" text-anchor="end" font-size="17" font-weight="700" fill="#17283e">460 行 · 填 10 行</text>
+<rect x="22" y="200" width="465" height="34" rx="4" fill="#dce8f9" stroke="none"/>
+<rect x="487" y="200" width="10.33" height="34" rx="2" fill="#a8b9cf" stroke="none"/>
+<text x="249" y="223" text-anchor="middle" font-size="17" font-weight="650" fill="#235ab4">450 行有效</text>
+<path d="M518 115 V152 M518 199 V246" fill="none" stroke="#235ab4" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="22" y="272" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">最大档仍是 96，对应 480 行容量。</text>
+</svg>

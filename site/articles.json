@@ -1114,6 +1114,20 @@
     "role": "deep",
     "seo_summary": "用 DeepSeek-V4.1-Flash 的 Ascend 八卡 128K 实测，从单请求草稿接受讲到 Graph padding、验证轮时和吞吐持平线，附两个试算器。"
   },
+  "docs/performance/sglang-deepep-dispatch-capacity-96-to-480.md": {
+    "summary": "从 DSpark 的 5 个验证位置手算派发容量，区分图档、DeepEP 缓冲和 MC2 补齐，附 C896 排查与 C256 对照。",
+    "category": "调优实践",
+    "tags": [
+      "SGLang",
+      "DeepEP",
+      "Ascend 950DT",
+      "DSpark",
+      "DeepSeek-V4.1-Flash"
+    ],
+    "topic": "performance",
+    "role": "entry",
+    "seo_summary": "用八卡 DeepSeek-V4.1-Flash 的 DSpark 算例解释 SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK 什么时候填 480，怎样核对 DeepEP、MC2 和草稿模型的实际容量。"
+  },
   "docs/performance/sglang-serving-capacity-128k-warmup-oom.md": {
     "summary": "用 128K 预热的实测，从静态显存、KV 池容量算到每卡运行批量，再按第一条异常决定改哪个参数。",
     "category": "调优实践",

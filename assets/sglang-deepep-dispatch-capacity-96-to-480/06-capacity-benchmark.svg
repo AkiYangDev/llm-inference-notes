@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="301" viewBox="0 0 540 301" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">从 192 调到 160，吞吐怎么变？</title>
+<desc id="description">C256 相同热前缀负载，全程输出 160 是 12030.40，在 192 的 11881.09 至 12096.37 内；稳态 12951.01 低于 192 两次的 13447.41 至 13467.53。每行图的刻度独立。</desc>
+<rect x="0.5" y="0.5" width="539" height="300" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="725" fill="#17283e">从 192 调到 160，吞吐怎么变？</text>
+<text x="22" y="67" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">C256，同负载。两行的横轴各有自己的刻度。</text>
+<path d="M23 88 h20 m-20 -5 v10 m20 -10 v10" fill="none" stroke="#8194ad" stroke-width="1.5"/>
+<text x="51" y="94" text-anchor="start" font-size="16" font-weight="500" fill="#4b5e76">192 的两轮范围</text>
+<circle cx="191" cy="88" r="4" fill="#235ab4"/>
+<text x="203" y="94" text-anchor="start" font-size="16" font-weight="500" fill="#4b5e76">160 的单次结果</text>
+<text x="22" y="130" text-anchor="start" font-size="19" font-weight="700" fill="#17283e">全程</text>
+<text x="518" y="130" text-anchor="end" font-size="18" font-weight="700" fill="#235ab4">12,030.40 tok/s</text>
+<path d="M113 153 H468" fill="none" stroke="#d3ddeb" stroke-width="1.5"/>
+<path d="M184.96737500000012 153 H376.0283750000007" fill="none" stroke="#8194ad" stroke-width="1.5"/>
+<path d="M184.96737500000012 146 v14 M376.0283750000007 146 v14" fill="none" stroke="#8194ad" stroke-width="1.5"/>
+<circle cx="317.4799999999997" cy="153" r="5" fill="#235ab4"/>
+<text x="113" y="175" text-anchor="middle" font-size="15" font-weight="500" fill="#4b5e76">11,800</text>
+<text x="468" y="175" text-anchor="middle" font-size="15" font-weight="500" fill="#4b5e76">12,200</text>
+<text x="22" y="216" text-anchor="start" font-size="19" font-weight="700" fill="#17283e">原生稳态</text>
+<text x="518" y="216" text-anchor="end" font-size="18" font-weight="700" fill="#235ab4">12,951.01 tok/s</text>
+<path d="M113 239 H468" fill="none" stroke="#d3ddeb" stroke-width="1.5"/>
+<path d="M400.28818749999994 239 H409.21643750000027" fill="none" stroke="#8194ad" stroke-width="1.5"/>
+<path d="M400.28818749999994 232 v14 M409.21643750000027 232 v14" fill="none" stroke="#8194ad" stroke-width="1.5"/>
+<circle cx="180.01068750000007" cy="239" r="5" fill="#235ab4"/>
+<text x="113" y="261" text-anchor="middle" font-size="15" font-weight="500" fill="#4b5e76">12,800</text>
+<text x="468" y="261" text-anchor="middle" font-size="15" font-weight="500" fill="#4b5e76">13,600</text>
+<text x="22" y="285" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">本轮全程落在旧区间内，稳态低于旧配置两次。</text>
+</svg>

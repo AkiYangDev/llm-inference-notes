@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="296" viewBox="0 0 540 296" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">主模型能用 560，草稿侧要另算</title>
+<desc id="description">C896 下主模型一百一十二请求乘以五，需五百六十行。草稿 MC2 沿用五百六十触发该算子五百一十二的硬上限。分开后草稿用四百四十八，捕图与短验通过。</desc>
+<rect x="0.5" y="0.5" width="539" height="295" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="725" fill="#17283e">主模型能用 560，草稿侧要另算</text>
+<text x="22" y="68" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">C896，Attention DP8，每 rank 112 条</text>
+<rect x="22" y="86" width="496" height="49" rx="7" fill="#eff5ff" stroke="#235ab4"/>
+<text x="39" y="117" text-anchor="start" font-size="20" font-weight="730" fill="#235ab4">主模型验证</text>
+<text x="503" y="117" text-anchor="end" font-size="19" font-weight="710" fill="#235ab4">112 × 5 = 560 行</text>
+<text x="22" y="163" text-anchor="start" font-size="19" font-weight="700" fill="#17283e">草稿 MC2</text>
+<rect x="22" y="177" width="238" height="62" rx="7" fill="#fff1ef" stroke="#e9c9c4"/>
+<rect x="280" y="177" width="238" height="62" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="36" y="204" text-anchor="start" font-size="17" font-weight="660" fill="#9c4039">起初也补齐到 560</text>
+<text x="36" y="225" text-anchor="start" font-size="15" font-weight="500" fill="#9c4039">超过本次算子的 512 上限</text>
+<text x="294" y="204" text-anchor="start" font-size="17" font-weight="660" fill="#17283e">草稿独立配置 448</text>
+<text x="294" y="225" text-anchor="start" font-size="16" font-weight="500" fill="#4b5e76">捕图与短请求通过</text>
+<text x="22" y="273" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">真实 128K 预热随后遇到设备 OOM。</text>
+</svg>

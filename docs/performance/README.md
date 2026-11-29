@@ -69,6 +69,7 @@
 - [SGLang 补批怎么调？算清 Prefill 能等几轮，再定什么时候提前接请求](sglang-prefill-decode-interval-tuning.md)。从一次补批画到两个启动参数，用轮耗时估间隔、用本地请求数选阈值，再看 C112 和 C144 怎么测。
 - [128K 输入、1K 输出，SGLang 的上下文上限和 SWA 尾部预算怎么配？](sglang-swa-prefix-tails-and-context-length.md)。用 128K 实测算上下文长度和 SWA 尾部预算，再用冷 Prefill 对照看分块和首 token 时间。
 - [服务能启动，128K 预热为什么会 OOM？SGLang 的三个容量参数怎么配](sglang-serving-capacity-128k-warmup-oom.md)。用 128K 预热的实测，从静态显存、KV 池容量算到每卡运行批量，再按第一条异常决定改哪个参数。
+- [每卡 96 条请求，DeepEP 派发容量为什么要配到 480？](sglang-deepep-dispatch-capacity-96-to-480.md)。从 DSpark 的 5 个验证位置手算派发容量，区分图档、DeepEP 缓冲和 MC2 补齐，附 C896 排查与 C256 对照。
 - [为什么 Engram 在 Ascend 950 上用乘法替代左移？](engram-e8m0-int64-leftshift-ascend-950.md)：沿 Engram PyTorch gather 路径与 PR #53702，讲清 `exps << 23` 在 Ascend 950DT 上落到 `int64` `LeftShift` 的现象、`exponent * (1 << 23)` 的防溢出与位级等价性，以及微基准、trace 和热前缀服务三层证据边界。
 
 - [128K 输入、90% 前缀缓存：怎样把压测场景真正跑准](128k-prefix-cache-benchmark-calibration.md)：沿真实 tokenizer 核长、共享区与独立后缀、seed/check 和正式 usage，解释预测前缀与实际命中的差别。

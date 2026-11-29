@@ -199,7 +199,7 @@ export SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK=288
 
 ### C640 到 C768，三项容量一起对
 
-再往上拉到 C640 和 C768，最容易踩的坑是只改了并发、忘了同步改另外两项容量。每次扩容都要把三个数字一起算清：服务上限（`--max-running-requests`）按八卡总请求数填，最大图档（`--cuda-graph-bs-decode`）按单卡请求数填，每卡派发容量（`SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK`）则要盖住单卡验证总行数（单卡请求数 × 5），同时配齐支持该容量的构建与八卡布局文件。
+再往上拉到 C640 和 C768，最容易踩的坑是只改了并发、忘了同步改另外两项容量。每次扩容都要把三个数字一起算清：服务上限（`--max-running-requests`）按八卡总请求数填，最大图档（`--cuda-graph-bs-decode`）按单卡请求数填，每卡派发容量（`SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK`）则要盖住单卡验证总行数（单卡请求数 × 5），同时配齐支持该容量的构建与八卡布局文件。 [派发容量怎么按后端核对](sglang-deepep-dispatch-capacity-96-to-480.md)
 
 [![C768 的双重换算，768 除以八卡得单卡 96 条，96 乘五得 480 行验证](../../assets/deepseek-v41-flash-128k-launch-config/04-c768-capacity.svg)](../../assets/deepseek-v41-flash-128k-launch-config/04-c768-capacity.svg)
 

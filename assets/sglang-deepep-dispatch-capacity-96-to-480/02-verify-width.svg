@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="255" viewBox="0 0 540 255" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">一条请求为何要准备 5 行？</title>
+<desc id="description">验证准备已确认的起点和四个草稿位置。八个注意力 rank 对 768 条服务运行上限分摊，单 rank 96 条乘以宽度 5 为 480 行。</desc>
+<rect x="0.5" y="0.5" width="539" height="254" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="725" fill="#17283e">一条请求为何要准备 5 行？</text>
+<text x="22" y="67" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">同一条请求，主模型一轮验证的输入位置</text>
+<rect x="22" y="88" width="96" height="51" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<text x="70" y="120" text-anchor="middle" font-size="18" font-weight="660" fill="#17283e">起点</text>
+<rect x="122" y="88" width="96" height="51" rx="7" fill="#eff5ff" stroke="#bdd2ee"/>
+<text x="170" y="120" text-anchor="middle" font-size="18" font-weight="660" fill="#235ab4">草稿 1</text>
+<rect x="222" y="88" width="96" height="51" rx="7" fill="#eff5ff" stroke="#bdd2ee"/>
+<text x="270" y="120" text-anchor="middle" font-size="18" font-weight="660" fill="#235ab4">草稿 2</text>
+<rect x="322" y="88" width="96" height="51" rx="7" fill="#eff5ff" stroke="#bdd2ee"/>
+<text x="370" y="120" text-anchor="middle" font-size="18" font-weight="660" fill="#235ab4">草稿 3</text>
+<rect x="422" y="88" width="96" height="51" rx="7" fill="#eff5ff" stroke="#bdd2ee"/>
+<text x="470" y="120" text-anchor="middle" font-size="18" font-weight="660" fill="#235ab4">草稿 4</text>
+<text x="22" y="165" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">每 rank 请求档位 768 ÷ 8 = 96</text>
+<rect x="22" y="183" width="496" height="53" rx="7" fill="#eff5ff" stroke="#235ab4"/>
+<text x="270" y="217" text-anchor="middle" font-size="24" font-weight="730" fill="#235ab4">96 条 × 5 个位置 = 480 行</text>
+</svg>

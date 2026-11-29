@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="286" viewBox="0 0 540 286" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">同名容量，两个后端分别怎么用？</title>
+<desc id="description">原生 DeepEP 低延迟用于缓冲预留和派发入口参数；固定版本的 AscendOps MC2 低延迟使用同一个变量限制并补齐实际输入。</desc>
+<rect x="0.5" y="0.5" width="539" height="285" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="22" y="39" text-anchor="start" font-size="24" font-weight="725" fill="#17283e">同名容量，两个后端分别怎么用？</text>
+<text x="22" y="68" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">以下是固定 SGLang 版本中的两条路径。</text>
+<rect x="22" y="84" width="239" height="150" rx="7" fill="#f3f6fa" stroke="#dbe3ee"/>
+<rect x="279" y="84" width="239" height="150" rx="7" fill="#eff5ff" stroke="#235ab4"/>
+<text x="36" y="115" text-anchor="start" font-size="19" font-weight="710" fill="#17283e">DeepEP low latency</text>
+<text x="293" y="115" text-anchor="start" font-size="19" font-weight="710" fill="#235ab4">AscendOps MC2</text>
+<path d="M36 132 H247" fill="none" stroke="#8596ad" stroke-width="1.5"/>
+<path d="M293 132 H504" fill="none" stroke="#b7cbeb" stroke-width="1.5"/>
+<text x="36" y="161" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">用于通信缓冲估算</text>
+<text x="36" y="194" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">随输入传给派发接口</text>
+<text x="293" y="161" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">检查输入有没有超上限</text>
+<text x="293" y="194" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">不足时按配置尺寸补齐</text>
+<text x="22" y="262" text-anchor="start" font-size="17" font-weight="500" fill="#4b5e76">先核对后端，再查它怎样计入实际行数和 padding。</text>
+</svg>
