@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="308" viewBox="0 0 560 308" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">一条请求的两个计数范围</title><desc id="description">客户端在途覆盖整段，首 token 前有排队和 Prefill，之后分多轮 Decode。</desc>
+<rect x="0.5" y="0.5" width="559" height="307" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="38" font-size="25" fill="#17283e" text-anchor="start" font-weight="750">一条请求的两个计数范围</text>
+<text x="24" y="67" font-size="17" fill="#4b5e76" text-anchor="start" font-weight="500">一条请求的阶段示意 · 横向间距不代表实测耗时</text>
+<rect x="26" y="90" width="506" height="39" rx="6" fill="#e7effb" stroke="none"/>
+<text x="279" y="116" font-size="20" fill="#235ab4" text-anchor="middle" font-weight="650">客户端在途一直数到收完响应</text>
+<line x1="28" y1="166" x2="532" y2="166" stroke="#4b5e76" stroke-width="2"/>
+<circle cx="28" cy="166" r="5" fill="#235ab4"/>
+<circle cx="272" cy="166" r="5" fill="#147167"/>
+<circle cx="532" cy="166" r="5" fill="#235ab4"/>
+<text x="27" y="154" font-size="17" fill="#4b5e76" text-anchor="start" font-weight="500">客户端发出</text>
+<text x="272" y="154" font-size="17" fill="#147167" text-anchor="middle" font-weight="650">收到首 token</text>
+<text x="532" y="154" font-size="17" fill="#4b5e76" text-anchor="end" font-weight="500">响应收完</text>
+<rect x="27" y="188" width="111" height="44" rx="6" fill="#fff0df" stroke="none"/><text x="82.5" y="217.0" font-size="20" fill="#8b4c19" text-anchor="middle" font-weight="650">排队</text>
+<rect x="146" y="188" width="114" height="44" rx="6" fill="#f4f7fb" stroke="none"/><text x="203.0" y="217.0" font-size="20" fill="#4b5e76" text-anchor="middle" font-weight="650">Prefill</text>
+<rect x="276" y="188" width="78" height="44" rx="6" fill="#e1f2ee" stroke="none"/><text x="315.0" y="217.0" font-size="20" fill="#147167" text-anchor="middle" font-weight="650">Decode</text>
+<rect x="363" y="188" width="78" height="44" rx="6" fill="#e1f2ee" stroke="none"/><text x="402.0" y="217.0" font-size="20" fill="#147167" text-anchor="middle" font-weight="650">Decode</text>
+<rect x="450" y="188" width="82" height="44" rx="6" fill="#e1f2ee" stroke="none"/><text x="491.0" y="217.0" font-size="20" fill="#147167" text-anchor="middle" font-weight="650">Decode</text>
+<line x1="28" y1="261" x2="272" y2="261" stroke="#147167" stroke-width="2"/>
+<line x1="28" y1="254" x2="28" y2="268" stroke="#147167" stroke-width="2"/>
+<line x1="272" y1="254" x2="272" y2="268" stroke="#147167" stroke-width="2"/>
+<text x="150" y="286" font-size="17" fill="#147167" text-anchor="middle" font-weight="650">TTFT · 首 token 等待</text>
+<text x="404" y="270" font-size="18" fill="#4b5e76" text-anchor="middle" font-weight="500">每一轮重数 Decode 批量</text>
+</svg>

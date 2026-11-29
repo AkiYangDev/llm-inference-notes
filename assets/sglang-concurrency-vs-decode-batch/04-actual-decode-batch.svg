@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="412" viewBox="0 0 560 412" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">每 rank 实际参与解码的请求数</title><desc id="description">C768 实际批量抽样均值 82.75 和 75.96，C1024 为 93.32 和 90.45，容量线为 96 和 128。</desc>
+<rect x="0.5" y="0.5" width="559" height="411" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="38" font-size="25" fill="#17283e" text-anchor="start" font-weight="750">每 rank 实际参与解码的请求数</text>
+<text x="24" y="67" font-size="17" fill="#4b5e76" text-anchor="start" font-weight="500">同窗计数 · 柱长表示 Decode 日志抽样均值（条）</text>
+<line x1="155.0" y1="107" x2="155.0" y2="336" stroke="#dbe3ee" stroke-width="1"/>
+<text x="155.0" y="360" font-size="16" fill="#4b5e76" text-anchor="middle" font-weight="500">0</text>
+<line x1="246.25" y1="107" x2="246.25" y2="336" stroke="#dbe3ee" stroke-width="1"/>
+<text x="246.25" y="360" font-size="16" fill="#4b5e76" text-anchor="middle" font-weight="500">32</text>
+<line x1="337.5" y1="107" x2="337.5" y2="336" stroke="#dbe3ee" stroke-width="1"/>
+<text x="337.5" y="360" font-size="16" fill="#4b5e76" text-anchor="middle" font-weight="500">64</text>
+<line x1="428.75" y1="107" x2="428.75" y2="336" stroke="#dbe3ee" stroke-width="1"/>
+<text x="428.75" y="360" font-size="16" fill="#4b5e76" text-anchor="middle" font-weight="500">96</text>
+<line x1="520.0" y1="107" x2="520.0" y2="336" stroke="#dbe3ee" stroke-width="1"/>
+<text x="520.0" y="360" font-size="16" fill="#4b5e76" text-anchor="middle" font-weight="500">128</text>
+<text x="24" y="144" font-size="17" fill="#17283e" text-anchor="start" font-weight="650">C768 第 1 轮</text>
+<rect x="155" y="120" width="235.966796875" height="32" rx="6" fill="#4b5e76" stroke="none"/>
+<text x="380.966796875" y="143" font-size="19" fill="#fff" text-anchor="end" font-weight="700">82.75</text>
+<text x="24" y="193" font-size="17" fill="#17283e" text-anchor="start" font-weight="650">第 2 轮</text>
+<rect x="155" y="169" width="216.60468749999995" height="32" rx="6" fill="#4b5e76" stroke="none"/>
+<text x="361.60468749999995" y="192" font-size="19" fill="#fff" text-anchor="end" font-weight="700">75.96</text>
+<text x="24" y="254" font-size="17" fill="#17283e" text-anchor="start" font-weight="650">C1024 第 1 轮</text>
+<rect x="155" y="230" width="266.10781249999997" height="32" rx="6" fill="#235ab4" stroke="none"/>
+<text x="411.10781249999997" y="253" font-size="19" fill="#fff" text-anchor="end" font-weight="700">93.32</text>
+<text x="24" y="303" font-size="17" fill="#17283e" text-anchor="start" font-weight="650">第 2 轮</text>
+<rect x="155" y="279" width="257.923828125" height="32" rx="6" fill="#235ab4" stroke="none"/>
+<text x="402.923828125" y="302" font-size="19" fill="#fff" text-anchor="end" font-weight="700">90.45</text>
+<line x1="428.75" y1="105" x2="428.75" y2="336" stroke="#8b4c19" stroke-width="2" stroke-dasharray="5 4"/>
+<line x1="520" y1="105" x2="520" y2="336" stroke="#4b5e76" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="24" y="389" font-size="17" fill="#8b4c19" text-anchor="start" font-weight="650">旧上限 96 条/rank</text>
+<text x="536" y="389" font-size="17" fill="#4b5e76" text-anchor="end" font-weight="650">新上限 128 条/rank</text>
+</svg>

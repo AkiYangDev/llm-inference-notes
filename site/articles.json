@@ -1114,6 +1114,20 @@
     "role": "deep",
     "seo_summary": "用 DeepSeek-V4.1-Flash 的 Ascend 八卡 128K 实测，从单请求草稿接受讲到 Graph padding、验证轮时和吞吐持平线，附两个试算器。"
   },
+  "docs/performance/sglang-concurrency-vs-decode-batch.md": {
+    "summary": "从 C48 的小例子讲清客户端在途、服务运行上限和实际 Decode 批量，附 C1024 两轮日志和排队诊断。",
+    "category": "调优实践",
+    "tags": [
+      "SGLang",
+      "Decode",
+      "Batch",
+      "性能指标",
+      "DeepSeek-V4.1-Flash"
+    ],
+    "topic": "performance",
+    "role": "entry",
+    "seo_summary": "用 C48/N256 与 C1024/N3072 两组实测解释 SGLang 客户端并发、服务运行上限、实际 Decode 批量与 TTFT，附七张图和日志排查方法。"
+  },
   "docs/performance/sglang-ascend-moe-prefill-target-draft-backends.md": {
     "summary": "从三项启动参数看懂主模型和草稿的 MoE 路径，附两份 AscendOps 配置、草稿捕图排查和 C304/C8 对照。",
     "category": "调优实践",

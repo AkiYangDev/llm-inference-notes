@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="344" viewBox="0 0 560 344" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">八卡服务有 64 个运行名额</title><desc id="description">客户端上限 48，服务 64，Attention DP8 折算到每 rank 上限 8。均分且全部参加 Decode 时 48 除以 8 为 6。</desc>
+<rect x="0.5" y="0.5" width="559" height="343" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="38" font-size="25" fill="#17283e" text-anchor="start" font-weight="750">八卡服务有 64 个运行名额</text>
+<text x="24" y="67" font-size="17" fill="#4b5e76" text-anchor="start" font-weight="500">起步配置 · Attention DP8 的八个本地批次</text>
+<rect x="24" y="91" width="512" height="47" rx="6" fill="#e7effb" stroke="none"/>
+<text x="40" y="122" font-size="22" fill="#235ab4" text-anchor="start" font-weight="700">客户端 C48</text>
+<text x="520" y="122" font-size="20" fill="#235ab4" text-anchor="end" font-weight="500">最多 48 条在途</text>
+<rect x="24" y="149" width="512" height="47" rx="6" fill="#f4f7fb" stroke="none"/>
+<text x="40" y="180" font-size="22" fill="#17283e" text-anchor="start" font-weight="700">服务运行上限 64</text>
+<text x="520" y="180" font-size="20" fill="#4b5e76" text-anchor="end" font-weight="500">64 ÷ 8 = 8 条/rank</text>
+<rect x="24" y="220" width="55" height="62" rx="6" fill="#fff" stroke="#dbe3ee"/>
+<text x="51.5" y="244" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">DP0</text>
+<text x="51.5" y="270" font-size="21" fill="#17283e" text-anchor="middle" font-weight="700">8</text>
+<rect x="89" y="220" width="55" height="62" rx="6" fill="#fff" stroke="#dbe3ee"/>
+<text x="116.5" y="244" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">DP1</text>
+<text x="116.5" y="270" font-size="21" fill="#17283e" text-anchor="middle" font-weight="700">8</text>
+<rect x="154" y="220" width="55" height="62" rx="6" fill="#fff" stroke="#dbe3ee"/>
+<text x="181.5" y="244" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">DP2</text>
+<text x="181.5" y="270" font-size="21" fill="#17283e" text-anchor="middle" font-weight="700">8</text>
+<rect x="219" y="220" width="55" height="62" rx="6" fill="#fff" stroke="#dbe3ee"/>
+<text x="246.5" y="244" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">DP3</text>
+<text x="246.5" y="270" font-size="21" fill="#17283e" text-anchor="middle" font-weight="700">8</text>
+<rect x="284" y="220" width="55" height="62" rx="6" fill="#fff" stroke="#dbe3ee"/>
+<text x="311.5" y="244" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">DP4</text>
+<text x="311.5" y="270" font-size="21" fill="#17283e" text-anchor="middle" font-weight="700">8</text>
+<rect x="349" y="220" width="55" height="62" rx="6" fill="#fff" stroke="#dbe3ee"/>
+<text x="376.5" y="244" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">DP5</text>
+<text x="376.5" y="270" font-size="21" fill="#17283e" text-anchor="middle" font-weight="700">8</text>
+<rect x="414" y="220" width="55" height="62" rx="6" fill="#fff" stroke="#dbe3ee"/>
+<text x="441.5" y="244" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">DP6</text>
+<text x="441.5" y="270" font-size="21" fill="#17283e" text-anchor="middle" font-weight="700">8</text>
+<rect x="479" y="220" width="55" height="62" rx="6" fill="#fff" stroke="#dbe3ee"/>
+<text x="506.5" y="244" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">DP7</text>
+<text x="506.5" y="270" font-size="21" fill="#17283e" text-anchor="middle" font-weight="700">8</text>
+<text x="24" y="317" font-size="20" fill="#4b5e76" text-anchor="start" font-weight="500">如果 48 条此刻全在解码且均分</text>
+<text x="536" y="317" font-size="23" fill="#235ab4" text-anchor="end" font-weight="750">48 ÷ 8 = 6</text>
+</svg>

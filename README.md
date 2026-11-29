@@ -74,6 +74,7 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 - [DeepSeek-V4.1-Flash 128K 解码调优实录（八卡全程突破 30,000 tok/s）](docs/performance/deepseek-v41-flash-128k-hot-decode-tuning.md)。从 C48 起步，沿补批、专家布局、尾页折叠、Engram 和 92 图档走到八卡单轮全程 30,345.12 tok/s。
 - [Decode 一次只生成一个 token，MegaMoE 为什么还能加速？](docs/performance/deepseek-v41-flash-megamoe-decode.md)。跟着一个 token 走过六个专家，再用八卡时间线看清 190 行时省在哪、每卡一条请求时又为什么可能更慢。
 - [推理吞吐提升卡住时，下一组实验怎么选？](docs/performance/inference-tuning-next-experiment.md)：从 DeepSeek-V4.1-Flash 的 C48 基线讲到 30,000 tok/s 单轮过线，复盘如何用补批日志、全程和稳态、设备 trace 选下一组对照。
+- [压测开了 1,024 并发，为什么每卡只有 90 多条请求在解码？](docs/performance/sglang-concurrency-vs-decode-batch.md)。从 C48 的小例子讲清客户端在途、服务运行上限和实际 Decode 批量，附 C1024 两轮日志和排队诊断。
 - [投机解码配档指南：以 DSpark 为例，算清验证宽度与 Graph 档位](docs/performance/dspark-speculative-decoding-tuning.md)。从四个草稿、五行验证讲起，手算 92 请求档和 γ3、γ4、γ5 的吞吐持平线，再看八卡 128K 实测。
 - [解码批次空出一个位置，为什么不立刻补一条请求？](docs/performance/decode-batch-prefill-refill.md)。用两条调度时间线和 C112 实测，看懂补批间隔、低批量提前放行，以及怎么查 TTFT 和 TPOT。
 - [SGLang 补批怎么调？算清 Prefill 能等几轮，再定什么时候提前接请求](docs/performance/sglang-prefill-decode-interval-tuning.md)。从一次补批画到两个启动参数，用轮耗时估间隔、用本地请求数选阈值，再看 C112 和 C144 怎么测。

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="352" viewBox="0 0 560 352" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">同一轮，最大批量决定图档</title><desc id="description">示例中本地 DP0 有 90 条，组内最大 92 条。已有 88 和 96 档用 96，补 92 后用 92。</desc>
+<rect x="0.5" y="0.5" width="559" height="351" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="38" font-size="25" fill="#17283e" text-anchor="start" font-weight="750">同一轮，最大批量决定图档</text>
+<text x="24" y="67" font-size="17" fill="#4b5e76" text-anchor="start" font-weight="500">Attention DP8 · 卡片内是这一轮的真实请求数（示意）</text>
+<rect x="24" y="91" width="55" height="67" rx="6" fill="#f4f7fb" stroke="none"/>
+<text x="51.5" y="117" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">DP0</text>
+<text x="51.5" y="146" font-size="23" fill="#17283e" text-anchor="middle" font-weight="750">90</text>
+<rect x="89" y="91" width="55" height="67" rx="6" fill="#e7effb" stroke="none"/>
+<text x="116.5" y="117" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">DP1</text>
+<text x="116.5" y="146" font-size="23" fill="#235ab4" text-anchor="middle" font-weight="750">92</text>
+<rect x="154" y="91" width="55" height="67" rx="6" fill="#f4f7fb" stroke="none"/>
+<text x="181.5" y="117" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">DP2</text>
+<text x="181.5" y="146" font-size="23" fill="#17283e" text-anchor="middle" font-weight="750">88</text>
+<rect x="219" y="91" width="55" height="67" rx="6" fill="#f4f7fb" stroke="none"/>
+<text x="246.5" y="117" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">DP3</text>
+<text x="246.5" y="146" font-size="23" fill="#17283e" text-anchor="middle" font-weight="750">91</text>
+<rect x="284" y="91" width="55" height="67" rx="6" fill="#f4f7fb" stroke="none"/>
+<text x="311.5" y="117" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">DP4</text>
+<text x="311.5" y="146" font-size="23" fill="#17283e" text-anchor="middle" font-weight="750">89</text>
+<rect x="349" y="91" width="55" height="67" rx="6" fill="#f4f7fb" stroke="none"/>
+<text x="376.5" y="117" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">DP5</text>
+<text x="376.5" y="146" font-size="23" fill="#17283e" text-anchor="middle" font-weight="750">91</text>
+<rect x="414" y="91" width="55" height="67" rx="6" fill="#f4f7fb" stroke="none"/>
+<text x="441.5" y="117" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">DP6</text>
+<text x="441.5" y="146" font-size="23" fill="#17283e" text-anchor="middle" font-weight="750">90</text>
+<rect x="479" y="91" width="55" height="67" rx="6" fill="#f4f7fb" stroke="none"/>
+<text x="506.5" y="117" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">DP7</text>
+<text x="506.5" y="146" font-size="23" fill="#17283e" text-anchor="middle" font-weight="750">90</text>
+<text x="24" y="191" font-size="19" fill="#4b5e76" text-anchor="start" font-weight="500">本地 DP0 有 90 条，这一轮组内最多 92 条。</text>
+<line x1="24" y1="212" x2="536" y2="212" stroke="#dbe3ee" stroke-width="1"/>
+<text x="26" y="250" font-size="20" fill="#17283e" text-anchor="start" font-weight="650">已有 88、96 两档</text>
+<line x1="290" y1="243" x2="348" y2="243" stroke="#4b5e76" stroke-width="2"/><path d="M340 238 L348 243 L340 248" fill="none" stroke="#4b5e76" stroke-width="2"/>
+<rect x="368" y="221" width="160" height="44" rx="6" fill="#f4f7fb" stroke="none"/><text x="448.0" y="250.0" font-size="20" fill="#17283e" text-anchor="middle" font-weight="650">回放 96 档</text>
+<text x="26" y="311" font-size="20" fill="#17283e" text-anchor="start" font-weight="650">补进 92 档</text>
+<line x1="290" y1="304" x2="348" y2="304" stroke="#4b5e76" stroke-width="2"/><path d="M340 299 L348 304 L340 309" fill="none" stroke="#4b5e76" stroke-width="2"/>
+<rect x="368" y="282" width="160" height="44" rx="6" fill="#e1f2ee" stroke="none"/><text x="448.0" y="311.0" font-size="20" fill="#147167" text-anchor="middle" font-weight="650">回放 92 档</text>
+</svg>

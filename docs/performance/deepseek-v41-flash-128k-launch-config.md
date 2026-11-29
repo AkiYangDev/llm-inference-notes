@@ -30,6 +30,8 @@
 
 *图 1　C48 里的 48 只在压测端设置。服务端可以按上限 64 启动。*
 
+并发、服务上限与每轮实际 Decode 批量有各自的观测入口。 [从 C48 到 C1024，怎样核对这三个数](sglang-concurrency-vs-decode-batch.md)
+
 硬件环境是单机八张 Ascend 950DT。并行策略采用 TP8 加 Attention DP8，模型计算切到八张卡，同时每张卡各自负责不同请求的注意力计算；Prefill（处理输入）与 Decode（生成输出）共置在同一个服务里，HiCache 关闭。
 
 如果手头已经有能跑起来的启动脚本，直接在 `python3 -m sglang.launch_server` 后面核对替换下面这组核心参数就行；也可以直接拿这份 [C48 起步启动脚本](../../examples/deepseek-v41-flash-128k-launch-config/launch-c48-reference.sh)，在 Ascend 容器里导出 `MODEL_PATH`、`SGLANG_PATH`（指向 SGLang 的 `python` 目录）和 `SGLANG_ADMIN_API_KEY`，然后运行 `bash launch-c48-reference.sh`：

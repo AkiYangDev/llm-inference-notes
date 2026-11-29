@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="304" viewBox="0 0 560 304" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">请求总数 5，同时在途最多 2</title><desc id="description">C2/N5 的三个时刻，开始 A 和 B，B 结束换成 C，最后只剩 E。</desc>
+<rect x="0.5" y="0.5" width="559" height="303" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="38" font-size="25" fill="#17283e" text-anchor="start" font-weight="750">请求总数 5，同时在途最多 2</text>
+<text x="24" y="67" font-size="17" fill="#4b5e76" text-anchor="start" font-weight="500">C2 / N5 · 闭环发送示意</text>
+<text x="24" y="102" font-size="18" fill="#4b5e76" text-anchor="start" font-weight="500">时刻</text>
+<text x="186" y="102" font-size="18" fill="#4b5e76" text-anchor="start" font-weight="500">客户端在途</text>
+<text x="388" y="102" font-size="18" fill="#4b5e76" text-anchor="start" font-weight="500">接下来发生什么</text>
+<line x1="24" y1="114" x2="536" y2="114" stroke="#dbe3ee" stroke-width="1"/>
+<text x="24" y="151" font-size="20" fill="#17283e" text-anchor="start" font-weight="650">刚开始</text>
+<rect x="186" y="124" width="70" height="44" rx="6" fill="#e7effb" stroke="none"/><text x="221.0" y="153.0" font-size="20" fill="#235ab4" text-anchor="middle" font-weight="650">A</text>
+<rect x="268" y="124" width="70" height="44" rx="6" fill="#e7effb" stroke="none"/><text x="303.0" y="153.0" font-size="20" fill="#235ab4" text-anchor="middle" font-weight="650">B</text>
+<text x="388" y="151" font-size="19" fill="#4b5e76" text-anchor="start" font-weight="500">还有 C、D、E</text>
+<line x1="24" y1="174" x2="536" y2="174" stroke="#dbe3ee" stroke-width="1"/>
+<text x="24" y="211" font-size="20" fill="#17283e" text-anchor="start" font-weight="650">B 先结束</text>
+<rect x="186" y="184" width="70" height="44" rx="6" fill="#e7effb" stroke="none"/><text x="221.0" y="213.0" font-size="20" fill="#235ab4" text-anchor="middle" font-weight="650">A</text>
+<rect x="268" y="184" width="70" height="44" rx="6" fill="#e7effb" stroke="none"/><text x="303.0" y="213.0" font-size="20" fill="#235ab4" text-anchor="middle" font-weight="650">C</text>
+<text x="388" y="211" font-size="19" fill="#4b5e76" text-anchor="start" font-weight="500">有空位就发 C</text>
+<line x1="24" y1="234" x2="536" y2="234" stroke="#dbe3ee" stroke-width="1"/>
+<text x="24" y="271" font-size="20" fill="#17283e" text-anchor="start" font-weight="650">接近收尾</text>
+<rect x="186" y="244" width="70" height="44" rx="6" fill="#e7effb" stroke="none"/><text x="221.0" y="273.0" font-size="20" fill="#235ab4" text-anchor="middle" font-weight="650">E</text>
+<rect x="268" y="244" width="70" height="44" rx="6" fill="#f4f7fb" stroke="none"/><text x="303.0" y="273.0" font-size="20" fill="#4b5e76" text-anchor="middle" font-weight="650">空</text>
+<text x="388" y="271" font-size="19" fill="#4b5e76" text-anchor="start" font-weight="500">5 条均已发出</text>
+</svg>

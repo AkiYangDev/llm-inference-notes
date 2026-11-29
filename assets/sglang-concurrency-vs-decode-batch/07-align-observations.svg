@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="337" viewBox="0 0 560 337" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">同一窗口里，对照在途数和服务日志</title><desc id="description">在客户端确定正式稳态起止，取同一窗口内逐 rank 服务日志的 Decode、队列和 Prefill 字段。</desc>
+<rect x="0.5" y="0.5" width="559" height="336" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="38" font-size="25" fill="#17283e" text-anchor="start" font-weight="750">同一窗口里，对照在途数和服务日志</text>
+<text x="24" y="67" font-size="17" fill="#4b5e76" text-anchor="start" font-weight="500">时间轴示意 · 点代表采样的服务日志</text>
+<rect x="182" y="111" width="266" height="168" rx="0" fill="#e7effb" stroke="none"/>
+<line x1="182" y1="111" x2="182" y2="279" stroke="#235ab4" stroke-width="1.6" stroke-dasharray="5 4"/>
+<line x1="448" y1="111" x2="448" y2="279" stroke="#235ab4" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="315" y="103" font-size="20" fill="#235ab4" text-anchor="middle" font-weight="700">同一段正式稳态</text>
+<text x="24" y="147" font-size="21" fill="#17283e" text-anchor="start" font-weight="700">客户端</text>
+<line x1="114" y1="140" x2="530" y2="140" stroke="#4b5e76" stroke-width="2"/>
+<text x="315" y="173" font-size="20" fill="#235ab4" text-anchor="middle" font-weight="650">看实际在途并发</text>
+<text x="24" y="220" font-size="21" fill="#17283e" text-anchor="start" font-weight="700">服务端</text>
+<line x1="114" y1="212" x2="530" y2="212" stroke="#4b5e76" stroke-width="2"/>
+<circle cx="136" cy="212" r="5" fill="#98a9c0"/>
+<circle cx="165" cy="212" r="5" fill="#98a9c0"/>
+<circle cx="209" cy="212" r="5" fill="#235ab4"/>
+<circle cx="244" cy="212" r="5" fill="#235ab4"/>
+<circle cx="271" cy="212" r="5" fill="#235ab4"/>
+<circle cx="294" cy="212" r="5" fill="#235ab4"/>
+<circle cx="327" cy="212" r="5" fill="#235ab4"/>
+<circle cx="347" cy="212" r="5" fill="#235ab4"/>
+<circle cx="380" cy="212" r="5" fill="#235ab4"/>
+<circle cx="415" cy="212" r="5" fill="#235ab4"/>
+<circle cx="435" cy="212" r="5" fill="#235ab4"/>
+<circle cx="475" cy="212" r="5" fill="#98a9c0"/>
+<circle cx="507" cy="212" r="5" fill="#98a9c0"/>
+<text x="315" y="245" font-size="19" fill="#235ab4" text-anchor="middle" font-weight="650">按 rank 看 Decode 和队列</text>
+<text x="135" y="309" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">之前</text>
+<text x="315" y="309" font-size="18" fill="#17283e" text-anchor="middle" font-weight="650">两边对齐时间基准</text>
+<text x="496" y="309" font-size="17" fill="#4b5e76" text-anchor="middle" font-weight="500">之后</text>
+</svg>

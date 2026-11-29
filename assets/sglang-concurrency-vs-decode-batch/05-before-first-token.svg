@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="408" viewBox="0 0 560 408" role="img" aria-labelledby="title description" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="title">客户端首 token 前平均在途数</title><desc id="description">C768 热轮平均在途首 token 前 137.73、125.67 条，C1024 为 237.08、267.91 条。</desc>
+<rect x="0.5" y="0.5" width="559" height="407" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="38" font-size="25" fill="#17283e" text-anchor="start" font-weight="750">客户端首 token 前平均在途数</text>
+<text x="24" y="67" font-size="17" fill="#4b5e76" text-anchor="start" font-weight="500">整场时间平均 · 单位为请求条数</text>
+<line x1="155.0" y1="107" x2="155.0" y2="329" stroke="#dbe3ee" stroke-width="1"/>
+<text x="155.0" y="353" font-size="16" fill="#4b5e76" text-anchor="middle" font-weight="500">0</text>
+<line x1="276.6666666666667" y1="107" x2="276.6666666666667" y2="329" stroke="#dbe3ee" stroke-width="1"/>
+<text x="276.6666666666667" y="353" font-size="16" fill="#4b5e76" text-anchor="middle" font-weight="500">100</text>
+<line x1="398.33333333333337" y1="107" x2="398.33333333333337" y2="329" stroke="#dbe3ee" stroke-width="1"/>
+<text x="398.33333333333337" y="353" font-size="16" fill="#4b5e76" text-anchor="middle" font-weight="500">200</text>
+<line x1="520.0" y1="107" x2="520.0" y2="329" stroke="#dbe3ee" stroke-width="1"/>
+<text x="520.0" y="353" font-size="16" fill="#4b5e76" text-anchor="middle" font-weight="500">300</text>
+<text x="24" y="141" font-size="17" fill="#17283e" text-anchor="start" font-weight="650">C768 热轮 1</text>
+<rect x="155" y="117" width="167.57150000000001" height="32" rx="6" fill="#4b5e76" stroke="none"/>
+<text x="312.5715" y="139" font-size="18" fill="#fff" text-anchor="end" font-weight="700">137.73</text>
+<text x="24" y="190" font-size="17" fill="#17283e" text-anchor="start" font-weight="650">热轮 2</text>
+<rect x="155" y="166" width="152.8985" height="32" rx="6" fill="#4b5e76" stroke="none"/>
+<text x="297.8985" y="188" font-size="18" fill="#fff" text-anchor="end" font-weight="700">125.67</text>
+<text x="24" y="249" font-size="17" fill="#17283e" text-anchor="start" font-weight="650">C1024 第 1 轮</text>
+<rect x="155" y="225" width="288.44733333333335" height="32" rx="6" fill="#235ab4" stroke="none"/>
+<text x="433.44733333333335" y="247" font-size="18" fill="#fff" text-anchor="end" font-weight="700">237.08</text>
+<text x="24" y="298" font-size="17" fill="#17283e" text-anchor="start" font-weight="650">第 2 轮</text>
+<rect x="155" y="274" width="325.9571666666667" height="32" rx="6" fill="#235ab4" stroke="none"/>
+<text x="470.9571666666667" y="296" font-size="18" fill="#fff" text-anchor="end" font-weight="700">267.91</text>
+<text x="24" y="384" font-size="18" fill="#4b5e76" text-anchor="start" font-weight="500">按累计首 token 等待时间 ÷ 全程时长重算</text>
+</svg>
