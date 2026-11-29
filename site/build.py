@@ -2,6 +2,7 @@
 from pathlib import Path
 from urllib.parse import quote
 from html.parser import HTMLParser
+from xml.etree import ElementTree
 import html
 import base64
 import hashlib
@@ -42,7 +43,7 @@ def title_html(title):
 
 
 def asset_version():
-    files = ['site/assets/style.css', 'site/assets/app.js', 'site/assets/search.mjs', 'pnpm-lock.yaml']
+    files = ['site/assets/style.css', 'site/assets/app.js', 'site/assets/search.mjs', 'site/assets/favicon.svg', 'scripts/enhance_site.mjs', 'pnpm-lock.yaml']
     return hashlib.sha256(b''.join((ROOT / name).read_bytes() for name in files)).hexdigest()[:12]
 
 
@@ -58,13 +59,13 @@ def shell(title, body, kind='home', route='', description=DESCRIPTION, dates=Non
 <link rel="canonical" href="{ORIGIN}{BASE}{route}"><meta name="color-scheme" content="light dark">
 <!-- The site already provides a reader-controlled light/dark switch. -->
 <meta name="darkreader-lock">
-<link rel="icon" href="{BASE}assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{BASE}assets/favicon.svg?v={version}" type="image/svg+xml">
 <script>try{{const t=localStorage.getItem('aki-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}}catch(e){{}}</script>
 <link rel="stylesheet" href="{BASE}assets/style.{version}.css">
 <script type="module" src="{BASE}assets/app.{version}.js"></script></head><body class="{kind}" id="top">
 <a class="skip" href="#main">跳至正文</a><header class="header"><div class="header-inner">
-<a class="brand" href="{BASE}" aria-label="AkiYang 首页"><span class="brand-icon" aria-hidden="true">A</span><span>AkiYang</span></a>
-<nav aria-label="主导航"><a class="nav-home" href="{BASE}"{' aria-current="page"' if kind == 'home' else ''}>首页</a><a class="nav-articles" href="{BASE}articles/"{' aria-current="page"' if kind == 'archive-page' else (' aria-current="location"' if kind == 'article-page' else '')}>文章</a><a class="nav-series" href="{BASE}series/"{' aria-current="page"' if kind == 'series-index-page' else ''}>阅读地图</a><a class="nav-skills" href="{BASE}skills/"{' aria-current="page"' if 'skill' in kind else ''}>Skills</a><a class="nav-github" href="{REPO}" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><button class="search-trigger" type="button" aria-label="搜索文章与 Skills"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜索</span><kbd>/</kbd></button><button class="theme-toggle icon-button" aria-label="切换深色模式" title="切换深色模式"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button class="menu-toggle" aria-label="打开导航菜单" aria-controls="menu-dialog" hidden>菜单</button></nav></div></header>
+<a class="brand" href="{BASE}" aria-label="AkiYang 首页"><img class="brand-icon" src="{BASE}assets/favicon.svg?v={version}" width="32" height="32" alt=""><span>AkiYang</span></a>
+<nav aria-label="主导航"><a class="nav-home" href="{BASE}"{' aria-current="page"' if kind == 'home' else ''}>首页</a><a class="nav-articles" href="{BASE}articles/"{' aria-current="page"' if kind == 'archive-page' else (' aria-current="location"' if kind == 'article-page' else '')}>文章</a><a class="nav-series" href="{BASE}series/"{' aria-current="page"' if kind == 'series-index-page' else ''}>阅读地图</a><a class="nav-skills" href="{BASE}skills/"{' aria-current="page"' if 'skill' in kind else ''}>Skills</a><a class="nav-github" href="{REPO}" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg class="nav-github-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a><button class="search-trigger" type="button" aria-label="搜索文章与 Skills"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜索</span><kbd>/</kbd></button><button class="theme-toggle icon-button" aria-label="切换深色模式" title="切换深色模式"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button class="menu-toggle" aria-label="打开导航菜单" aria-controls="menu-dialog" hidden>菜单</button></nav></div></header>
 {body}
 <footer class="footer wrap"><a href="{BASE}" class="footer-brand">AkiYang<span>{SITE_NAME}</span></a><div><a href="{BASE}articles/?saved=1">稍后阅读</a><a href="{BASE}feed.xml">RSS 订阅</a><a href="{BASE}sitemap.xml">站点地图</a><a href="{BASE}credits/">插画来源</a><a href="{REPO}">源代码 ↗</a><span>独立个人站 · 非 DeepSeek 官方</span></div></footer>
 <dialog id="menu-dialog" aria-labelledby="menu-title"><div class="dialog-top"><h2 id="menu-title">网站导航</h2><button class="close-menu icon-button" aria-label="关闭导航菜单">×</button></div><nav aria-label="移动端导航"><a href="{BASE}">首页</a><a href="{BASE}articles/">全部文章</a><a href="{BASE}series/">阅读地图</a><a href="{BASE}articles/?saved=1">稍后阅读</a><a href="{BASE}skills/">Skills</a><a href="{BASE}feed.xml">RSS 订阅</a><a href="{REPO}" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav></dialog>
@@ -82,14 +83,18 @@ class SearchSections(HTMLParser):
         self.skip = 0
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag == 'pre' and 'mermaid' in attrs.get('class', ''):
+        if tag == 'div' and (self.skip or 'diagram' in attrs.get('class', '').split()):
             self.skip += 1
+        if self.skip:
+            return
         if tag in ('h2', 'h3'):
             self.sections.append({'heading': '', 'anchor': attrs.get('id', ''), 'parts': []})
             self.heading = True
     def handle_endtag(self, tag):
-        if tag == 'pre' and self.skip:
-            self.skip -= 1
+        if self.skip:
+            if tag == 'div':
+                self.skip -= 1
+            return
         if tag in ('h2', 'h3'):
             self.heading = False
     def handle_data(self, data):
@@ -146,7 +151,13 @@ def render_document(path, routes):
     source = path.read_text(encoding="utf-8")
     md = markdown.Markdown(extensions=['fenced_code', 'tables', 'toc', 'sane_lists', 'md_in_html', MathBlocksExtension()], extension_configs={'toc': {'permalink': False}})
     rendered = md.convert(re.sub(r'^# .+\n', '', source, count=1))
-    rendered = re.sub(r'<pre><code class="language-mermaid">([\s\S]*?)</code></pre>', r'<div class="diagram"><pre class="mermaid">\1</pre></div>', rendered)
+    diagram = (
+        '<div class="diagram"><div class="mermaid" hidden></div>'
+        '<p class="diagram-status" role="status">启用 JavaScript 后可查看流程图。</p>'
+        '<button type="button" class="expand-diagram" hidden>放大查看</button>'
+        r'<details class="diagram-source"><summary>查看 Mermaid 源码</summary><pre>\1</pre></details></div>'
+    )
+    rendered = re.sub(r'<pre><code class="language-mermaid">([\s\S]*?)</code></pre>', diagram, rendered)
     rendered = re.sub(r'(<table>[\s\S]*?</table>)', r'<div class="table-wrap"><p class="table-hint" hidden>表格可左右滑动 →</p><div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格">\1</div></div>', rendered)
     def link(match):
         attr, destination = match.group(1), html.unescape(match.group(2))
@@ -155,14 +166,24 @@ def render_document(path, routes):
         file_part, _, fragment = destination.partition('#')
         target = (path.parent / file_part).resolve()
         dest = target.relative_to(ROOT).as_posix()
+        image_attrs = ''
         if target.suffix.lower() in ('.svg', '.png', '.jpg', '.jpeg', '.webp', '.gif') and dest.startswith('assets/'):
             resolved = BASE + 'media/' + quote(dest.removeprefix('assets/'))
+            if attr == 'src' and target.suffix.lower() == '.svg' and target.is_file():
+                svg = target.read_bytes()
+                if b'@media (prefers-color-scheme: dark)' in svg:
+                    image_attrs = ' data-svg-theme="auto"'
+                    dimensions = ElementTree.fromstring(svg).attrib
+                    for dimension in ('width', 'height'):
+                        value = dimensions.get(dimension, '')
+                        if value.isascii() and value.isdecimal():
+                            image_attrs += f' {dimension}="{value}"'
         elif attr == 'href' and target in routes:
             resolved = routes[target]
         else:
             prefix = REPO + '/blob/main/' if attr == 'href' else 'https://raw.githubusercontent.com/AkiYangDev/llm-inference-notes/main/'
             resolved = prefix + quote(dest)
-        return attr + '="' + esc(resolved + ('#' + fragment if fragment else '')) + '"'
+        return f'{attr}="{esc(resolved + ("#" + fragment if fragment else ""))}"{image_attrs}'
     rendered = re.sub(r'(href|src)="([^"]+)"', link, rendered)
     rendered = re.sub(r'<img ', '<img loading="lazy" decoding="async" ', rendered)
     rendered = re.sub(r'<a href="(https://github.com/[^" ]+/blob/[a-f0-9]{40}/[^" ]+)"', r'<a class="source-reference" title="跳转到文章引用的固定版本源码" href="\1"', rendered)
@@ -288,7 +309,10 @@ def build():
     version = asset_version()
     shutil.copy2(ROOT / 'site/assets/style.css', OUT / f'assets/style.{version}.css')
     shutil.copy2(ROOT / 'site/assets/search.mjs', OUT / f'assets/search.{version}.mjs')
-    app = (ROOT / 'site/assets/app.js').read_text(encoding='utf-8').replace("'./search.mjs'", f"'./search.{version}.mjs'")
+    app = (ROOT / 'site/assets/app.js').read_text(encoding='utf-8')
+    app = app.replace("'./search.mjs'", f"'./search.{version}.mjs'").replace(
+        "'vendor/mermaid.js'", f"'vendor/mermaid.{version}.js'"
+    )
     (OUT / f'assets/app.{version}.js').write_text(app, encoding='utf-8')
     for path in (ROOT / 'assets').rglob('*'):
         if path.is_file() and path.suffix.lower() in ('.svg', '.png', '.jpg', '.jpeg', '.webp', '.gif'):
@@ -572,7 +596,7 @@ def build():
     error = f'<main id="main" class="error-page wrap"><span class="mascot mascot-lost" aria-hidden="true"></span><span class="eyebrow">404 / PAGE NOT FOUND</span><h1>这一页，游到别处去了。</h1><p>链接可能已经变更，可以从文章目录继续阅读。</p><a class="button-primary" href="{BASE}articles/">浏览文章 →</a></main>'
     (OUT / '404.html').write_text(shell('页面未找到', error, route='404.html'), encoding='utf-8')
     feeds(OUT, articles, ORIGIN, BASE)
-    subprocess.run(['node', str(ROOT / 'scripts/enhance_site.mjs')], cwd=ROOT, check=True)
+    subprocess.run(['node', str(ROOT / 'scripts/enhance_site.mjs'), version], cwd=ROOT, check=True)
     print(f'Built {len(articles)} article(s), {len(topics)} topic(s), {len(skills)} skill(s) into {OUT}')
 
 if __name__ == '__main__':

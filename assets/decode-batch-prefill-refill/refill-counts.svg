@@ -1,7 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="235" viewBox="0 0 500 235" role="img" aria-labelledby="refill-count-title refill-count-desc">
   <title id="refill-count-title">同一 C112 负载下的 Prefill 批次构成</title>
   <desc id="refill-count-desc">原配置一共 427 批，其中单请求 217、多请求 210。间隔 8 阈值 2 一共 353 批，其中单请求 97、多请求 256。两次都处理 768 条请求。</desc>
-  <rect x=".5" y=".5" width="499" height="234" rx="14" fill="#ffffff" stroke="#dce3eb"/>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .chart-background { fill: #1b283b; }
+      [fill="#15283e"] { fill: #e3eaf5; }
+      [fill="#4b5e76"] { fill: #b5c4d8; }
+      [fill="#24558e"] { fill: #3969a9; }
+      [fill="#e4edf7"] { fill: #3c526e; }
+      [stroke="#d5dfeb"], [stroke="#dce3eb"] { stroke: #405471; }
+    }
+  </style>
+  <rect class="chart-background" x=".5" y=".5" width="499" height="234" rx="14" fill="#ffffff" stroke="#dce3eb"/>
   <g font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif" fill="#15283e">
     <text x="23" y="34" font-size="20" font-weight="700">同样 768 条，怎么进 Prefill 批</text>
     <text x="23" y="73" font-size="17">原配置</text>

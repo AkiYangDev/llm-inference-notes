@@ -11,8 +11,10 @@ import hljs from 'highlight.js/lib/common';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const out = join(root, '_site');
 const vendor = join(out, 'assets/vendor');
+const assetVersion = process.argv[2];
+if (!/^[a-f0-9]{12}$/.test(assetVersion ?? '')) throw new Error('Missing site asset version');
 await mkdir(vendor, {recursive:true});
-await build({entryPoints:[join(root, 'node_modules/mermaid/dist/mermaid.esm.min.mjs')], bundle:true, splitting:true, format:'esm', minify:true, outdir:vendor, entryNames:'mermaid', chunkNames:'chunks/[name]-[hash]', assetNames:'[name]-[hash]', logLevel:'warning'});
+await build({entryPoints:[join(root, 'node_modules/mermaid/dist/mermaid.esm.min.mjs')], bundle:true, splitting:true, format:'esm', minify:true, outdir:vendor, entryNames:'mermaid.' + assetVersion, chunkNames:'chunks/[name]-[hash]', assetNames:'[name]-[hash]', logLevel:'warning'});
 await cp(join(root, 'node_modules/katex/dist/katex.min.css'), join(vendor, 'katex.min.css'));
 await cp(join(root, 'node_modules/katex/dist/fonts'), join(vendor, 'fonts'), {recursive:true});
 for (const [name, license] of [['mermaid','LICENSE'], ['katex','LICENSE'], ['highlight.js','LICENSE']]) {
@@ -30,6 +32,11 @@ async function enhance(folder) {
     $('.prose pre code').each((_, element) => {
       const code = $(element);
       const language = (code.attr('class') || '').match(/language-([\w+-]+)/)?.[1];
+      if (language === 'math') {
+        // Reserve the old code-block position so published line links still resolve.
+        code.parent().replaceWith($('<div class="math-block" data-code-slot></div>').text(code.text().trim()));
+        return;
+      }
       if (!language || !hljs.getLanguage(language)) return;
       code.html(hljs.highlight(code.text(), {language, ignoreIllegals:true}).value).addClass('hljs');
       blocks++;

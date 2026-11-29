@@ -46,12 +46,11 @@ else:
 
 拿模型里最常见的矩阵乘来算一笔账。
 
-~~~text
-Y = XW
-
-X: [M,K]
-W: [K,N]
-Y: [M,N]
+~~~math
+\begin{gathered}
+Y = XW \\
+X: [M,K], \quad W: [K,N], \quad Y: [M,N]
+\end{gathered}
 ~~~
 
 其中 `M` 是共同使用这份权重的输入行数，`K` 和 `N` 分别是输入和输出特征维度。在 DeepSeek-V4-Flash 里，几项典型的 Attention 投影逻辑形状如下。
@@ -66,12 +65,8 @@ Y: [M,N]
 
 固定 `wq_a` 的 `K=4096`、`N=1024`，假设 `X`、`W`、`Y` 全是每元素 2 Byte 的 BF16。一次矩阵乘的计算量约为 `FLOPs ≈ 2MKN`，把输入、权重、输出各计一次读写，总搬运数据量约为 `Bytes ≈ 2 × (MK + KN + MN)`。两者相除，就得到算术强度（Arithmetic Intensity，简称 AI，单位 FLOP/B），衡量每从显存搬 1 字节数据能换来多少次浮点计算。
 
-~~~text
-AI
-≈
-2MKN
-/
-[2(MK + KN + MN)]
+~~~math
+\mathrm{AI} \approx \frac{2MKN}{2(MK + KN + MN)}
 ~~~
 
 只改 `M`，把不同行数代入上面这个式子，差异马上跳出来。
@@ -90,20 +85,14 @@ AI
 
 Continuous Batching 走的是另一条路，它把多条请求当前的 Token 凑到同一轮里，直接拉大 `M` 来提高权重复用。至于 `M` 要拉到多大，瓶颈才会从“搬数据太慢”切到“算得不够快”，Roofline 模型用转折点（Ridge Point）来刻画。
 
-~~~text
-R_eff
-=
-effective FLOP/s
-/
-effective Byte/s
+~~~math
+R_{\mathrm{eff}} = \frac{\text{effective FLOP/s}}{\text{effective Byte/s}}
 ~~~
 
 算术强度低于 `R_eff` 时，算子更容易先撞上显存带宽上限；超过它，计算能力才更有可能成为限制。沿着刚才“权重流量主导”的简化模型反推，就能估出大致的转折行数。
 
-~~~text
-M_crossover
-≈
-R_eff × b_w / 2
+~~~math
+M_{\mathrm{crossover}} \approx \frac{R_{\mathrm{eff}} \, b_w}{2}
 ~~~
 
 不过这个公式只给量级，真正的转折点还会受到 CANN Tiling、Weight Layout、Cache 复用、Quantization、Kernel Occupancy、TP / DP 切分与通信的共同拉扯，最终还得回到目标配置的 batch sweep 里实测确认。
@@ -125,18 +114,14 @@ hidden_size = 4096
 
 单个 routed expert 里，Gate 和 Up 各输出 2048 维，拼成 4096 维组成 `W13`，逻辑形状近似为如下矩阵乘。
 
-~~~text
-[M_e,4096]
-×
-[4096,4096]
+~~~math
+[M_e,4096] \times [4096,4096]
 ~~~
 
 紧接着的 `W2` 投影形状如下。
 
-~~~text
-[M_e,2048]
-×
-[2048,4096]
+~~~math
+[M_e,2048] \times [2048,4096]
 ~~~
 
 每个 Token 激活 6 个 routed experts，因此 `M` 行输入总共产生约 `6M` 个 token-expert assignments。先按最理想的均匀路由算平均值，对比 Prefill `M=2048` 和普通 Decode 64 条活跃请求。

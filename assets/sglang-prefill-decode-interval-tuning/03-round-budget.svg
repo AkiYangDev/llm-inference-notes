@@ -1,7 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="520" height="290" viewBox="0 0 520 290" role="img" aria-labelledby="budget-title budget-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
   <title id="budget-title">按一轮五十毫秒估算间隔</title>
   <desc id="budget-desc">这是演算。一轮五十毫秒时，四轮约二百毫秒，八轮约四百毫秒，十六轮约八百毫秒。四百毫秒是这次估算用的预算。</desc>
-  <rect x=".5" y=".5" width="519" height="289" rx="12" fill="#fff" stroke="#dbe3ee"/>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .chart-background { fill: #1b283b; }
+      [fill="#17283e"] { fill: #e3eaf5; }
+      [fill="#4b5e76"] { fill: #b5c4d8; }
+      text[fill="#235ab4"] { fill: #a9caff; }
+      rect[fill="#235ab4"] { fill: #3c6bb2; }
+      [fill="#dbe5f2"] { fill: #405775; }
+      [stroke="#235ab4"] { stroke: #8cb6f4; }
+      [stroke="#dbe3ee"] { stroke: #405471; }
+    }
+  </style>
+  <rect class="chart-background" x=".5" y=".5" width="519" height="289" rx="12" fill="#fff" stroke="#dbe3ee"/>
   <text x="22" y="39" font-size="24" font-weight="700" fill="#17283e">400 ms 预算，大约能等几轮？</text>
   <text x="22" y="69" font-size="17" fill="#4b5e76">演算用每轮 50 ms，假设连续走完倒计时。</text>
   <text x="281" y="107" text-anchor="middle" font-size="16" fill="#235ab4" font-weight="650">400 ms 预算</text>

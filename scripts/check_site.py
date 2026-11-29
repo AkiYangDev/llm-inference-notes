@@ -163,7 +163,10 @@ for path in article_pages:
     assert 'id="toc-dialog"' in content, ('Missing mobile directory', path)
 assert math_count > 0 and code_count > 0, 'Static math/code rendering did not run'
 vendor = ROOT / 'assets/vendor'
-assert (vendor / 'mermaid.js').is_file() and (vendor / 'katex.min.css').is_file()
+mermaid_entries = list(vendor.glob('mermaid.*.js'))
+assert len(mermaid_entries) == 1 and (vendor / 'katex.min.css').is_file()
+app_asset, = (ROOT / 'assets').glob('app.*.js')
+assert f"'vendor/{mermaid_entries[0].name}'" in app_asset.read_text(encoding='utf-8')
 assert (vendor / 'fonts').is_dir()
 assert 'cdn.jsdelivr.net' not in (REPO_ROOT / 'site/assets/app.js').read_text(encoding='utf-8')
 assert (ROOT / 'guides/index.html').is_file()

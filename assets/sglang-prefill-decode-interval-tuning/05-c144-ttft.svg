@@ -1,7 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="520" height="320" viewBox="0 0 520 320" role="img" aria-labelledby="c144-title c144-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
   <title id="c144-title">间隔从十六调到二十四，平均和 P95 TTFT 变化方向不同</title>
   <desc id="c144-desc">C144，阈值固定为二。AISBench 稳态平均 TTFT 从 1981.3 升到 2092.3 毫秒，P95 TTFT 从 4928.0 降到 4414.6 毫秒。</desc>
-  <rect x=".5" y=".5" width="519" height="319" rx="12" fill="#fff" stroke="#dbe3ee"/>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .chart-background { fill: #1b283b; }
+      [fill="#17283e"] { fill: #e3eaf5; }
+      [fill="#4b5e76"] { fill: #b5c4d8; }
+      rect[fill="#235ab4"] { fill: #3c6bb2; }
+      [fill="#dbe5f2"] { fill: #405775; }
+      [stroke="#dbe3ee"] { stroke: #405471; }
+    }
+  </style>
+  <rect class="chart-background" x=".5" y=".5" width="519" height="319" rx="12" fill="#fff" stroke="#dbe3ee"/>
   <text x="22" y="39" font-size="24" font-weight="700" fill="#17283e">平均首 token 慢了，P95 反而快了</text>
   <text x="22" y="67" font-size="17" fill="#4b5e76">C144 / N768，阈值 2，AISBench 稳态</text>
   <rect x="22" y="83" width="15" height="15" rx="2" fill="#dbe5f2"/>

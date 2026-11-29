@@ -1,7 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="520" height="302" viewBox="0 0 520 302" role="img" aria-labelledby="gate-title gate-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
   <title id="gate-title">同一阈值，两个本地批量怎么走</title>
   <desc id="gate-desc">倒计时剩三轮，阈值是二。本地还有两条请求，跳过本轮的新 Prefill 选批，计数减到二。本地只剩一条便将计数清零，恢复正常选批。</desc>
-  <rect x=".5" y=".5" width="519" height="301" rx="12" fill="#fff" stroke="#dbe3ee"/>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .chart-background { fill: #1b283b; }
+      [fill="#17283e"] { fill: #e3eaf5; }
+      [fill="#4b5e76"] { fill: #b5c4d8; }
+      text[fill="#235ab4"] { fill: #a9caff; }
+      [fill="#eff5ff"] { fill: #263a54; }
+      [fill="#f3f6fa"] { fill: #28394f; }
+      [stroke="#235ab4"] { stroke: #8cb6f4; }
+      [stroke="#8b9db4"] { stroke: #91a8c5; }
+      [stroke="#dbe3ee"] { stroke: #405471; }
+    }
+  </style>
+  <rect class="chart-background" x=".5" y=".5" width="519" height="301" rx="12" fill="#fff" stroke="#dbe3ee"/>
   <text x="22" y="39" font-size="24" font-weight="700" fill="#17283e">本地剩几条，才会提前接请求？</text>
   <rect x="22" y="58" width="476" height="46" rx="8" fill="#f3f6fa" stroke="#dbe3ee"/>
   <text x="260" y="88" text-anchor="middle" font-size="19" font-weight="620" fill="#17283e">倒计时剩 3，min-bs = 2</text>

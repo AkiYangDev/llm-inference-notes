@@ -26,20 +26,17 @@ CANN GitHub mirror 便于查代码，部署行为仍由目标环境安装的 CAN
 
 从普通 Dense Linear 的成本开始。
 
-~~~text
-Y = XW
-
-X: [M, K]
-W: [K, N]
-Y: [M, N]
+~~~math
+\begin{gathered}
+Y = XW \\
+X: [M,K], \quad W: [K,N], \quad Y: [M,N]
+\end{gathered}
 ~~~
 
 BF16 的主要成本近似如下。
 
-~~~text
-T_BF16_linear
-≈
-T_BF16_GEMM
+~~~math
+T_{\mathrm{BF16,linear}} \approx T_{\mathrm{BF16,GEMM}}
 ~~~
 
 固定 DeepSeek-V4-Flash ModelSlim 主线使用 <code>W8A8_DYNAMIC</code>。普通 Tensor 进入 <code>NPUW8A8Int8DynamicLinearMethod.apply()</code>，经历下面这些工作。

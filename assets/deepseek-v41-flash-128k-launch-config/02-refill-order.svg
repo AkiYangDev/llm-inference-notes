@@ -1,7 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="520" height="272" viewBox="0 0 520 272" role="img" aria-labelledby="refill-title refill-desc" font-family="system-ui, Microsoft YaHei, PingFang SC, sans-serif">
 <title id="refill-title">两条新请求，分两次补还是攒一批？</title>
 <desc id="refill-desc">示意中 E、F 都在等待。立即补位依次处理 E 的输入、解码一轮、处理 F 的输入。集中补批先解码一轮，再一起处理 E 和 F 的输入，随后继续解码。</desc>
-<rect x="0.5" y="0.5" width="519" height="271" rx="12" fill="#ffffff" stroke="#dbe3ee"/>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .chart-background { fill: #1b283b; }
+      [fill="#17283e"] { fill: #e3eaf5; }
+      [fill="#4b5e76"] { fill: #b5c4d8; }
+      text[fill="#235ab4"] { fill: #a9caff; }
+      [fill="#eff5ff"] { fill: #263a54; }
+      [fill="#f3f6fa"] { fill: #28394f; }
+      [stroke="#235ab4"] { stroke: #8cb6f4; }
+      [stroke="#4b5e76"] { stroke: #b5c4d8; }
+      [stroke="#dbe3ee"] { stroke: #405471; }
+    }
+  </style>
+<rect class="chart-background" x="0.5" y="0.5" width="519" height="271" rx="12" fill="#ffffff" stroke="#dbe3ee"/>
 <text x="22" y="40" font-size="25" fill="#17283e" font-weight="700" text-anchor="start">两条新请求，分两次补还是攒一批？</text>
 <text x="22" y="68" font-size="17" fill="#4b5e76" font-weight="500" text-anchor="start">方格表示调度顺序，按等宽绘制</text>
 <text x="22" y="98" font-size="19" fill="#17283e" font-weight="650" text-anchor="start">空一个位置就补</text>

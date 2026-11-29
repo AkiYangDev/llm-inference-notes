@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#4263d5"/><path d="M10 29 19 10h3l9 19h-5l-2-5h-8l-2 5zm8-9h5l-2.5-6z" fill="white"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <style>
+    .water,.eye { fill:#e7eef8 }
+    .whale { fill:#506d9b }
+    @media (prefers-color-scheme: dark) {
+      .water,.eye { fill:#283a54 }
+      .whale { fill:#aac0e5 }
+    }
+  </style>
+  <circle class="water" cx="20" cy="20" r="20"/>
+  <path class="whale" d="M25.6 20.3c-.8-3.9-4.6-6.9-9.3-6.9-6.2 0-10.8 4.3-10.8 9.5 0 5.4 4.4 8.6 10.5 8.6 7.6 0 13.1-4.2 14.3-10.9 2.6-.3 4.4-2.1 5.5-5 .2-.5-.2-1-.7-.9-1.8.2-3.2.9-4.3 2-.2-2.3-1.6-4.3-3.6-5.6-.4-.3-.9 0-1 .5-.3 2.3.2 4.5 1.7 6.2-.4 1.1-1.2 1.9-2.3 2.5Z"/>
+  <circle class="eye" cx="12.3" cy="22" r="1.45"/>
+</svg>

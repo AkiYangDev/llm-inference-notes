@@ -1,7 +1,7 @@
 import {rankSearchResults, matchesQuery, highlightTerms} from './search.mjs';
 function safeFragment(hash) { try { return decodeURIComponent(hash.slice(1)); } catch { return hash.slice(1); } }
 const base = new URL('../', import.meta.url);
-const $ = selector => document.querySelector(selector);
+const $ = (selector, root = document) => root.querySelector(selector);
 const theme = $('.theme-toggle');
 const dark = () => document.documentElement.dataset.theme === 'dark';
 const toast = message => { const node = $('.toast'); node.textContent = message; node.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => node.classList.remove('show'), 2400); };
@@ -72,7 +72,7 @@ document.addEventListener('keydown', event => { if (event.key === '/' && !/INPUT
 for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('click', event => { if (event.target === dialog) { const r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close(); } });
 async function copyText(text, button, success) { try { await navigator.clipboard.writeText(text); toast(success); if (button) { const previous = button.textContent; button.textContent = '已复制'; setTimeout(() => button.textContent = previous, 2000); } } catch { toast('复制未完成，请手动选择内容复制。'); } }
 $('.copy-link')?.addEventListener('click', event => copyText(location.href, event.currentTarget, '页面链接已复制'));
-for (const block of document.querySelectorAll('.prose pre:not(.mermaid)')) { const button = document.createElement('button'); button.className = 'copy-code'; button.textContent = '复制代码'; button.setAttribute('aria-label', '复制代码'); button.addEventListener('click', () => copyText(block.querySelector('code')?.textContent || '', button, '代码已复制')); block.append(button); }
+for (const code of document.querySelectorAll('.prose pre > code')) { const button = document.createElement('button'); button.className = 'copy-code'; button.textContent = '复制代码'; button.setAttribute('aria-label', '复制代码'); button.addEventListener('click', () => copyText(code.textContent, button, '代码已复制')); code.parentElement.append(button); }
 for (const link of document.querySelectorAll('.mobile-toc a')) link.addEventListener('click', () => { const panel = link.closest('details'); panel.open = false; });
 const tocDialog = $('#toc-dialog'), tocButton = $('.toc-fab');
 if (tocDialog && tocButton) {
@@ -115,8 +115,31 @@ if ($('.prose')) {
   window.addEventListener('scroll', () => { if (!scheduled) { scheduled = true; requestAnimationFrame(update); } }, {passive:true}); window.addEventListener('resize', update); update();
   // Formulas and highlighting are static HTML. Only interactive diagrams need JS.
   (async () => {
-    const diagrams = [...document.querySelectorAll('.mermaid')].map(node => ({node, source:node.textContent}));
+    const diagrams = [...document.querySelectorAll('.diagram')].map(diagram => {
+      const node = $('.mermaid', diagram), status = $('.diagram-status', diagram);
+      const details = $('.diagram-source', diagram), button = $('.expand-diagram', diagram);
+      const source = $('pre', details).textContent;
+      button.addEventListener('click', () => {
+        const svg = $('svg', node);
+        if (svg) openDiagram(svg, button);
+      });
+      return {node, status, details, button, source};
+    });
     if (!diagrams.length) return;
+
+    function showStatus({status}, message) {
+      status.hidden = !message;
+      status.textContent = message;
+    }
+
+    function showError(diagram, message) {
+      diagram.node.hidden = true;
+      diagram.button.hidden = true;
+      diagram.details.hidden = false;
+      showStatus(diagram, message);
+    }
+
+    diagrams.forEach(diagram => showStatus(diagram, '正在绘制流程图…'));
     try {
       const {default:mermaid} = await import(new URL('vendor/mermaid.js', import.meta.url));
       let rendering = false, pending = false, generation = 0;
@@ -125,18 +148,31 @@ if ($('.prose')) {
         do {
           pending = false; const isDark = dark();
           mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'base',themeVariables:{primaryColor:isDark?'#263a59':'#eaf0ff',primaryTextColor:isDark?'#e6edf9':'#243554',primaryBorderColor:isDark?'#6e8fbb':'#9aafd9',lineColor:isDark?'#a4b6d0':'#6a7f9e',secondaryColor:isDark?'#1b2a42':'#f4f7fc',tertiaryColor:isDark?'#22314b':'#ffffff',edgeLabelBackground:isDark?'#19263a':'#f4f7fc',clusterBkg:isDark?'#17263c':'#f4f7fc',clusterBorder:isDark?'#405777':'#d0daec',fontFamily:'sans-serif',fontSize:'15px'},flowchart:{htmlLabels:false}});
-          for (const {node, source} of diagrams) {
-            try { const result = await mermaid.render('engineering-graph-' + (++generation), source); node.innerHTML = result.svg; const svg = node.querySelector('svg'); svg?.setAttribute('role','img'); svg?.setAttribute('aria-label','本节工程流程图'); }
-            catch { node.textContent = source; if (!node.parentElement.querySelector('.diagram-error')) { const p = document.createElement('p'); p.className = 'diagram-error'; p.textContent = '图表暂时无法绘制，以下保留原始描述。'; node.before(p); } }
+          for (const diagram of diagrams) {
+            const {node, source, details, button} = diagram;
+            try {
+              const {svg} = await mermaid.render('engineering-graph-' + (++generation), source);
+              node.innerHTML = svg;
+              const graphic = $('svg', node);
+              graphic.setAttribute('role', 'img');
+              graphic.setAttribute('aria-label', '本节工程流程图');
+              node.hidden = false;
+              button.hidden = false;
+              details.hidden = true;
+              showStatus(diagram, '');
+            } catch {
+              showError(diagram, '暂时无法绘制流程图。');
+            }
           }
         } while (pending);
         rendering = false;
         // Re-align deep links after diagrams change the document height.
-        if (location.hash && !updateDiagrams.aligned) { updateDiagrams.aligned = true; requestAnimationFrame(() => requestAnimationFrame(() => { const target = document.getElementById(safeFragment(location.hash)); if (target) window.scrollTo({top:window.scrollY + target.getBoundingClientRect().top - $('.header').getBoundingClientRect().height - 24, behavior:'instant'}); })); }
+        if (location.hash && !updateDiagrams.aligned) { updateDiagrams.aligned = true; requestAnimationFrame(() => requestAnimationFrame(() => { const fragment = safeFragment(location.hash); const target = document.getElementById(fragment) || document.getElementById(fragment.match(/^(code-\d+)-L\d+$/)?.[1]); if (target) window.scrollTo({top:window.scrollY + target.getBoundingClientRect().top - $('.header').getBoundingClientRect().height - 24, behavior:'instant'}); })); }
       };
       await updateDiagrams();
-      for (const {node} of diagrams) { const button = document.createElement('button'); button.textContent = '放大查看'; button.className = 'expand-diagram'; button.addEventListener('click', () => { const svg = node.querySelector('svg'); if (svg) openDiagram(svg, button); }); node.parentElement.append(button); }
-    } catch { for (const {node} of diagrams) { const p = document.createElement('p'); p.className = 'diagram-error'; p.textContent = '图表暂时无法加载，以下保留 Mermaid 源码。'; node.before(p); } }
+    } catch {
+      for (const diagram of diagrams) showError(diagram, '流程图加载失败，请刷新页面重试。');
+    }
   })();
 }
 let zoom = 1;
@@ -243,13 +279,16 @@ refreshReading();
 
 // A line address highlights code without altering its copied text or syntax markup.
 function codeLines() {
-  document.querySelectorAll('.prose pre > code').forEach((code, index) => {
-    const pre = code.parentElement;
+  document.querySelectorAll('.prose pre > code, .prose [data-code-slot]').forEach((code, index) => {
+    const isFormula = code.hasAttribute('data-code-slot');
+    const pre = isFormula ? code : code.parentElement;
     const id = `code-${index + 1}`;
     pre.id = id;
+    if (isFormula) return;
     pre.classList.add('numbered-code');
     const gutter = document.createElement('div'); gutter.className = 'code-gutter'; gutter.setAttribute('aria-label', '代码行号，点击高亮并定位');
     const count = code.textContent.replace(/\n$/, '').split('\n').length;
+    pre.style.setProperty('--code-line-digits', Math.max(2, String(count).length));
     for (let line = 1; line <= count; line++) {
       const a = document.createElement('a'); a.href = `#${id}-L${line}`; a.id = `${id}-L${line}`; a.textContent = String(line); a.setAttribute('aria-label', `代码块 ${index + 1} 第 ${line} 行`);
       a.addEventListener('click', () => toast('已定位此行，可复制页面链接分享'));
@@ -265,6 +304,7 @@ function highlightCodeLine() {
   if (!match) return;
   const pre = document.getElementById(match[1]);
   const line = document.getElementById(`${match[1]}-L${match[2]}`);
+  if (pre?.hasAttribute('data-code-slot')) pre.scrollIntoView({block:'center'});
   if (pre && line) { pre.style.setProperty('--selected-line', Number(match[2]) - 1); line.setAttribute('aria-current', 'location'); line.scrollIntoView({block:'center'}); }
 }
 codeLines();
