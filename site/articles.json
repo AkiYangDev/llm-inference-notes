@@ -1028,6 +1028,19 @@
     "topic": "distributed",
     "role": "deep"
   },
+  "docs/performance/deepseek-v41-flash-megamoe-decode.md": {
+    "summary": "跟着一个 token 走过六个专家，再用八卡时间线看清 190 行时省在哪、每卡一条请求时又为什么可能更慢。",
+    "category": "性能分析",
+    "tags": [
+      "DeepSeek-V4.1-Flash",
+      "MegaMoE",
+      "DSpark",
+      "Ascend",
+      "专家并行"
+    ],
+    "topic": "performance",
+    "role": "entry"
+  },
   "docs/performance/deepseek-v41-flash-decode-graph-buckets.md": {
     "summary": "从 3 条请求为何用 4 档讲起，手算八卡最大图档和填充行，再按实际批量分布选新增档位。",
     "category": "调优实践",

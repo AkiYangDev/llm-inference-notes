@@ -62,6 +62,7 @@
 - [DeepSeek-V4.1-Flash 128K 热前缀压测，从并发 48 起步怎么改启动配置？](deepseek-v41-flash-128k-launch-config.md)。先用 C48 跑出基线，再按实测改并发、补批、DSpark、MoE 后端和图档。附起步和最终两份启动脚本。
 - [SGLang 解码图档怎么配？从算最大档到补 92 档](deepseek-v41-flash-decode-graph-buckets.md)。从 3 条请求为何用 4 档讲起，手算八卡最大图档和填充行，再按实际批量分布选新增档位。
 - [DeepSeek-V4.1-Flash 128K 解码调优实录（八卡全程突破 30,000 tok/s）](deepseek-v41-flash-128k-hot-decode-tuning.md)。从 C48 起步，沿补批、专家布局、尾页折叠、Engram 和 92 图档走到八卡单轮全程 30,345.12 tok/s。
+- [Decode 一次只生成一个 token，MegaMoE 为什么还能加速？](deepseek-v41-flash-megamoe-decode.md)。跟着一个 token 走过六个专家，再用八卡时间线看清 190 行时省在哪、每卡一条请求时又为什么可能更慢。
 - [推理吞吐提升卡住时，下一组实验怎么选？](inference-tuning-next-experiment.md)：从 DeepSeek-V4.1-Flash 的 C48 基线讲到 30,000 tok/s 单轮过线，复盘如何用补批日志、全程和稳态、设备 trace 选下一组对照。
 - [投机解码配档指南：以 DSpark 为例，算清验证宽度与 Graph 档位](dspark-speculative-decoding-tuning.md)。从四个草稿、五行验证讲起，手算 92 请求档和 γ3、γ4、γ5 的吞吐持平线，再看八卡 128K 实测。
 - [解码批次空出一个位置，为什么不立刻补一条请求？](decode-batch-prefill-refill.md)。用两条调度时间线和 C112 实测，看懂补批间隔、低批量提前放行，以及怎么查 TTFT 和 TPOT。
