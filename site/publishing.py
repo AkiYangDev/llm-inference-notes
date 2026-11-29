@@ -8,6 +8,7 @@ from email.utils import format_datetime
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+SITE_NAME = '大模型推理笔记'
 PAGES = {}
 
 def history(root, path):
@@ -35,14 +36,14 @@ def metadata(title, description, kind, route, origin, base, dates=None, indexabl
     dates=dates or {};url=origin+base+route
     article=kind=='article-page'
     data={'@context':'https://schema.org','@type':'BlogPosting' if article else ('WebSite' if not route else 'WebPage'),'name':title,'description':description,'url':url,'inLanguage':'zh-CN'}
-    image=origin+base+(social_image or 'assets/social-cover.png')
+    image=origin+base+(social_image or 'assets/notes-cover.png')
     if article:
         data.update(headline=title,author={'@type':'Person','name':'AkiYang','url':'https://github.com/AkiYangDev'},mainEntityOfPage=url)
         for k,f in [('published','datePublished'),('modified','dateModified')]:
             if dates.get(k):data[f]=dates[k]
     data['image']=image
-    fields={'og:title':title+' · AkiYang','og:description':description,'og:url':url,'og:type':'article' if article else 'website','og:locale':'zh_CN','og:site_name':'AkiYang · 推理工程手记'}
-    fields.update({'og:image':image,'og:image:alt':title+' · 推理工程手记', 'og:image:width':'1200', 'og:image:height':'630'})
+    fields={'og:title':title+' · AkiYang','og:description':description,'og:url':url,'og:type':'article' if article else 'website','og:locale':'zh_CN','og:site_name':f'AkiYang · {SITE_NAME}'}
+    fields.update({'og:image':image,'og:image:alt':f'{title} · {SITE_NAME}', 'og:image:width':'1200', 'og:image:height':'630'})
     for k,f in [('published','article:published_time'),('modified','article:modified_time')]:
         if article and dates.get(k):fields[f]=dates[k]
     tags=''.join(f'<meta property="{k}" content="{html.escape(v,quote=True)}">' for k,v in fields.items())
@@ -65,7 +66,7 @@ def feeds(out, articles, origin, base):
         if dates.get('modified'):ET.SubElement(node,'{'+ns+'}lastmod').text=dates['modified']
     ET.ElementTree(root).write(out/'sitemap.xml',encoding='utf-8',xml_declaration=True)
     rss=ET.Element('rss',version='2.0');channel=ET.SubElement(rss,'channel')
-    for tag,text in [('title','AkiYang · 推理工程手记'),('link',origin+base),('description','SGLang、Ascend 与 DeepSeek 推理工程文章'),('language','zh-CN')]:ET.SubElement(channel,tag).text=text
+    for tag,text in [('title',f'AkiYang · {SITE_NAME}'),('link',origin+base),('description','SGLang、Ascend 与 DeepSeek 推理工程文章'),('language','zh-CN')]:ET.SubElement(channel,tag).text=text
     for a in sorted(articles,key=lambda a:a.get('published',''),reverse=True):
         item=ET.SubElement(channel,'item');url=origin+a['url']
         for tag,text in [('title',a['title']),('link',url),('description',a['excerpt'])]:ET.SubElement(item,tag).text=text

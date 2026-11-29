@@ -63,6 +63,7 @@ search.addEventListener('close', () => searchOpener?.focus({preventScroll:true})
 $('.close-search').addEventListener('click', () => search.close());
 input.addEventListener('input', () => { searchLimit = 15; clearTimeout(searchTimer); searchRevision++; searchTimer = setTimeout(searchArticles, 120); });
 search.addEventListener('keydown', event => {
+  if (event.key === 'Escape') { event.preventDefault(); search.close(); return; }
   const links = [...results.querySelectorAll('a')];
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); if (!links.length) return; const i = links.indexOf(document.activeElement); const next = event.key === 'ArrowDown' ? (i + 1) % links.length : (i <= 0 ? links.length - 1 : i - 1); links[next].focus(); }
   if (event.key === 'Enter' && document.activeElement === input && links.length) { event.preventDefault(); links[0].click(); }
@@ -357,7 +358,8 @@ if (catalog) {
     if (sort.value === 'shortest') ordered.sort((a,b) => Number(a.dataset.minutes) - Number(b.dataset.minutes));
     let count = 0;
     for (const card of ordered) { card.hidden = !matchesQuery(card.dataset.search, query.value) || (savedOnly && bookmarks[card.dataset.url] !== true); if (!card.hidden) count++; catalog.append(card); }
-    $('[data-catalog-count]').textContent = count + ' / ' + cards.length + ' 篇文章'; $('.catalog-empty').hidden = count !== 0; savedButton.setAttribute('aria-pressed', String(savedOnly));
+    const countLabel = count === cards.length ? count : count + ' / ' + cards.length;
+    $('[data-catalog-count]').textContent = countLabel + ' 篇文章'; $('.catalog-empty').hidden = count !== 0; savedButton.setAttribute('aria-pressed', String(savedOnly));
   };
   function updateFilters() { refreshCatalog(); const url = new URL(location.href); for (const [key,value] of [['q',query.value.trim()],['sort',sort.value === 'recommended' ? '' : sort.value],['saved',savedOnly ? '1' : '']]) { if (value) url.searchParams.set(key,value); else url.searchParams.delete(key); } history.replaceState(null,'',url); }
   query.addEventListener('input', updateFilters); sort.addEventListener('change', updateFilters);
@@ -367,7 +369,23 @@ if (catalog) {
   window.addEventListener('popstate', restoreFilters); restoreFilters();
   if (matchMedia('(max-width:800px)').matches) $('.catalog-filters').open = false;
 }
-const toolbar = $('.reading-toolbar');
+const articleOptions = $('.article-options');
+if (articleOptions) {
+  articleOptions.addEventListener('keydown', event => {
+    const open = event.target.closest('details[open]');
+    if (event.key !== 'Escape' || !open) return;
+    event.preventDefault();
+    open.open = false;
+    open.querySelector('summary').focus();
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!articleOptions.contains(event.target)) {
+      const open = articleOptions.querySelector('details[open]');
+      if (open) open.open = false;
+    }
+  });
+}
+const toolbar = $('.reading-settings');
 if (toolbar) {
   toolbar.hidden = false;
   let fontSize = 18;
@@ -383,12 +401,11 @@ for (const heading of document.querySelectorAll('.prose h2[id],.prose h3[id]')) 
 }
 
 
-// The homepage video loads only when visible; motion and pause preferences are respected.
+// The archived clip loads after the reader presses Play.
 const whaleVideo = document.querySelector('.whale-loop');
 if (whaleVideo) {
   const button = document.querySelector('.whale-motion-toggle');
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let wantsPlayback = !reducedMotion.matches;
+  let wantsPlayback = false;
   let visible = false;
   button.hidden = false;
   const updateButton = () => {
@@ -414,7 +431,6 @@ if (whaleVideo) {
     button.setAttribute('aria-pressed', 'false');
     button.disabled = true;
   });
-  reducedMotion.addEventListener('change', event => { wantsPlayback = !event.matches; syncPlayback(); });
   document.addEventListener('visibilitychange', syncPlayback);
   if ('IntersectionObserver' in window) new IntersectionObserver(entries => {
     visible = entries[0].isIntersecting;

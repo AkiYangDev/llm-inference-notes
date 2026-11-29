@@ -1,5 +1,4 @@
 """Small editorial helpers shared by discovery and long-form reading pages."""
-import html
 import math
 import re
 
@@ -17,16 +16,10 @@ def reading_minutes(source):
     return max(1, math.ceil(chinese / 400 + words / 180 + code_lines / 35 + diagrams * .5))
 
 
-def source_status(source, dates):
+def source_status(source):
     intro = re.split(r'^## ', source, maxsplit=1, flags=re.M)[0]
     checked = re.search(r'(?:核对日期|核对时间)[^\d\n]{0,10}(20\d{2}-\d{2}-\d{2})', intro)
-    stamp = dates.get('modified', '')
-    bits = []
-    if stamp:
-        bits.append(f'<time datetime="{html.escape(stamp)}">更新于 {stamp[:10]}</time>')
-    if checked:
-        bits.append('源码核对 ' + checked.group(1))
-    return '<div class="source-status">' + '<span> · </span>'.join(bits) + '</div>' if bits else ''
+    return f'<div class="source-status">源码核对 {checked.group(1)}</div>' if checked else ''
 
 
 def mobile_directory(toc):
