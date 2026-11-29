@@ -8,7 +8,7 @@
 
 假设客户端手里只有 5 条请求，最多同时发 2 条并等它们完成。开始先发 A 和 B。B 先结束，发 C，A 仍在途。之后有一条结束，就用空位发下一条，直到 5 条全部发完。最后几条陆续做完，在途数就会往下掉。
 
-![C2/N5 教学例子，先发 A 和 B，B 完成后发 C，最后只剩一条请求在途](../../assets/sglang-concurrency-vs-decode-batch/01-client-slots.svg)
+[![C2/N5 教学例子，先发 A 和 B，B 完成后发 C，最后只剩一条请求在途](../../assets/sglang-concurrency-vs-decode-batch/01-client-slots.svg)](../../assets/sglang-concurrency-vs-decode-batch/01-client-slots.svg)
 
 *图 1　每个框是客户端正在等结果的一条请求。图中选了三个时刻，省略中间过程。*
 
@@ -22,7 +22,7 @@
 
 客户端从发出 A 开始就在数它，直到收完响应才腾出名额。假如 A 已经在生成、B 在等服务接纳，在途数就是 2，这一轮 Decode 却只会数到 A。等 B 做完 Prefill，调度器把它选进生成批，批量才可能涨到 2。热前缀请求也要走接纳这一步。这份 128K 实测每条输入 131,072 个 token，其中 130,944 个能在设备上复用，仍有末尾 128 个输入位置要处理。 [128K 热前缀的输入和缓存口径](deepseek-v41-flash-128k-hot-decode-tuning.md)
 
-![一条请求从发送到收完都占用在途名额，首 token 之前经过等待和 Prefill，之后分多轮解码](../../assets/sglang-concurrency-vs-decode-batch/02-request-lifetime.svg)
+[![一条请求从发送到收完都占用在途名额，首 token 之前经过等待和 Prefill，之后分多轮解码](../../assets/sglang-concurrency-vs-decode-batch/02-request-lifetime.svg)](../../assets/sglang-concurrency-vs-decode-batch/02-request-lifetime.svg)
 
 *图 2　这条线只说明各阶段的计数范围，长度用于示意。首 token 在哪一步提交会随实现而变，TTFT 以客户端收到的时间为准。*
 
@@ -34,7 +34,7 @@
 
 起步时，客户端设 C48，服务端的运行请求上限已经设到 64。按这套八卡配置折算是每 rank 8 条运行名额。假如 48 条在途请求此时全进了解码，而且分得刚好一样，每 rank 才会有 6 条在这一轮解码。有些请求正在等或在处理输入，每轮数出来就会变。切到 C64 时可以先复用现有服务，把测试端上限改到 64。 [C48 起步启动配置](deepseek-v41-flash-128k-launch-config.md)
 
-![C48 客户端有 48 个并发名额，服务总上限为 64，Attention DP8 下每 rank 上限为 8，48 条全进批且均分时才是 6 条](../../assets/sglang-concurrency-vs-decode-batch/03-eight-ranks.svg)
+[![C48 客户端有 48 个并发名额，服务总上限为 64，Attention DP8 下每 rank 上限为 8，48 条全进批且均分时才是 6 条](../../assets/sglang-concurrency-vs-decode-batch/03-eight-ranks.svg)](../../assets/sglang-concurrency-vs-decode-batch/03-eight-ranks.svg)
 
 *图 3　6 条是均匀分配的算例。线上每轮的实际批量要从各 rank 的服务记录里看。*
 
@@ -69,7 +69,7 @@
 
 正式压测记录了两种观察。从客户端看，C1024 两轮稳态平均在途分别是 **1,022.66 和 1,022.27 条**，确实接近设定上限。从同一时段的八个 DP rank 的日志看，去掉区间两端各约 1 秒的边界记录后，分别用 192 条和 191 条 Decode 日志算得的平均批量是 **93.32 和 90.45 条/rank**。两轮留档的 C768 同类抽样均值分别是 82.75 和 75.96 条。按客户端设定，C768 到 C1024 多了三分之一的并发名额。按服务日志，实际批量涨到 90 多条，离新配置每 rank 的 128 条还有距离。
 
-![同窗采样的实际 Decode 批量，C768 为 82.75 和 75.96，C1024 为 93.32 和 90.45，旧容量 96，新容量 128](../../assets/sglang-concurrency-vs-decode-batch/04-actual-decode-batch.svg)
+[![同窗采样的实际 Decode 批量，C768 为 82.75 和 75.96，C1024 为 93.32 和 90.45，旧容量 96，新容量 128](../../assets/sglang-concurrency-vs-decode-batch/04-actual-decode-batch.svg)](../../assets/sglang-concurrency-vs-decode-batch/04-actual-decode-batch.svg)
 
 *图 4　柱子是正式稳态区间内的 Decode 日志抽样均值，竖线标容量。C768 的最后一轮有吞吐记录，本图采用另外两轮可对齐的解码日志。*
 
@@ -105,7 +105,7 @@ C1024 第一轮 = 3,072 × 12.47414 ÷ 161.63228 ≈ 237.08 条
 
 第二轮算得 **267.91 条**。作为参考，C768 的两次热轮分别约 **137.73 和 125.67 条**。这说明 C1024 在首 token 之前积住了更多客户端请求。等首 token 的请求可以还在网络上、已经进入服务队列，也可以正在处理输入。这个算法把每条请求首 token 前的用时加总，再折算成平均同时在等首 token 的请求数。想查队列占了多少时间，要拿服务端的排队记录或请求级时间点继续定位。
 
-![C768 两次热轮整场平均各有 137.73、125.67 条请求尚未收到首 token，C1024 两轮为 237.08、267.91 条](../../assets/sglang-concurrency-vs-decode-batch/05-before-first-token.svg)
+[![C768 两次热轮整场平均各有 137.73、125.67 条请求尚未收到首 token，C1024 两轮为 237.08、267.91 条](../../assets/sglang-concurrency-vs-decode-batch/05-before-first-token.svg)](../../assets/sglang-concurrency-vs-decode-batch/05-before-first-token.svg)
 
 *图 5　这些数是从全程 TTFT、完成数和时长重算出的客户端时间平均值。图 4 统计的是稳态服务日志，两张图各有自己的分母。*
 
@@ -115,7 +115,7 @@ C1024 第一轮 = 3,072 × 12.47414 ÷ 161.63228 ≈ 237.08 条
 
 图档可以先理解成启动时按固定批量录好的一套设备执行流程。同一轮八个 rank 上的真实请求数可能各不相同。本文对应的版本在这条 Attention DP 图回放路径上，需要按**同轮各 rank 的最大真实批量**选能装下它的档。假设某轮本地有 90 条，八个 rank 中最多的有 92 条，相邻档位是 88 和 96 时，就会选 96。加入 92 档后，这一轮可用 92 档。这个档位例子取自后续 C768 配置的选档问题。前文 C1024 的对照用了自己的档位表。
 
-![示意一轮八 rank 中最多有 92 条真实请求，旧档位 88 和 96 会选 96，补 92 后可回放 92 档](../../assets/sglang-concurrency-vs-decode-batch/06-graph-bucket.svg)
+[![示意一轮八 rank 中最多有 92 条真实请求，旧档位 88 和 96 会选 96，补 92 后可回放 92 档](../../assets/sglang-concurrency-vs-decode-batch/06-graph-bucket.svg)](../../assets/sglang-concurrency-vs-decode-batch/06-graph-bucket.svg)
 
 *图 6　同一轮选档的演算例子。每个 rank 的请求数是教学用数字，正式运行时要按同轮实际批量核对。*
 
@@ -132,7 +132,7 @@ rg -n 'effective_max_running_requests_per_dp|max_running_requests|Prefill batch|
 
 比如同一个 DP rank 的一条 `Decode batch` 显示 `#running-req: 94`、`#queue-req: 12`，意思是这一轮选了 94 条生成请求，日志打印时本地还有 12 条等接纳。接着看同 rank 下一条 `Prefill batch` 的 `#new-seq`，确认下一次处理了多少输入序列。这里只用两项字段示意，正式判断要看区间内重复出现的现象。先按时区和时间基准对齐客户端的稳态起止，再按 Attention DP rank 分组。Decode 日志通常隔若干轮才打印一次，用这些行算的均值和分布都该标作**日志抽样**。需要看图档时，再追加同轮真实批量与实际回放档的观测。 [SGLang 固定版本的 Prefill 和 Decode 日志实现](https://github.com/sgl-project/sglang/blob/2e4eebbc580228a41622b35b9e73b92d574b2714/python/sglang/srt/managers/scheduler_components/metrics_reporter.py#L750-L1035)
 
-![客户端与服务端先对齐同一个稳态窗口，分别读取在途和服务队列、Prefill、实际 Decode 批量](../../assets/sglang-concurrency-vs-decode-batch/07-align-observations.svg)
+[![客户端与服务端先对齐同一个稳态窗口，分别读取在途和服务队列、Prefill、实际 Decode 批量](../../assets/sglang-concurrency-vs-decode-batch/07-align-observations.svg)](../../assets/sglang-concurrency-vs-decode-batch/07-align-observations.svg)
 
 *图 7　日志里可能夹着预热和正式结束后的记录。同窗对比更容易解释客户端加出来的压力进了哪一步。*
 
