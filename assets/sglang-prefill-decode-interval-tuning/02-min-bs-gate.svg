@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="302" viewBox="0 0 520 302" role="img" aria-labelledby="gate-title gate-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+  <title id="gate-title">同一阈值，两个本地批量怎么走</title>
+  <desc id="gate-desc">倒计时剩三轮，阈值是二。本地还有两条请求，跳过本轮的新 Prefill 选批，计数减到二。本地只剩一条便将计数清零，恢复正常选批。</desc>
+  <rect x=".5" y=".5" width="519" height="301" rx="12" fill="#fff" stroke="#dbe3ee"/>
+  <text x="22" y="39" font-size="24" font-weight="700" fill="#17283e">本地剩几条，才会提前接请求？</text>
+  <rect x="22" y="58" width="476" height="46" rx="8" fill="#f3f6fa" stroke="#dbe3ee"/>
+  <text x="260" y="88" text-anchor="middle" font-size="19" font-weight="620" fill="#17283e">倒计时剩 3，min-bs = 2</text>
+  <path d="M260 104 v13 H137 v14 M260 117 h123 v14" fill="none" stroke="#8b9db4" stroke-width="1.5"/>
+  <rect x="22" y="131" width="230" height="128" rx="8" fill="#f3f6fa" stroke="#dbe3ee"/>
+  <rect x="268" y="131" width="230" height="128" rx="8" fill="#eff5ff" stroke="#235ab4"/>
+  <text x="39" y="160" font-size="18" fill="#4b5e76">本地还在生成 2 条</text>
+  <text x="285" y="160" font-size="18" fill="#4b5e76">本地还在生成 1 条</text>
+  <text x="39" y="194" font-size="22" font-weight="700" fill="#17283e">2 = 2，继续等</text>
+  <text x="285" y="194" font-size="22" font-weight="700" fill="#235ab4">1 &lt; 2，提前放行</text>
+  <text x="39" y="222" font-size="17" fill="#4b5e76">倒计时从 3 减到 2</text>
+  <text x="285" y="222" font-size="17" fill="#4b5e76">清零，恢复正常选批</text>
+  <text x="39" y="246" font-size="17" fill="#4b5e76">本轮跳过新 Prefill 选批</text>
+  <text x="285" y="246" font-size="17" fill="#4b5e76">有队列且能准入才接</text>
+  <text x="22" y="283" font-size="16" fill="#4b5e76">每个 Attention DP rank 检查自己的运行批。</text>
+</svg>

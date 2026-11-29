@@ -1114,6 +1114,20 @@
     "role": "deep",
     "seo_summary": "用 DeepSeek-V4.1-Flash 的 Ascend 八卡 128K 实测，从单请求草稿接受讲到 Graph padding、验证轮时和吞吐持平线，附两个试算器。"
   },
+  "docs/performance/sglang-prefill-decode-interval-tuning.md": {
+    "summary": "从一次补批画到两个启动参数，用轮耗时估间隔、用本地请求数选阈值，再看 C112 和 C144 怎么测。",
+    "category": "调优实践",
+    "tags": [
+      "SGLang",
+      "调度",
+      "Prefill",
+      "Decode",
+      "DeepSeek-V4.1-Flash"
+    ],
+    "topic": "performance",
+    "role": "entry",
+    "seo_summary": "解释 SGLang 的 prefill-decode-interval 与 prefill-decode-interval-min-bs，举例计算调度间隔，结合 DeepSeek-V4.1-Flash 八卡数据判断补批和首 token 延迟。"
+  },
   "docs/performance/decode-batch-prefill-refill.md": {
     "summary": "用两条调度时间线和 C112 实测，看懂补批间隔、低批量提前放行，以及怎么查 TTFT 和 TPOT。",
     "category": "调优实践",

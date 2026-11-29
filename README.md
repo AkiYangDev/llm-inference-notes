@@ -76,6 +76,7 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 - [推理吞吐提升卡住时，下一组实验怎么选？](docs/performance/inference-tuning-next-experiment.md)：从 DeepSeek-V4.1-Flash 的 C48 基线讲到 30,000 tok/s 单轮过线，复盘如何用补批日志、全程和稳态、设备 trace 选下一组对照。
 - [投机解码配档指南：以 DSpark 为例，算清验证宽度与 Graph 档位](docs/performance/dspark-speculative-decoding-tuning.md)。从四个草稿、五行验证讲起，手算 92 请求档和 γ3、γ4、γ5 的吞吐持平线，再看八卡 128K 实测。
 - [解码批次空出一个位置，为什么不立刻补一条请求？](docs/performance/decode-batch-prefill-refill.md)。用两条调度时间线和 C112 实测，看懂补批间隔、低批量提前放行，以及怎么查 TTFT 和 TPOT。
+- [SGLang 补批怎么调？算清 Prefill 能等几轮，再定什么时候提前接请求](docs/performance/sglang-prefill-decode-interval-tuning.md)。从一次补批画到两个启动参数，用轮耗时估间隔、用本地请求数选阈值，再看 C112 和 C144 怎么测。
 - [为什么 Engram 在 Ascend 950 上用乘法替代左移？](docs/performance/engram-e8m0-int64-leftshift-ascend-950.md)：沿 Engram PyTorch gather 路径与 PR #53702，讲清 `exps << 23` 在 Ascend 950DT 上落到 `int64` `LeftShift` 的现象、`exponent * (1 << 23)` 的防溢出与位级等价性，以及微基准、trace 和热前缀服务三层证据边界。
 
 - [128K 输入、90% 前缀缓存：怎样把压测场景真正跑准](docs/performance/128k-prefix-cache-benchmark-calibration.md)：从首轮实际命中不足九成，到多 DP 预热、逐条验收和成本记录，展开 128K/1K 缓存场景的校准过程。

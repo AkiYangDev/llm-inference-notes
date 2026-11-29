@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="320" viewBox="0 0 520 320" role="img" aria-labelledby="c144-title c144-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+  <title id="c144-title">间隔从十六调到二十四，平均和 P95 TTFT 变化方向不同</title>
+  <desc id="c144-desc">C144，阈值固定为二。AISBench 稳态平均 TTFT 从 1981.3 升到 2092.3 毫秒，P95 TTFT 从 4928.0 降到 4414.6 毫秒。</desc>
+  <rect x=".5" y=".5" width="519" height="319" rx="12" fill="#fff" stroke="#dbe3ee"/>
+  <text x="22" y="39" font-size="24" font-weight="700" fill="#17283e">平均首 token 慢了，P95 反而快了</text>
+  <text x="22" y="67" font-size="17" fill="#4b5e76">C144 / N768，阈值 2，AISBench 稳态</text>
+  <rect x="22" y="83" width="15" height="15" rx="2" fill="#dbe5f2"/>
+  <text x="45" y="96" font-size="16" fill="#4b5e76">间隔 16</text>
+  <rect x="127" y="83" width="15" height="15" rx="2" fill="#235ab4"/>
+  <text x="150" y="96" font-size="16" fill="#4b5e76">间隔 24</text>
+  <text x="22" y="131" font-size="19" font-weight="700" fill="#17283e">平均 TTFT</text>
+  <text x="498" y="131" text-anchor="end" font-size="17" fill="#4b5e76">增加 111.0 ms</text>
+  <rect x="22" y="143" width="184.27" height="25" rx="4" fill="#dbe5f2"/>
+  <rect x="22" y="175" width="194.58" height="25" rx="4" fill="#235ab4"/>
+  <text x="197" y="162" text-anchor="end" font-size="17" fill="#17283e">1,981.3 ms</text>
+  <text x="207" y="194" text-anchor="end" font-size="17" fill="#fff" font-weight="650">2,092.3 ms</text>
+  <text x="22" y="236" font-size="19" font-weight="700" fill="#17283e">P95 TTFT</text>
+  <text x="498" y="236" text-anchor="end" font-size="17" fill="#4b5e76">减少 513.4 ms</text>
+  <rect x="22" y="248" width="458.30" height="25" rx="4" fill="#dbe5f2"/>
+  <rect x="22" y="280" width="410.56" height="25" rx="4" fill="#235ab4"/>
+  <text x="471" y="267" text-anchor="end" font-size="17" fill="#17283e">4,928.0 ms</text>
+  <text x="423" y="299" text-anchor="end" font-size="17" fill="#fff" font-weight="650">4,414.6 ms</text>
+</svg>
