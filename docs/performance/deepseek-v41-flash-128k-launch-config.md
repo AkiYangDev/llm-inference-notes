@@ -2,7 +2,7 @@
 
 在单机八张 Ascend 950DT 上跑 DeepSeek-V4.1-Flash 的 128K 热前缀压测，我们从 **C48/N128** 起步（C 表示客户端并发上限，N 表示单轮总请求数，AISBench 稳态 **3,326.84 tok/s**），沿启动参数、调度策略和后端配置一路调到 **C768/N6144** 全程 **30,345.12 tok/s**（稳态 **31,026.95 tok/s**，6,144 条 0 失败）。
 
-## 先看结论，同事可直接套用的参数与规则
+## 核心结论与参数速查
 
 如果你手头也是单机八卡 Ascend 950DT（TP8 加 Attention DP8、Prefill/Decode 共置、HiCache 关闭、128K 高命中热前缀），可以直接拿 [C48 起步启动脚本](../../examples/deepseek-v41-flash-128k-launch-config/launch-c48-reference.sh) 跑通基线，或者在对齐对应补丁构建与静态专家布局后直接套用 [30,345 tok/s 启动参考脚本](../../examples/deepseek-v41-flash-128k-launch-config/launch-30k-reference.sh)。下表汇总了从起步到封顶最关键的几组参数改动与对应实测变化。
 
