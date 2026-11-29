@@ -1,8 +1,28 @@
 # DeepSeek-V4.1-Flash 128K 热前缀压测，从并发 48 起步怎么改启动配置？
 
-在单机八张 Ascend 950DT 上跑 DeepSeek-V4.1-Flash 的 128K 热前缀压测，我们的起步基线是 **C48/N128**（C 表示客户端并发上限，N 表示单轮发出的总请求数）：客户端最多同时压着 **48 条请求**、整轮发 **128 条**，八卡在 AISBench 稳态窗口合起来能吐出 **3,326.84 tok/s**。顺着后面的参数改动一路往上扩，同一套八卡机器最终在 C768 下跑到了全程 **30,345.12 tok/s**（稳态 **31,026.95 tok/s**）。
+在单机八张 Ascend 950DT 上跑 DeepSeek-V4.1-Flash 的 128K 热前缀压测，我们从 **C48/N128** 起步（C 表示客户端并发上限，N 表示单轮总请求数，AISBench 稳态 **3,326.84 tok/s**），沿启动参数、调度策略和后端配置一路调到 **C768/N6144** 全程 **30,345.12 tok/s**（稳态 **31,026.95 tok/s**，6,144 条 0 失败）。
 
-这篇按真实调参的先后顺序，把每一步具体改了哪些启动参数、为什么要这样改、以及实测前后的变化摊开写清楚。如果你是第一次上手这套场景，先照着第一节跑通 C48 基线；想验证调度参数到底有没有用，可以接着做 C112 的补批前后对照；后半段的 MegaMoE 与 C768 用到了特定构建，动参数前先按各节开头对齐版本和布局文件。
+## 先看结论，同事可直接套用的参数与规则
+
+如果你手头也是单机八卡 Ascend 950DT（TP8 加 Attention DP8、Prefill/Decode 共置、HiCache 关闭、128K 高命中热前缀），可以直接拿 [C48 起步启动脚本](../../examples/deepseek-v41-flash-128k-launch-config/launch-c48-reference.sh) 跑通基线，或者在对齐对应补丁构建与静态专家布局后直接套用 [30,345 tok/s 启动参考脚本](../../examples/deepseek-v41-flash-128k-launch-config/launch-30k-reference.sh)。下表汇总了从起步到封顶最关键的几组参数改动与对应实测变化。
+
+| 调优动作 | 关键参数 / 环境变量 | 起步基线（C48） | 最终推荐（C768） | 对应阶段实测效果 |
+| --- | --- | --- | --- | --- |
+| 显存与分块基线 | `--mem-fraction-static` / `--max-total-tokens` / `--chunked-prefill-size` | `0.84` / `524288` / `32768` | 保持不变，补 `--swa-prefix-tails 16 --context-length 135168` | 稳住 128K 预热不 OOM，缩小 chunk 到 `16384` 会掉速 |
+| 补批防打断 | `--prefill-decode-interval` / `--prefill-decode-interval-min-bs` | 未开启 | `40` / `2`（高并发）；首字敏感可先试 `32` / `2` | C112 加 `8/2` 全程 **+16.2%**、稳态 **+18.6%**；C224 从 `24` 拉到 `32` 全程 **+16.3%** |
+| 收窄验证图 | `--speculative-num-draft-tokens` / `--speculative-dspark-block-size` | `6` / `5`（5 草稿 6 验证） | `5` / `4`（4 草稿 5 验证） | C224 单卡验证图从 168 行压到 140 行，全程 9,486 → 9,619 tok/s |
+| 拆分 MoE 后端 | `--moe-a2a-backend` / `--moe-ascend-ops-config` | `deepep` + `auto` | `ascend_ops` + `'{"prefill":"alltoallv","decode":"fused_op"}'` | C304 主模型 Decode 切 MegaMoE（草稿走 MC2），两轮全程 **+5.4%**（需对应构建） |
+| 静态专家布局 | `--init-expert-location` / `--ep-dispatch-algorithm` | 无 | 传入八卡布局文件 + `static` | C448 两轮全程从 16,513 提到 **19,767.84 tok/s** |
+| 并发与三项容量联动 | `--max-running-requests` / `--cuda-graph-bs-decode` / `SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK` | `64` / 最大 `12` / 默认 | `768` / 末尾 `88 92 96` / `480` | 扩到 C768 全程 25,088 tok/s，叠加新构建与 92 档单轮过 **30,345.12 tok/s** |
+
+落地时牢记四条能直接省掉返工的规则。
+
+1. **每次扩并发，三项容量必须按公式一起改**。Attention DP8 且 DSpark 为 4 草稿 / 5 验证时，`--max-running-requests` 填八卡总请求数，`--cuda-graph-bs-decode` 最大档填单卡上限（总请求数除以 8），环境变量 `SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK` 至少盖住单卡验证总行数（单卡上限乘以 5）。例如 C768 对应 `768`、单卡 `96` 档和派发容量 `480`；高并发常见批量落在 90 上下，在 `88` 和 `96` 之间补进 `92` 档能直接减少无效填充。
+2. **先加补批冷却，再往上推并发**。哪怕前缀命中 99.90%，每条 128K 请求末尾仍有 128 个 token 要做 Prefill，零碎补位会反复打断解码。起步先加 `--prefill-decode-interval 8 --prefill-decode-interval-min-bs 2` 就能立刻看到收益，并发拉高后再把间隔依次放到 `24`、`32`、`40`，但 `min-bs` 始终守在 `2`。
+3. **避开四个已验证会掉速或 OOM 的配法**。不要把 `--chunked-prefill-size` 缩到 `16384`（C256 全程降到 10,986 tok/s）；不要把 `--prefill-decode-interval-min-bs` 拉大（C448 设成 `48` 全程掉到 9,389 tok/s）；不要在 C768 把间隔缩回 `32`（同负载降到 27,278 tok/s）；也不要盲目继续拉高并发（C896 预热显存不足，C1024 反跌回 19,462–23,920 tok/s）。
+4. **先对齐前提再套用**。正式计时前务必清缓存并完成两波 128K 长前缀真实预热；MegaMoE 后端、静态专家布局以及 30,345 tok/s 终态依赖特定补丁构建与布局文件。如果你的业务经常切换前缀，或者采用了 Prefill/Decode 分离部署，先照下文第一节跑通 C48 基线，再按真实流量逐档验证。
+
+下面按真实调参的先后顺序，把每一步的具体改法、原因和前后实测完整展开。
 
 ## 先跑出 C48 基线
 
