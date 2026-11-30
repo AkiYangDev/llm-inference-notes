@@ -39,11 +39,11 @@
 <text x="36" y="330" font-size="11.5" fill="#4b5e76" text-anchor="start">P95 TPOT 45.20 → 40.42 ms（-10.6%），平均 E2E 19.64 → 17.66 s（-10.1%）</text>
 
 <rect x="24" y="348" width="512" height="82" rx="8" fill="#f4fbf9" stroke="#b7dfd5"/>
-<text x="36" y="369" font-size="14.5" fill="#17283e" text-anchor="start" font-weight="750">③ 自动试跑与底层微基准（a4520c102 / 73a0f2ea0 / a14c06c9a）</text>
+<text x="36" y="369" font-size="14.5" fill="#17283e" text-anchor="start" font-weight="750">③ PD 分离自动保留与底层微基准（663050a65 / 73a0f2ea0 / a14c06c9a）</text>
 
 <rect x="36" y="379" width="154" height="41" rx="6" fill="#fff" stroke="#b7dfd5"/>
-<text x="113" y="396" font-size="12.5" fill="#147167" text-anchor="middle" font-weight="750">auto 试跑降耗 31.1%</text>
-<text x="113" y="412" font-size="11" fill="#4b5e76" text-anchor="middle">均摊检查 77.42→40.92 ms</text>
+<text x="113" y="396" font-size="12.5" fill="#147167" text-anchor="middle" font-weight="750">PD 自调 D128 +29.4%</text>
+<text x="113" y="412" font-size="11" fill="#4b5e76" text-anchor="middle">217.65→281.66 tok/s</text>
 
 <rect x="203" y="379" width="154" height="41" rx="6" fill="#fff" stroke="#c5d8f6"/>
 <text x="280" y="396" font-size="12.5" fill="#235ab4" text-anchor="middle" font-weight="750">分块求和提速 2.93×</text>

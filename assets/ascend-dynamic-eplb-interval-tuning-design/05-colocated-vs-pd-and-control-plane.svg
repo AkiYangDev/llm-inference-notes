@@ -10,7 +10,7 @@
 <text x="38" y="152" font-size="13" fill="#17283e" text-anchor="start">· 默认起跑：I=1000，W=1000</text>
 <text x="38" y="174" font-size="13" fill="#17283e" text-anchor="start">· 短试跑下限：60 步（3 × 20）</text>
 <text x="38" y="196" font-size="13" fill="#17283e" text-anchor="start">· 按 prefill / decode / mixed</text>
-<text x="48" y="214" font-size="13" fill="#235ab4" text-anchor="start" font-weight="650">分阶段核 P95，任一 &gt;2% 否决</text>
+<text x="48" y="214" font-size="13" fill="#235ab4" text-anchor="start" font-weight="650">分阶段核 P95，任一 &gt;2% 回滚</text>
 <text x="38" y="238" font-size="13" fill="#17283e" text-anchor="start">· 阶段占比重叠 ≥ 0.75</text>
 <text x="38" y="260" font-size="13" fill="#17283e" text-anchor="start">· mixed_prefill_reqs=0 归解码</text>
 
@@ -20,9 +20,9 @@
 <text x="302" y="152" font-size="13" fill="#17283e" text-anchor="start">· 910C V4 EP16 自动默认：</text>
 <text x="312" y="170" font-size="13" fill="#147167" text-anchor="start" font-weight="650">P=50/50 · D=4000/1000</text>
 <text x="302" y="194" font-size="13" fill="#17283e" text-anchor="start">· 短试跑下限：32 步</text>
-<text x="302" y="216" font-size="13" fill="#17283e" text-anchor="start">· D 端 DPA 全局排序匹配</text>
-<text x="302" y="238" font-size="13" fill="#17283e" text-anchor="start">· 保留 by_rank 逐卡护栏：</text>
-<text x="312" y="256" font-size="13" fill="#147167" text-anchor="start" font-weight="650">负载重叠 ≥ 0.75 与逐卡 P95</text>
+<text x="302" y="216" font-size="13" fill="#17283e" text-anchor="start">· 混部/D 全 DPA 排序匹配</text>
+<text x="302" y="238" font-size="13" fill="#17283e" text-anchor="start">· by_rank 按共享 shape 归一化：</text>
+<text x="312" y="256" font-size="13" fill="#147167" text-anchor="start" font-weight="650">重叠 ≥ 0.75 与逐卡 P95 ≤ 3%</text>
 
 <rect x="24" y="300" width="512" height="78" rx="8" fill="#f4f7fb" stroke="#dbe3ee"/>
 <text x="38" y="324" font-size="15" fill="#17283e" text-anchor="start" font-weight="750">多卡确定性控制面（/server_info 读状态 · /set_internal_state 热切）</text>

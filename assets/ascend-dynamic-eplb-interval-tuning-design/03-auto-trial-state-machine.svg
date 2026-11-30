@@ -6,7 +6,7 @@
 
 <rect x="28" y="80" width="504" height="54" rx="6" fill="#f4f7fb" stroke="#dbe3ee"/>
 <text x="44" y="102" font-size="15" fill="#17283e" text-anchor="start" font-weight="750">1. 基线准入（回放结束触发）</text>
-<text x="44" y="122" font-size="13" fill="#4b5e76" text-anchor="start">check_costs ≥ 2 · 可重复 shape 样本 ≥ 32 且覆盖 ≥ 75% · 未命中拒试冷却</text>
+<text x="44" y="122" font-size="13" fill="#4b5e76" text-anchor="start">baseline_checks ≥ 2 · 可重复 shape 样本 ≥ 32 且覆盖 ≥ 75% · 未命中冷却</text>
 
 <line x1="280" y1="134" x2="280" y2="152" stroke="#4b5e76" stroke-width="2"/><path d="M275 145 L280 152 L285 145" fill="none" stroke="#4b5e76" stroke-width="2"/>
 
@@ -20,8 +20,8 @@
 <text x="44" y="254" font-size="15" fill="#b45309" text-anchor="start" font-weight="750">3. 五道放行护栏（全部通过才保留）</text>
 <text x="44" y="276" font-size="13" fill="#17283e" text-anchor="start">① 匹配样本 ≥ 32 且两边覆盖率 ≥ 75%（单 shape 两边各 ≥ 8）</text>
 <text x="44" y="295" font-size="13" fill="#17283e" text-anchor="start">② 摊销均值与中位数（含 check_tax）均改善 &gt; 1%（比值 &lt; 0.99）</text>
-<text x="44" y="314" font-size="13" fill="#17283e" text-anchor="start">③ 整体及高频 shape 前向 P95 恶化 ≤ 2%（混部按阶段一票否决）</text>
-<text x="44" y="333" font-size="13" fill="#17283e" text-anchor="start">④ 路由重叠 routing_overlap ≥ 0.75（DPA Decode 另核逐卡负载）</text>
+<text x="44" y="314" font-size="13" fill="#17283e" text-anchor="start">③ 整体与分阶段前向 P95 恶化 ≤ 2%，单高频 shape 与单卡 ≤ 3%</text>
+<text x="44" y="333" font-size="13" fill="#17283e" text-anchor="start">④ 路由重叠 ≥ 0.75 · 全 DPA 另按共享 shape 归一化核逐卡尾延迟</text>
 
 <line x1="160" y1="346" x2="160" y2="366" stroke="#147167" stroke-width="2"/><path d="M155 359 L160 366 L165 359" fill="none" stroke="#147167" stroke-width="2"/>
 <line x1="400" y1="346" x2="400" y2="366" stroke="#b45309" stroke-width="2"/><path d="M395 359 L400 366 L405 359" fill="none" stroke="#b45309" stroke-width="2"/>
@@ -32,5 +32,5 @@
 
 <rect x="288" y="370" width="244" height="46" rx="6" fill="#fff5f5" stroke="#dc2626" stroke-width="1"/>
 <text x="410" y="390" font-size="14" fill="#b91c1c" text-anchor="middle" font-weight="750">任一失败：立即回滚原间隔</text>
-<text x="410" y="408" font-size="12" fill="#b91c1c" text-anchor="middle">P95/收益不足记入 RejectedTrial 防抖</text>
+<text x="410" y="408" font-size="12" fill="#b91c1c" text-anchor="middle">记入 rejected_trials（可回退另一臂）</text>
 </svg>

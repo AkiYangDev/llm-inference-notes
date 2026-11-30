@@ -1106,7 +1106,7 @@
     "role": "entry"
   },
   "docs/performance/ascend-dynamic-eplb-interval-tuning-design.md": {
-    "summary": "先讲清固定检查间隔为什么难调、PR #53290 的四块收益与 fixed / recommend / auto 三档配置怎么选，再结合八张配图拆解单步执行流、三臂影子回放、auto 试跑五道护栏、IntervalWindow 分块缓存求和与多卡控制面设计。",
+    "summary": "先讲清固定检查间隔为什么难调、PR #53290 的四块收益与 fixed / recommend / auto 三档配置怎么选，再结合八张配图拆解单步执行流、三臂影子回放、auto 试跑五道护栏、IntervalWindow 分块缓存求和、多卡控制面与八卡 PD 分离自动保留 D128（+29.4% 吞吐）实测复盘。",
     "category": "性能分析",
     "tags": [
       "EPLB",
