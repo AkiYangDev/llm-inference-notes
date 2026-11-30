@@ -21,6 +21,8 @@
 
 ### 64K 严格档的参数原值
 
+起服前先确认环境已合入文末 PR 清单里标为“必接”的改动（尤其是 MegaMoE `fused_op` 的 `#50691` 和 mHC pre-mix V2 的 `#53057` / `sgl-kernel-npu #1090` 成套 wheel），否则启用对应参数会报错或性能明显偏低。
+
 在已经配好 B060 环境的容器里，把下面这组环境变量和 `tuning_args` 并入你现有的 `sglang.launch_server` 命令，同名参数直接覆盖。CANN 路径、模型目录和基础部署项沿用本地可运行配置。
 
 ```bash
@@ -52,9 +54,19 @@ tuning_args=(
 )
 ```
 
-脚本里的 `--prefill-decode-interval 20` 只是起服初始值，正式表里的 1,523.23 tok/s/卡 是在同一服务进程先跑 I20、再热切 I24 的第二场成绩。手头构建如果不支持运行时切换间隔，就分别用 I20 和 I24 起服，各自预热后跑同负载，并在记录里注明中间重启过。
+### 这份启动配置到底调了哪些关键项
 
-另一个容易算错的联动项是派发容量 `120`。DSpark 草稿块是 5，加上当前位置，主模型每轮验证宽度为 6；总并发 C320 均摊到 Attention DP16 后，每个逻辑设备（rank）的最大图档设成 20 条，每 rank 的 DeepEP 派发容量正好是 **20 × 6 = 120 行/rank**。
+上面 20 多行参数里，真正决定性能上限和换场景必改的集中在五组，其余环境变量与基础项按脚本原值保留即可。
+
+| 参数分组 | 关键参数 | 作用与取值逻辑 |
+| --- | --- | --- |
+| 并行与投机宽度 | `--tp-size 16 --attn-dp-size 16`、`--speculative-algorithm DSPARK`、`--speculative-dspark-block-size 5 --speculative-num-draft-tokens 6` | 单机 8 卡 16 逻辑设备拆成 DP16；DSpark 草稿块 5 加上当前位置，构成验证宽度 6（γ5 / W6），六档固定沿用。 |
+| MoE 后端与派发容量 | `--moe-a2a-backend ascend_ops`、`--moe-ascend-ops-config '{"prefill":"fused_op","decode":"fused_op"}'`、`--speculative-moe-a2a-backend ascend_ops`、`SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK=120` | 主模型两阶段统一走 `fused_op` 融合后端；每 rank 派发行数按“最大图档 × 验证宽度 6”配，C320 / DP16 最大图档 20 条，即 **20 × 6 = 120 行/rank**。 |
+| 补批与解码图档 | `--prefill-decode-interval`、`--cuda-graph-bs-decode`、`--chunked-prefill-size` | 控制隔几轮解码补一次新请求、NPU 解码图预设批量档位、每轮热补批分块大小，是跑通后最常调的三个旋钮。 |
+| 显存与 SWA 容量 | `--max-running-requests`、`--mem-fraction-static 0.87`、`--max-total-tokens`、`--context-length`、`--swa-full-tokens-ratio` / `--swa-prefix-tails` | 决定全量 KV 池大小和滑动窗口注意力的共享前缀尾部预算，换上下文长度或扩并发时必须同步核对。 |
+| 压测观测 | `--enable-cache-report`、`--enable-metrics` | 输出每条请求的实际前缀命中长度和服务端指标，用来做第一轮口径对齐。 |
+
+脚本里的 `--prefill-decode-interval 20` 只是起服初始值，正式表里的 1,523.23 tok/s/卡 是在同一服务进程先跑 I20、再热切 I24 的第二场成绩。手头构建如果不支持运行时切换间隔，就分别用 I20 和 I24 起服，各自预热后跑同负载，并在记录里注明中间重启过。
 
 ### 换到另外五档时改哪些行
 
@@ -203,26 +215,28 @@ MoE（混合专家）为每个 token 选少数专家，依次完成分发、专�
 
 ## 复现环境对齐，PR 清单与本地补丁
 
-复现前需要把 SGLang 实现和配套 NPU wheel 对齐。下表是实验构建包含的公开 PR。自有分支已有等价实现时，核对参数和日志里的实际路径即可；往旧分支回移时，框架调用要和 CANN、wheel 成套核对。
+复现前需要把 SGLang 实现和配套 NPU wheel 对齐。下表按“必接 / 基线随附 / 本轮不用”分三类列出实验构建涉及的公开 PR。自有分支已有等价实现时，核对参数和日志里的实际路径即可；往旧分支回移时，框架调用要和 CANN、wheel 成套核对。
 
-| 复现要看的内容 | 实验里的接入方式和用途 |
-| --- | --- |
-| 主模型 MegaMoE `fused_op` | 通过 [SGLang #50691](https://github.com/sgl-project/sglang/pull/50691) 接入 `ascend_ops` 的 Prefill/Decode 融合后端，启动命令显式选择两阶段 `fused_op`。 |
-| V4.1 mHC pre-mix V2 | 已集成到实验构建，[SGLang #53057](https://github.com/sgl-project/sglang/pull/53057) 的框架调用要和 [sgl-kernel-npu #1090](https://github.com/sgl-project/sgl-kernel-npu/pull/1090) 的 A3 配套 wheel 成套使用。 |
-| V4.1 mHC post | 已集成，通过 [SGLang #53273](https://github.com/sgl-project/sglang/pull/53273) 给非 arch35 的 NPU 路径接 CANN `MhcPost`。 |
-| Engram E8M0 解码 | 已集成 [SGLang #53702](https://github.com/sgl-project/sglang/pull/53702) 换掉 E8M0 解码中的 int64 左移，前文的“按 rank 只查持有的列”另有本地补丁。 |
-| 长 token ID 输入和共享前缀客户端 | 已集成 [SGLang #53718](https://github.com/sgl-project/sglang/pull/53718) 与 [SGLang #53726](https://github.com/sgl-project/sglang/pull/53726)，分别加快服务端整数列表校验、避免压测端为每条共享前缀请求重复复制 token ID 列表。 |
-| 其余随基线集成的改动 | 构建清单另含 [SGLang #52427](https://github.com/sgl-project/sglang/pull/52427)（V4.1 低压缩比 Prefill 图）和 [SGLang #53681](https://github.com/sgl-project/sglang/pull/53681)（修复 V4 激活融合和 Mooncake PP 兼容）。 |
-| PD 和 HiCache | B060 基线已有 [SGLang #53222](https://github.com/sgl-project/sglang/pull/53222) 的 A5 PD 索引 KV 共享改动，本文跑单机纯 D，[SGLang #53204](https://github.com/sgl-project/sglang/pull/53204) 的 L2 HiCache 当时明确排除。 |
+| 接入层级 | 复现要看的内容 | 实验里的接入方式和用途 |
+| --- | --- | --- |
+| **必接** | 主模型 MegaMoE `fused_op` | 通过 [SGLang #50691](https://github.com/sgl-project/sglang/pull/50691) 接入 `ascend_ops` 的 Prefill/Decode 融合后端，启动命令显式选择两阶段 `fused_op`。 |
+| **必接** | V4.1 mHC pre-mix V2 | 已集成到实验构建，[SGLang #53057](https://github.com/sgl-project/sglang/pull/53057) 的框架调用要和 [sgl-kernel-npu #1090](https://github.com/sgl-project/sgl-kernel-npu/pull/1090) 的 A3 配套 wheel 成套使用。 |
+| **必接** | V4.1 mHC post | 已集成，通过 [SGLang #53273](https://github.com/sgl-project/sglang/pull/53273) 给非 arch35 的 NPU 路径接 CANN `MhcPost`。 |
+| **必接** | Engram E8M0 解码 | 已集成 [SGLang #53702](https://github.com/sgl-project/sglang/pull/53702) 换掉 E8M0 解码中的 int64 左移，前文的“按 rank 只查持有的列”另有本地补丁。 |
+| **必接** | 长 token ID 输入和共享前缀客户端 | 已集成 [SGLang #53718](https://github.com/sgl-project/sglang/pull/53718) 与 [SGLang #53726](https://github.com/sgl-project/sglang/pull/53726)，分别加快服务端整数列表校验、避免压测端为每条共享前缀请求重复复制 token ID 列表。 |
+| 基线随附 | 其余随基线集成的改动 | 构建清单另含 [SGLang #52427](https://github.com/sgl-project/sglang/pull/52427)（V4.1 低压缩比 Prefill 图）和 [SGLang #53681](https://github.com/sgl-project/sglang/pull/53681)（修复 V4 激活融合和 Mooncake PP 兼容）。 |
+| 本轮不用 | PD 和 HiCache | B060 基线已有 [SGLang #53222](https://github.com/sgl-project/sglang/pull/53222) 的 A5 PD 索引 KV 共享改动，本文跑单机纯 D，[SGLang #53204](https://github.com/sgl-project/sglang/pull/53204) 的 L2 HiCache 当时明确排除。 |
 
-六档实测还叠加了四类本地补丁，在其他构建上用相同参数跑时，可对照下表确认是否生效。
+前文 MoE 章节提到的早期 DeepEP 内部融合（`#53727` 和 `sgl-kernel-npu #1120`）只用于未切换 `fused_op` 的旧路径；主力六档已经统一切到 `#50691` 的 `fused_op`，无需同时叠加旧路径融合。
 
-| 本地调优点 | 到哪里确认生效 |
-| --- | --- |
-| A3 分页索引 | 目标模型验证阶段的候选打分，以及热尾 Prefill 的索引路径。64K 宽档采用支持每 rank 384 行热尾预算的实现。 |
-| Engram 按 rank 缩小查表范围 | 目标模型验证时的 INT8 设备驻留表分支。核查哈希列范围、补齐位置和归约输出。 |
-| MegaMoE 路由准备和 DSpark 图适配 | 记录主模型、草稿模型分别走的 MoE 后端，以及实际捕获和选中的验证图档。 |
-| 同一进程里切补批间隔 | 服务调度器的运行时配置入口。记录每场实际生效的间隔与运行顺序。 |
+除了上述公开 PR，六档实测还叠加了四类尚未合入的本地补丁。在其他构建上用相同参数跑时，可对照下表确认是否生效以及对应的性能来源。
+
+| 本地补丁 | 对应实测收益与作用 | 到哪里确认生效 |
+| --- | --- | --- |
+| A3 分页索引 | 验证索引 **+31.89%**（TPOT 25.71 → 18.63 ms），热尾分页 **+8.13%**；64K 宽档采用支持每 rank 384 行热尾预算的实现。 | 目标模型验证阶段的候选打分，以及热尾 Prefill 的索引路径。 |
+| Engram 按 rank 缩小查表范围 | 64K C320 下整模 **+5.87%**（TPOT 22.144 → 20.872 ms），隔离测每层查表 3.53 → 0.31 ms。 | 目标模型验证时的 INT8 设备驻留表分支，核查哈希列范围、补齐位置和归约输出。 |
+| MegaMoE 路由准备和 DSpark 图适配 | Top‑6 路由准备融合每层省 51–95 µs（4K/C384 补齐 144 行支持后整模 **+2.28%**）。 | 记录主模型、草稿模型分别走的 MoE 后端，以及实际捕获和选中的验证图档。 |
+| 同一进程里切补批间隔 | 便于同一常驻进程内连续做 I20 → I24 等对照，不影响最终指标口径，不支持时可分次起服替代。 | 服务调度器的运行时配置入口，记录每场实际生效的间隔与运行顺序。 |
 
 ## 附录｜复测时对照完整数据
 
