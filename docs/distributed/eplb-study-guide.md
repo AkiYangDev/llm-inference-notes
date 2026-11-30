@@ -1,92 +1,114 @@
 # EPLB 专题：从专家热度、权重迁移到服务收益
 
-EPLB 要解决的问题很具体：同一层 MoE 的工作没有均匀落到设备上，部分 rank 忙，其他 rank 等。增加热点专家的副本、重新安排位置，可以改善这种分配；但它同时引入统计、规划、搬权重和切换映射的成本。
+MoE 推理里常遇到一个很直观的瓶颈：同一层的专家计算没有均匀摊开，几张热点卡跑满，其余卡在集合通信前干等。EPLB（专家负载均衡）通过给热点专家增配副本、重新摆放物理位置来拉平负载，但同时也会带来热度统计、布局规划、跨卡搬权重和切换映射的开销。
 
-这个专题围绕 SGLang 与 Ascend 的实际实现展开。先用小例子建立逻辑专家、物理副本与槽位的关系，再读统计和迁移源码，最后用已有 profiling、显存、服务性能与正确性材料判断优化值不值得保留。
+这个专题基于 SGLang 与 Ascend 的真实代码和实测数据，把动态 EPLB 从头到尾拆开讲清：先用小例子建立逻辑专家、物理副本与槽位的直觉，再追进统计、规划和权重迁移源码，最后拿 profiling、显存水位、服务吞吐和正确性验收来判断一项改动到底值不值得留。每篇文章固定了对应的代码提交和实测条件，教学算例、源码事实与设备实测均各自标明来源。
 
-如果是第一次接触 EPLB，先读下面的三篇入门。已经在排查问题，可以直接使用按问题索引。每篇的固定版本和实测条件写在正文；教学数字、代码事实与设备结果分别保留来源。
+```mermaid
+flowchart LR
+    S1["一、统计与窗口"] --> S2["二、热度与布局"]
+    S2 --> S3["三、迁移与硬件边界"]
+    S3 --> S4["四、时间与显存成本"]
+    S4 --> S5["五、收益验收与排障"]
+```
 
-## 先读这三篇
+如果是第一次接触 EPLB，按下面三篇入门顺着读就行；如果已经在排查线上或压测问题，直接跳到对应章节按问题查表。
 
-1. [EPLB 到底改了什么？从一次路由到一次专家搬家](eplb-routing-to-migration-primer.md)：先分清模型要执行谁、权重放哪里，以及什么情况下才搬权重。
-2. [16 个冗余专家怎么分](eplb-redundant-expert-allocation.md)：用四专家、两冗余走完副本分配与槽位安排，再对应真实布局。
-3. [热度表到底记录了什么？把 NPZ 里的专家计数读明白](eplb-count-npz-reading.md)：实际打开两份 200 条记录，读懂维度、归约、角色与映射。
+## 先读这三篇入门
 
-想先看整项工程怎么演进，可以从[一个 EPLB PR 怎样收敛](../performance/eplb-pr49701-commit-evolution.md)进入。它按 PR #49701 的实际 commit 解释核心改动、兼容性修复和撤回的尝试，再连接到各篇深挖。
+1. [EPLB 到底改了什么？从一次路由到一次专家搬家](eplb-routing-to-migration-primer.md)：先分清模型要算哪位逻辑专家、权重存在哪个物理槽位，以及什么条件下才真正触发搬权重。
+2. [16 个冗余专家怎么分](eplb-redundant-expert-allocation.md)：用“4 专家、2 冗余”的小例子手算一遍副本分配和装箱，再对照真实线上布局。
+3. [热度表到底记录了什么？把 NPZ 里的专家计数读明白](eplb-count-npz-reading.md)：实际拆开两份 200 条记录的 NPZ 文件，看懂三个维度、归约方式、角色区分和映射关系。
 
-## 新补充：GPU / NPU 对照与边界修复
+如果你更习惯先看全局再抠细节，有两个不错的总览入口：想看 GPU 与 NPU 代码到底共用了哪些、差在哪里，直接读 [SGLang 的 GPU / NPU 动态 EPLB 实现对照](sglang-eplb-gpu-npu-implementation.md)（四张源码图串起共用主链、计数入口、权重表示与更新顺序）；想顺着真实工程演进看一次大改动如何收口，可以从 [一个 EPLB PR 怎样收敛](../performance/eplb-pr49701-commit-evolution.md) 进入，它按 PR #49701 的提交记录拆解了核心方案、兼容性修复以及被撤回的尝试。
 
-想理解 NPU 为什么需要额外适配，先读 [SGLang 的 GPU / NPU 动态 EPLB 实现对照](sglang-eplb-gpu-npu-implementation.md)。四张源码图把共同主链、计数入口、权重表示与更新顺序放在一起。
+## 一、统计与窗口：喂给规划器的数据对不对
 
-接着可以按问题深入：
+统计的最小单位是 forward，而不是客户端请求：一次 forward 可能混着多条请求或多个投机候选，一条请求也会横跨很多次 forward；物理槽位上采到的路由计数，还必须按当时生效的布局折回逻辑专家负载。
 
-- [合法 int32 view 为什么曾被拒绝](../performance/eplb-packed-nd-byte-boundaries.md)：用 1088 字节专家块读懂 dtype、stride、reshape 与容量。
-- [FP4 格式补全为何不用放宽 stride](../performance/eplb-fp4-nz-format-validation.md)：沿三组设备探针与 124 次迁移对照核对原块条件。
-- [1000 条统计都要跨卡传吗](../performance/eplb-count-reduction-before-communication.md)：区分总量算法与逐记录算法，讨论一项有 CPU 等价对照的通信优化设计。
+| 你在查什么问题 | 对应文章 |
+| --- | --- |
+| NPZ 导出文件的三个轴和每个字段代表什么 | [把专家计数读明白](eplb-count-npz-reading.md) |
+| DeepEP 接收计数为什么不等同于真实有效路由 | [DeepEP 收到多少，与模型真正执行多少](../performance/deepep-received-vs-valid-routes.md) |
+| 窗口里多了一条零记录，求和没变，布局为什么变了 | [零记录与滚动窗口](../performance/eplb-zero-record-rolling-window.md) |
+| 1000 条热度记录都要跨卡传吗，能不能先归约再通信 | [1000 条统计都要跨卡传吗](../performance/eplb-count-reduction-before-communication.md) |
+| 计数明明已经采到，为什么导出时还是报错 | [专家计数导出与 HCCL / Gloo](../performance/expert-count-export-hccl-gloo.md) |
+| P 端和 D 端的更新间隔 I、统计窗口 W 怎么定 | [两端为什么不能照抄同一套参数](../performance/eplb-prefill-decode-parameter-design.md) |
+| 新布局为什么总是慢半拍、追着旧热点跑 | [统计历史与热点延迟](../performance/dynamic-eplb-stale-hotspots.md) |
 
-## 一、从统计开始：窗口里究竟装了什么
+注意：[零记录与滚动窗口](../performance/eplb-zero-record-rolling-window.md)基于历史缺陷的固定提交，重点在于演示如何校验窗口组成和修复生命周期，并不代表当前主线仍有该问题；在新版本排障时，先核对自己部署的 recorder 与 runner 代码。
 
-统计的单位不是客户端请求。一次 forward 可以处理多个请求或多个候选，一个请求也可以经历很多次 forward；物理槽位的路由计数，还要按正确布局汇总成逻辑专家负载。
+## 二、热度到布局：副本怎么分，位置怎么摆
 
-| 你在问什么 | 对应文章 |
-|---|---|
-| NPZ 的三个轴和每个字段是什么 | [把专家计数读明白](eplb-count-npz-reading.md) |
-| 收到的路由为什么不全是有效工作 | [DeepEP 收到多少，与模型真正执行多少](../performance/deepep-received-vs-valid-routes.md) |
-| 加一条零记录，为什么求和没变而决策变了 | [零记录与滚动窗口](../performance/eplb-zero-record-rolling-window.md) |
-| 数据已经采到，为什么导出还能触发故障 | [专家计数导出与 HCCL / Gloo](../performance/expert-count-export-hccl-gloo.md) |
-| P 和 D 的 I、W 应该怎样理解 | [两端为什么不能照抄同一套参数](../performance/eplb-prefill-decode-parameter-design.md) |
-| 检查间隔怎样在线自动推荐与可逆试跑 | [Ascend 动态 EPLB 间隔自适应设计（PR #53290）](../performance/ascend-dynamic-eplb-interval-tuning-design.md) |
-| PD 分离下怎样做选择性迁移、租约与生产验收 | [Ascend PD 分离动态 EPLB 下一阶段设计](../performance/ascend-pd-dynamic-eplb-selective-migration-design.md) |
-| 新布局为什么会追着旧热点跑 | [统计历史与热点延迟](../performance/dynamic-eplb-stale-hotspots.md) |
+Planner 需要在保底副本、冗余预算和每卡槽位上限之间同时找平衡。即使热度表看起来已经完全拉平，也不代表设备上的实际耗时一定会跟着降下来。
 
-零记录文章使用历史缺陷的固定版本。它说明怎样验证窗口组成和修复生命周期，不把历史现象当作当前主线状态。新版本排障，应先确认自己部署的 recorder 与 runner 代码。
+| 你在查什么问题 | 对应文章 |
+| --- | --- |
+| 热度为什么要除以副本数，单个热点为什么会连拿多个副本 | [冗余副本分配与 packing](eplb-redundant-expert-allocation.md) |
+| 到了更新间隔，哪些门槛会决定跳过本轮迁移 | [到了更新间隔，为什么不一定要搬专家](eplb-skip-unnecessary-migration.md) |
+| 同样的新布局，怎样尽量复用旧槽位、少搬权重 | [同样的新布局，怎样少搬一点权重](eplb-minimize-weight-movement.md) |
+| 每张卡收到的 token 数已经一样多，为什么有的卡还是更慢 | [相同 token 数，为什么有的卡还是更慢](../performance/moe-equal-token-counts-unequal-latency.md) |
+| 业务负载相对稳定时，只做静态布局够不够用 | [场景静态 EPLB](../performance/ascend-910c-prefill-scenario-static-eplb.md) |
 
-## 二、从热度到布局：要放几份，又放在哪里
+静态布局与动态更新各自解决不同的负载波动问题，对比两者时务必对齐实际 KV 容量、冗余数与前缀缓存条件。
 
-Planner 要同时满足每位逻辑专家的基本副本、冗余预算与各 rank 的槽位容量。统计看起来更均匀，也不保证真实设备时间一定缩短。
+## 三、权重迁移与硬件边界：数据、地址和通信怎么安全切换
 
-- [冗余副本分配与 packing](eplb-redundant-expert-allocation.md)：热度为什么要除以副本数，热点为什么能连续拿到多个位置。
-- [到了更新间隔，为什么不一定要搬专家](eplb-skip-unnecessary-migration.md)：检查、均衡度阈值、整层变化和本卡参与，分别在哪里决定继续或退出。
-- [同样的新布局，怎样少搬一点权重](eplb-minimize-weight-movement.md)：原槽位保留、本地重排与远端引入分别要做什么，现有 updater 已经复用了哪些数据。
-- [相同 token 数，为什么有的卡还是更慢](../performance/moe-equal-token-counts-unequal-latency.md)：把专家分组、尾块、通信到达与等待放回计数指标旁边。
+路由映射表很小，但表指向的权重数据必须安全、完整地落进目标槽位。这一段最容易踩坑的地方有三处：设备内部存储格式、覆盖前的源数据保护，以及写回原模型存储时对捕获图地址的约束。
 
-如果业务组成相对固定，也可以先看[场景静态 EPLB](../performance/ascend-910c-prefill-scenario-static-eplb.md)。静态布局与动态更新分别解决不同的适应问题，比较时要对齐实际 KV、冗余与缓存条件。
+| 你在查什么问题 | 对应文章 |
+| --- | --- |
+| GPU 和 NPU 到底共用了哪些搬运逻辑，差异收口在哪 | [SGLang 的 GPU / NPU 动态 EPLB 实现对照](sglang-eplb-gpu-npu-implementation.md) |
+| 当前 Ascend 物理字节视图迁移怎么去掉 NZ→ND 整层中转 | [搬专家权重，还需要 NZ→ND 吗](../performance/ascend-eplb-physical-storage-migration.md) |
+| 合法的 int32 打包权重为什么曾被拒绝（1088 字节专家块排查） | [合法 int32 view 为什么曾被拒绝](../performance/eplb-packed-nd-byte-boundaries.md) |
+| FP4 packed NZ 格式为什么应补全格式检查而非放宽 stride | [FP4 格式补全为何不用放宽 stride](../performance/eplb-fp4-nz-format-validation.md) |
+| 图捕获以后，为什么能原位改内容却不能随便换张量对象 | [图捕获以后，为什么不能随便换张量](../performance/graph-capture-tensor-storage.md) |
+| 复用 TP 通信组避免激活默认 WORLD，到底省了哪笔显存 | [复用 TP 通信组，到底省在哪里](../performance/ascend-eplb-tp-world-memory.md) |
+| 把搬权重放到后台异步执行，前台推理就真的不用等了吗 | [后台搬权重，前台就不用等了吗](../performance/async-eplb-foreground-wait.md) |
+| 权重搬完没报错，怎么系统性证明模型还在算对的东西 | [搬完没报错，怎样证明模型仍在算对](../performance/eplb-weight-migration-correctness.md) |
 
-## 三、从布局到权重：数据、地址和通信怎样一起切换
+专题里还保留了两篇旧方案的历史记录：[动态迁移的旧 ND 路径](ascend-dynamic-eplb-weight-migration.md)与[逐层转换为何仍堆出多层临时张量](../performance/ascend-eplb-memory-bounded-staging.md)。它们用于交代演进背景和显存排队问题，目前的物理字节路径已经移除了整层转换中转，阅读时不要把两代实现混成同一套当前代码。
 
-映射表很小，表指向的专家数据却必须真实到位。这里最容易混淆三件事：格式转换、源数据保护，以及对原模型存储的最终写入。
+## 四、成本核算：到底花了多少时间和显存
 
-- [搬专家权重，还需要 NZ→ND 吗](../performance/ascend-eplb-physical-storage-migration.md)：当前物理字节路径的主要入口，包含源代码、原始服务对照与截图。
-- [图捕获以后，为什么不能随便换张量](../performance/graph-capture-tensor-storage.md)：原位改内容、替换存储和设备依赖有什么区别。
-- [复用 TP 通信组，到底省在哪里](../performance/ascend-eplb-tp-world-memory.md)：分清默认 WORLD、已有 TP 与首次激活的通信资源。
-- [后台搬权重，前台就不用等了吗](../performance/async-eplb-foreground-wait.md)：独立缓冲、源读取、就绪协调与前台提交怎样形成依赖。
-- [搬完没报错，怎样证明模型仍在算对](../performance/eplb-weight-migration-correctness.md)：字节、scale、逻辑映射、图读取、固定状态前向和任务评测分别查什么。
+评估迁移开销要先数清真实工作量再看耗时：变化槽位数、远端新增专家数、传输字节数、通信 API 耗时与完整 update 墙钟，量的是五个不同的东西。
 
-两篇历史文章也保留在专题中：[动态迁移的旧 ND 路径](ascend-dynamic-eplb-weight-migration.md)与[逐层转换为何仍堆出多层临时张量](../performance/ascend-eplb-memory-bounded-staging.md)。它们解释方案演进，后续物理路径已删除转换中转，不应把两代代码拼成一份当前实现。
+| 你在查什么问题 | 对应文章 |
+| --- | --- |
+| 一次更新到底搬了多少字节，P2P 耗时的理论下限在哪 | [一次更新到底搬了多少数据](../performance/eplb-migration-byte-budget.md) |
+| 一轮更新的墙钟时间分别花在提交、通信、等待还是写回 | [一轮更新的时间究竟花在哪里](../performance/eplb-update-time-breakdown.md) |
+| MoE 只占前向一部分时，EPLB 的理论提速上限有多大 | [EPLB 的收益上限在哪](../performance/eplb-speedup-upper-bound.md) |
+| 同样的显存预算，该多放一份专家副本还是多留 KV Cache | [多放一份专家，还是多留一点 KV](../performance/eplb-expert-kv-memory-budget.md) |
 
-## 四、看成本：到底花了多少时间和显存
+读显存与耗时数据时要守住一条边界：新物理路径对比旧 ND 路径测的是“搬运实现本身的开销”，而动态 EPLB 的 OFF/ON 对照测的是“开启运行时更新的整机得失”，两组实验口径不同，数字不能跨组拼接成同一条收益链。
 
-先数实际工作，再解释耗时。变化槽位数、远端新增专家数、传输字节数、通信 API 时间与完整 update 墙钟，分别对应不同对象。
+## 五、收益验收与排障：从固定单步到完整服务
 
-- [一次更新到底搬了多少数据](../performance/eplb-migration-byte-budget.md)：从真实专家块、辅助参数和本地复用算到每条瓶颈资源的时间下限。
-- [一轮更新的时间究竟花在哪里](../performance/eplb-update-time-breakdown.md)：沿 CPU 提交、设备通信、等待与目标写入读 profiling。
-- [EPLB 的收益上限在哪](../performance/eplb-speedup-upper-bound.md)：局部变快以后，先算完整 forward 和周期运行能省多少。
-- [多放一份专家，还是多留一点 KV](../performance/eplb-expert-kv-memory-budget.md)：常驻副本、统计、scratch 与请求容量怎样一起占用显存。
+把前面几段串起来，最终还是要拿真实服务结果拍板：先锁死状态确认布局本身有没有收益，再放回完整流量看吞吐、延迟和正确性。
 
-物理路径对旧 ND 路径的显存与 update 对照，和动态 EPLB 的 OFF/ON 服务对照，是两套实验。前者比较迁移实现，后者比较启用运行时更新；数字不能跨组拼成同一条收益链。
+| 你在查什么问题 | 对应文章 |
+| --- | --- |
+| 怎样先做固定状态 A→update→B→restore A，再做干净 OFF/ON 服务对照 | [动态 EPLB 的 Decode 收益怎么测](../performance/dynamic-eplb-decode-benefit-measurement.md) |
+| 为什么整机输出吞吐涨了，平均 TPOT 反而变差 | [吞吐提高，平均 TPOT 为什么变差](../performance/tpot-worse-throughput-better.md) |
+| 同样的输入换了 batch，输出文字变了该怎么定位第一处分叉 | [同样输入换个 batch，为什么答案会变](../performance/same-prompt-different-batch-numerics.md) |
 
-## 五、看收益：先固定一次执行，再验证整个服务
+排查输出变化时，记住 `temperature=0` 和固定 seed 都不能替代逐前缀找第一处分叉：要先区分数据、索引、映射错位与计算路径差异。
 
-[动态 EPLB 的 Decode 收益怎么测](../performance/dynamic-eplb-decode-benefit-measurement.md)给出两层对照：固定真实输入、batch、上下文与 KV，执行 A→update→B→restore A；随后再用一致负载做持续 OFF/ON，确认吞吐、延迟、失败与投机指标。
+## 六、下一步演进：自适应间隔与 PD 选择性迁移
 
-[吞吐提高，平均 TPOT 为什么变差](../performance/tpot-worse-throughput-better.md)分析一组真实 PD 服务结果。P 端更快可能让 D 实际 batch 增大，服务产出与单请求生成节奏需要一起解释，不能只选一个方向写结论。
+在把基础动态迁移和物理存储路径跑稳之后，专题也收录了两篇面向生产落地的进阶设计，重点解决“更新间隔靠手调”和“PD 分离下如何控制迁移风险”两个问题：
 
-如果输出文字发生变化，接着看[同样输入换个 batch，为什么答案会变](../performance/same-prompt-different-batch-numerics.md)。先定位同一前缀上的第一处分叉，区分数据、索引、映射错误与计算路径差异；temperature=0 和固定 seed 不能替代这套检查。
+| 设计方向 | 对应文章 |
+| --- | --- |
+| 检查间隔怎样在线自动推荐，并通过可逆试跑验证收益 | [Ascend 动态 EPLB 间隔自适应设计（PR #53290）](../performance/ascend-dynamic-eplb-interval-tuning-design.md) |
+| PD 分离下怎样做选择性迁移、租约管理与灰度生产验收 | [Ascend PD 分离动态 EPLB 下一阶段设计](../performance/ascend-pd-dynamic-eplb-selective-migration-design.md) |
 
-## 沿 PR 的优化点阅读
+## 沿 PR #49701 提交线复盘与实验资料
 
-| 演进问题 | 主要提交或证据 | 读哪篇 |
-|---|---|---|
+如果你想对照代码提交逐项复核改造细节，下面按 PR #49701 的关键提交整理了直达索引：
+
+| 演进问题 | 主要提交或证据 | 对应文章 |
+| --- | --- | --- |
 | NZ→ND 中转与独立写回 | `4c9a1c24` | [物理存储重构](../performance/ascend-eplb-physical-storage-migration.md) |
 | 打包 ND 的 dtype view 与 reshape | `83a22098` | [ND 专家字节边界](../performance/eplb-packed-nd-byte-boundaries.md) |
 | 视图命名、存储描述与生命周期 | `a9430a31`、`a4d6fc31` | [提交演进](../performance/eplb-pr49701-commit-evolution.md)、[图与地址](../performance/graph-capture-tensor-storage.md) |
@@ -95,6 +117,6 @@ Planner 要同时满足每位逻辑专家的基本副本、冗余预算与各 ra
 | PP 与计划/复制分支的收敛 | `4802d2bb`、`08865d16` | [哪些尝试最后撤回了](../performance/eplb-pr49701-commit-evolution.md) |
 | draft 与 padding 的统计边界 | 原始计数与固定源码 | [零记录](../performance/eplb-zero-record-rolling-window.md)、[有效路由](../performance/deepep-received-vs-valid-routes.md) |
 
-[提交索引 JSON](../../assets/eplb-study-lab/commit-index.json)保留完整 SHA；[算例包](https://raw.githubusercontent.com/AkiYangDev/llm-inference-notes/main/assets/eplb-study-lab/examples.zip)汇总负载、槽位复用、I/W 时间尺度、收益上限与字节预算的 CPU 计算。真实 NPZ 放在热度表文章的独立下载包中。
+完整 40 位提交 SHA 保存在 [提交索引 JSON](../../assets/eplb-study-lab/commit-index.json)；覆盖负载、槽位复用、I/W 时间尺度、收益上限与字节预算的 CPU 复算脚本打包在 [算例包](https://raw.githubusercontent.com/AkiYangDev/llm-inference-notes/main/assets/eplb-study-lab/examples.zip)（真实 NPZ 样本放在热度表文章的独立下载包里）。
 
-可以按[系列阅读顺序](https://akiyangdev.github.io/llm-inference-notes/series/#eplb)继续阅读并保存本地进度，也可以从这页直接跳到当前遇到的问题。
+如果想按顺序系统通读并记录本地阅读进度，可以走 [系列阅读顺序](https://akiyangdev.github.io/llm-inference-notes/series/#eplb)；排查具体问题时，随时回到这页按阶段跳转即可。
