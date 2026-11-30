@@ -16,6 +16,7 @@
 
 - [P 端和 D 端，为什么不能照抄同一套 EPLB 参数？](eplb-prefill-decode-parameter-design.md)：把 I、W 换成各端真实执行节奏，解释 chunk、DSpark、窗口新鲜度与周期更新的收益成本。
 - [Ascend 动态 EPLB 间隔怎么自动调？PR #53290 设计与实现拆解](ascend-dynamic-eplb-interval-tuning-design.md)。先讲清固定检查间隔为什么难调、PR #53290 的四块收益与 `fixed / recommend / auto` 三档配置怎么选，再结合八张配图拆解单步执行流、三臂影子回放、`auto` 试跑五道护栏、`IntervalWindow` 分块缓存求和、多卡控制面与八卡 PD 分离自动保留 `D128`（+29.4% 吞吐）实测复盘。
+- [Ascend PD 分离动态 EPLB 下一阶段设计：选择性迁移、租约控制与生产验收](ascend-pd-dynamic-eplb-selective-migration-design.md)。基于 PR #53290 `663050a65` 拆解下一阶段演进，涵盖 `t - H` 冻结留出评分、单层热点独立否决、`ceil(T/E)` 理论改善上界、`C16` 稀疏覆盖实证、设备否决与双套 Canary 交界、rank 0 单调时钟租约协议、PD C8 三层账本以及 M0 到 M3 证伪路线。
 - [EPLB 的收益上限在哪？先看 MoE 占了多少时间](eplb-speedup-upper-bound.md)：从关键路径占比、负载均衡到更新摊销和 PD 瓶颈，用可运行算例判断下一轮优化是否值得测。
 - [一次更新到底搬了多少数据？从专家字节账到 P2P 时间下限](eplb-migration-byte-budget.md)：从主权重、scale、NZ padding 与目标 rank 去重，算到最忙发送端和共享链路的传输时间下限。
 - [一个 EPLB PR 怎样收敛：沿提交看存储、兼容性与优化取舍](eplb-pr49701-commit-evolution.md)：逐项核对 PR #49701 的实际提交，说明存储重构、ND 兼容、TP 复用、FP4 格式，以及后来撤回的扩展与小优化。

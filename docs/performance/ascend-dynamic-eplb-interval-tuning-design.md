@@ -269,4 +269,5 @@ curl -fsS -X POST http://localhost:30000/set_internal_state \
 
 - 想补齐 P 端与 D 端步数、时间尺度和回本账的背景知识，先看 [P 端和 D 端，为什么不能照抄同一套 EPLB 参数？](eplb-prefill-decode-parameter-design.md)。
 - 想了解单次检查为什么未必触发权重搬运以及热点过期链条，可对照 [到了更新间隔，为什么不一定要搬专家？](../distributed/eplb-skip-unnecessary-migration.md) 和 [动态负载均衡会不会追着旧热点跑？](dynamic-eplb-stale-hotspots.md)。
+- 想继续看 PR #53290 之后的下一阶段演进（选择性迁移门控、外部双套 Canary 租约协议、PD C8 三层总账与 M0 到 M3 证伪路线），可接着读 [Ascend PD 分离动态 EPLB 下一阶段设计：选择性迁移、租约控制与生产验收](ascend-pd-dynamic-eplb-selective-migration-design.md)。
 - 想深入看统计归约前本卡求和的通信收益分析，可继续读 [1000 条热度记录都要跨卡传吗？先看 EPLB 算法最后用了什么](eplb-count-reduction-before-communication.md)，完整系列索引见 [EPLB 专题](../distributed/eplb-study-guide.md)。

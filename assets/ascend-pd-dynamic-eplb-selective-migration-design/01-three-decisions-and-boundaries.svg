@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="404" viewBox="0 0 560 404" role="img" aria-labelledby="01-title 01-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="01-title">PD 分离动态 EPLB 的三项决定与职责边界</title>
+<desc id="01-desc">分层展示何时检查、检查后是否迁移、是否推广策略三项决定的负责人、输入和输出，并在底部列出四种部署模式以及与之正交的迁移门控发布阶段。</desc>
+<rect x="0.5" y="0.5" width="559" height="403" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18.5" fill="#17283e" font-weight="750">PD 分离动态 EPLB 的三项决定与职责边界</text>
+<text x="24" y="56" font-size="12.5" fill="#4b5e76" font-weight="500">把“何时查、搬不搬、推不推”拆成三层，P 端与 D 端各自独立计时</text>
+
+<!-- Layer 1 -->
+<rect x="24" y="72" width="512" height="68" rx="8" fill="#f4fbf9" stroke="#147167"/>
+<rect x="34" y="84" width="118" height="44" rx="6" fill="#e1f2ee"/>
+<text x="93" y="103" font-size="13" fill="#147167" text-anchor="middle" font-weight="750">1. 何时检查</text>
+<text x="93" y="120" font-size="11" fill="#147167" text-anchor="middle">端点控制器</text>
+<text x="166" y="99" font-size="11.5" fill="#17283e" font-weight="650">输入：当前间隔 I、有效 forward 数、观察预算、可选快漂移信号</text>
+<text x="166" y="121" font-size="11.5" fill="#4b5e76">输出：全组一致的下一次检查边界（正常检查不必等慢试跑结束）</text>
+
+<!-- Layer 2 -->
+<rect x="24" y="150" width="512" height="68" rx="8" fill="#f8fbff" stroke="#235ab4"/>
+<rect x="34" y="162" width="118" height="44" rx="6" fill="#e7effb"/>
+<text x="93" y="181" font-size="13" fill="#235ab4" text-anchor="middle" font-weight="750">2. 查完搬不搬</text>
+<text x="93" y="198" font-size="11" fill="#235ab4" text-anchor="middle">规划器 + updater</text>
+<text x="166" y="177" font-size="11.5" fill="#17283e" font-weight="650">输入：当前/候选布局、分源 rank 逻辑路由、实测迁移规模与阻塞</text>
+<text x="166" y="199" font-size="11.5" fill="#4b5e76">输出：执行搬运或保留旧布局（仅拦截证据充分的昂贵迁移）</text>
+
+<!-- Layer 3 -->
+<rect x="24" y="228" width="512" height="68" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<rect x="34" y="240" width="118" height="44" rx="6" fill="#fdf2e6"/>
+<text x="93" y="259" font-size="13" fill="#b45309" text-anchor="middle" font-weight="750">3. 策略推不推</text>
+<text x="93" y="276" font-size="11" fill="#b45309" text-anchor="middle">Worker / 外部协调</text>
+<text x="166" y="255" font-size="11.5" fill="#17283e" font-weight="650">输入：设备对照、隔离双套分流、完整请求指标、探索暴露预算</text>
+<text x="166" y="277" font-size="11.5" fill="#4b5e76">输出：设备留用、业务转正、证据不足或回退（Worker 保留设备否决权）</text>
+
+<!-- Bottom: 4 modes + orthogonal gate -->
+<rect x="24" y="308" width="512" height="82" rx="8" fill="#f4f7fb" stroke="#dbe3ee"/>
+<text x="36" y="328" font-size="12" fill="#17283e" font-weight="750">四种部署方式（人工 fixed 随时可终止试验 · 业务实验一次只改 P 或 D 一端）</text>
+<rect x="36" y="337" width="112" height="24" rx="5" fill="#e2e8f0"/>
+<text x="92" y="353" font-size="11" fill="#334155" text-anchor="middle" font-weight="650">fixed 业务基线</text>
+<rect x="156" y="337" width="116" height="24" rx="5" fill="#e1f2ee" stroke="#147167"/>
+<text x="214" y="353" font-size="11" fill="#147167" text-anchor="middle" font-weight="650">recommend 仅建议</text>
+<rect x="280" y="337" width="116" height="24" rx="5" fill="#e7effb" stroke="#235ab4"/>
+<text x="338" y="353" font-size="11" fill="#235ab4" text-anchor="middle" font-weight="650">单套 PD auto</text>
+<rect x="404" y="337" width="120" height="24" rx="5" fill="#fdf2e6" stroke="#d97706"/>
+<text x="464" y="353" font-size="11" fill="#b45309" text-anchor="middle" font-weight="650">双套 Canary 验收</text>
+<text x="36" y="380" font-size="11" fill="#4b5e76">迁移门控阶段与上述模式正交：默认 off → observe（只记建议不拦搬运）→ enforce（受控灰度启用）</text>
+</svg>

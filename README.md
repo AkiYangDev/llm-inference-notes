@@ -24,7 +24,7 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 
 专题包含 GPU / NPU 实现对照、路由与副本入门、原始计数读取、存储边界、通信、显存和服务验证；配有源码图、原始材料与可运行算例。
 
-新补充：[GPU / NPU 共用与差异](docs/distributed/sglang-eplb-gpu-npu-implementation.md) · [打包 ND 字节边界](docs/performance/eplb-packed-nd-byte-boundaries.md) · [FP4 格式修复](docs/performance/eplb-fp4-nz-format-validation.md) · [归约前求和的设计](docs/performance/eplb-count-reduction-before-communication.md) · [动态 EPLB 间隔自适应设计（PR #53290）](docs/performance/ascend-dynamic-eplb-interval-tuning-design.md)。
+新补充：[GPU / NPU 共用与差异](docs/distributed/sglang-eplb-gpu-npu-implementation.md) · [打包 ND 字节边界](docs/performance/eplb-packed-nd-byte-boundaries.md) · [FP4 格式修复](docs/performance/eplb-fp4-nz-format-validation.md) · [归约前求和的设计](docs/performance/eplb-count-reduction-before-communication.md) · [动态 EPLB 间隔自适应设计（PR #53290）](docs/performance/ascend-dynamic-eplb-interval-tuning-design.md) · [PD 分离选择性迁移与生产验收设计](docs/performance/ascend-pd-dynamic-eplb-selective-migration-design.md)。
 
 ## 专题文章
 

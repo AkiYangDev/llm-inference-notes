@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="444" viewBox="0 0 560 444" role="img" aria-labelledby="04-title 04-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="04-title">PD C8 三层实测账本与 M0 到 M3 推进路线</title>
+<desc id="04-desc">上半部分对比 PD C8 顺序实验中固定 D64、auto 探索前三批与 auto 稳态保留 D128 的逐请求合并吞吐和 TTFT P95，说明稳态收益不能掩盖探索期暴露；下半部分展示 M0 到 M3 分阶段交付与停止条件。</desc>
+<rect x="0.5" y="0.5" width="559" height="443" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18.5" fill="#17283e" font-weight="750">为什么分三层算账？PD C8 实测与 M0→M3 路线</text>
+<text x="24" y="56" font-size="12.5" fill="#4b5e76" font-weight="500">已放行请求的等待时间无法退回 · 每个阶段都有硬停止条件</text>
+
+<!-- Top chart box: PD C8 pooled per-request numbers -->
+<rect x="24" y="70" width="512" height="176" rx="8" fill="#f8fafc" stroke="#dbe3ee"/>
+<text x="36" y="90" font-size="12.2" fill="#17283e" font-weight="750">PD C8 逐请求合并账本（8+8×950DT，同对热进程顺序对照，非双套 Canary）</text>
+
+<!-- Column 1: Fixed D64 -->
+<rect x="36" y="102" width="152" height="104" rx="6" fill="#fff" stroke="#cbd5e1"/>
+<text x="112" y="121" font-size="11.5" fill="#334155" text-anchor="middle" font-weight="750">固定 D64 基线</text>
+<text x="112" y="137" font-size="10.2" fill="#64748b" text-anchor="middle">4 批 · 192 请求</text>
+<text x="112" y="160" font-size="13" fill="#17283e" text-anchor="middle" font-weight="750">213.16 tok/s</text>
+<text x="112" y="179" font-size="11.5" fill="#475569" text-anchor="middle">TTFT P95：3.08 s</text>
+<text x="112" y="196" font-size="10.5" fill="#64748b" text-anchor="middle">E2E P95：5.42 s</text>
+
+<!-- Column 2: Auto exploration first 3 batches -->
+<rect x="204" y="102" width="152" height="104" rx="6" fill="#fffaf3" stroke="#d97706"/>
+<text x="280" y="121" font-size="11.5" fill="#b45309" text-anchor="middle" font-weight="750">auto 观察 + 试跑期</text>
+<text x="280" y="137" font-size="10.2" fill="#b45309" text-anchor="middle">前 3 批 · 144 请求</text>
+<text x="280" y="160" font-size="13" fill="#b45309" text-anchor="middle" font-weight="750">228.13 tok/s</text>
+<text x="280" y="179" font-size="11.5" fill="#dc2626" text-anchor="middle" font-weight="750">TTFT P95：3.85 s ↑</text>
+<text x="280" y="196" font-size="10.5" fill="#78350f" text-anchor="middle">E2E P95：5.05 s</text>
+
+<!-- Column 3: Auto settled D128 -->
+<rect x="372" y="102" width="152" height="104" rx="6" fill="#f4fbf9" stroke="#147167"/>
+<text x="448" y="121" font-size="11.5" fill="#147167" text-anchor="middle" font-weight="750">auto 稳态保留 D128</text>
+<text x="448" y="137" font-size="10.2" fill="#147167" text-anchor="middle">后 2 批 · 96 请求</text>
+<text x="448" y="160" font-size="13" fill="#147167" text-anchor="middle" font-weight="750">281.17 tok/s</text>
+<text x="448" y="179" font-size="11.5" fill="#147167" text-anchor="middle" font-weight="750">TTFT P95：2.31 s ↓</text>
+<text x="448" y="196" font-size="10.5" fill="#134e4a" text-anchor="middle">E2E P95：4.21 s</text>
+
+<text x="280" y="232" font-size="10.8" fill="#4b5e76" text-anchor="middle">5 批 auto 全程合并（240 请求）：吞吐 246.75 tok/s（+15.76%），但 TTFT P95 仍升至 3.57 s（+15.71%）</text>
+
+<!-- Bottom M0-M3 phased roadmap -->
+<text x="24" y="270" font-size="13" fill="#17283e" font-weight="750">M0 → M3 推进顺序与证伪停止条件</text>
+
+<!-- M0 -->
+<rect x="24" y="282" width="118" height="142" rx="7" fill="#e7effb" stroke="#235ab4"/>
+<text x="83" y="302" font-size="12.5" fill="#235ab4" text-anchor="middle" font-weight="750">M0 · 建基线</text>
+<text x="83" y="322" font-size="10.2" fill="#1e3a5f" text-anchor="middle">P/D 分测 fixed/rec</text>
+<text x="83" y="338" font-size="10.2" fill="#1e3a5f" text-anchor="middle">+ 禁试跑诊断组</text>
+<text x="83" y="354" font-size="10.2" fill="#1e3a5f" text-anchor="middle">同分母评 3 信号</text>
+<text x="83" y="370" font-size="10.2" fill="#1e3a5f" text-anchor="middle">查未来段误拦率</text>
+<rect x="32" y="384" width="102" height="30" rx="4" fill="#fff" stroke="#235ab4"/>
+<text x="83" y="397" font-size="9.5" fill="#991b1b" text-anchor="middle" font-weight="700">止损：省不下自</text>
+<text x="83" y="409" font-size="9.5" fill="#991b1b" text-anchor="middle" font-weight="700">身探测成本即停</text>
+
+<text x="150" y="356" font-size="14" fill="#4b5e76" text-anchor="middle" font-weight="700">→</text>
+
+<!-- M1 -->
+<rect x="158" y="282" width="118" height="142" rx="7" fill="#e1f2ee" stroke="#147167"/>
+<text x="217" y="302" font-size="12.5" fill="#147167" text-anchor="middle" font-weight="750">M1 · 迁移门控</text>
+<text x="217" y="322" font-size="10.2" fill="#134e4a" text-anchor="middle">固定 I/W 先 observe</text>
+<text x="217" y="338" font-size="10.2" fill="#134e4a" text-anchor="middle">再受控 enforce</text>
+<text x="217" y="354" font-size="10.2" fill="#134e4a" text-anchor="middle">replay 与线上同逻辑</text>
+<text x="217" y="370" font-size="10.2" fill="#134e4a" text-anchor="middle">测 sender-only 卡</text>
+<rect x="166" y="384" width="102" height="30" rx="4" fill="#fff" stroke="#147167"/>
+<text x="217" y="397" font-size="9.5" fill="#147167" text-anchor="middle" font-weight="700">升级：前台阻塞降</text>
+<text x="217" y="409" font-size="9.5" fill="#147167" text-anchor="middle" font-weight="700">热点击穿可恢复</text>
+
+<text x="284" y="356" font-size="14" fill="#4b5e76" text-anchor="middle" font-weight="700">→</text>
+
+<!-- M2 -->
+<rect x="292" y="282" width="118" height="142" rx="7" fill="#fdf2e6" stroke="#d97706"/>
+<text x="351" y="302" font-size="12.5" fill="#b45309" text-anchor="middle" font-weight="750">M2 · 租约 Canary</text>
+<text x="351" y="322" font-size="10.2" fill="#78350f" text-anchor="middle">先验到期/重启/pin</text>
+<text x="351" y="338" font-size="10.2" fill="#78350f" text-anchor="middle">与空闲后首步核对</text>
+<text x="351" y="354" font-size="10.2" fill="#78350f" text-anchor="middle">双套 A/A 校验</text>
+<text x="351" y="370" font-size="10.2" fill="#78350f" text-anchor="middle">通三条设备路径</text>
+<rect x="300" y="384" width="102" height="30" rx="4" fill="#fff" stroke="#d97706"/>
+<text x="351" y="397" font-size="9.5" fill="#b45309" text-anchor="middle" font-weight="700">升级：否决不可越</text>
+<text x="351" y="409" font-size="9.5" fill="#b45309" text-anchor="middle" font-weight="700">断联可撤流保基线</text>
+
+<text x="418" y="356" font-size="14" fill="#4b5e76" text-anchor="middle" font-weight="700">→</text>
+
+<!-- M3 -->
+<rect x="426" y="282" width="110" height="142" rx="7" fill="#f1f5f9" stroke="#64748b"/>
+<text x="481" y="302" font-size="12.5" fill="#334155" text-anchor="middle" font-weight="750">M3 · 探测与 I</text>
+<text x="481" y="322" font-size="10.2" fill="#475569" text-anchor="middle">独立验热点快探测</text>
+<text x="481" y="338" font-size="10.2" fill="#475569" text-anchor="middle">查千步误触发率</text>
+<text x="481" y="354" font-size="10.2" fill="#475569" text-anchor="middle">门控上重测 I 敏感</text>
+<text x="481" y="370" font-size="10.2" fill="#475569" text-anchor="middle">每次只改一自由度</text>
+<rect x="434" y="384" width="94" height="30" rx="4" fill="#fff" stroke="#64748b"/>
+<text x="481" y="397" font-size="9.5" fill="#334155" text-anchor="middle" font-weight="700">止损：I 已不敏感</text>
+<text x="481" y="409" font-size="9.5" fill="#334155" text-anchor="middle" font-weight="700">即停在当前范围</text>
+</svg>

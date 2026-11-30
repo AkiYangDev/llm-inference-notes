@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="436" viewBox="0 0 560 436" role="img" aria-labelledby="03-title 03-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="03-title">设备结论与外部 Canary 交界及租约失联语义</title>
+<desc id="03-desc">上方四行矩阵对照四种设备观测结论在单套 PD 自动模式与隔离双套 Canary 中的处理权限，下方展示租约下发、全组生效后放量、仅 rank 0 判墙钟到期与失联撤流协议。</desc>
+<rect x="0.5" y="0.5" width="559" height="435" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18.5" fill="#17283e" font-weight="750">设备结论与外部 Canary 交界及租约失联语义</text>
+<text x="24" y="56" font-size="12.5" fill="#4b5e76" font-weight="500">区分“设备观测结果”和“试验生命周期” · 业务控制器不能覆盖设备否决</text>
+
+<!-- Table header -->
+<rect x="24" y="72" width="140" height="28" rx="5" fill="#17283e"/>
+<text x="94" y="90" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">设备观测结论</text>
+<rect x="170" y="72" width="150" height="28" rx="5" fill="#235ab4"/>
+<text x="245" y="90" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">单套 PD auto</text>
+<rect x="326" y="72" width="210" height="28" rx="5" fill="#147167"/>
+<text x="431" y="90" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">授权的隔离双套 Canary</text>
+
+<!-- Row 1: Veto -->
+<rect x="24" y="106" width="140" height="44" rx="5" fill="#fef2f2" stroke="#fca5a5"/>
+<text x="94" y="125" font-size="11.5" fill="#991b1b" text-anchor="middle" font-weight="750">明确否决</text>
+<text x="94" y="141" font-size="10.2" fill="#991b1b" text-anchor="middle">错/不一致/尾延迟越界</text>
+<rect x="170" y="106" width="150" height="44" rx="5" fill="#fff" stroke="#fca5a5"/>
+<text x="245" y="132" font-size="11" fill="#991b1b" text-anchor="middle" font-weight="650">维持或恢复原策略</text>
+<rect x="326" y="106" width="210" height="44" rx="5" fill="#fef2f2" stroke="#dc2626"/>
+<text x="431" y="125" font-size="11" fill="#991b1b" text-anchor="middle" font-weight="750">同候选同负载必须停止</text>
+<text x="431" y="141" font-size="10.2" fill="#991b1b" text-anchor="middle">业务控制器不得覆盖设备否决</text>
+
+<!-- Row 2: Coverage only -->
+<rect x="24" y="156" width="140" height="50" rx="5" fill="#fdf2e6" stroke="#f59e0b"/>
+<text x="94" y="177" font-size="11.5" fill="#b45309" text-anchor="middle" font-weight="750">仅比较覆盖不足</text>
+<text x="94" y="194" font-size="10.2" fill="#b45309" text-anchor="middle">健康完整，联合形状稀疏</text>
+<rect x="170" y="156" width="150" height="50" rx="5" fill="#fff" stroke="#f59e0b"/>
+<text x="245" y="177" font-size="11" fill="#b45309" text-anchor="middle" font-weight="650">保持原策略</text>
+<text x="245" y="194" font-size="10.2" fill="#78350f" text-anchor="middle">上报覆盖分子与分母</text>
+<rect x="326" y="156" width="210" height="50" rx="5" fill="#fffaf3" stroke="#d97706"/>
+<text x="431" y="174" font-size="10.8" fill="#b45309" text-anchor="middle" font-weight="700">可开小流量带租约试跑（硬安全门）</text>
+<text x="431" y="191" font-size="10" fill="#78350f" text-anchor="middle">通过后标“业务已确认，精确 shape 仍不足”</text>
+
+<!-- Row 3: Passed -->
+<rect x="24" y="212" width="140" height="38" rx="5" fill="#e1f2ee" stroke="#147167"/>
+<text x="94" y="235" font-size="11.5" fill="#147167" text-anchor="middle" font-weight="750">设备通过</text>
+<rect x="170" y="212" width="150" height="38" rx="5" fill="#f4fbf9" stroke="#147167"/>
+<text x="245" y="235" font-size="11" fill="#147167" text-anchor="middle" font-weight="650">留用（DEVICE_ONLY）</text>
+<rect x="326" y="212" width="210" height="38" rx="5" fill="#f4fbf9" stroke="#147167"/>
+<text x="431" y="235" font-size="11" fill="#147167" text-anchor="middle" font-weight="650">继续在租约内等待业务验收</text>
+
+<!-- Row 4: Missing metadata -->
+<rect x="24" y="256" width="140" height="44" rx="5" fill="#f1f5f9" stroke="#94a3b8"/>
+<text x="94" y="275" font-size="11.2" fill="#334155" text-anchor="middle" font-weight="750">元数据缺失/异常</text>
+<text x="94" y="291" font-size="10.2" fill="#475569" text-anchor="middle">断流/路由漂移/不明故障</text>
+<rect x="170" y="256" width="150" height="44" rx="5" fill="#fff" stroke="#cbd5e1"/>
+<text x="245" y="282" font-size="11" fill="#334155" text-anchor="middle" font-weight="650">停止或重建基线</text>
+<rect x="326" y="256" width="210" height="44" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="431" y="275" font-size="11" fill="#334155" text-anchor="middle" font-weight="700">修复后重试</text>
+<text x="431" y="291" font-size="10.2" fill="#475569" text-anchor="middle">严禁用“仅覆盖不足”例外绕过</text>
+
+<!-- Bottom: Lease protocol & disconnect -->
+<rect x="24" y="312" width="512" height="108" rx="8" fill="#f4f7fb" stroke="#dbe3ee"/>
+<text x="36" y="332" font-size="12.5" fill="#17283e" font-weight="750">租约与失联恢复关键约束（防分叉、防死锁、防旧命令复活）</text>
+
+<rect x="36" y="342" width="156" height="66" rx="6" fill="#e7effb" stroke="#235ab4"/>
+<text x="114" y="360" font-size="11.2" fill="#235ab4" text-anchor="middle" font-weight="700">先全组生效，再放量</text>
+<text x="114" y="377" font-size="10.2" fill="#1e3a5f" text-anchor="middle">下发 trial_id + 实例代号</text>
+<text x="114" y="393" font-size="10.2" fill="#1e3a5f" text-anchor="middle">回报 effective 后入口分流</text>
+
+<rect x="202" y="342" width="156" height="66" rx="6" fill="#e1f2ee" stroke="#147167"/>
+<text x="280" y="360" font-size="11.2" fill="#147167" text-anchor="middle" font-weight="700">仅 rank 0 判墙钟到期</text>
+<text x="280" y="377" font-size="10.2" fill="#134e4a" text-anchor="middle">单调相对时长 vs 有效步数</text>
+<text x="280" y="393" font-size="10.2" fill="#134e4a" text-anchor="middle">先到者失效 · 优先于续约</text>
+
+<rect x="368" y="342" width="156" height="66" rx="6" fill="#fdf2e6" stroke="#d97706"/>
+<text x="446" y="360" font-size="11.2" fill="#b45309" text-anchor="middle" font-weight="700">断联撤流与重启归零</text>
+<text x="446" y="377" font-size="10.2" fill="#78350f" text-anchor="middle">失联停续约 · 恢复先核全组</text>
+<text x="446" y="393" font-size="10.2" fill="#78350f" text-anchor="middle">重启换实例号并加载基线</text>
+</svg>

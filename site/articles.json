@@ -1287,5 +1287,20 @@
     "topic": "performance",
     "role": "entry",
     "seo_summary": "用 C48/N256 与 C1024/N3072 两组实测解释 SGLang 客户端并发、服务运行上限、实际 Decode 批量与 TTFT，附七张图和日志排查方法。"
+  },
+  "docs/performance/ascend-pd-dynamic-eplb-selective-migration-design.md": {
+    "summary": "基于 PR #53290 663050a65 拆解 Ascend PD 分离动态 EPLB 下一阶段设计，覆盖留出评分选择性迁移、单层热点否决、C16 覆盖边界、外部 Canary 租约协议、PD C8 三层账本与 M0-M3 证伪路线。",
+    "category": "性能分析",
+    "tags": [
+      "EPLB",
+      "PD 分离",
+      "选择性迁移",
+      "Canary",
+      "Ascend",
+      "SGLang"
+    ],
+    "topic": "performance",
+    "role": "deep",
+    "seo_summary": "详述 Ascend PD 分离动态 EPLB 下一阶段设计：t-H 冻结留出评分与单层热点否决、ceil(T/E) 改善上界、C16 稀疏覆盖实证、设备否决与双套 Canary 交界、rank 0 单调时钟租约及 M0-M3 证伪条件。"
   }
 }

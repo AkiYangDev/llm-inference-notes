@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="432" viewBox="0 0 560 432" role="img" aria-labelledby="02-title 02-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="02-title">选择性迁移首版时间线与五步判定链</title>
+<desc id="02-desc">上半部分展示从 t 减 H 步冻结影子候选、经 H 步留出路由评分到 t 步正常规划与复现核验的时间轴，并标注候选未复现时的两种 M0 观测信号；下半部分按顺序展示五步判定规则。</desc>
+<rect x="0.5" y="0.5" width="559" height="431" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18.5" fill="#17283e" font-weight="750">选择性迁移首版：留出评分时间线与五步判定</text>
+<text x="24" y="56" font-size="12.5" fill="#4b5e76" font-weight="500">不在拟合窗口里自吹自擂，也不为评分额外拖慢 H 步安装时机</text>
+
+<!-- Timeline axis -->
+<rect x="24" y="72" width="512" height="148" rx="8" fill="#f8fafc" stroke="#dbe3ee"/>
+<line x1="44" y1="104" x2="516" y2="104" stroke="#94a3b8" stroke-width="2"/>
+<circle cx="96" cy="104" r="6" fill="#235ab4"/>
+<circle cx="280" cy="104" r="6" fill="#147167"/>
+<circle cx="464" cy="104" r="6" fill="#b45309"/>
+<text x="96" y="90" font-size="12" fill="#235ab4" text-anchor="middle" font-weight="750">t − H 步（冻结）</text>
+<text x="280" y="90" font-size="12" fill="#147167" text-anchor="middle" font-weight="750">[t − H, t] 留出 H 步</text>
+<text x="464" y="90" font-size="12" fill="#b45309" text-anchor="middle" font-weight="750">t 步（正常检查）</text>
+
+<!-- Three timeline cards -->
+<rect x="34" y="118" width="144" height="58" rx="6" fill="#e7effb" stroke="#235ab4"/>
+<text x="106" y="136" font-size="11.5" fill="#235ab4" text-anchor="middle" font-weight="700">生成影子候选</text>
+<text x="106" y="152" font-size="10.5" fill="#1e3a5f" text-anchor="middle">冻结物理放置 + 分源</text>
+<text x="106" y="166" font-size="10.5" fill="#1e3a5f" text-anchor="middle">dispatch + 布局版本</text>
+
+<rect x="190" y="118" width="180" height="58" rx="6" fill="#e1f2ee" stroke="#147167"/>
+<text x="280" y="136" font-size="11.5" fill="#147167" text-anchor="middle" font-weight="700">同一留出路由双布局评分</text>
+<text x="280" y="152" font-size="10.5" fill="#134e4a" text-anchor="middle">算全模型 gP / gR（多子段）</text>
+<text x="280" y="166" font-size="10.5" fill="#134e4a" text-anchor="middle">+ 单层热点独立否决检查</text>
+
+<rect x="382" y="118" width="144" height="58" rx="6" fill="#fdf2e6" stroke="#d97706"/>
+<text x="454" y="136" font-size="11.5" fill="#b45309" text-anchor="middle" font-weight="700">正常跑 plan(t)</text>
+<text x="454" y="152" font-size="10.5" fill="#78350f" text-anchor="middle">布局与 dispatch 均复现</text>
+<text x="454" y="166" font-size="10.5" fill="#78350f" text-anchor="middle">才允许延后 · 全组一致</text>
+
+<!-- M0 note inside timeline card -->
+<rect x="34" y="184" width="492" height="28" rx="5" fill="#fff" stroke="#cbd5e1" stroke-dasharray="3 2"/>
+<text x="280" y="202" font-size="10.8" fill="#4b5e76" text-anchor="middle">候选未复现时：v1 照常执行，M0 同步观测 ① plan(t) 在最近 H 步改善 ② ceil(T/E) 理想下限上界</text>
+
+<!-- 5-step decision cascade -->
+<text x="24" y="242" font-size="13" fill="#17283e" font-weight="750">有序五步判定（按序检查，不确定或高风险一律照常执行）</text>
+
+<rect x="24" y="252" width="512" height="29" rx="5" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="36" y="271" font-size="11.5" fill="#334155" font-weight="700">1</text>
+<text x="54" y="271" font-size="11.2" fill="#334155">门控关闭/仅观察、冷启动、快照失效、候选未复现或代价分组样本不足</text>
+<text x="524" y="271" font-size="11.2" fill="#475569" text-anchor="end" font-weight="700">→ 照常执行</text>
+
+<rect x="24" y="286" width="512" height="29" rx="5" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="36" y="305" font-size="11.5" fill="#334155" font-weight="700">2</text>
+<text x="54" y="305" font-size="11.2" fill="#334155">原决策本身无权重传输（现有 NPU updater 已跳过无变化层）</text>
+<text x="524" y="305" font-size="11.2" fill="#475569" text-anchor="end" font-weight="700">→ 原生无迁移</text>
+
+<rect x="24" y="320" width="512" height="29" rx="5" fill="#fef2f2" stroke="#fca5a5"/>
+<text x="36" y="339" font-size="11.5" fill="#991b1b" font-weight="700">3</text>
+<text x="54" y="339" font-size="11.2" fill="#991b1b">整体严重失衡、单层热点连续两子段否决、任一子段明确改善或达延后上限</text>
+<text x="524" y="339" font-size="11.2" fill="#991b1b" text-anchor="end" font-weight="700">→ 撤销延后</text>
+
+<rect x="24" y="354" width="512" height="29" rx="5" fill="#e1f2ee" stroke="#147167"/>
+<text x="36" y="373" font-size="11.5" fill="#147167" font-weight="700">4</text>
+<text x="54" y="373" font-size="11.2" fill="#147167" font-weight="650">全部有效子段双代理仅弱改善或劣化 + 已测属高代价迁移 + 未超延后预算</text>
+<text x="524" y="373" font-size="11.2" fill="#147167" text-anchor="end" font-weight="750">→ 保持旧布局</text>
+
+<rect x="24" y="388" width="512" height="29" rx="5" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="36" y="407" font-size="11.5" fill="#334155" font-weight="700">5</text>
+<text x="54" y="407" font-size="11.2" fill="#334155">其余所有未明确命中延后条件的情况（廉价迁移、证据冲突等）</text>
+<text x="524" y="407" font-size="11.2" fill="#475569" text-anchor="end" font-weight="700">→ 照常执行</text>
+</svg>
