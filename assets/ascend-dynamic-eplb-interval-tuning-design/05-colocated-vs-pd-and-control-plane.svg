@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="560" height="398" viewBox="0 0 560 398" role="img" aria-labelledby="05-modes-title 05-modes-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
-<title id="05-modes-title">合部与 PD 分离的差异化护栏与多卡控制面</title><desc id="05-modes-desc">左栏展示合部服务的分阶段护栏，右栏展示 PD 分离的独立调优与物理 rank 护栏，底部展示每 32 步跨 rank 确定性同步。</desc>
+<title id="05-modes-title">混部与 PD 分离的差异化护栏与多卡控制面</title><desc id="05-modes-desc">左栏展示混部服务的分阶段护栏，右栏展示 PD 分离的独立调优与物理 rank 护栏，底部展示每 32 步跨 rank 确定性同步。</desc>
 <rect x="0.5" y="0.5" width="559" height="397" rx="12" fill="#fff" stroke="#dbe3ee"/>
-<text x="24" y="36" font-size="22" fill="#17283e" text-anchor="start" font-weight="750">合部 vs PD 分离与多卡控制面</text>
+<text x="24" y="36" font-size="22" fill="#17283e" text-anchor="start" font-weight="750">混部 vs PD 分离与多卡控制面</text>
 <text x="24" y="62" font-size="15" fill="#4b5e76" text-anchor="start" font-weight="500">不同部署形态配不同护栏 · 运维命令在共享前向边界全卡同步</text>
 
 <rect x="24" y="82" width="248" height="202" rx="8" fill="#e7effb" stroke="#c5d8f6"/>
-<text x="38" y="106" font-size="16" fill="#235ab4" text-anchor="start" font-weight="750">合部服务（Colocated）</text>
+<text x="38" y="106" font-size="16" fill="#235ab4" text-anchor="start" font-weight="750">混部服务（Colocated）</text>
 <text x="38" y="130" font-size="13" fill="#17283e" text-anchor="start">· P 与 D 共用一套布局与间隔</text>
 <text x="38" y="152" font-size="13" fill="#17283e" text-anchor="start">· 默认起跑：I=1000，W=1000</text>
 <text x="38" y="174" font-size="13" fill="#17283e" text-anchor="start">· 短试跑下限：60 步（3 × 20）</text>

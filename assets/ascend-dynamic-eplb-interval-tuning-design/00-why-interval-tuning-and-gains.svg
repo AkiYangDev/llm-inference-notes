@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="560" height="444" viewBox="0 0 560 444" role="img" aria-labelledby="00-why-title 00-why-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
-<title id="00-why-title">为什么要动态调 EPLB 间隔？双向代价与实测收益</title><desc id="00-why-desc">对比固定间隔过短导致的检查停顿税与过长导致的长期失衡税，并展示八卡 Ascend 950DT 合部 ABA 实测（569.6 升至 661.7 tok/s 后切回 547.1 tok/s）、auto 试跑均摊降耗 31.1% 以及底层分块求和与批量累加微基准收益。</desc>
+<title id="00-why-title">为什么要动态调 EPLB 间隔？双向代价与实测收益</title><desc id="00-why-desc">对比固定间隔过短导致的检查停顿税与过长导致的长期失衡税，并展示八卡 Ascend 950DT 混部 ABA 实测（569.6 升至 661.7 tok/s 后切回 547.1 tok/s）、auto 试跑均摊降耗 31.1% 以及底层分块求和与批量累加微基准收益。</desc>
 <rect x="0.5" y="0.5" width="559" height="443" rx="12" fill="#fff" stroke="#dbe3ee"/>
 <text x="24" y="36" font-size="20" fill="#17283e" text-anchor="start" font-weight="750">为什么要动态调 EPLB 间隔？双向代价与实测收益</text>
 <text x="24" y="59" font-size="13.5" fill="#4b5e76" text-anchor="start" font-weight="500">静态固定间隔左右为难 · Ascend 950DT 探针展示收益杠杆（引用对应提交）</text>
@@ -9,7 +9,7 @@
 
 <rect x="36" y="110" width="234" height="82" rx="6" fill="#fdf2e6" stroke="#d97706"/>
 <text x="48" y="130" font-size="13" fill="#b45309" text-anchor="start" font-weight="750">间隔 I 太短（过度检查税）</text>
-<text x="48" y="149" font-size="12" fill="#4b5e76" text-anchor="start">950DT 合部单次 check 约 1.60 秒</text>
+<text x="48" y="149" font-size="12" fill="#4b5e76" text-anchor="start">950DT 混部单次 check 约 1.60 秒</text>
 <text x="48" y="166" font-size="12" fill="#4b5e76" text-anchor="start">I=64 查 47 次，累计停顿 75.0 秒</text>
 <text x="48" y="183" font-size="12" fill="#b45309" text-anchor="start" font-weight="650">布局未变也要重复停顿交检查税</text>
 
@@ -19,10 +19,10 @@
 <text x="302" y="130" font-size="13" fill="#b91c1c" text-anchor="start" font-weight="750">间隔 I 太长（长期失衡税）</text>
 <text x="302" y="149" font-size="12" fill="#4b5e76" text-anchor="start">热点漂移后沿用旧布局跑很久</text>
 <text x="302" y="166" font-size="12" fill="#4b5e76" text-anchor="start">热专家挤在少数卡拖慢整层 MoE</text>
-<text x="302" y="183" font-size="12" fill="#b91c1c" text-anchor="start" font-weight="650">合部、并发与投机变化使单值失效</text>
+<text x="302" y="183" font-size="12" fill="#b91c1c" text-anchor="start" font-weight="650">混部、并发与投机变化使单值失效</text>
 
 <rect x="24" y="216" width="512" height="120" rx="8" fill="#f8fbff" stroke="#c5d8f6"/>
-<text x="36" y="238" font-size="14.5" fill="#17283e" text-anchor="start" font-weight="750">② 收益杠杆：八卡 950DT 合部 ABA 实测（69bb0281d，并发 32）</text>
+<text x="36" y="238" font-size="14.5" fill="#17283e" text-anchor="start" font-weight="750">② 收益杠杆：八卡 950DT 混部 ABA 实测（69bb0281d，并发 32）</text>
 
 <text x="36" y="264" font-size="12.5" fill="#4b5e76" text-anchor="start" font-weight="700">I=64</text>
 <rect x="96" y="251" width="186" height="16" rx="4" fill="#cbd5e1"/>

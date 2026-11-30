@@ -12,7 +12,7 @@
 
 <rect x="28" y="156" width="504" height="54" rx="6" fill="#e7effb" stroke="none"/>
 <text x="44" y="178" font-size="15" fill="#17283e" text-anchor="start" font-weight="750">2. 切换候选间隔并试跑</text>
-<text x="44" y="198" font-size="13" fill="#235ab4" text-anchor="start">跳过首段不完整周期 · 跑满 ≥ 4 周期且 ≥ 32 步（合部 ≥ 60 步）</text>
+<text x="44" y="198" font-size="13" fill="#235ab4" text-anchor="start">跳过首段不完整周期 · 跑满 ≥ 4 周期且 ≥ 32 步（混部 ≥ 60 步）</text>
 
 <line x1="280" y1="210" x2="280" y2="228" stroke="#4b5e76" stroke-width="2"/><path d="M275 221 L280 228 L285 221" fill="none" stroke="#4b5e76" stroke-width="2"/>
 
@@ -20,7 +20,7 @@
 <text x="44" y="254" font-size="15" fill="#b45309" text-anchor="start" font-weight="750">3. 五道放行护栏（全部通过才保留）</text>
 <text x="44" y="276" font-size="13" fill="#17283e" text-anchor="start">① 匹配样本 ≥ 32 且两边覆盖率 ≥ 75%（单 shape 两边各 ≥ 8）</text>
 <text x="44" y="295" font-size="13" fill="#17283e" text-anchor="start">② 摊销均值与中位数（含 check_tax）均改善 &gt; 1%（比值 &lt; 0.99）</text>
-<text x="44" y="314" font-size="13" fill="#17283e" text-anchor="start">③ 整体及高频 shape 前向 P95 恶化 ≤ 2%（合部按阶段一票否决）</text>
+<text x="44" y="314" font-size="13" fill="#17283e" text-anchor="start">③ 整体及高频 shape 前向 P95 恶化 ≤ 2%（混部按阶段一票否决）</text>
 <text x="44" y="333" font-size="13" fill="#17283e" text-anchor="start">④ 路由重叠 routing_overlap ≥ 0.75（DPA Decode 另核逐卡负载）</text>
 
 <line x1="160" y1="346" x2="160" y2="366" stroke="#147167" stroke-width="2"/><path d="M155 359 L160 366 L165 359" fill="none" stroke="#147167" stroke-width="2"/>

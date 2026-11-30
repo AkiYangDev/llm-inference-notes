@@ -1,18 +1,18 @@
 # Ascend 动态 EPLB 间隔怎么自动调？PR #53290 设计与实现拆解
 
-在八卡 Ascend 950DT 合部服务上跑 DeepSeek-V4.1-Flash（并发 32、384 条请求），只把动态 EPLB 的检查间隔从 64 改到 128，累计检查耗时就从 **75.0 秒缩到 35.8 秒**，整机输出吞吐涨了 **16.2%**（569.6 → 661.7 tok/s）；把间隔切回 64，吞吐又立刻落回 **547.1 tok/s**（早期提交 `69bb0281d` 实测）。如果只看这组数字，很容易得出“把间隔调大就行”的直觉，可一旦热点漂移却查得太慢，服务又会顶着失衡的专家布局拖慢整层 MoE。
+开启动态 EPLB 时，有一个绕不开的参数是重平衡检查间隔（`--eplb-rebalance-num-iterations`，下文简称 `I`），它决定每隔多少次模型前向检查一次专家负载并决定要不要迁移权重。这个值调不好，代价很直接。在八卡 Ascend 950DT 的 PD 混部服务（同一套卡同时跑 Prefill 和 Decode，即 colocated 模式）上测 DeepSeek-V4.1-Flash（并发 32、384 条请求），仅把检查间隔从 64 改到 128，累计检查耗时就从 **75.0 秒缩到 35.8 秒**，整机输出吞吐涨了 **16.2%**（569.6 → 661.7 tok/s）；把间隔切回 64，吞吐又立刻落回 **547.1 tok/s**（提交 `69bb0281d` 实测）。
 
-本文是 SGLang [PR #53290](https://github.com/sgl-project/sglang/pull/53290) 的设计说明与评审指南，源码固定在 `sgl-project/sglang@7db92584b827ba8f00c2ccb5076beaa6312c57f5`。下文先回答评审和落地里最关心的三个前置问题，即为什么要做动态间隔调优、它能带来哪些收益、以及 `fixed / recommend / auto` 三档配置各自怎么选，再展开代码边界、单步执行流、三臂回放、`auto` 试跑护栏、底层数据通道与实测明细。
+但检查间隔也不能一味拉大。业务热点变化后，间隔太长会让各卡专家负载长时间不均，最忙的那张卡反过来拉慢整层 MoE。SGLang [PR #53290](https://github.com/sgl-project/sglang/pull/53290)（源码固定在 `sgl-project/sglang@7db92584b827ba8f00c2ccb5076beaa6312c57f5`）要解决的就是这件事，让服务在运行中自动评估和调整检查间隔。下文先回答评审和落地最关心的三个问题，即为什么要做动态间隔调优、它能带来哪些收益，以及 `fixed / recommend / auto` 三档配置怎么选，再展开代码边界、单步执行流、三臂回放、`auto` 试跑护栏、底层数据通道与实测明细。
 
 ## 一、为什么要做这个特性，能带来什么收益
 
 ### 1. 为什么不能靠人工拍一个固定间隔？
 
-动态 EPLB 的 `--eplb-rebalance-num-iterations`（简称 `I`）控制每隔多少次 target forward 触发一次重平衡检查。单次检查本身并不免费，哪怕最终决定不搬权重，也得走完统计归约、布局规划和跨卡同步。在上述八卡 950DT 合部实测里，平均每轮检查要花 **1.56–1.60 秒**，设为 `I=64` 时 47 次检查直接吃掉 **75.0 秒** 墙钟时间。反过来，如果为了省检查开销把 `I` 设得过大，热点漂移后热专家挤在少数几张卡上，后续几百甚至上千步的 MoE 计算和集合通信都会被最慢的那张卡拖住。
+每次到达第 `I` 步，服务都要走一遍统计归约、布局规划和跨卡同步，哪怕最后算出来不需要搬权重，这笔时间也已经花出去了。在上述八卡 950DT 混部实测里，平均每轮检查要花 **1.56–1.60 秒**，设为 `I=64` 时 47 次检查直接吃掉 **75.0 秒** 墙钟时间。反过来，如果为了省检查开销把 `I` 设得太大，热点漂移后热专家集中在少数几张卡上，后面几百甚至上千步的 MoE 计算和集合通信都会被最慢的那张卡拖住。
 
 在实际部署里，靠上线前手动扫参选出一个固定值，会撞上三道绕不开的墙。
 
-1. **合部场景下，Prefill 和 Decode 共享一个 `I`，却活在完全不同的时间尺度里。** 在 Ascend 910C 的 PD 分离部署中，DeepSeek-V4-Flash 给 P 端配 `50/50`、给 D 端配 `4000/1000`（见 [P 端和 D 端，为什么不能照抄同一套 EPLB 参数？](eplb-prefill-decode-parameter-design.md)），步数相差 80 倍，因为 P 的一步吞掉成千上万个输入 token、热点变化快，而 D 的一步只推进极少量输出 token、单步很轻。进入合部服务后，Prefill、Decode 与混合批共用一套专家布局和同一个 `I`，一旦请求输入输出长度或 P/D 占比波动，写死的单值注定顾此失彼。
+1. **混部场景下，Prefill 和 Decode 共用同一个 `I`，执行节奏却差了将近两个数量级。** 在 Ascend 910C 的 PD 分离部署中，DeepSeek-V4-Flash 给 P 端配 `50/50`、给 D 端配 `4000/1000`（见 [P 端和 D 端，为什么不能照抄同一套 EPLB 参数？](eplb-prefill-decode-parameter-design.md)），步数相差 80 倍，因为 P 的一步吞掉成千上万个输入 token、热点变化快，而 D 的一步只推进极少量输出 token、单步很轻。进入 PD 混部服务后，Prefill、Decode 与混合批共用一套专家布局和同一个 `I`，一旦请求输入输出长度或 P/D 占比波动，写死的单值很难两头兼顾。
 2. **即便在 PD 分离下，步数 `I` 也不等于固定的墙钟时间。** 并发高低、chunked Prefill 大小、上下文长度以及 DSpark 投机解码的接受长度，都会改变单次 forward 消耗的毫秒数和覆盖的 token 量。线下按某一档压测摸出来的甜点步数，换一波真实业务流量或调完调度参数，实际检查频率就跟着漂移了。
 3. **旧流程下手动改一次 `I` 成本太高，现有的均衡度阈值也兜不住。** 改造前调 `I` 只能重启 worker，整机 KV Cache 全部清空重来；未显式指定统计窗口 `W` 时还默认 `W = I` 且要求 `I ≥ W`，改一次 `I` 很容易连带改坏历史统计窗口。至于已有的 `--eplb-rebalance-threshold`（默认 `1.0` 关闭，细节见 [到了更新间隔，为什么不一定要搬专家？](../distributed/eplb-skip-unnecessary-migration.md)），它只在到达第 `I` 步、导出统计后看当前路由计数快照，既判断不了“跳过这次检查后面几十步会不会失衡”，也没结合真实 NPU 墙钟耗时算过回本账，每到 `I` 步依然要照付导出与检查开销。
 
@@ -26,12 +26,12 @@ PR #53290 不只是给 `I` 加了一个自动开关，而是从**性能、底层
 
 | 收益维度 | 解决的现实痛点 | 已有实测与机制依据 | 适用范围与证据边界 |
 | --- | --- | --- | --- |
-| 1. 服务吞吐与延迟杠杆 | 削减无效检查的停顿税，同时守住热点漂移时的尾延迟 | 八卡 950DT 合部 ABA（`69bb0281d`，`I=64→128→64`），检查耗时降 **52.3%**（75.0 → 35.8 s），吞吐 **+16.2%**（569.6 → 661.7 tok/s），均值 / P95 TPOT 降 **12.5% / 10.6%**，平均 E2E 降 **10.1%**；单卡 `auto` 试跑（`a4520c102`，`32→64`）将均摊检查税降 **47.1%**（77.42 → 40.92 ms/step），计入检查后的前向均值耗时降 **31.1%**，P/D 阶段 P95 均未退化 | 源自对应早期提交合部探针，验证了间隔杠杆与自动试跑能力；最新合并提交的同负载完整对照与 PD 成对实测待补 |
+| 1. 服务吞吐与延迟杠杆 | 削减无效检查的停顿税，同时守住热点漂移时的尾延迟 | 八卡 950DT 混部 ABA（`69bb0281d`，`I=64→128→64`），检查耗时降 **52.3%**（75.0 → 35.8 s），吞吐 **+16.2%**（569.6 → 661.7 tok/s），均值 / P95 TPOT 降 **12.5% / 10.6%**，平均 E2E 降 **10.1%**；单卡 `auto` 试跑（`a4520c102`，`32→64`）将均摊检查税降 **47.1%**（77.42 → 40.92 ms/step），计入检查后的前向均值耗时降 **31.1%**，P/D 阶段 P95 均未退化 | 源自对应早期提交混部探针，验证了间隔杠杆与自动试跑能力；最新合并提交的同负载完整对照与 PD 成对实测待补 |
 | 2. 长窗口与采样设备开销 | 解除 `I ≥ W` 后，长窗口全量求和与逐行采样会拖慢检查路径 | `IntervalWindow` 分块脏标记缓存（`73a0f2ea0` vs `7b82bdd2b`）在 4,000 步窗口新增 64 行时，HCCL 求和从 **1.554 → 0.531 ms（提速 2.93×）**，Gloo 路径 **1.902 → 0.932 ms（提速 2.04×）**，W=1000 每卡仅多占 **1.76 MiB**；路由采样 ≥ 8 行切批量累加（`a14c06c9a`），32 行耗时 **248.26 → 62.15 µs（提速 4.0×）** | 组件微基准源码在当前合并提交未改动，Ascend 950DT 合成计数探针已测 |
 | 3. 运维灰度与开箱体验 | 手动猜 `I` 需反复重启清 KV；不同机型与 PD 双端缺合理基线 | `recommend` 模式不动线上即可通过 `/server_info` 持续给出真实流量回放建议；`/set_internal_state` 支持不停服全卡同步热切或锁定间隔；910C 上 DeepSeek-V4 PD 分离未指定间隔时自动以 P 端 `50/50`、D 端 `4000/1000` 起步 | 热切接口需管理员鉴权，改动在共享前向边界（≤ `min(W, 32)` 步）全卡同步生效 |
 | 4. 低风险接入与防误调 | 自动调参最怕流量抖动误判或上线引入额外风险 | 启动默认仍是 `fixed`（零侵入，连 `eplb_interval` 子包都不导入）；不支持的拓扑启动告警自动退回 `fixed`；`auto` 必须连续两段影子回放 + 五道实测护栏全过才保留，任一不达标立刻回滚；样本不足（如 68/256 或仅 12 条 Prefill 实测）主动按兵不动或撤回 | 当前限定单机同步 Ascend `TP=EP=WORLD`、`DP=PP=1` 与 `stat/static` 路径 |
 
-**把收益边界也先摊开讲清。** 启动默认策略仍是 `fixed`，开启推荐或自动试跑完全由用户显式 opt-in。合入上游 `476de359188a` 并收口主干钩子后的最新版本（`8f385c62655d` / `7db92584b8`）已通过 **44 项本地 CPU 与两卡 Gloo 测试（含 107 个子测试）**，验证了控制流、回放、试跑回滚、环形缓冲和跨 rank 同步的正确性；上表中的组件微基准与合部服务探针来自各自标注的提交，用来确立调优杠杆、底层加速和护栏行为，不构成对当前合并提交全自动端到端服务收益的背书，面向当前版本的同负载完整对照（含 PD 分离成对实测）仍在推进中。
+**把收益边界也先摊开讲清。** 启动默认策略仍是 `fixed`，开启推荐或自动试跑完全由用户显式 opt-in。合入上游 `476de359188a` 并收口主干钩子后的最新版本（`8f385c62655d` / `7db92584b8`）已通过 **44 项本地 CPU 与两卡 Gloo 测试（含 107 个子测试）**，验证了控制流、回放、试跑回滚、环形缓冲和跨 rank 同步的正确性；上表中的组件微基准与混部服务探针来自各自标注的提交，用来确立调优杠杆、底层加速和护栏行为，不构成对当前合并提交全自动端到端服务收益的背书，面向当前版本的同负载完整对照（含 PD 分离成对实测）仍在推进中。
 
 ## 二、`fixed`、`recommend`、`auto` 三档配置怎么选
 
@@ -131,7 +131,7 @@ PR #53290 通过 `--eplb-interval-policy` 提供三档渐进式配置，把“�
 
 围绕这套对比，[`timing.py`](https://github.com/sgl-project/sglang/blob/7db92584b827ba8f00c2ccb5076beaa6312c57f5/python/sglang/srt/hardware_backend/npu/eplb_interval/timing.py) 还补齐了四个关键细节。
 
-- **精细 shape 匹配键与零同步采集。** shape 键包含执行模式、batch size、token 数、按 128 分桶的平均上下文长度以及 `can_run_graph`；`EXTEND / MIXED` 批次额外按每个请求的 `extend_seq_lens_cpu` 与 `extend_prefix_lens_cpu` 计算查询加权可见 key 桶（`visible_keys = Σ(q·p + q(q+1)/2)`），合部混合批另加 `mixed_prefill_reqs`。采样由 `ForwardSampler` 按 `stride = ceil(interval / 32)` 用确定性种子全卡对齐抖动步，前后打设备 `Event`，绝不在热路径调用 `synchronize()`；若 `seq_lens_sum` 不在 CPU 上，则在 start event 之前用 pinned memory 发 `non_blocking` 拷贝；遇到图捕获直接跳过采样与步数推进。
+- **精细 shape 匹配键与零同步采集。** shape 键包含执行模式、batch size、token 数、按 128 分桶的平均上下文长度以及 `can_run_graph`；`EXTEND / MIXED` 批次额外按每个请求的 `extend_seq_lens_cpu` 与 `extend_prefix_lens_cpu` 计算查询加权可见 key 桶（`visible_keys = Σ(q·p + q(q+1)/2)`），混部混合批另加 `mixed_prefill_reqs`。采样由 `ForwardSampler` 按 `stride = ceil(interval / 32)` 用确定性种子全卡对齐抖动步，前后打设备 `Event`，绝不在热路径调用 `synchronize()`；若 `seq_lens_sum` 不在 CPU 上，则在 start event 之前用 pinned memory 发 `non_blocking` 拷贝；遇到图捕获直接跳过采样与步数推进。
 - **把真实 check 成本摊进每一步。** 每次真实 `rebalance()` 取全卡 `all_reduce(MAX)` 墙钟耗时（跳过首次冷检查）。进入试跑后先跳过首个不完整周期（`periods == 0`），跑满 `max(4, ceil(minimum_forwards / interval))` 个完整周期，把总检查耗时按 `check_tax = trial.check_ms / (periods × interval)` 摊到每次 forward 上与基线对比。
 - **路由分布重叠防热点漂移。** 基线和试跑按相同步频持续采样逻辑路由计数，通过 `routing_overlap` 计算归一化 `(source rank, layer, logical expert)` 分布的重叠度，低于 **0.75** 或缺失数据时直接回滚。
 - **`RejectedTrial` 冷却防抖。** 候选若因 P95 退化或收益不足被拒，控制器会记住当时的 batch 占比与路由分布；只要后续流量与失败时两项重叠度都还在 0.75 以上，就不再重复试跑同一候选。因覆盖率不足流产的试跑则不拉黑，等流量稳定可自动再试。
@@ -144,7 +144,7 @@ PR #53290 通过 `--eplb-interval-policy` 提供三档渐进式配置，把“�
 | 2. 摊销净收益 | 计入单步 `check_tax` 后，摊销均值比与中位数比**均 `< 0.99`**（同时改善 > 1%） | `insufficient amortized gain` 回滚并记入 `RejectedTrial` |
 | 3. 尾延迟保护 | 整体正常前向 P95 恶化 ≤ **2%**，且每个高频 shape（占比 ≥ 10% 且两边各 ≥ 20 样本）P95 恶化 ≤ 2% | `forward P95 regression` 回滚并记入 `RejectedTrial` |
 | 4. 路由一致性 | 归一化 `(source rank, layer, logical expert)` 分布重叠度 `routing_overlap ≥ 0.75` | `routing mix changed` 或 `insufficient routing data` 回滚，原计时记入 `timing_outcome` |
-| 5. 形态专属护栏 | 合部按 `prefill / decode / mixed` 分阶段核 P95（每阶段 ≥ 20 匹配、覆盖 ≥ 75%）且 `phase_mix_overlap ≥ 0.75`；PD Decode DPA 另核逐物理 rank 负载重叠 ≥ 0.75 与逐卡 P95 | 任一阶段或物理 rank 退化一票否决，立即回滚 |
+| 5. 形态专属护栏 | 混部按 `prefill / decode / mixed` 分阶段核 P95（每阶段 ≥ 20 匹配、覆盖 ≥ 75%）且 `phase_mix_overlap ≥ 0.75`；PD Decode DPA 另核逐物理 rank 负载重叠 ≥ 0.75 与逐卡 P95 | 任一阶段或物理 rank 退化一票否决，立即回滚 |
 
 ## 七、底层数据通道：`IntervalWindow` 怎么控显存和归约开销
 
@@ -158,13 +158,13 @@ PR #53290 通过 `--eplb-interval-policy` 提供三档渐进式配置，把“�
 - **8 MiB 分块脏标记缓存求和（`sum_steps`）。** 环形缓冲按每块不超过 8 MiB 工作空间切成多个 chunk，维护 `int64` 块和 `_chunk_sums`。每次求和只根据 `samples_written - _summed_at` 重算被新写入覆写的脏块（支持环形回绕），干净块直接复用缓存，最后合并返回独立副本以免被外部 in-place `all_reduce` 写坏。
 - **路由采样双路径累加（`accumulate_samples`）。** 控制器在 `pending_route_rows` 最多攒 32 个仍存活的写序号，在最老行即将被覆盖、攒满 32 行或需要快照时 flush。不足 8 行直接逐行原地 `add_`；达到 8 行起，用 pinned host indices 非阻塞拷到 NPU，再一次 `index_select + sum(int64)` 完成，既防 `int32` 溢出又消除逐行 launch 开销。
 
-## 八、合部 vs PD 分离护栏与多卡控制面
+## 八、混部 vs PD 分离护栏与多卡控制面
 
-[![合部服务的分阶段护栏、PD 分离的独立调优与逐物理 rank 护栏，以及每 32 步多卡控制面同步](../../assets/ascend-dynamic-eplb-interval-tuning-design/05-colocated-vs-pd-and-control-plane.svg)](../../assets/ascend-dynamic-eplb-interval-tuning-design/05-colocated-vs-pd-and-control-plane.svg)
+[![混部服务的分阶段护栏、PD 分离的独立调优与逐物理 rank 护栏，以及每 32 步多卡控制面同步](../../assets/ascend-dynamic-eplb-interval-tuning-design/05-colocated-vs-pd-and-control-plane.svg)](../../assets/ascend-dynamic-eplb-interval-tuning-design/05-colocated-vs-pd-and-control-plane.svg)
 
-*图 8　合部与 PD 分离的差异化护栏，以及多卡控制面的确定性同步边界。*
+*图 8　混部与 PD 分离的差异化护栏，以及多卡控制面的确定性同步边界。*
 
-**合部服务（`--disaggregation-mode null`）** 同时承载 Prefill、Decode 和 Mixed，因此短试跑下限提高到 `3 × 20 = 60` 步，并在 `last_trial.by_phase` 里对每个出现过的阶段独立核查 P95 与 75% 覆盖率，避免“Prefill 变快掩盖 Decode 变慢”。针对 Attention DP 下纯解码批借道单 token `EXTEND` 图执行的情况，[`forward_batch_info.py`](https://github.com/sgl-project/sglang/blob/7db92584b827ba8f00c2ccb5076beaa6312c57f5/python/sglang/srt/model_executor/forward_batch_info.py#L1035-L1055) 为 NPU 补全了 `mixed_prefill_reqs` 字段，当 `EXTEND` 批次的 `mixed_prefill_reqs == 0` 时归类进 `decode` 阶段核算尾延迟，同时在 shape 键里保留真实 `EXTEND` 执行模式。
+**混部服务（`--disaggregation-mode null`）** 同时承载 Prefill、Decode 和 Mixed，因此短试跑下限提高到 `3 × 20 = 60` 步，并在 `last_trial.by_phase` 里对每个出现过的阶段独立核查 P95 与 75% 覆盖率，避免“Prefill 变快掩盖 Decode 变慢”。针对 Attention DP 下纯解码批借道单 token `EXTEND` 图执行的情况，[`forward_batch_info.py`](https://github.com/sgl-project/sglang/blob/7db92584b827ba8f00c2ccb5076beaa6312c57f5/python/sglang/srt/model_executor/forward_batch_info.py#L1035-L1055) 为 NPU 补全了 `mixed_prefill_reqs` 字段，当 `EXTEND` 批次的 `mixed_prefill_reqs == 0` 时归类进 `decode` 阶段核算尾延迟，同时在 shape 键里保留真实 `EXTEND` 执行模式。
 
 **PD 分离服务（`prefill / decode`）** 中两端各自独立运行控制器。若检测到 Ascend 910C 上 DeepSeek-V4（256 路由专家、`modelslim`、`ep_size == attn_dp_size == 16`、16 冗余专家）且未显式指定间隔，[`config.py`](https://github.com/sgl-project/sglang/blob/7db92584b827ba8f00c2ccb5076beaa6312c57f5/python/sglang/srt/hardware_backend/npu/eplb_interval/config.py#L80-L101) 自动从 P 端 `50/50`、D 端 `4000/1000` 起步。D 端开启 Attention DP（`attn_dp_size == ep_size`）时，不同 replica 收到局部 batch 的顺序可能互换，因此 [`_summarize`](https://github.com/sgl-project/sglang/blob/7db92584b827ba8f00c2ccb5076beaa6312c57f5/python/sglang/srt/hardware_backend/npu/eplb_interval/timing.py#L370-L377) 对全解码步的全局 shape 排序以提升匹配率，同时保留物理 rank 维度的 `by_rank` 窗口检查逐卡负载重叠度（≥ 0.75）与逐卡 P95，防止排序掩盖单卡退化（提交 `332890b57a`）。
 
@@ -225,7 +225,7 @@ curl -fsS -X POST http://localhost:30000/set_internal_state \
 
 ### 4. 早期提交的请求级探针与待补验证
 
-**第一组（提交 `69bb0281d`）** 在八卡 Ascend 950DT 合部服务上跑 DeepSeek-V4.1-Flash（TP=EP=8、Attention DP=8、静态 DeepEP、64 步窗口、DSpark 4 草稿槽位），同一服务并发 32 连续跑相同的 384 条零缓存预分词请求（输入 1,024 / 2,048 / 4,096，输出 256 / 384 / 512）。
+**第一组（提交 `69bb0281d`）** 在八卡 Ascend 950DT 混部服务上跑 DeepSeek-V4.1-Flash（TP=EP=8、Attention DP=8、静态 DeepEP、64 步窗口、DSpark 4 草稿槽位），同一服务并发 32 连续跑相同的 384 条零缓存预分词请求（输入 1,024 / 2,048 / 4,096，输出 256 / 384 / 512）。
 
 | 固定间隔 | 输出吞吐（tok/s） | 平均 TTFT（s） | 均值 / P95 TPOT（ms） | 平均 E2E（s） | 检查次数 / 总检查耗时（s） | DSpark AL / 草稿槽接受率 | 正确 / 提议槽位 / 验证步 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -233,7 +233,7 @@ curl -fsS -X POST http://localhost:30000/set_internal_state \
 | 128 | 661.7 | 8.08 | 25.30 / 40.42 | 17.66 | 23 / 35.8 | 3.257 / 56.55% | 102,416 / 181,108 / 45,277 |
 | 切回 64 | 547.1 | 9.43 | 28.95 / 46.15 | 20.49 | 49 / 77.9 | 3.271 / 56.92% | 102,645 / 180,328 / 45,082 |
 
-**第二组（提交 `9c5a0d200` 与 `a4520c102`）** 验证了 `auto` 自动试跑、回滚与拒试护栏。单 Attention DP rank 上发 64 输入 / 16 输出（每条独立 cache salt）时，`9c5a0d200` 把 32 试改成 64 后，因四个周期只采到 12 条 Prefill（低于合部每阶段 20 条门槛）主动回滚；补密采样后的 `a4520c102` 两侧各匹配 256 条（各含 22 条 Prefill），最终保留 64，均摊检查成本从 **77.42 降到 40.92 ms/forward**，计入检查开销的前向均值耗时下降 **31.1%**，Decode P95 从 23.18 变为 23.12 ms，Prefill P95 从 229.90 变为 228.30 ms，汇总 P95 上升 1.38%（在 2% 护栏内）。另一场 160 请求并发 16 的混合负载里，可重复 shape 样本仅 68 / 256（低于门槛 192），`auto` 主动按兵不动没有启动试跑。
+**第二组（提交 `9c5a0d200` 与 `a4520c102`）** 验证了 `auto` 自动试跑、回滚与拒试护栏。单 Attention DP rank 上发 64 输入 / 16 输出（每条独立 cache salt）时，`9c5a0d200` 把 32 试改成 64 后，因四个周期只采到 12 条 Prefill（低于混部每阶段 20 条门槛）主动回滚；补密采样后的 `a4520c102` 两侧各匹配 256 条（各含 22 条 Prefill），最终保留 64，均摊检查成本从 **77.42 降到 40.92 ms/forward**，计入检查开销的前向均值耗时下降 **31.1%**，Decode P95 从 23.18 变为 23.12 ms，Prefill P95 从 229.90 变为 228.30 ms，汇总 P95 上升 1.38%（在 2% 护栏内）。另一场 160 请求并发 16 的混合负载里，可重复 shape 样本仅 68 / 256（低于门槛 192），`auto` 主动按兵不动没有启动试跑。
 
 **待补齐项。** 当前最新提交 `7db92584b8` 的同负载服务对照，以及 PD 分离双端独立调优的端到端验收仍有待补测；灰度落地建议先用 `--eplb-interval-policy recommend` 观察线上推荐值与 `shadow_plan_deadlines_missed`，确认稳定后再切 `auto`。
 
