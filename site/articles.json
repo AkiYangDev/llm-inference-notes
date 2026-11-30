@@ -6,7 +6,8 @@
       "EPLB",
       "GPU/NPU",
       "实现对比",
-      "SGLang"
+      "SGLang",
+      "Ascend"
     ],
     "topic": "distributed",
     "role": "deep"
@@ -17,7 +18,8 @@
     "tags": [
       "EPLB",
       "量化权重",
-      "字节边界"
+      "字节边界",
+      "SGLang"
     ],
     "topic": "performance",
     "role": "deep"
@@ -29,7 +31,8 @@
       "EPLB",
       "FP4",
       "NZ",
-      "Ascend 950PR"
+      "Ascend 950PR",
+      "SGLang"
     ],
     "topic": "performance",
     "role": "deep"
@@ -40,7 +43,8 @@
     "tags": [
       "EPLB",
       "统计通信",
-      "优化设计"
+      "优化设计",
+      "SGLang"
     ],
     "topic": "performance",
     "role": "advanced"
@@ -50,7 +54,9 @@
     "category": "分布式工程",
     "tags": [
       "EPLB",
-      "阅读指南"
+      "阅读指南",
+      "SGLang",
+      "Ascend"
     ],
     "topic": "distributed",
     "role": "reference"
@@ -61,7 +67,8 @@
     "tags": [
       "EPLB",
       "MoE",
-      "专家副本"
+      "专家副本",
+      "SGLang"
     ],
     "topic": "distributed",
     "role": "entry"
@@ -83,7 +90,8 @@
     "tags": [
       "EPLB",
       "PD 分离",
-      "参数设计"
+      "参数设计",
+      "SGLang"
     ],
     "topic": "performance",
     "role": "advanced"
@@ -94,7 +102,8 @@
     "tags": [
       "EPLB",
       "权重迁移",
-      "P2P"
+      "P2P",
+      "SGLang"
     ],
     "topic": "distributed",
     "role": "deep"
@@ -116,7 +125,8 @@
     "tags": [
       "EPLB",
       "P2P",
-      "带宽"
+      "带宽",
+      "SGLang"
     ],
     "topic": "performance",
     "role": "deep"
@@ -165,7 +175,9 @@
       "EPLB",
       "正确性验证",
       "量化权重",
-      "Graph"
+      "Graph",
+      "SGLang",
+      "Ascend"
     ],
     "topic": "performance",
     "role": "deep"
@@ -177,7 +189,8 @@
       "EPLB",
       "MoE",
       "Grouped GEMM",
-      "执行依赖"
+      "执行依赖",
+      "SGLang"
     ],
     "topic": "performance",
     "role": "deep"
@@ -189,7 +202,8 @@
       "EPLB",
       "KV Cache",
       "显存预算",
-      "MoE"
+      "MoE",
+      "SGLang"
     ],
     "topic": "performance",
     "role": "deep"
@@ -201,7 +215,8 @@
       "EPLB",
       "异步迁移",
       "Ascend",
-      "执行依赖"
+      "执行依赖",
+      "SGLang"
     ],
     "topic": "performance",
     "role": "deep"
@@ -213,7 +228,8 @@
       "EPLB",
       "MoE",
       "统计窗口",
-      "负载均衡"
+      "负载均衡",
+      "SGLang"
     ],
     "topic": "performance",
     "role": "deep"
@@ -225,7 +241,8 @@
       "EPLB",
       "Profiling",
       "Ascend",
-      "性能测量"
+      "性能测量",
+      "SGLang"
     ],
     "topic": "performance",
     "role": "deep"
@@ -237,7 +254,8 @@
       "Graph",
       "PyTorch",
       "Ascend",
-      "EPLB"
+      "EPLB",
+      "SGLang"
     ],
     "topic": "performance",
     "role": "advanced"
@@ -272,7 +290,8 @@
     "tags": [
       "SGLang",
       "ModelRunner",
-      "DeepSeek-V4"
+      "DeepSeek-V4",
+      "Ascend"
     ],
     "topic": "sglang",
     "role": "advanced"
@@ -284,7 +303,8 @@
       "SGLang",
       "DeepSeek-V4",
       "Attention",
-      "KV Cache"
+      "KV Cache",
+      "Ascend"
     ],
     "topic": "sglang",
     "role": "advanced"
@@ -308,7 +328,9 @@
       "SGLang",
       "DeepSeek-V4",
       "TP/DP/EP",
-      "分布式并行"
+      "分布式并行",
+      "Ascend",
+      "分布式推理"
     ],
     "topic": "distributed",
     "role": "advanced"
@@ -320,7 +342,8 @@
       "SGLang",
       "DeepSeek-V4",
       "PD 分离",
-      "分布式推理"
+      "分布式推理",
+      "Ascend"
     ],
     "topic": "distributed",
     "role": "advanced"
@@ -376,7 +399,8 @@
       "Ascend 910C",
       "Profiling",
       "DSpark",
-      "投机解码"
+      "投机解码",
+      "SGLang"
     ],
     "topic": "performance",
     "role": "deep"
@@ -419,7 +443,8 @@
       "Ragged Verify",
       "STS",
       "SPS",
-      "Ascend 910C"
+      "Ascend 910C",
+      "SGLang"
     ],
     "topic": "speculative-decoding",
     "role": "deep"
@@ -505,7 +530,8 @@
       "SGLang",
       "DeepSeek-V4",
       "KV Cache",
-      "投机解码"
+      "投机解码",
+      "Ascend"
     ],
     "topic": "speculative-decoding",
     "role": "deep"
@@ -517,7 +543,8 @@
       "DeepSeek-V4",
       "投机解码",
       "Acceptance Rate",
-      "性能模型"
+      "性能模型",
+      "SGLang"
     ],
     "topic": "performance",
     "role": "advanced"
@@ -530,7 +557,8 @@
       "Ascend 910C",
       "NPU Graph",
       "Communication Overlap",
-      "投机解码"
+      "投机解码",
+      "SGLang"
     ],
     "topic": "performance",
     "role": "deep"
@@ -543,7 +571,8 @@
       "DeepSeek-V4",
       "多卡一致性",
       "TP/DP/EP",
-      "投机解码"
+      "投机解码",
+      "Ascend"
     ],
     "topic": "distributed",
     "role": "deep"
@@ -699,7 +728,8 @@
     "tags": [
       "性能调优",
       "自动化",
-      "实验方法"
+      "实验方法",
+      "Ascend"
     ],
     "topic": "performance",
     "role": "advanced",
@@ -712,7 +742,8 @@
     "tags": [
       "自动化",
       "实验方法",
-      "AISBench"
+      "AISBench",
+      "Ascend"
     ],
     "topic": "performance",
     "role": "advanced",
@@ -786,7 +817,8 @@
       "Ascend 910C",
       "IndexCache",
       "Attention",
-      "性能调优"
+      "性能调优",
+      "SGLang"
     ],
     "topic": "performance",
     "role": "advanced",
@@ -815,7 +847,8 @@
       "前缀缓存",
       "压测方法",
       "PD 分离",
-      "AISBench"
+      "AISBench",
+      "Ascend"
     ],
     "topic": "performance",
     "role": "advanced",
@@ -873,7 +906,8 @@
       "AISBench",
       "SGLang",
       "压测方法",
-      "性能指标"
+      "性能指标",
+      "Ascend"
     ],
     "topic": "performance",
     "role": "entry",
@@ -916,7 +950,8 @@
       "SGLang",
       "流式输出",
       "投机解码",
-      "性能指标"
+      "性能指标",
+      "Ascend"
     ],
     "topic": "performance",
     "role": "advanced",
@@ -945,7 +980,8 @@
       "性能指标",
       "SGLang",
       "前缀缓存",
-      "PD 分离"
+      "PD 分离",
+      "Ascend"
     ],
     "topic": "performance",
     "role": "entry",
@@ -960,7 +996,8 @@
       "性能指标",
       "SGLang",
       "流式输出",
-      "压测方法"
+      "压测方法",
+      "Ascend"
     ],
     "topic": "performance",
     "role": "entry",
@@ -974,7 +1011,8 @@
       "Ascend",
       "EPLB",
       "显存",
-      "异步执行"
+      "异步执行",
+      "SGLang"
     ],
     "topic": "performance",
     "role": "deep"
@@ -987,7 +1025,8 @@
       "EPLB",
       "NZ",
       "Tensor Storage",
-      "显存"
+      "显存",
+      "SGLang"
     ],
     "topic": "performance",
     "role": "deep"
@@ -1035,7 +1074,8 @@
       "EPLB",
       "Decode",
       "DSpark",
-      "AISBench"
+      "AISBench",
+      "Ascend"
     ],
     "topic": "performance",
     "role": "deep"
@@ -1047,7 +1087,8 @@
       "EPLB",
       "MoE",
       "专家副本",
-      "Ascend 910C"
+      "Ascend 910C",
+      "SGLang"
     ],
     "topic": "distributed",
     "role": "deep"
@@ -1059,7 +1100,8 @@
       "EPLB",
       "MoE",
       "负载均衡",
-      "Ascend 910C"
+      "Ascend 910C",
+      "SGLang"
     ],
     "topic": "distributed",
     "role": "deep"
@@ -1172,7 +1214,8 @@
       "投机解码",
       "SGLang",
       "DeepSeek-V4.1-Flash",
-      "Graph"
+      "Graph",
+      "Ascend"
     ],
     "topic": "performance",
     "role": "deep",
@@ -1213,7 +1256,8 @@
       "SGLang",
       "显存",
       "KV Cache",
-      "DeepSeek-V4.1-Flash"
+      "DeepSeek-V4.1-Flash",
+      "Ascend"
     ],
     "topic": "performance",
     "role": "entry",
@@ -1240,7 +1284,8 @@
       "调度",
       "Prefill",
       "Decode",
-      "DeepSeek-V4.1-Flash"
+      "DeepSeek-V4.1-Flash",
+      "Ascend"
     ],
     "topic": "performance",
     "role": "entry",
@@ -1297,7 +1342,8 @@
       "选择性迁移",
       "Canary",
       "Ascend",
-      "SGLang"
+      "SGLang",
+      "分布式推理"
     ],
     "topic": "performance",
     "role": "deep",

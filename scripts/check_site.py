@@ -127,18 +127,19 @@ assert generated_article_urls == expected_article_urls, (
 
 class Cards(HTMLParser):
     def __init__(self, text):
-        super().__init__(); self.urls = []; self.active = []; self.depth = 0; self.in_tags = False; self.feed(text)
+        super().__init__(); self.urls = []; self.active = []; self.depth = 0; self.in_filters = False; self.feed(text)
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        if tag == 'nav' and 'tag-filters' in a.get('class', '').split(): self.in_tags = True
+        if tag == 'nav' and {'tag-filters', 'topic-filters'}.intersection(a.get('class', '').split()):
+            self.in_filters = True
         if tag == 'a':
             assert not self.depth, 'Nested anchors break tag navigation'
             self.depth += 1
             if 'card-main' in a.get('class', '').split(): self.urls.append(a['href'])
-            if self.in_tags and a.get('aria-current') == 'page': self.active.append(a['href'])
+            if self.in_filters and a.get('aria-current') == 'page': self.active.append(a['href'])
     def handle_endtag(self, tag):
         if tag == 'a': self.depth -= 1
-        if tag == 'nav': self.in_tags = False
+        if tag == 'nav': self.in_filters = False
 
 for tag in {t for a in articles for t in a['tags']}:
     slug = hashlib.sha256(tag.encode('utf-8')).hexdigest()[:12]
@@ -147,10 +148,22 @@ for tag in {t for a in articles for t in a['tags']}:
     assert set(parsed.urls) == {a['url'] for a in articles if tag in a['tags']}, tag
     assert parsed.active == [BASE + route], (tag, parsed.active)
 
-for topic in {a['topic_id'] for a in articles}:
+catalog = Cards((ROOT / 'articles/index.html').read_text(encoding='utf-8'))
+assert len(catalog.urls) == len(articles) and set(catalog.urls) == generated_article_urls
+assert catalog.active == [BASE + 'articles/']
+
+for topic in {t for a in articles for t in a['topic_ids']}:
     route = f'topics/{topic}/'
     parsed = Cards((ROOT / route / 'index.html').read_text(encoding='utf-8'))
-    assert set(parsed.urls) == {a['url'] for a in articles if a['topic_id'] == topic}, topic
+    members = {a['url'] for a in articles if topic in a['topic_ids']}
+    assert len(parsed.urls) == len(members) and set(parsed.urls) == members, topic
+    assert parsed.active == [BASE + route], (topic, parsed.active)
+
+for article in articles:
+    assert article['topic_id'] in article['topic_ids'], article['url']
+    for tag, topic in [('SGLang', 'sglang'), ('Ascend', 'ascend')]:
+        if tag in article['tags']:
+            assert topic in article['topic_ids'], (article['url'], tag)
 
 assert all(
     'Ascend' in a['tags'] for a in articles if any(t.startswith('Ascend ') for t in a['tags'])
