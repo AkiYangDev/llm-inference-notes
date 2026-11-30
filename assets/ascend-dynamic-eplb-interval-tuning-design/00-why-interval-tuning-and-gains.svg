@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="444" viewBox="0 0 560 444" role="img" aria-labelledby="00-why-title 00-why-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="00-why-title">为什么要动态调 EPLB 间隔？双向代价与实测收益</title><desc id="00-why-desc">对比固定间隔过短导致的检查停顿税与过长导致的长期失衡税，并展示八卡 Ascend 950DT 合部 ABA 实测（569.6 升至 661.7 tok/s 后切回 547.1 tok/s）、auto 试跑均摊降耗 31.1% 以及底层分块求和与批量累加微基准收益。</desc>
+<rect x="0.5" y="0.5" width="559" height="443" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="36" font-size="20" fill="#17283e" text-anchor="start" font-weight="750">为什么要动态调 EPLB 间隔？双向代价与实测收益</text>
+<text x="24" y="59" font-size="13.5" fill="#4b5e76" text-anchor="start" font-weight="500">静态固定间隔左右为难 · Ascend 950DT 探针展示收益杠杆（引用对应提交）</text>
+
+<rect x="24" y="76" width="512" height="128" rx="8" fill="#f4f7fb" stroke="#dbe3ee"/>
+<text x="36" y="98" font-size="14.5" fill="#17283e" text-anchor="start" font-weight="750">① 固定间隔 I 的双向代价（静态单值为什么扛不住）</text>
+
+<rect x="36" y="110" width="234" height="82" rx="6" fill="#fdf2e6" stroke="#d97706"/>
+<text x="48" y="130" font-size="13" fill="#b45309" text-anchor="start" font-weight="750">间隔 I 太短（过度检查税）</text>
+<text x="48" y="149" font-size="12" fill="#4b5e76" text-anchor="start">950DT 合部单次 check 约 1.60 秒</text>
+<text x="48" y="166" font-size="12" fill="#4b5e76" text-anchor="start">I=64 查 47 次，累计停顿 75.0 秒</text>
+<text x="48" y="183" font-size="12" fill="#b45309" text-anchor="start" font-weight="650">布局未变也要重复停顿交检查税</text>
+
+<text x="280" y="156" font-size="16" fill="#64748b" text-anchor="middle" font-weight="700">↔</text>
+
+<rect x="290" y="110" width="234" height="82" rx="6" fill="#fef2f2" stroke="#dc2626"/>
+<text x="302" y="130" font-size="13" fill="#b91c1c" text-anchor="start" font-weight="750">间隔 I 太长（长期失衡税）</text>
+<text x="302" y="149" font-size="12" fill="#4b5e76" text-anchor="start">热点漂移后沿用旧布局跑很久</text>
+<text x="302" y="166" font-size="12" fill="#4b5e76" text-anchor="start">热专家挤在少数卡拖慢整层 MoE</text>
+<text x="302" y="183" font-size="12" fill="#b91c1c" text-anchor="start" font-weight="650">合部、并发与投机变化使单值失效</text>
+
+<rect x="24" y="216" width="512" height="120" rx="8" fill="#f8fbff" stroke="#c5d8f6"/>
+<text x="36" y="238" font-size="14.5" fill="#17283e" text-anchor="start" font-weight="750">② 收益杠杆：八卡 950DT 合部 ABA 实测（69bb0281d，并发 32）</text>
+
+<text x="36" y="264" font-size="12.5" fill="#4b5e76" text-anchor="start" font-weight="700">I=64</text>
+<rect x="96" y="251" width="186" height="16" rx="4" fill="#cbd5e1"/>
+<text x="290" y="264" font-size="12" fill="#4b5e76" text-anchor="start" font-weight="650">569.6 tok/s · 47 次 / 75.0 s</text>
+
+<text x="36" y="289" font-size="12.5" fill="#147167" text-anchor="start" font-weight="750">I=128</text>
+<rect x="96" y="276" width="216" height="16" rx="4" fill="#147167"/>
+<text x="320" y="289" font-size="12" fill="#147167" text-anchor="start" font-weight="750">661.7 (+16.2%) · 23 次 / 35.8 s</text>
+
+<text x="36" y="314" font-size="12.5" fill="#4b5e76" text-anchor="start" font-weight="700">切回 64</text>
+<rect x="96" y="301" width="179" height="16" rx="4" fill="#94a3b8"/>
+<text x="283" y="314" font-size="12" fill="#4b5e76" text-anchor="start" font-weight="650">547.1 tok/s · 49 次 / 77.9 s</text>
+
+<text x="36" y="330" font-size="11.5" fill="#4b5e76" text-anchor="start">同步改善：P95 TPOT 45.20 → 40.42 ms（-10.6%），平均 E2E 19.64 → 17.66 s（-10.1%）</text>
+
+<rect x="24" y="348" width="512" height="82" rx="8" fill="#f4fbf9" stroke="#b7dfd5"/>
+<text x="36" y="369" font-size="14.5" fill="#17283e" text-anchor="start" font-weight="750">③ 自动试跑与底层开销收益（a4520c102 / 73a0f2ea0 / a14c06c9a）</text>
+
+<rect x="36" y="379" width="154" height="41" rx="6" fill="#fff" stroke="#b7dfd5"/>
+<text x="113" y="396" font-size="12.5" fill="#147167" text-anchor="middle" font-weight="750">auto 试跑降耗 31.1%</text>
+<text x="113" y="412" font-size="11" fill="#4b5e76" text-anchor="middle">检查税 77.42→40.92 ms</text>
+
+<rect x="203" y="379" width="154" height="41" rx="6" fill="#fff" stroke="#c5d8f6"/>
+<text x="280" y="396" font-size="12.5" fill="#235ab4" text-anchor="middle" font-weight="750">分块求和提速 2.93×</text>
+<text x="280" y="412" font-size="11" fill="#4b5e76" text-anchor="middle">HCCL 1.554→0.531 ms</text>
+
+<rect x="370" y="379" width="154" height="41" rx="6" fill="#fff" stroke="#c5d8f6"/>
+<text x="447" y="396" font-size="12.5" fill="#235ab4" text-anchor="middle" font-weight="750">路由批量累加 4.0×</text>
+<text x="447" y="412" font-size="11" fill="#4b5e76" text-anchor="middle">32 行 248.26→62.15 µs</text>
+</svg>
