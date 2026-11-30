@@ -4,6 +4,10 @@
 
 时延、吞吐、显存、算子、通信与 Profiling。这里重点回答的不只是“哪个 Kernel 最慢”，而是如何从源码建立性能假设，再用 Ascend 的真实运行数据与 Timeline 验证。
 
+## 压测入门
+
+- [纯 P、纯 D、端到端压测，一条请求到底在测什么？](sglang-pure-p-pure-d-e2e-benchmark.md)。通过 DeepSeek 长文档问答理解首 token 前后的压测口径，附三组实测与发压命令。
+
 ## 调优实践
 
 - [合法的 int32 权重，为什么被 EPLB 拒绝了？从元素个数到专家字节边界](eplb-packed-nd-byte-boundaries.md)：从 int8→int32 view 和二维 GPTQ reshape 的真实修复，算清专家字节跨度、容量、前缀与仍需拒绝的切片。

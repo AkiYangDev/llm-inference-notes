@@ -50,6 +50,8 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 
 文章按主要阅读角色组织；专题、标签与系列阅读仍在网站中并行保留。
 
+- [纯 P、纯 D、端到端压测，一条请求到底在测什么？](docs/performance/sglang-pure-p-pure-d-e2e-benchmark.md)。用同一个 DeepSeek 长文档请求看懂三种压测，附实测、原始终端截图和 SGLang 发压命令。
+
 - [AISBench 的 whole、native、TPOT 和 ITL，到底在量什么？](docs/performance/aisbench-whole-native-tpot-itl.md)：从单请求时间线、事件间隔到原生稳定段选择，讲清延迟、并发和吞吐的样本与分母。
 
 - [到了更新间隔，为什么不一定要搬专家？](docs/distributed/eplb-skip-unnecessary-migration.md)：区分周期判断、布局变化和真实搬运，核对默认配置与跳过成本。

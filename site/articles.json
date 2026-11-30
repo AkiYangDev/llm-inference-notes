@@ -937,6 +937,21 @@
     "seo_title": "静态 EPLB 之后：动态专家负载均衡怎样安全地迁移权重？",
     "seo_summary": "跟随 B、C 两个专家交换槽位，追踪暂存、ND 工作区、通信等待与映射更新，再核迁移的功能和性能代价。"
   },
+  "docs/performance/sglang-pure-p-pure-d-e2e-benchmark.md": {
+    "summary": "沿同一个 DeepSeek 长文档请求对照纯 P、热前缀纯 D 和端到端压测，讲清首 token 前后怎么计时、怎么读结果。",
+    "category": "压测实践",
+    "tags": [
+      "压测方法",
+      "性能指标",
+      "SGLang",
+      "前缀缓存",
+      "PD 分离"
+    ],
+    "topic": "performance",
+    "role": "entry",
+    "seo_title": "纯 P、纯 D 与端到端压测怎么选？SGLang 入门",
+    "seo_summary": "用一条 DeepSeek 文档问答分清三种负载和 TTFT、TPOT、E2E。附原始终端截图、三种场景的实测和 SGLang 命令。"
+  },
   "docs/performance/aisbench-whole-native-tpot-itl.md": {
     "summary": "TPOT 略升，系统吞吐却提高。沿真实报告重算请求时间线、ITL 样本与 whole/native 分母，解释这些数字为何共存。",
     "category": "压测实践",
