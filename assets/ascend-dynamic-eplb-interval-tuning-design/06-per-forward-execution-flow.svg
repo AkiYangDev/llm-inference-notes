@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="546" viewBox="0 0 560 546" role="img" aria-labelledby="06-flow-title 06-flow-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="06-flow-title">单步 Target Forward 执行流程图（7db92584b8）</title><desc id="06-flow-desc">展示 ModelRunner.forward 通过 controller.track_forward、IntervalWindow.append、advance、_observe、rebalance_counts 与 finish_check 的完整执行路径。</desc>
+<rect x="0.5" y="0.5" width="559" height="545" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="36" font-size="22" fill="#17283e" text-anchor="start" font-weight="750">单步 Target Forward 执行流程图</text>
+<text x="24" y="62" font-size="15" fill="#4b5e76" text-anchor="start" font-weight="500">基于 PR #53290 最新提交 7db92584b8 · 主干记账全部收口至控制器</text>
+
+<rect x="24" y="78" width="512" height="52" rx="7" fill="#f4f7fb" stroke="#dbe3ee"/>
+<text x="38" y="100" font-size="14" fill="#17283e" text-anchor="start" font-weight="750">1. ModelRunner.forward() → controller.track_forward(_forward_raw, batch)</text>
+<text x="38" y="120" font-size="12.5" fill="#4b5e76" text-anchor="start">图捕获模式：直接跑 _forward_raw 返回 capturing=True，跳过计时与步数推进</text>
+
+<line x1="280" y1="130" x2="280" y2="148" stroke="#4b5e76" stroke-width="2"/><path d="M275 141 L280 148 L285 141" fill="none" stroke="#4b5e76" stroke-width="2"/>
+
+<rect x="24" y="152" width="512" height="66" rx="7" fill="#e7effb" stroke="#c5d8f6"/>
+<text x="38" y="173" font-size="14" fill="#235ab4" text-anchor="start" font-weight="750">2. 非捕图前向（热路径零 synchronize）</text>
+<text x="38" y="193" font-size="12.5" fill="#17283e" text-anchor="start">命中抖动步 → 打 start Event + pinned 异步拷 seq_lens → _forward_raw()</text>
+<text x="38" y="210" font-size="12.5" fill="#17283e" text-anchor="start">前向内 IntervalWindow.append() 即时折算逻辑计数 → 结束打 end Event</text>
+
+<line x1="280" y1="218" x2="280" y2="236" stroke="#4b5e76" stroke-width="2"/><path d="M275 229 L280 236 L285 229" fill="none" stroke="#4b5e76" stroke-width="2"/>
+
+<rect x="24" y="240" width="512" height="72" rx="7" fill="#e1f2ee" stroke="#99d5c9"/>
+<text x="38" y="261" font-size="14" fill="#147167" text-anchor="start" font-weight="750">3. eplb_manager.on_forward_pass_end() → controller.advance(recorder)</text>
+<text x="38" y="281" font-size="12.5" fill="#17283e" text-anchor="start">step += 1 · 每 min(W, 32) 步 broadcast 热切命令 · auto 攒路由样本</text>
+<text x="38" y="301" font-size="12.5" fill="#147167" text-anchor="start" font-weight="700">分支判断：step - last_check ≥ interval 且 step ≥ W ？</text>
+
+<line x1="148" y1="312" x2="148" y2="334" stroke="#4b5e76" stroke-width="2"/><path d="M143 327 L148 334 L153 327" fill="none" stroke="#4b5e76" stroke-width="2"/>
+<line x1="412" y1="312" x2="412" y2="334" stroke="#b45309" stroke-width="2"/><path d="M407 327 L412 334 L417 327" fill="none" stroke="#b45309" stroke-width="2"/>
+
+<rect x="24" y="338" width="248" height="102" rx="7" fill="#f4f7fb" stroke="#dbe3ee"/>
+<text x="36" y="359" font-size="13.5" fill="#4b5e76" text-anchor="start" font-weight="750">否 · 未到 check 边界</text>
+<text x="36" y="379" font-size="12.5" fill="#17283e" text-anchor="start">· 若到 next_sample 调 _observe()</text>
+<text x="36" y="397" font-size="12.5" fill="#17283e" text-anchor="start">· 分层抽 ≤8 步先用旧布局打分</text>
+<text x="36" y="415" font-size="12.5" fill="#17283e" text-anchor="start">· 踩边界由 ShadowPlanner 后台算</text>
+<text x="36" y="433" font-size="12.5" fill="#17283e" text-anchor="start">· 两段完成则出建议 / 启动试跑</text>
+
+<rect x="288" y="338" width="248" height="102" rx="7" fill="#fdf2e6" stroke="#f5d0a9"/>
+<text x="300" y="359" font-size="13.5" fill="#b45309" text-anchor="start" font-weight="750">是 · 到达 check 边界</text>
+<text x="300" y="379" font-size="12.5" fill="#17283e" text-anchor="start">· 全卡 all_reduce(MIN) 核就绪度</text>
+<text x="300" y="397" font-size="12.5" fill="#17283e" text-anchor="start">· 调 controller.rebalance_counts()</text>
+<text x="300" y="415" font-size="12.5" fill="#17283e" text-anchor="start">· 分块 sum_steps + all_reduce</text>
+<text x="300" y="433" font-size="12.5" fill="#17283e" text-anchor="start">· 搬权重并返 elapsed 与 proposed</text>
+
+<line x1="412" y1="440" x2="412" y2="460" stroke="#235ab4" stroke-width="2"/><path d="M407 453 L412 460 L417 453" fill="none" stroke="#235ab4" stroke-width="2"/>
+
+<rect x="24" y="464" width="512" height="64" rx="7" fill="#e7effb" stroke="#c5d8f6"/>
+<text x="38" y="485" font-size="14" fill="#235ab4" text-anchor="start" font-weight="750">4. controller.finish_check(elapsed_ms, recorder, proposed)</text>
+<text x="38" y="504" font-size="12.5" fill="#17283e" text-anchor="start">全卡 all_reduce(MAX) 记 check_costs · 试跑中进 _evaluate_trial() 过五道护栏</text>
+<text x="38" y="521" font-size="12.5" fill="#17283e" text-anchor="start">回放中复用 proposed 打分并校验实装一致 · 空闲时启动新一轮三臂回放</text>
+</svg>
