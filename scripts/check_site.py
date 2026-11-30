@@ -1,4 +1,5 @@
 """Validate generated search metadata and local navigation before deployment."""
+from datetime import datetime
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
@@ -175,8 +176,17 @@ for role in ROLES:
     assert set(parsed.urls) == {a['url'] for a in articles if a['role'] == role}, role
     assert parsed.active == [BASE + route], (role, parsed.active)
 
-for page in pages: Cards(page.read_text(encoding='utf-8'))
-print('Topic/tag/role membership, selected filters and non-nested navigation checks passed.')
+published_at = {
+    a['url']: datetime.fromisoformat(a['published']).timestamp() if a.get('published') else float('-inf')
+    for a in articles
+}
+for page in pages:
+    parsed = Cards(page.read_text(encoding='utf-8'))
+    route = page.relative_to(ROOT).as_posix()
+    if route == 'articles/index.html' or route.startswith(('topics/', 'tags/', 'levels/')):
+        dates = [published_at[url] for url in parsed.urls]
+        assert dates == sorted(dates, reverse=True), (route, 'Expected newest publications first')
+print('Topic/tag/role membership, archive order, selected filters and non-nested navigation checks passed.')
 
 # Public article cards, formulas and highlighting must survive without a CDN.
 import struct

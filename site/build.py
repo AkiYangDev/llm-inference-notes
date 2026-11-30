@@ -1,5 +1,6 @@
 """Build the public reading site from published Markdown; no client framework required."""
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote
 from html.parser import HTMLParser
@@ -171,7 +172,7 @@ def article_row(article, *, recent=False):
     date_label = '发布日期' if recent else '最近更新'
     stamp = f'<time class="card-date" datetime="{esc(date)}" title="{date_label}">{date[:10]}</time>' if date else ''
     url = article['url']
-    return f"""<article class="article-card" data-url="{url}" data-search="{esc(search_text)}" data-minutes="{article['minutes']}" data-modified="{esc(date)}">
+    return f"""<article class="article-card" data-url="{url}" data-search="{esc(search_text)}" data-minutes="{article['minutes']}" data-published="{esc(article.get('published', ''))}" data-modified="{esc(article.get('modified', ''))}">
 <a class="card-main" href="{url}"><h3>{title_html(article['title'])}</h3><p>{esc(article['excerpt'])}</p></a>
 {stamp}<div class="card-meta"><span>{esc(article['category'])}</span><span>{article['minutes']} 分钟</span><span class="read-badge" hidden>已读</span></div>
 {bookmark_button(url, article['title'])}</article>"""
@@ -519,8 +520,15 @@ def build():
     guides_body = f'<main id="main" class="archive wrap"><div class="archive-heading"><div><h1>按问题选读</h1><p>按你正在解决的问题，找到对应的概念、源码与实测文章。</p></div><a class="text-link" href="{BASE}series/">全部系列 →</a></div><nav class="guide-jumps" aria-label="选择当前问题">' + ''.join(f'<a href="#{g["id"]}">{esc(g["title"])}</a>' for g in discovery['guides']) + '</nav>' + ''.join(guide_sections) + f'<p class="map-note">需要查一个术语？<a href="{BASE}levels/reference/">打开速查文章 →</a></p></main>'
     (OUT / 'guides').mkdir()
     (OUT / 'guides/index.html').write_text(shell('按问题阅读', guides_body, 'guides-page', 'guides/'), encoding='utf-8')
-    latest = sorted(articles, key=lambda a: (a.get('published', ''), a['url']), reverse=True)[:3]
-    latest_rows = ''.join(article_row(a, recent=True) for a in latest)
+    published_articles = sorted(
+        articles,
+        key=lambda a: (
+            datetime.fromisoformat(a['published']).timestamp() if a.get('published') else float('-inf'),
+            a['url'],
+        ),
+        reverse=True,
+    )
+    latest_rows = ''.join(article_row(a, recent=True) for a in published_articles[:3])
     featured_rows = ''.join(article_row(by_path[p]) for p in discovery['featured'])
     topic_counts = Counter(topic for a in articles for topic in a['topic_ids'])
     role_counts = Counter(a['role'] for a in articles)
@@ -606,7 +614,7 @@ def build():
     )
     for topic_id, active_tag, active_role in archive_routes:
         selected = [
-            a for a in articles
+            a for a in published_articles
             if (topic_id is None or topic_id in a['topic_ids'])
             and (active_tag is None or active_tag in a['tags'])
             and (active_role is None or a['role'] == active_role)
@@ -640,9 +648,8 @@ def build():
         tag_filters = ''.join(f'<a href="{BASE}tags/{tag_slug(t)}/"' + (' aria-current="page"' if active_tag == t else '') + f'>{esc(t)}<span>{tag_counts[t]}</span></a>' for t in all_tags)
         catalog_art = ''
         if route == 'articles/':
-            selected.sort(key=lambda a: list(CONTENT_ROLES).index(a['role']))
             catalog_art = f'<img class="catalog-intro-art" src="{BASE}assets/whale-note-archive.webp" width="288" height="263" alt="" decoding="async">'
-        archive_cards = ''.join(article_row(a) for a in selected)
+        archive_cards = ''.join(article_row(a, recent=True) for a in selected)
         page = f'''<main id="main" class="archive wrap">
 <div class="archive-heading{' catalog-intro' if catalog_art else ''}">
 <div><h1>{esc(label)}</h1><p>{esc(description)}</p></div>
@@ -664,7 +671,7 @@ def build():
 </div>
 </details>
 </aside>
-<section class="archive-results" aria-label="文章列表"><h2 class="sr-only">文章列表</h2><div class="catalog-tools" hidden><label class="catalog-query"><span class="sr-only">筛选当前目录</span><input id="catalog-query" type="search" placeholder="筛选标题、摘要、标签…" autocomplete="off"></label><label class="catalog-sort-label"><span class="sr-only">文章排序</span><select id="catalog-sort"><option value="recommended">推荐顺序</option><option value="updated">最近更新</option><option value="shortest">阅读时间短 → 长</option></select></label><button class="saved-filter" aria-pressed="false">稍后读</button><button class="catalog-reset" aria-label="重置筛选">重置</button></div><div class="catalog-status"><span data-catalog-count aria-live="polite">{len(selected)} 篇文章</span><button class="archive-search" hidden>搜索全文 ↗</button></div><div class="archive-list">{archive_cards}</div><div class="catalog-empty" hidden><span class="mascot mascot-lost" aria-hidden="true"></span><h2>没有找到符合条件的文章</h2><p>换个关键词，或清除“稍后读”筛选。收藏仅保存在当前浏览器。</p><button class="catalog-clear">清除筛选</button><a href="{BASE}articles/">查看全部文章</a></div></section></div></main>'''
+<section class="archive-results" aria-label="文章列表"><h2 class="sr-only">文章列表</h2><div class="catalog-tools" hidden><label class="catalog-query"><span class="sr-only">筛选当前目录</span><input id="catalog-query" type="search" placeholder="筛选标题、摘要、标签…" autocomplete="off"></label><label class="catalog-sort-label"><span class="sr-only">文章排序</span><select id="catalog-sort"><option value="published">最新发布</option><option value="updated">最近更新</option><option value="shortest">阅读时间短 → 长</option></select></label><button class="saved-filter" aria-pressed="false">稍后读</button><button class="catalog-reset" aria-label="重置筛选">重置</button></div><div class="catalog-status"><span data-catalog-count aria-live="polite">{len(selected)} 篇文章</span><button class="archive-search" hidden>搜索全文 ↗</button></div><div class="archive-list">{archive_cards}</div><div class="catalog-empty" hidden><span class="mascot mascot-lost" aria-hidden="true"></span><h2>没有找到符合条件的文章</h2><p>换个关键词，或清除“稍后读”筛选。收藏仅保存在当前浏览器。</p><button class="catalog-clear">清除筛选</button><a href="{BASE}articles/">查看全部文章</a></div></section></div></main>'''
         dest = OUT / route / 'index.html'
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(shell(label, page, 'archive-page', route, description, indexable=not bool(active_tag)), encoding='utf-8')

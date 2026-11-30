@@ -330,22 +330,43 @@ refreshBookmarks(); refreshLastReading();
 const catalog = $('.archive-list');
 if (catalog) {
   const cards = [...catalog.querySelectorAll('.article-card')], query = $('#catalog-query'), sort = $('#catalog-sort'), savedButton = $('.saved-filter');
+  const defaultSort = sort.options[0].value;
+  const modifiedTime = card => card.dataset.modified ? Date.parse(card.dataset.modified) : -Infinity;
   let savedOnly = false;
   $('.catalog-tools').hidden = false; $('.archive-search').hidden = false;
-  function restoreFilters() { const params = new URL(location.href).searchParams; query.value = params.get('q') || ''; sort.value = ['updated','shortest'].includes(params.get('sort')) ? params.get('sort') : 'recommended'; savedOnly = params.get('saved') === '1'; refreshCatalog(); }
+  function restoreFilters() {
+    const params = new URL(location.href).searchParams;
+    query.value = params.get('q') || '';
+    const sortValue = params.get('sort');
+    sort.value = Array.from(sort.options).some(option => option.value === sortValue) ? sortValue : defaultSort;
+    savedOnly = params.get('saved') === '1';
+    refreshCatalog();
+  }
   refreshCatalog = () => {
     const ordered = [...cards];
-    if (sort.value === 'updated') ordered.sort((a,b) => b.dataset.modified.localeCompare(a.dataset.modified));
+    const byUpdate = sort.value === 'updated';
+    if (byUpdate) ordered.sort((a,b) => modifiedTime(b) - modifiedTime(a));
     if (sort.value === 'shortest') ordered.sort((a,b) => Number(a.dataset.minutes) - Number(b.dataset.minutes));
     let count = 0;
-    for (const card of ordered) { card.hidden = !matchesQuery(card.dataset.search, query.value) || (savedOnly && bookmarks[card.dataset.url] !== true); if (!card.hidden) count++; catalog.append(card); }
+    for (const card of ordered) {
+      const stamp = card.querySelector('.card-date');
+      if (stamp) {
+        const date = byUpdate ? card.dataset.modified : card.dataset.published;
+        stamp.dateTime = date;
+        stamp.textContent = date.slice(0, 10);
+        stamp.title = byUpdate ? '最近更新' : '发布日期';
+      }
+      card.hidden = !matchesQuery(card.dataset.search, query.value) || (savedOnly && bookmarks[card.dataset.url] !== true);
+      if (!card.hidden) count++;
+      catalog.append(card);
+    }
     const countLabel = count === cards.length ? count : count + ' / ' + cards.length;
     $('[data-catalog-count]').textContent = countLabel + ' 篇文章'; $('.catalog-empty').hidden = count !== 0; savedButton.setAttribute('aria-pressed', String(savedOnly));
   };
-  function updateFilters() { refreshCatalog(); const url = new URL(location.href); for (const [key,value] of [['q',query.value.trim()],['sort',sort.value === 'recommended' ? '' : sort.value],['saved',savedOnly ? '1' : '']]) { if (value) url.searchParams.set(key,value); else url.searchParams.delete(key); } history.replaceState(null,'',url); }
+  function updateFilters() { refreshCatalog(); const url = new URL(location.href); for (const [key,value] of [['q',query.value.trim()],['sort',sort.value === defaultSort ? '' : sort.value],['saved',savedOnly ? '1' : '']]) { if (value) url.searchParams.set(key,value); else url.searchParams.delete(key); } history.replaceState(null,'',url); }
   query.addEventListener('input', updateFilters); sort.addEventListener('change', updateFilters);
   savedButton.addEventListener('click', () => { savedOnly = !savedOnly; updateFilters(); });
-  const reset = () => { query.value = ''; sort.value = 'recommended'; savedOnly = false; updateFilters(); query.focus(); };
+  const reset = () => { query.value = ''; sort.value = defaultSort; savedOnly = false; updateFilters(); query.focus(); };
   $('.catalog-reset').addEventListener('click', reset); $('.catalog-clear').addEventListener('click', reset);
   window.addEventListener('popstate', restoreFilters); restoreFilters();
   if (matchMedia('(max-width:800px)').matches) $('.catalog-filters').open = false;
