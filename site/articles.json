@@ -1196,6 +1196,13 @@
   },
   "docs/performance/deepseek-v41-flash-128k-launch-config.md": {
     "summary": "先用 C48 跑出基线，再按实测改并发、补批、DSpark、MoE 后端和图档。附起步和最终两份启动脚本。",
+    "home_summary": "沿实测调整补批、验证宽度和图档，附启动脚本。",
+    "title_keep": [
+      "DeepSeek-V4.1-Flash",
+      "128K 热前缀压测，",
+      "从并发 48 起步",
+      "怎么改启动配置？"
+    ],
     "category": "调优实践",
     "tags": [
       "DeepSeek-V4.1-Flash",
@@ -1340,6 +1347,12 @@
   },
   "docs/performance/engram-e8m0-int64-leftshift-ascend-950.md": {
     "summary": "沿 Engram PyTorch gather 路径与 PR #53702，解释 int32 左移为何在 Ascend 950DT 上触发 int64 LeftShift，以及用常量乘法替换的位级证明与三层实测边界。",
+    "home_summary": "对照位级验证和三层实测，看一行改动快在哪里。",
+    "title_keep": [
+      "Engram",
+      "Ascend 950",
+      "用乘法替代左移？"
+    ],
     "category": "调优实践",
     "tags": [
       "Engram",

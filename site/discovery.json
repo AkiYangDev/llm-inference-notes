@@ -1,8 +1,8 @@
 {
   "featured": [
-    "docs/distributed/eplb-study-guide.md",
-    "docs/fundamentals/prefill-vs-decode-performance.md",
-    "docs/performance/decode-fast-throughput-limited-by-prefill.md"
+    "docs/performance/deepseek-v41-flash-128k-launch-config.md",
+    "docs/performance/engram-e8m0-int64-leftshift-ascend-950.md",
+    "docs/distributed/eplb-study-guide.md"
   ],
   "guides": [
     {
