@@ -277,3 +277,5 @@ export SGLANG_DEEPEP_NUM_MAX_DISPATCH_TOKENS_PER_RANK=288
 - C768 把间隔从 40 缩回 32，同负载全程降到 27,278 tok/s。
 
 </details>
+
+如果手头是 Ascend 910C，可以按单机八卡的六档数据选起步配置。 [Ascend 910C 热前缀启动与调优](deepseek-v41-flash-ascend-910c-hot-prefix-tuning.md)

@@ -1076,6 +1076,20 @@
     "topic": "performance",
     "role": "entry"
   },
+  "docs/performance/deepseek-v41-flash-ascend-910c-hot-prefix-tuning.md": {
+    "summary": "单机八张 Ascend 910C 的六档热前缀实测，含启动参数、公开 PR 和补批、解码图档、KV 容量的对照。",
+    "category": "调优实践",
+    "tags": [
+      "DeepSeek-V4.1-Flash",
+      "SGLang",
+      "Ascend 910C",
+      "DSpark",
+      "前缀缓存",
+      "吞吐"
+    ],
+    "topic": "performance",
+    "role": "entry"
+  },
   "docs/performance/deepseek-v41-flash-128k-launch-config.md": {
     "summary": "先用 C48 跑出基线，再按实测改并发、补批、DSpark、MoE 后端和图档。附起步和最终两份启动脚本。",
     "category": "调优实践",

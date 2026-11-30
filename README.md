@@ -70,6 +70,7 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 
 - [专家计数都采到了，为什么导出还会失败？](docs/performance/expert-count-export-hccl-gloo.md)：沿一次HCCL导出故障，解释异步错误、CPU/Gloo整数归约、真实多worker验证和循环计数的使用边界。
 
+- [DeepSeek-V4.1-Flash 热前缀压测，Ascend 910C 怎么配启动参数？](docs/performance/deepseek-v41-flash-ascend-910c-hot-prefix-tuning.md)。六档实测启动参数和 PR，附补批间隔、图档与 KV 容量的同负载对照。
 - [DeepSeek-V4.1-Flash 128K 热前缀压测，从并发 48 起步怎么改启动配置？](docs/performance/deepseek-v41-flash-128k-launch-config.md)。先用 C48 跑出基线，再按实测改并发、补批、DSpark、MoE 后端和图档。附起步和最终两份启动脚本。
 - [SGLang 解码图档怎么配？从算最大档到补 92 档](docs/performance/deepseek-v41-flash-decode-graph-buckets.md)。从 3 条请求为何用 4 档讲起，手算八卡最大图档和填充行，再按实际批量分布选新增档位。
 - [DeepSeek-V4.1-Flash 128K 解码调优实录（八卡全程突破 30,000 tok/s）](docs/performance/deepseek-v41-flash-128k-hot-decode-tuning.md)。从 C48 起步，沿补批、专家布局、尾页折叠、Engram 和 92 图档走到八卡单轮全程 30,345.12 tok/s。
