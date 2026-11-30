@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="412" viewBox="0 0 560 412" role="img" aria-labelledby="07-policy-title 07-policy-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="07-policy-title">三档策略对比：fixed、recommend、auto 能力与演进</title><desc id="07-policy-desc">横向对比 fixed、recommend、auto 三档配置在 IntervalWindow、三臂影子回放、设备计时与路由采样、可逆试跑护栏以及控制面热切上的开关差异，并在底部给出从 recommend 灰度到 auto 自动试跑、异常随时锁 fixed 的推荐演进路径。</desc>
+<rect x="0.5" y="0.5" width="559" height="411" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="36" font-size="20" fill="#17283e" text-anchor="start" font-weight="750">三档策略对比：fixed、recommend、auto 能力与演进</text>
+<text x="24" y="59" font-size="13.5" fill="#4b5e76" text-anchor="start" font-weight="500">按风险与开销逐级放开 · 实线色块表示开启，虚线灰框表示关闭</text>
+
+<rect x="24" y="76" width="162" height="236" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<rect x="34" y="86" width="142" height="30" rx="6" fill="#e2e8f0"/>
+<text x="105" y="106" font-size="13.5" fill="#334155" text-anchor="middle" font-weight="750">fixed（默认）</text>
+<text x="105" y="132" font-size="11.5" fill="#475569" text-anchor="middle">原样固定检查 · 零侵入</text>
+<rect x="34" y="144" width="142" height="22" rx="4" fill="#fff" stroke="#cbd5e1" stroke-dasharray="3 2"/>
+<text x="105" y="159" font-size="11" fill="#94a3b8" text-anchor="middle">IntervalWindow 解耦</text>
+<rect x="34" y="172" width="142" height="22" rx="4" fill="#fff" stroke="#cbd5e1" stroke-dasharray="3 2"/>
+<text x="105" y="187" font-size="11" fill="#94a3b8" text-anchor="middle">三臂影子回放</text>
+<rect x="34" y="200" width="142" height="22" rx="4" fill="#fff" stroke="#cbd5e1" stroke-dasharray="3 2"/>
+<text x="105" y="215" font-size="11" fill="#94a3b8" text-anchor="middle">设备计时 + 路由采样</text>
+<rect x="34" y="228" width="142" height="22" rx="4" fill="#fff" stroke="#cbd5e1" stroke-dasharray="3 2"/>
+<text x="105" y="243" font-size="11" fill="#94a3b8" text-anchor="middle">可逆试跑 + 五道护栏</text>
+<rect x="34" y="256" width="142" height="22" rx="4" fill="#fff" stroke="#cbd5e1" stroke-dasharray="3 2"/>
+<text x="105" y="271" font-size="11" fill="#94a3b8" text-anchor="middle">/server_info + 热切</text>
+<text x="105" y="299" font-size="11" fill="#64748b" text-anchor="middle">不导入 eplb_interval 子包</text>
+
+<rect x="199" y="76" width="162" height="236" rx="8" fill="#f4fbf9" stroke="#147167"/>
+<rect x="209" y="86" width="142" height="30" rx="6" fill="#e1f2ee"/>
+<text x="280" y="106" font-size="13.5" fill="#147167" text-anchor="middle" font-weight="750">recommend（灰度）</text>
+<text x="280" y="132" font-size="11.5" fill="#147167" text-anchor="middle">只观测建议 · 不改线上</text>
+<rect x="209" y="144" width="142" height="22" rx="4" fill="#e1f2ee" stroke="#147167"/>
+<text x="280" y="159" font-size="11" fill="#147167" text-anchor="middle" font-weight="650">IntervalWindow 解耦</text>
+<rect x="209" y="172" width="142" height="22" rx="4" fill="#e1f2ee" stroke="#147167"/>
+<text x="280" y="187" font-size="11" fill="#147167" text-anchor="middle" font-weight="650">三臂回放（≤1.0×）</text>
+<rect x="209" y="200" width="142" height="22" rx="4" fill="#fff" stroke="#cbd5e1" stroke-dasharray="3 2"/>
+<text x="280" y="215" font-size="11" fill="#94a3b8" text-anchor="middle">设备计时 + 路由采样</text>
+<rect x="209" y="228" width="142" height="22" rx="4" fill="#fff" stroke="#cbd5e1" stroke-dasharray="3 2"/>
+<text x="280" y="243" font-size="11" fill="#94a3b8" text-anchor="middle">可逆试跑 + 五道护栏</text>
+<rect x="209" y="256" width="142" height="22" rx="4" fill="#e1f2ee" stroke="#147167"/>
+<text x="280" y="271" font-size="11" fill="#147167" text-anchor="middle" font-weight="650">/server_info + 热切</text>
+<text x="280" y="299" font-size="11" fill="#147167" text-anchor="middle" font-weight="650">零设备计时 · 推荐首发</text>
+
+<rect x="374" y="76" width="162" height="236" rx="8" fill="#f8fbff" stroke="#235ab4"/>
+<rect x="384" y="86" width="142" height="30" rx="6" fill="#e7effb"/>
+<text x="455" y="106" font-size="13.5" fill="#235ab4" text-anchor="middle" font-weight="750">auto（自动试跑）</text>
+<text x="455" y="132" font-size="11.5" fill="#235ab4" text-anchor="middle">实测验证 · 不达标即撤</text>
+<rect x="384" y="144" width="142" height="22" rx="4" fill="#e7effb" stroke="#235ab4"/>
+<text x="455" y="159" font-size="11" fill="#235ab4" text-anchor="middle" font-weight="650">IntervalWindow 解耦</text>
+<rect x="384" y="172" width="142" height="22" rx="4" fill="#e7effb" stroke="#235ab4"/>
+<text x="455" y="187" font-size="11" fill="#235ab4" text-anchor="middle" font-weight="650">三臂回放（≤1.02×）</text>
+<rect x="384" y="200" width="142" height="22" rx="4" fill="#e7effb" stroke="#235ab4"/>
+<text x="455" y="215" font-size="11" fill="#235ab4" text-anchor="middle" font-weight="650">设备计时 + 路由采样</text>
+<rect x="384" y="228" width="142" height="22" rx="4" fill="#e7effb" stroke="#235ab4"/>
+<text x="455" y="243" font-size="11" fill="#235ab4" text-anchor="middle" font-weight="650">可逆试跑 + 五道护栏</text>
+<rect x="384" y="256" width="142" height="22" rx="4" fill="#e7effb" stroke="#235ab4"/>
+<text x="455" y="271" font-size="11" fill="#235ab4" text-anchor="middle" font-weight="650">/server_info + 热切</text>
+<text x="455" y="299" font-size="11" fill="#235ab4" text-anchor="middle" font-weight="650">全链路开启 · 自动回滚</text>
+
+<rect x="24" y="324" width="512" height="74" rx="8" fill="#f4f7fb" stroke="#dbe3ee"/>
+<text x="36" y="344" font-size="13" fill="#17283e" text-anchor="start" font-weight="750">推荐上线演进路径（全程通过 /set_internal_state 不停服切换）</text>
+<rect x="36" y="354" width="136" height="32" rx="6" fill="#e1f2ee" stroke="#147167"/>
+<text x="104" y="374" font-size="12" fill="#147167" text-anchor="middle" font-weight="700">① recommend 启动</text>
+<text x="186" y="375" font-size="16" fill="#4b5e76" text-anchor="middle" font-weight="700">→</text>
+<rect x="200" y="354" width="156" height="32" rx="6" fill="#e7effb" stroke="#235ab4"/>
+<text x="278" y="374" font-size="12" fill="#235ab4" text-anchor="middle" font-weight="700">② 稳定后热切 auto</text>
+<text x="370" y="375" font-size="16" fill="#4b5e76" text-anchor="middle" font-weight="700">⇄</text>
+<rect x="384" y="354" width="140" height="32" rx="6" fill="#fdf2e6" stroke="#d97706"/>
+<text x="454" y="374" font-size="12" fill="#b45309" text-anchor="middle" font-weight="700">③ 异常随时锁 fixed</text>
+</svg>

@@ -1106,7 +1106,7 @@
     "role": "entry"
   },
   "docs/performance/ascend-dynamic-eplb-interval-tuning-design.md": {
-    "summary": "先算清固定检查间隔的双向代价与四类实测收益，再结合七张配图拆解 PR #53290 的单步执行链、三臂影子回放、auto 可逆试跑五道护栏、IntervalWindow 分块缓存求和与多卡控制面设计。",
+    "summary": "先算清固定检查间隔的双向代价、四类实测收益与 fixed / recommend / auto 三档配置选型，再结合八张配图拆解 PR #53290 的单步执行链、三臂影子回放、auto 可逆试跑五道护栏、IntervalWindow 分块缓存求和与多卡控制面设计。",
     "category": "性能分析",
     "tags": [
       "EPLB",
