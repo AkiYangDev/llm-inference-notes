@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="398" viewBox="0 0 560 398" role="img" aria-labelledby="05-modes-title 05-modes-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="05-modes-title">合部与 PD 分离的差异化护栏与多卡控制面</title><desc id="05-modes-desc">左栏展示合部服务的分阶段护栏，右栏展示 PD 分离的独立调优与物理 rank 护栏，底部展示每 32 步跨 rank 确定性同步。</desc>
+<rect x="0.5" y="0.5" width="559" height="397" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="36" font-size="22" fill="#17283e" text-anchor="start" font-weight="750">合部 vs PD 分离与多卡控制面</text>
+<text x="24" y="62" font-size="15" fill="#4b5e76" text-anchor="start" font-weight="500">不同部署形态配不同护栏 · 运维命令在共享前向边界全卡同步</text>
+
+<rect x="24" y="82" width="248" height="202" rx="8" fill="#e7effb" stroke="#c5d8f6"/>
+<text x="38" y="106" font-size="16" fill="#235ab4" text-anchor="start" font-weight="750">合部服务（Colocated）</text>
+<text x="38" y="130" font-size="13" fill="#17283e" text-anchor="start">· P 与 D 共用一套布局与间隔</text>
+<text x="38" y="152" font-size="13" fill="#17283e" text-anchor="start">· 默认起跑：I=1000，W=1000</text>
+<text x="38" y="174" font-size="13" fill="#17283e" text-anchor="start">· 短试跑下限：60 步（3 × 20）</text>
+<text x="38" y="196" font-size="13" fill="#17283e" text-anchor="start">· 按 prefill / decode / mixed</text>
+<text x="48" y="214" font-size="13" fill="#235ab4" text-anchor="start" font-weight="650">分阶段核 P95，任一 &gt;2% 否决</text>
+<text x="38" y="238" font-size="13" fill="#17283e" text-anchor="start">· 阶段占比重叠 ≥ 0.75</text>
+<text x="38" y="260" font-size="13" fill="#17283e" text-anchor="start">· mixed_prefill_reqs=0 归解码</text>
+
+<rect x="288" y="82" width="248" height="202" rx="8" fill="#e1f2ee" stroke="#99d5c9"/>
+<text x="302" y="106" font-size="16" fill="#147167" text-anchor="start" font-weight="750">PD 分离（Disaggregated）</text>
+<text x="302" y="130" font-size="13" fill="#17283e" text-anchor="start">· P 与 D 实例各自独立调优</text>
+<text x="302" y="152" font-size="13" fill="#17283e" text-anchor="start">· 910C V4 EP16 自动默认：</text>
+<text x="312" y="170" font-size="13" fill="#147167" text-anchor="start" font-weight="650">P=50/50 · D=4000/1000</text>
+<text x="302" y="194" font-size="13" fill="#17283e" text-anchor="start">· 短试跑下限：32 步</text>
+<text x="302" y="216" font-size="13" fill="#17283e" text-anchor="start">· D 端 DPA 全局按排序 shape 匹配</text>
+<text x="302" y="238" font-size="13" fill="#17283e" text-anchor="start">· 同步保留 by_rank 物理 rank</text>
+<text x="312" y="256" font-size="13" fill="#147167" text-anchor="start" font-weight="650">负载重叠 ≥ 0.75 与逐卡 P95</text>
+
+<rect x="24" y="300" width="512" height="78" rx="8" fill="#f4f7fb" stroke="#dbe3ee"/>
+<text x="38" y="324" font-size="15" fill="#17283e" text-anchor="start" font-weight="750">多卡确定性控制面（/server_info 读状态 · /set_internal_state 热切）</text>
+<text x="38" y="346" font-size="13" fill="#4b5e76" text-anchor="start">仅 rank 0 缓存 pending → 每 min(W, 32) 步 broadcast 给全卡同步生效</text>
+<text x="38" y="366" font-size="13" fill="#4b5e76" text-anchor="start">就绪检查、回放异常与布局核对均走全卡 all_reduce(MIN)，零掉队死锁</text>
+</svg>

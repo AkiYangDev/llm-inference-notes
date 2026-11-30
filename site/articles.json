@@ -1105,6 +1105,20 @@
     "topic": "performance",
     "role": "entry"
   },
+  "docs/performance/ascend-dynamic-eplb-interval-tuning-design.md": {
+    "summary": "结合五张架构与流程图，拆解 PR #53290 的三臂影子回放、auto 可逆试跑五道护栏、IntervalWindow 分块缓存求和与多卡控制面设计。",
+    "category": "性能分析",
+    "tags": [
+      "EPLB",
+      "SGLang",
+      "Ascend",
+      "MoE",
+      "PD 分离"
+    ],
+    "topic": "performance",
+    "role": "deep",
+    "seo_summary": "拆解 SGLang PR #53290 在 Ascend NPU 上的动态 EPLB 检查间隔自适应设计，包括三臂两段影子回放、同 shape 设备计时试跑护栏、IntervalWindow 8 MiB 分块缓存与多卡控制面同步。"
+  },
   "docs/performance/deepseek-v41-flash-128k-launch-config.md": {
     "summary": "先用 C48 跑出基线，再按实测改并发、补批、DSpark、MoE 后端和图档。附起步和最终两份启动脚本。",
     "category": "调优实践",

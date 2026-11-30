@@ -35,6 +35,7 @@ EPLB 要解决的问题很具体：同一层 MoE 的工作没有均匀落到设�
 | 加一条零记录，为什么求和没变而决策变了 | [零记录与滚动窗口](../performance/eplb-zero-record-rolling-window.md) |
 | 数据已经采到，为什么导出还能触发故障 | [专家计数导出与 HCCL / Gloo](../performance/expert-count-export-hccl-gloo.md) |
 | P 和 D 的 I、W 应该怎样理解 | [两端为什么不能照抄同一套参数](../performance/eplb-prefill-decode-parameter-design.md) |
+| 检查间隔怎样在线自动推荐与可逆试跑 | [Ascend 动态 EPLB 间隔自适应设计（PR #53290）](../performance/ascend-dynamic-eplb-interval-tuning-design.md) |
 | 新布局为什么会追着旧热点跑 | [统计历史与热点延迟](../performance/dynamic-eplb-stale-hotspots.md) |
 
 零记录文章使用历史缺陷的固定版本。它说明怎样验证窗口组成和修复生命周期，不把历史现象当作当前主线状态。新版本排障，应先确认自己部署的 recorder 与 runner 代码。

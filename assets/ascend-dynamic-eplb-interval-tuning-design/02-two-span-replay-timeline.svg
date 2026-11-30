@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="392" viewBox="0 0 560 392" role="img" aria-labelledby="02-replay-title 02-replay-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="02-replay-title">三臂影子回放时间线（以 I=64 为例）</title><desc id="02-replay-desc">I/2、I、2I 三条候选在两段连续观察期共享同一批后续样本，每块先用旧布局打分再在各自边界拟合新布局。</desc>
+<rect x="0.5" y="0.5" width="559" height="391" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="36" font-size="22" fill="#17283e" text-anchor="start" font-weight="750">三臂影子回放时间线（以 I=64 为例）</text>
+<text x="24" y="62" font-size="15" fill="#4b5e76" text-anchor="start" font-weight="500">两段各长 span = 2 × max(I) = 256 步 · 先拿本块打分，再拟合新布局</text>
+
+<rect x="92" y="82" width="214" height="24" rx="5" fill="#e7effb"/>
+<text x="199" y="99" font-size="13" fill="#235ab4" text-anchor="middle" font-weight="700">观察段 1（0 → 256 步）</text>
+<rect x="312" y="82" width="214" height="24" rx="5" fill="#e1f2ee"/>
+<text x="419" y="99" font-size="13" fill="#147167" text-anchor="middle" font-weight="700">观察段 2（256 → 512 步）</text>
+
+<line x1="309" y1="112" x2="309" y2="274" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+<text x="24" y="144" font-size="15" fill="#b45309" text-anchor="start" font-weight="750">I/2 = 32</text>
+<line x1="96" y1="139" x2="522" y2="139" stroke="#dbe3ee" stroke-width="3"/>
+<circle cx="96" cy="139" r="5" fill="#17283e"/>
+<circle cx="123" cy="139" r="5" fill="#d97706"/><circle cx="149" cy="139" r="5" fill="#d97706"/>
+<circle cx="176" cy="139" r="5" fill="#d97706"/><circle cx="203" cy="139" r="5" fill="#d97706"/>
+<circle cx="229" cy="139" r="5" fill="#d97706"/><circle cx="256" cy="139" r="5" fill="#d97706"/>
+<circle cx="283" cy="139" r="5" fill="#d97706"/><circle cx="309" cy="139" r="5" fill="#d97706"/>
+<circle cx="336" cy="139" r="5" fill="#d97706"/><circle cx="362" cy="139" r="5" fill="#d97706"/>
+<circle cx="389" cy="139" r="5" fill="#d97706"/><circle cx="416" cy="139" r="5" fill="#d97706"/>
+<circle cx="442" cy="139" r="5" fill="#d97706"/><circle cx="469" cy="139" r="5" fill="#d97706"/>
+<circle cx="496" cy="139" r="5" fill="#d97706"/>
+<text x="96" y="162" font-size="12" fill="#64748b" text-anchor="start">每 32 步后台 CPU 影子规划，检查最密</text>
+
+<text x="24" y="198" font-size="15" fill="#235ab4" text-anchor="start" font-weight="750">当前 = 64</text>
+<line x1="96" y1="193" x2="522" y2="193" stroke="#cbd5e1" stroke-width="3"/>
+<circle cx="96" cy="193" r="5" fill="#17283e"/>
+<circle cx="149" cy="193" r="6" fill="#235ab4"/><circle cx="203" cy="193" r="6" fill="#235ab4"/>
+<circle cx="256" cy="193" r="6" fill="#235ab4"/><circle cx="309" cy="193" r="6" fill="#235ab4"/>
+<circle cx="362" cy="193" r="6" fill="#235ab4"/><circle cx="416" cy="193" r="6" fill="#235ab4"/>
+<circle cx="469" cy="193" r="6" fill="#235ab4"/>
+<text x="96" y="216" font-size="12" fill="#235ab4" text-anchor="start">复用线上真实 check 布局，并校验是否与实装一致</text>
+
+<text x="24" y="252" font-size="15" fill="#147167" text-anchor="start" font-weight="750">2I = 128</text>
+<line x1="96" y1="247" x2="522" y2="247" stroke="#dbe3ee" stroke-width="3"/>
+<circle cx="96" cy="247" r="5" fill="#17283e"/>
+<circle cx="203" cy="247" r="6" fill="#147167"/>
+<circle cx="309" cy="247" r="6" fill="#147167"/>
+<circle cx="416" cy="247" r="6" fill="#147167"/>
+<text x="96" y="270" font-size="12" fill="#147167" text-anchor="start">跳过 64、192 等奇数边界，沿用旧布局继续打分</text>
+
+<rect x="24" y="290" width="512" height="82" rx="8" fill="#f4f7fb" stroke="#dbe3ee"/>
+<text x="38" y="314" font-size="14" fill="#17283e" text-anchor="start" font-weight="750">两段一致胜出才放行（防止单段偶发噪声误判）</text>
+<text x="38" y="338" font-size="13" fill="#4b5e76" text-anchor="start">· 缩短到 I/2：两段 peak 均降 &gt; 2%，且 worst_share 均不上升</text>
+<text x="38" y="360" font-size="13" fill="#4b5e76" text-anchor="start">· 拉长到 2I：两段检查变少、搬运不增，peak 与 worst_share ≤ 1×（auto 放宽至 1.02×）</text>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="432" viewBox="0 0 560 432" role="img" aria-labelledby="01-arch-title 01-arch-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="01-arch-title">PR #53290 总体分层与模块职责</title><desc id="01-arch-desc">共享主干仅保留配置、控制面、采样与生成器钩子，核心逻辑收口在 npu/eplb_interval 六个模块中。</desc>
+<rect x="0.5" y="0.5" width="559" height="431" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="36" font-size="22" fill="#17283e" text-anchor="start" font-weight="750">PR #53290 总体分层与模块职责</text>
+<text x="24" y="62" font-size="15" fill="#4b5e76" text-anchor="start" font-weight="500">窄钩子接入共享主干 · 核心逻辑收口在 npu/eplb_interval</text>
+
+<rect x="24" y="80" width="512" height="72" rx="8" fill="#f4f7fb" stroke="#dbe3ee"/>
+<text x="38" y="102" font-size="14" fill="#4b5e76" text-anchor="start" font-weight="700">共享主干窄钩子（默认 fixed 零入侵）</text>
+<rect x="38" y="112" width="114" height="28" rx="5" fill="#fff" stroke="#cbd5e1"/>
+<text x="95" y="131" font-size="13" fill="#17283e" text-anchor="middle" font-weight="650">parallel_hook</text>
+<rect x="160" y="112" width="118" height="28" rx="5" fill="#fff" stroke="#cbd5e1"/>
+<text x="219" y="131" font-size="13" fill="#17283e" text-anchor="middle" font-weight="650">internal_state</text>
+<rect x="286" y="112" width="116" height="28" rx="5" fill="#fff" stroke="#cbd5e1"/>
+<text x="344" y="131" font-size="13" fill="#17283e" text-anchor="middle" font-weight="650">model_runner</text>
+<rect x="410" y="112" width="114" height="28" rx="5" fill="#fff" stroke="#cbd5e1"/>
+<text x="467" y="131" font-size="13" fill="#17283e" text-anchor="middle" font-weight="650">eplb_manager</text>
+
+<line x1="280" y1="152" x2="280" y2="174" stroke="#4b5e76" stroke-width="2"/><path d="M275 167 L280 174 L285 167" fill="none" stroke="#4b5e76" stroke-width="2"/>
+
+<rect x="24" y="178" width="512" height="232" rx="8" fill="#f8fbff" stroke="#c5d8f6"/>
+<text x="38" y="200" font-size="14" fill="#235ab4" text-anchor="start" font-weight="750">hardware_backend/npu/eplb_interval/（6 个独立模块）</text>
+
+<rect x="38" y="212" width="234" height="54" rx="6" fill="#e7effb" stroke="none"/>
+<text x="50" y="234" font-size="15" fill="#17283e" text-anchor="start" font-weight="750">config.py</text>
+<text x="50" y="254" font-size="13" fill="#235ab4" text-anchor="start" font-weight="500">拓扑校验 · PD 默认值 · fixed 回退</text>
+
+<rect x="288" y="212" width="234" height="54" rx="6" fill="#e7effb" stroke="none"/>
+<text x="300" y="234" font-size="15" fill="#17283e" text-anchor="start" font-weight="750">controller.py</text>
+<text x="300" y="254" font-size="13" fill="#235ab4" text-anchor="start" font-weight="500">主状态机 · 跨 rank 投票 · 热切控制</text>
+
+<rect x="38" y="278" width="234" height="54" rx="6" fill="#e1f2ee" stroke="none"/>
+<text x="50" y="300" font-size="15" fill="#17283e" text-anchor="start" font-weight="750">window.py</text>
+<text x="50" y="320" font-size="13" fill="#147167" text-anchor="start" font-weight="500">逻辑计数环 · 分块求和 · 批量采样</text>
+
+<rect x="288" y="278" width="234" height="54" rx="6" fill="#e1f2ee" stroke="none"/>
+<text x="300" y="300" font-size="15" fill="#17283e" text-anchor="start" font-weight="750">planner.py</text>
+<text x="300" y="320" font-size="13" fill="#147167" text-anchor="start" font-weight="500">rank 0 CPU 后台单线程影子规划</text>
+
+<rect x="38" y="344" width="234" height="54" rx="6" fill="#fdf2e6" stroke="none"/>
+<text x="50" y="366" font-size="15" fill="#17283e" text-anchor="start" font-weight="750">replay.py</text>
+<text x="50" y="386" font-size="13" fill="#b45309" text-anchor="start" font-weight="500">I/2 · I · 2I 三臂两段回放评分</text>
+
+<rect x="288" y="344" width="234" height="54" rx="6" fill="#fdf2e6" stroke="none"/>
+<text x="300" y="366" font-size="15" fill="#17283e" text-anchor="start" font-weight="750">timing.py</text>
+<text x="300" y="386" font-size="13" fill="#b45309" text-anchor="start" font-weight="500">同 shape 计时 · P95 与路由重叠护栏</text>
+</svg>

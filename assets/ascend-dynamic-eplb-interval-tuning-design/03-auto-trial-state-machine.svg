@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="436" viewBox="0 0 560 436" role="img" aria-labelledby="03-trial-title 03-trial-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="03-trial-title">auto 模式可逆在线试跑与五道放行护栏</title><desc id="03-trial-desc">从回放初筛、基线准入、执行试跑、五道护栏裁决到保留或回滚的完整闭环。</desc>
+<rect x="0.5" y="0.5" width="559" height="435" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="36" font-size="22" fill="#17283e" text-anchor="start" font-weight="750">auto 模式可逆在线试跑与五道护栏</text>
+<text x="24" y="62" font-size="15" fill="#4b5e76" text-anchor="start" font-weight="500">回放只做初筛 · 真实 NPU 计时决定保留还是立刻回滚</text>
+
+<rect x="28" y="80" width="504" height="54" rx="6" fill="#f4f7fb" stroke="#dbe3ee"/>
+<text x="44" y="102" font-size="15" fill="#17283e" text-anchor="start" font-weight="750">1. 基线准入（回放结束触发）</text>
+<text x="44" y="122" font-size="13" fill="#4b5e76" text-anchor="start">check_costs ≥ 2 · 可重复 shape 样本 ≥ 32 且覆盖 ≥ 75% · 未命中拒试冷却</text>
+
+<line x1="280" y1="134" x2="280" y2="152" stroke="#4b5e76" stroke-width="2"/><path d="M275 145 L280 152 L285 145" fill="none" stroke="#4b5e76" stroke-width="2"/>
+
+<rect x="28" y="156" width="504" height="54" rx="6" fill="#e7effb" stroke="none"/>
+<text x="44" y="178" font-size="15" fill="#17283e" text-anchor="start" font-weight="750">2. 切换候选间隔并试跑</text>
+<text x="44" y="198" font-size="13" fill="#235ab4" text-anchor="start">跳过首段不完整周期 · 跑满 ≥ 4 周期且 ≥ 32 步（合部 ≥ 60 步）· 同频采路由</text>
+
+<line x1="280" y1="210" x2="280" y2="228" stroke="#4b5e76" stroke-width="2"/><path d="M275 221 L280 228 L285 221" fill="none" stroke="#4b5e76" stroke-width="2"/>
+
+<rect x="28" y="232" width="504" height="114" rx="6" fill="#fdf2e6" stroke="#f5d0a9"/>
+<text x="44" y="254" font-size="15" fill="#b45309" text-anchor="start" font-weight="750">3. 五道放行护栏（全部通过才保留）</text>
+<text x="44" y="276" font-size="13" fill="#17283e" text-anchor="start">① 匹配样本 ≥ 32 且两边覆盖率 ≥ 75%（单 shape 两边各 ≥ 8）</text>
+<text x="44" y="295" font-size="13" fill="#17283e" text-anchor="start">② 摊销均值与中位数（含单步 check_tax）均改善 &gt; 1%（比值 &lt; 0.99）</text>
+<text x="44" y="314" font-size="13" fill="#17283e" text-anchor="start">③ 整体及高频 shape 正常前向 P95 恶化 ≤ 2%（合部另按阶段一票否决）</text>
+<text x="44" y="333" font-size="13" fill="#17283e" text-anchor="start">④ 路由分布重叠 routing_overlap ≥ 0.75（DPA Decode 另核逐 rank 负载）</text>
+
+<line x1="160" y1="346" x2="160" y2="366" stroke="#147167" stroke-width="2"/><path d="M155 359 L160 366 L165 359" fill="none" stroke="#147167" stroke-width="2"/>
+<line x1="400" y1="346" x2="400" y2="366" stroke="#b45309" stroke-width="2"/><path d="M395 359 L400 366 L405 359" fill="none" stroke="#b45309" stroke-width="2"/>
+
+<rect x="28" y="370" width="244" height="46" rx="6" fill="#e1f2ee" stroke="#147167" stroke-width="1"/>
+<text x="150" y="390" font-size="14" fill="#147167" text-anchor="middle" font-weight="750">全部通过：保留新间隔</text>
+<text x="150" y="408" font-size="12" fill="#147167" text-anchor="middle">写入 last_trial 并开启新一轮观测</text>
+
+<rect x="288" y="370" width="244" height="46" rx="6" fill="#fff5f5" stroke="#dc2626" stroke-width="1"/>
+<text x="410" y="390" font-size="14" fill="#b91c1c" text-anchor="middle" font-weight="750">任一失败：立即回滚原间隔</text>
+<text x="410" y="408" font-size="12" fill="#b91c1c" text-anchor="middle">P95/收益不足记入 RejectedTrial 防抖</text>
+</svg>
