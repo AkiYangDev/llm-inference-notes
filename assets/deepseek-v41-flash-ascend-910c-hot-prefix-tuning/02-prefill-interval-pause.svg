@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="350" viewBox="0 0 560 350" role="img" aria-labelledby="02-prefill-interval-pause-title 02-prefill-interval-pause-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="02-prefill-interval-pause-title">一次全局补批，会打断解码约 290 ms</title><desc id="02-prefill-interval-pause-desc">64K C320 I24 轨迹实测中，正常相邻验证轮间隔中位数为 105.27 毫秒，跨过一次全局补批跳到约 395.02 毫秒，多出约 290 毫秒停顿。</desc>
+<rect x="0.5" y="0.5" width="559" height="349" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="38" font-size="23" fill="#17283e" text-anchor="start" font-weight="750">一次全局补批，会打断解码约 290 ms</text>
+<text x="24" y="66" font-size="16" fill="#4b5e76" text-anchor="start" font-weight="500">64K / C320 / I24 轨迹实测 · 补批越频，TPOT 越高</text>
+<text x="32" y="112" font-size="16" fill="#4b5e76" text-anchor="start" font-weight="600">正常相邻验证轮（中位数）</text>
+<rect x="32" y="124" width="116" height="38" rx="6" fill="#e1f2ee" stroke="#147167" stroke-width="1.5"/>
+<text x="162" y="150" font-size="19" fill="#147167" text-anchor="start" font-weight="750">105.27 ms</text>
+<text x="32" y="194" font-size="16" fill="#4b5e76" text-anchor="start" font-weight="600">跨过一次全局补批（接入新请求 128 token 尾部）</text>
+<rect x="32" y="206" width="116" height="38" rx="6" fill="#e1f2ee" stroke="none"/>
+<text x="90" y="231" font-size="15" fill="#147167" text-anchor="middle" font-weight="700">~105 ms</text>
+<rect x="152" y="206" width="320" height="38" rx="6" fill="#fdf2e6" stroke="#d97706" stroke-width="1.5"/>
+<text x="312" y="231" font-size="16" fill="#b45309" text-anchor="middle" font-weight="700">全局补批多停约 290 ms</text>
+<text x="32" y="272" font-size="17" fill="#17283e" text-anchor="start" font-weight="750">整轮间隔合计约 395.02 ms</text>
+<rect x="32" y="292" width="496" height="40" rx="6" fill="#f4f7fb" stroke="none"/>
+<text x="280" y="318" font-size="15" fill="#4b5e76" text-anchor="middle" font-weight="600">拉大 I → 减少停顿降 TPOT，但新请求等首字（TTFT）更长</text>
+</svg>

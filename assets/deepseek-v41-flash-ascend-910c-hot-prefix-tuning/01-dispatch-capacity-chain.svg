@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="388" viewBox="0 0 560 388" role="img" aria-labelledby="01-dispatch-capacity-chain-title 01-dispatch-capacity-chain-desc" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="01-dispatch-capacity-chain-title">120 行派发容量是怎么算出来的</title><desc id="01-dispatch-capacity-chain-desc">64K 严格档下，总并发 320 均摊到 16 个逻辑设备得到每 rank 20 条，再乘以 DSpark 验证宽度 6，得出每 rank 120 行派发容量。</desc>
+<rect x="0.5" y="0.5" width="559" height="387" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="38" font-size="23" fill="#17283e" text-anchor="start" font-weight="750">120 行派发容量是怎么算出来的</text>
+<text x="24" y="66" font-size="16" fill="#4b5e76" text-anchor="start" font-weight="500">64K 严格档 · 8 张物理卡（16 逻辑设备）参数联动</text>
+<rect x="32" y="88" width="496" height="56" rx="6" fill="#f4f7fb" stroke="none"/>
+<text x="54" y="123" font-size="22" fill="#4b5e76" text-anchor="start" font-weight="750">1</text>
+<text x="92" y="123" font-size="19" fill="#17283e" text-anchor="start" font-weight="700">总并发上限 C320</text>
+<text x="510" y="122" font-size="16" fill="#4b5e76" text-anchor="end" font-weight="600">8 物理卡 = 16 逻辑设备</text>
+<rect x="32" y="168" width="496" height="56" rx="6" fill="#e7effb" stroke="none"/>
+<text x="54" y="203" font-size="22" fill="#235ab4" text-anchor="start" font-weight="750">2</text>
+<text x="92" y="203" font-size="19" fill="#17283e" text-anchor="start" font-weight="700">Attention DP16 均摊</text>
+<text x="510" y="202" font-size="16" fill="#235ab4" text-anchor="end" font-weight="600">320 ÷ 16 = 每 rank 20 条</text>
+<rect x="32" y="248" width="496" height="56" rx="6" fill="#e1f2ee" stroke="none"/>
+<text x="54" y="283" font-size="22" fill="#147167" text-anchor="start" font-weight="750">3</text>
+<text x="92" y="283" font-size="19" fill="#17283e" text-anchor="start" font-weight="700">乘 DSpark 验证宽度 6</text>
+<text x="510" y="282" font-size="16" fill="#147167" text-anchor="end" font-weight="600">草稿 5 + 当前 1 = 6 行/条</text>
+<line x1="280" y1="144" x2="280" y2="164" stroke="#4b5e76" stroke-width="2"/><path d="M275 157 L280 164 L285 157" fill="none" stroke="#4b5e76" stroke-width="2"/>
+<line x1="280" y1="224" x2="280" y2="244" stroke="#4b5e76" stroke-width="2"/><path d="M275 237 L280 244 L285 237" fill="none" stroke="#4b5e76" stroke-width="2"/>
+<rect x="32" y="322" width="496" height="46" rx="6" fill="#e7effb" stroke="#c5d8f6" stroke-width="1"/>
+<text x="280" y="352" font-size="19" fill="#235ab4" text-anchor="middle" font-weight="750">每 rank 派发容量 = 20 × 6 = 120 行</text>
+</svg>

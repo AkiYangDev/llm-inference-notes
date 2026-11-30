@@ -66,6 +66,10 @@ tuning_args=(
 | 显存与 SWA 容量 | `--max-running-requests`、`--mem-fraction-static 0.87`、`--max-total-tokens`、`--context-length`、`--swa-full-tokens-ratio` / `--swa-prefix-tails` | 决定全量 KV 池大小和滑动窗口注意力的共享前缀尾部预算，换上下文长度或扩并发时必须同步核对。 |
 | 压测观测 | `--enable-cache-report`、`--enable-metrics` | 输出每条请求的实际前缀命中长度和服务端指标，用来做第一轮口径对齐。 |
 
+[![64K 严格档下，总并发 320 经 DP16 均摊为每 rank 20 条，再乘 DSpark 验证宽度 6 得到 120 行派发容量](../../assets/deepseek-v41-flash-ascend-910c-hot-prefix-tuning/01-dispatch-capacity-chain.svg)](../../assets/deepseek-v41-flash-ascend-910c-hot-prefix-tuning/01-dispatch-capacity-chain.svg)
+
+*图 1　8 张物理卡对应 16 个逻辑设备，换并发或收紧图档时按同一套公式重算每 rank 派发行数。*
+
 脚本里的 `--prefill-decode-interval 20` 只是起服初始值，正式表里的 1,523.23 tok/s/卡 是在同一服务进程先跑 I20、再热切 I24 的第二场成绩。手头构建如果不支持运行时切换间隔，就分别用 I20 和 I24 起服，各自预热后跑同负载，并在记录里注明中间重启过。
 
 ### 换到另外五档时改哪些行
@@ -139,6 +143,10 @@ python3 -m sglang.benchmark.steady_state_serving \
 如果业务验收的是尾延迟，还要把 P99 单列出来。I24 的稳态平均 TPOT 是 19.967 ms，但稳态 TPOT P99（接近最慢端的延迟）是 **20.080 ms**，平均值过线不代表 P99 过线。
 
 补批造成的停顿在设备轨迹里非常直观。64K、C320、I24 的诊断采样显示，正常相邻两轮验证的间隔中位数是 **105.27 ms**，跨过一次全局补批会跳到约 **395.02 ms**。这多出来的约 290 ms 来自多个 rank 对同一次事件的观测。正式吞吐统一使用关闭 profiler 的独立压测。
+
+[![64K C320 I24 轨迹实测中，正常相邻验证轮间隔 105.27 ms，跨过全局补批多停约 290 ms、合计约 395.02 ms](../../assets/deepseek-v41-flash-ascend-910c-hot-prefix-tuning/02-prefill-interval-pause.svg)](../../assets/deepseek-v41-flash-ascend-910c-hot-prefix-tuning/02-prefill-interval-pause.svg)
+
+*图 2　条宽按实测耗时比例绘制。调 `--prefill-decode-interval` 本质上是在“少打断几次解码”和“新请求多等几轮”之间找平衡。*
 
 ### 解码图档，别让多余的补齐行拖慢每轮
 
