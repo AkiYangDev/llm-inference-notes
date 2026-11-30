@@ -81,14 +81,16 @@ def esc(value):
     return html.escape(str(value), quote=True)
 
 
-def title_html(title, *, article_heading=False):
-    text = esc(title)
+def title_html(title, *, keep=(), article_heading=False):
     terms = ('Chat Completion', 'DeepSeek-V4', 'Ascend NPU', 'KV Cache', '热前缀压测')
     if article_heading:
         terms += ('为什么性能不同', '从计算形状', '执行开销')
-    for term in terms:
-        text = text.replace(term, f'<span class="keep">{term}</span>')
-    return text
+    pattern = '|'.join(re.escape(term) for term in sorted((*terms, *keep), key=len, reverse=True))
+    chunks = re.split(f'({pattern})', title)
+    return ''.join(
+        f'<span class="title-phrase">{esc(chunk)}</span>' if index % 2 else esc(chunk)
+        for index, chunk in enumerate(chunks)
+    )
 
 
 def asset_version():
@@ -166,14 +168,16 @@ def tag_links(tags):
     return ''.join(f'<a class="content-tag" href="{BASE}tags/{tag_slug(tag)}/">{esc(tag)}</a>' for tag in tags)
 
 
-def article_row(article, *, recent=False):
+def article_row(article, *, recent=False, home=False):
     search_text = ' '.join([article['title'], article['excerpt'], article['topic'], *article['tags']])
+    summary = article.get('home_summary') if home else None
+    title = title_html(article['title'], keep=article.get('title_keep', ()))
     date = article.get('published' if recent else 'modified', '')
     date_label = '发布日期' if recent else '最近更新'
     stamp = f'<time class="card-date" datetime="{esc(date)}" title="{date_label}">{date[:10]}</time>' if date else ''
     url = article['url']
     return f"""<article class="article-card" data-url="{url}" data-search="{esc(search_text)}" data-minutes="{article['minutes']}" data-published="{esc(article.get('published', ''))}" data-modified="{esc(article.get('modified', ''))}">
-<a class="card-main" href="{url}"><h3>{title_html(article['title'])}</h3><p>{esc(article['excerpt'])}</p></a>
+<a class="card-main" href="{url}"><h3>{title}</h3><p>{esc(summary or article['excerpt'])}</p></a>
 {stamp}<div class="card-meta"><span>{esc(article['category'])}</span><span>{article['minutes']} 分钟</span><span class="read-badge" hidden>已读</span></div>
 {bookmark_button(url, article['title'])}</article>"""
 
@@ -414,6 +418,18 @@ def build():
         sections = parser.result()
         excerpt = entry.get('summary') or sections[0]['text'][:110]
         a = {'title': title, 'url': url, 'minutes': minutes, 'excerpt': excerpt, 'sections': sections}
+        home_summary = entry.get('home_summary')
+        if home_summary is not None:
+            if not isinstance(home_summary, str) or not home_summary.strip() or '\n' in home_summary:
+                raise ValueError(f'Invalid home_summary for {path}')
+            a['home_summary'] = home_summary.strip()
+        title_keep = entry.get('title_keep', [])
+        if not isinstance(title_keep, list) or any(
+            not isinstance(phrase, str) or not phrase.strip() or phrase not in title for phrase in title_keep
+        ):
+            raise ValueError(f'Invalid title_keep for {path}')
+        if title_keep:
+            a['title_keep'] = title_keep
         a['path'] = article_path
         a['category'] = entry.get('category', {'ascend': '部署实践', 'fundamentals': '基础原理'}.get(topic_id, '推理工程'))
         role = entry.get('role')
@@ -455,7 +471,7 @@ def build():
 <div class="article-column">
 <nav class="breadcrumbs" aria-label="当前位置"><a href="{BASE}articles/">文章</a><span aria-hidden="true">/</span><a href="{BASE}topics/{topic_id}/">{esc(topic)}</a></nav>
 <header class="article-header">
-<h1>{title_html(title, article_heading=True)}</h1>
+<h1>{title_html(title, keep=title_keep, article_heading=True)}</h1>
 <div class="article-header-meta">
 <div class="article-meta"><span class="article-author"><img src="{BASE}assets/whale-note-avatar.webp" width="36" height="36" alt="" decoding="async">AkiYang</span>{stamp}<span>约 {minutes} 分钟阅读</span></div>
 <div class="article-options">
@@ -528,8 +544,8 @@ def build():
         ),
         reverse=True,
     )
-    latest_rows = ''.join(article_row(a, recent=True) for a in published_articles[:3])
-    featured_rows = ''.join(article_row(by_path[p]) for p in discovery['featured'])
+    latest_rows = ''.join(article_row(a, recent=True, home=True) for a in published_articles[:3])
+    featured_rows = ''.join(article_row(by_path[p], home=True) for p in discovery['featured'])
     topic_counts = Counter(topic for a in articles for topic in a['topic_ids'])
     role_counts = Counter(a['role'] for a in articles)
     tag_counts = Counter(tag for a in articles for tag in a['tags'])

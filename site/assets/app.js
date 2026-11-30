@@ -12,7 +12,7 @@ const media = matchMedia('(prefers-color-scheme: dark)');
 media.addEventListener('change', event => { try { if (localStorage.getItem('aki-theme')) return; } catch {} document.documentElement.dataset.theme = event.matches ? 'dark' : 'light'; themeLabel(); });
 
 const search = $('#search-dialog'), input = $('#search-input'), results = $('#search-results');
-let indexPromise, searchRevision = 0, searchTimer, searchLimit = 15, searchOpener;
+let indexPromise, searchRevision = 0, searchTimer, searchLimit = 15, searchOpener, resultQuery;
 function highlight(node, value, query) {
   const terms = highlightTerms(query);
   if (!terms.length) { node.textContent = value; return; }
@@ -35,6 +35,7 @@ async function searchArticles() {
     if (revision !== searchRevision) return;
     const found = rankSearchResults(articles, query);
     results.replaceChildren();
+    resultQuery = query;
     if (!found.length) {
       const empty = document.createElement('div'); empty.className = 'search-empty';
       const mascot = document.createElement('span'); mascot.className = 'mascot mascot-lost'; mascot.setAttribute('aria-hidden', 'true');
@@ -60,12 +61,30 @@ $('.search-trigger').addEventListener('click', () => openSearch());
 $('.archive-search')?.addEventListener('click', () => openSearch($('#catalog-query')?.value));
 search.addEventListener('close', () => searchOpener?.focus({preventScroll:true}));
 $('.close-search').addEventListener('click', () => search.close());
-input.addEventListener('input', () => { searchLimit = 15; clearTimeout(searchTimer); searchRevision++; searchTimer = setTimeout(searchArticles, 120); });
-search.addEventListener('keydown', event => {
+input.addEventListener('input', () => {
+  searchLimit = 15;
+  clearTimeout(searchTimer);
+  searchRevision++;
+  resultQuery = undefined;
+  results.replaceChildren();
+  searchTimer = setTimeout(searchArticles, 120);
+});
+search.addEventListener('keydown', async event => {
+  if (event.isComposing) return;
   if (event.key === 'Escape') { event.preventDefault(); search.close(); return; }
-  const links = [...results.querySelectorAll('a')];
+  const query = input.value.trim();
+  const links = query === resultQuery ? [...results.querySelectorAll('.search-result')] : [];
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); if (!links.length) return; const i = links.indexOf(document.activeElement); const next = event.key === 'ArrowDown' ? (i + 1) % links.length : (i <= 0 ? links.length - 1 : i - 1); links[next].focus(); }
-  if (event.key === 'Enter' && document.activeElement === input && links.length) { event.preventDefault(); links[0].click(); }
+  if (event.key === 'Enter' && document.activeElement === input) {
+    event.preventDefault();
+    if (query !== resultQuery) {
+      clearTimeout(searchTimer);
+      await searchArticles();
+    }
+    if (search.open && document.activeElement === input && query === input.value.trim() && query === resultQuery) {
+      results.querySelector('.search-result')?.click();
+    }
+  }
 });
 document.addEventListener('keydown', event => { if (event.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !document.activeElement.isContentEditable && !document.querySelector('dialog[open]')) { event.preventDefault(); openSearch(); } });
 for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('click', event => { if (event.target === dialog) { const r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close(); } });
@@ -253,6 +272,7 @@ document.addEventListener('keydown', event => {
 });
 if ($('.series-pager')) { const hint = document.createElement('p'); hint.className = 'reading-shortcuts'; hint.textContent = '系列切换：Alt + Shift + ← 上一篇 · Alt + Shift + → 下一篇'; $('.series-pager').after(hint); }
 
+const lastReadingKey = 'aki-last-reading-v1';
 // Remember a stable section anchor and its local offset, not the whole page height.
 if (document.body.classList.contains('article-page') && !document.body.classList.contains('skill-page')) {
   const positionKey = 'aki-position-v1:' + location.pathname;
@@ -270,7 +290,10 @@ if (document.body.classList.contains('article-page') && !document.body.classList
   }
   let timer, allowSave=true;
   forget.addEventListener('click', () => {
-    try { localStorage.removeItem(positionKey); } catch {}
+    try {
+      localStorage.removeItem(positionKey);
+      if (readObject(lastReadingKey).url === location.pathname) localStorage.removeItem(lastReadingKey);
+    } catch {}
     resume.hidden = forget.hidden = true;
     allowSave = false;
     clearTimeout(timer);
@@ -281,7 +304,7 @@ if (document.body.classList.contains('article-page') && !document.body.classList
     if (!allowSave || window.scrollY < 250) return;
     const headings=[...document.querySelectorAll('.prose h2,.prose h3')];
     const heading=headings.filter(h=>h.getBoundingClientRect().top<=100).at(-1);
-    if (heading) try {localStorage.setItem('aki-last-reading-v1', JSON.stringify({url:location.pathname,title:$('.article-header h1').textContent})); localStorage.setItem(positionKey,JSON.stringify({anchor:heading.id,offset:Math.max(0,-heading.getBoundingClientRect().top)}));}catch {}
+    if (heading) try {localStorage.setItem(lastReadingKey, JSON.stringify({url:location.pathname,title:$('.article-header h1').textContent})); localStorage.setItem(positionKey,JSON.stringify({anchor:heading.id,offset:Math.max(0,-heading.getBoundingClientRect().top)}));}catch {}
   }
   window.addEventListener('scroll',()=>{clearTimeout(timer);timer=setTimeout(savePosition,450);},{passive:true});
   window.addEventListener('pagehide',savePosition);
@@ -318,7 +341,7 @@ for (const button of document.querySelectorAll('[data-bookmark]')) button.addEve
 });
 function refreshLastReading() {
   const link = $('[data-last-reading]'); if (!link) return;
-  const record = readObject('aki-last-reading-v1'); link.hidden = true;
+  const record = readObject(lastReadingKey); link.hidden = true;
   try { const url = new URL(record.url, location.origin); if (typeof record.title !== 'string' || !record.title || url.origin !== location.origin || !url.pathname.startsWith(base.pathname + 'articles/') || url.pathname === base.pathname + 'articles/') return;
     link.href = url.pathname; link.querySelector('strong').textContent = record.title.slice(0, 200); link.hidden = false;
   } catch {}

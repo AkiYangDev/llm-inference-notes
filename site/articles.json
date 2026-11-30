@@ -51,6 +51,13 @@
   },
   "docs/distributed/eplb-study-guide.md": {
     "summary": "从专家身份与热度表，到物理存储、通信、显存和完整服务验证；按问题阅读，也可沿 PR 提交追踪优化取舍。",
+    "home_summary": "从专家热度、权重迁移到服务收益，串起 EPLB。",
+    "title_keep": [
+      "EPLB 专题：",
+      "专家热度、",
+      "权重迁移",
+      "服务收益"
+    ],
     "category": "分布式工程",
     "tags": [
       "EPLB",
@@ -592,6 +599,13 @@
   },
   "docs/fundamentals/prefill-vs-decode-performance.md": {
     "summary": "同一份权重，一次处理长输入与逐枚生成的代价不同。从矩阵行数算到权重复用、专家分流与固定开销。",
+    "home_summary": "从权重复用讲起，看懂输入处理和逐枚生成的开销。",
+    "title_keep": [
+      "Prefill 与 Decode",
+      "为什么性能不同：",
+      "从计算形状",
+      "执行开销"
+    ],
     "category": "基础原理",
     "tags": [
       "AI Infra",
@@ -782,6 +796,11 @@
   },
   "docs/performance/decode-fast-throughput-limited-by-prefill.md": {
     "summary": "16388 个输入按 8192 分块，最后剩 4 个。沿这个短尾块追到 Prefill 合批，解释 Decode 很快却吃不满的原因。",
+    "home_summary": "从 4 个 token 的短尾块，找到拖慢吞吐的原因。",
+    "title_keep": [
+      "Decode 已经很快了，",
+      "吞吐为什么上不去？"
+    ],
     "category": "性能分析",
     "tags": [
       "PD 分离",
@@ -974,6 +993,13 @@
   },
   "docs/performance/sglang-pure-p-pure-d-e2e-benchmark.md": {
     "summary": "沿同一个 DeepSeek 长文档请求对照纯 P、热前缀纯 D 和端到端压测，讲清首 token 前后怎么计时、怎么读结果。",
+    "home_summary": "用一条 DeepSeek 请求，分清三种压测的计时口径。",
+    "title_keep": [
+      "纯 P、纯 D、",
+      "端到端压测，",
+      "一条请求",
+      "到底在测什么？"
+    ],
     "category": "压测实践",
     "tags": [
       "压测方法",
@@ -1149,6 +1175,13 @@
   },
   "docs/performance/ascend-dynamic-eplb-interval-tuning-design.md": {
     "summary": "先讲清固定检查间隔为什么难调、PR #53290 的四块收益与 fixed / recommend / auto 三档配置怎么选，再结合八张配图拆解单步执行流、三臂影子回放、auto 试跑五道护栏、IntervalWindow 分块缓存求和、多卡控制面与八卡 PD 分离自动保留 D128（+29.4% 吞吐）实测复盘。",
+    "home_summary": "对照三档检查策略，读懂八卡实测里的间隔取舍。",
+    "title_keep": [
+      "动态 EPLB",
+      "间隔怎么自动调？",
+      "PR #53290",
+      "设计与实现拆解"
+    ],
     "category": "性能分析",
     "tags": [
       "EPLB",
@@ -1335,6 +1368,15 @@
   },
   "docs/performance/ascend-pd-dynamic-eplb-selective-migration-design.md": {
     "summary": "基于 PR #53290 663050a65 拆解 Ascend PD 分离动态 EPLB 下一阶段设计，覆盖留出评分选择性迁移、单层热点否决、C16 覆盖边界、外部 Canary 租约协议、PD C8 三层账本与 M0-M3 证伪路线。",
+    "home_summary": "从 PD 分离实测看专家迁移、试跑租约与上线验收。",
+    "title_keep": [
+      "Ascend PD 分离",
+      "动态 EPLB",
+      "下一阶段设计：",
+      "选择性迁移、",
+      "租约控制",
+      "生产验收"
+    ],
     "category": "性能分析",
     "tags": [
       "EPLB",
