@@ -2,7 +2,7 @@
 <title id="04-window-title">IntervalWindow 两项底层提速（Ascend 950DT 探针实测）</title><desc id="04-window-desc">上方展示 8 MiB 分块脏标记缓存求和把 4000 窗口 HCCL 求和从 1.554 ms 降到 0.531 ms，下方展示路由采样 8 行起批量累加把 32 行耗时从 248.26 µs 降到 62.15 µs。</desc>
 <rect x="0.5" y="0.5" width="559" height="403" rx="12" fill="#fff" stroke="#dbe3ee"/>
 <text x="24" y="36" font-size="22" fill="#17283e" text-anchor="start" font-weight="750">IntervalWindow 两项底层提速</text>
-<text x="24" y="62" font-size="15" fill="#4b5e76" text-anchor="start" font-weight="500">Ascend 950DT 组件探针 · 40 层 × 384 逻辑专家 int32 环形缓冲</text>
+<text x="24" y="62" font-size="15" fill="#4b5e76" text-anchor="start" font-weight="500">Ascend 950DT 探针 · 40 层 × 384 专家 · W=1000 仅增 1.76 MiB/rank</text>
 
 <rect x="24" y="80" width="512" height="146" rx="8" fill="#f4f7fb" stroke="#dbe3ee"/>
 <text x="38" y="102" font-size="15" fill="#17283e" text-anchor="start" font-weight="750">① 分块脏标记缓存求和（只重算被覆写的 8 MiB 块）</text>
@@ -20,7 +20,7 @@
 <rect x="38" y="182" width="232" height="14" rx="4" fill="#cbd5e1"/>
 <text x="278" y="194" font-size="13" fill="#4b5e76" text-anchor="start" font-weight="650">优化前 1.554 ms</text>
 <rect x="38" y="202" width="79" height="14" rx="4" fill="#147167"/>
-<text x="125" y="214" font-size="13" fill="#147167" text-anchor="start" font-weight="750">优化后 0.531 ms（省 65.8% · W=1000 仅增 1.76 MiB/rank）</text>
+<text x="125" y="214" font-size="13" fill="#147167" text-anchor="start" font-weight="750">优化后 0.531 ms（省 65.8%）</text>
 
 <rect x="24" y="240" width="512" height="144" rx="8" fill="#f8fbff" stroke="#c5d8f6"/>
 <text x="38" y="262" font-size="15" fill="#17283e" text-anchor="start" font-weight="750">② 路由采样批量累加（&lt; 8 行逐行加，≥ 8 行 pinned 索引批量算）</text>

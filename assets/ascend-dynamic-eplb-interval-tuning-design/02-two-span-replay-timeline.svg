@@ -44,5 +44,5 @@
 <rect x="24" y="290" width="512" height="82" rx="8" fill="#f4f7fb" stroke="#dbe3ee"/>
 <text x="38" y="314" font-size="14" fill="#17283e" text-anchor="start" font-weight="750">两段一致胜出才放行（防止单段偶发噪声误判）</text>
 <text x="38" y="338" font-size="13" fill="#4b5e76" text-anchor="start">· 缩短到 I/2：两段 peak 均降 &gt; 2%，且 worst_share 均不上升</text>
-<text x="38" y="360" font-size="13" fill="#4b5e76" text-anchor="start">· 拉长到 2I：两段检查变少、搬运不增，peak 与 worst_share ≤ 1×（auto 放宽至 1.02×）</text>
+<text x="38" y="360" font-size="13" fill="#4b5e76" text-anchor="start">· 拉长到 2I：检查变少、搬运不增，peak/share ≤ 1×（auto 放宽至 1.02×）</text>
 </svg>
