@@ -1,14 +1,19 @@
 # 搬专家权重，还需要 NZ→ND 吗？一次 Ascend EPLB 存储路径重构
 
-动态 EPLB 会根据运行期的专家热度重新排布专家副本。某张卡上的热门专家过载时，系统会在另一张卡上补出副本，让后续 token 多一个分发去处。布局一旦变更，权重就得跟着搬动，有的专家原地不动，有的跨卡发走，还有的只在本卡换一个物理槽位。
+动态 EPLB 会根据运行期的专家热度重新排布专家副本。某张卡上的热门专家过载时，系统会在另一张卡上补出副本，让后续 token 多一个分发去处。布局一变，权重就得跟着搬动，有的专家原地不动，有的跨卡发走，还有的只在本卡换一个物理槽位。
 
-早期的 Ascend 实现走了一条绕远的路：先把要搬的 NZ 权重转成连续的 ND 张量，套用公共专家迁移算法，搬完后再转回 NZ 格式并复制回原模型权重。这种做法把通信和底层存储格式解了耦，代价则是每轮重平衡都要多付一次整层格式转换、中转缓冲和写回开销。
+早期的 Ascend 实现走了一条绕远的路。它先把要搬的 NZ 权重转成连续的 ND 张量，套用公共专家迁移算法，搬完后再转回 NZ 格式并复制回原模型权重。这种做法把通信和底层存储格式解了耦，代价则是每轮重平衡都要多付一次整层格式转换、中转缓冲和写回开销。
 
 后来我们把这段改成了直接搬运专家的物理存储。在 Ascend 910C 上固定实际 KV 容量的完整服务对照中，两边都开启动态 EPLB：P 端（Prefill）完整重平衡耗时的三轮中位数从 696 ms 降到 611 ms，D 端（Decode）一次观测从 730 ms 降到 658 ms；同芯片配对的采样显存差值，中位数分别减少了 839.5 MiB 和 1,641.5 MiB（两端权重的存储路径完全一致，差别只在更新频率和运行负载）。
 
 省下来的时间和显存，全来自迁移时砍掉了格式转换与整层中转。模型推理照旧用原来的 NZ 权重，跨卡通信照旧要收发，安全交换专家也照旧需要 scratch 临时缓冲。下面从一次最简单的专家交换说起，讲清这几件事怎样同时成立。
 
+<details markdown="1">
+<summary>源码基线与数据口径说明</summary>
+
 下文源码按 [SGLang PR #49701](https://github.com/sgl-project/sglang/pull/49701) 的固定提交 [`2914be608`](https://github.com/sgl-project/sglang/blob/2914be608009b65099c4c52ba118a597bf1b1421/python/sglang/srt/hardware_backend/npu/eplb.py) 解读；文末的新旧性能对照使用更早的两份已测提交并分别注明，用于解释机制的小矩阵和真实 NPU 探针数据也会各自标清。
+
+</details>
 
 ## 一、搬一个专家，究竟要搬什么
 
@@ -25,11 +30,13 @@
 
 落到 DeepSeek 这类 MoE 层，搬一位专家也不只是一张矩阵，而是同时牵动上投影、下投影以及量化执行配套的 scale 等辅助张量。公共 updater 接收的是一整个张量列表，每个张量的第 0 维都是本卡物理槽位，取同一行就得到同一位专家在这份权重或辅助参数里的数据。因此搬 B 时必须对列表里的所有张量同步执行同一套排列，只换主权重不换对应 scale，算出来就不再是原来的 B。
 
-更关键的约束是覆盖顺序。rank 0 既要把旧的 B 发走，又要把收到的 C 写进 B 原来的槽位；如果先写 C 再发 B，发出去的就成了 C。本卡换槽也一样，直接写 `slot0 = slot1` 再写 `slot1 = slot0`，最后两个槽位全变成了旧的 slot1。因此在[单层 updater 源码](https://github.com/sgl-project/sglang/blob/2914be608009b65099c4c52ba118a597bf1b1421/python/sglang/srt/eplb/expert_location_updater.py#L232-L592)里，算法严格按“本卡源与远端接收先入 scratch → 用尚未覆盖的原权重发送 → 等待 P2P 完成 → 从 scratch 写回目标槽位”的顺序组织。本次重构完整保留了这套交换算法，只改变交给它的权重视图。
+更关键的约束是覆盖顺序。rank 0 既要把旧的 B 发走，又要把收到的 C 写进 B 原来的槽位；如果先写 C 再发 B，发出去的就成了 C。本卡换槽也一样，直接写 `slot0 = slot1` 再写 `slot1 = slot0`，最后两个槽位全变成了旧的 slot1。
+
+因此在[单层 updater 源码](https://github.com/sgl-project/sglang/blob/2914be608009b65099c4c52ba118a597bf1b1421/python/sglang/srt/eplb/expert_location_updater.py#L232-L592)里，算法严格按四步组织：先把本卡源与远端接收放进 scratch，再用尚未覆盖的原权重发送，等 P2P 完成后，最后从 scratch 写回目标槽位。本次重构完整保留了这套交换算法，只改变交给它的权重视图。
 
 ## 二、看懂 shape 之前，先区分张量和它背后的存储
 
-代码里拿到的一个 Tensor 对象，本质上分成两半：设备内存里静静躺着的那串原始字节是“数据”，而地址、dtype、shape、stride 则是告诉算子怎么把这串字节读成矩阵的“访问说明”。两个 Tensor 可以共享同一段内存，却给出完全不同的访问顺序，最典型的例子就是转置视图。
+代码里拿到的一个 Tensor 对象，本质上分成两半。设备内存里静静躺着的那串原始字节是“数据”，而地址、dtype、shape、stride 则是告诉算子怎么把这串字节读成矩阵的“访问说明”。两个 Tensor 可以共享同一段内存，却给出完全不同的访问顺序，最典型的例子就是转置视图。
 
 ```python
 import torch
@@ -42,7 +49,7 @@ print(tuple(y.shape), y.stride())  # (2, 4, 3) (12, 1, 4)
 print(x.data_ptr() == y.data_ptr())  # True
 ```
 
-把第 0 维看作 2 个专家：原来每个专家是一张 3×4 矩阵，转置成 4×3 后，虽然 `y` 不再满足默认连续性，但每个专家依然独占一段连续的 12 个元素，内部没有任何空洞。这正是新版允许“专家内部转置”的底层原因：搬运时只需把这 12 个元素原封不动整块运走，接收端照着原来的矩阵描述读它就行，完全没必要按转置顺序重排一遍。
+把第 0 维看作 2 个专家。原来每个专家是一张 3×4 矩阵，转置成 4×3 后，虽然 `y` 不再满足默认连续性，但每个专家依然独占一段连续的 12 个元素，内部没有任何空洞。这正是新版允许“专家内部转置”的底层原因：搬运时只需把这 12 个元素原封不动整块运走，接收端照着原来的矩阵描述读它就行，完全没必要按转置顺序重排一遍。
 
 ### NZ 还多了一层设备存储描述
 
@@ -50,9 +57,15 @@ Ascend 的 FRACTAL_NZ 是面向 AI Core 计算的分块格式。逻辑上它仍�
 
 因此对 NZ 张量而言，`numel() * element_size()` 算出来的只是逻辑有效字节，未必覆盖全部物理存储。在我们的一次真实设备小实验中，一张 BF16 NZ 权重的逻辑 shape 为 `[6, 17, 64]`（第 0 维为 6 个专家），按逻辑算每位专家只有 `17 × 64 × 2 = 2,176` 字节；但生产适配器拿到的传输视图却是 `[6, 4096] uint8`，每位专家实际占了 4,096 字节。哪怕把内部两维转置成 `[6, 64, 17]`，传输视图依然是 `[6, 4096]`，逻辑元素没变，物理分块带来的 padding 也没有因转置消失。
 
-对着这组数回答三个问题就彻底清楚了：模型认为一位专家有多少有效参数，看逻辑 shape（2,176 字节）；设备实际为它留了多大物理块，看 NZ 分块布局（4,096 字节）；跨卡迁移要搬走哪一段，必须搬走完整的 4,096 字节，让接收端拿到和源端一模一样的物理表示（torch_npu 对 NZ 及其 C0 变体的定义可对照 [FormatHelper](https://github.com/Ascend/pytorch/blob/e945b7088a865036fbd06bc02c3097005526469a/torch_npu/csrc/framework/FormatHelper.cpp#L51-L75)）。如果按 2,176 字节去截断，搬走的只是半截残缺的 NZ 存储。
+对着这组数把三个问题分开看，边界就彻底清楚了：
 
-这也顺带标出了本文的前提：收发双方必须使用相容的专家权重布局。原始字节本身没有跨格式自动适配能力，不能把一种格式的字节塞进另一种格式的目标槽位再指望计算核替你猜。
+| 要回答的问题 | 看哪一层信息 | `[6, 17, 64]` BF16 NZ 实测示例 |
+| --- | --- | --- |
+| 模型认为一位专家有多少有效参数 | 逻辑 shape 与 dtype | `17 × 64 × 2 = 2,176` 字节 |
+| 设备实际为它留了多大物理块 | NZ 分块布局与 padding | 4,096 字节 |
+| 跨卡迁移必须搬走哪一段 | 完整物理存储块 | 完整的 4,096 字节（若按 2,176 字节截断，搬走的只是半截残缺的 NZ 存储） |
+
+`torch_npu` 对 NZ 及其 C0 变体的定义可对照 [FormatHelper](https://github.com/Ascend/pytorch/blob/e945b7088a865036fbd06bc02c3097005526469a/torch_npu/csrc/framework/FormatHelper.cpp#L51-L75)。这也顺带标出了本文的前提：收发双方必须使用相容的专家权重布局。原始字节本身没有跨格式自动适配能力，不能把一种格式的字节塞进另一种格式的目标槽位再指望计算核替你猜。
 
 ## 三、旧路径为什么先把 NZ 转成 ND
 
@@ -123,7 +136,16 @@ view = torch_npu._C._construct_NPU_Tensor_From_Storage_And_Metadata(
 
 ![模型与迁移视图共享同一块 NPU 数据的示意图](../../assets/ascend-eplb-physical-storage-migration/shared-storage-views.svg)
 
-顺着一次写入看懂这张图：迁移器拿到专家 B 的完整字节行，直接写进目标 `view` 对应的那一行，数据就已经原位落进了原模型槽位；后续 forward 继续按自己的 NZ 描述去读这个槽位，读出来的就是 B。代码里的 `"npu_format": _FORMAT_ND` 只是写在新建字节视图上的描述标签，不是在做 NZ→ND 数据重排。等 updater 把 scratch 写回目标字节行，整层迁移直接收尾，连 ND→NZ 恢复和整层 `copy_` 一并省掉。
+顺着一次写入看懂这张图：迁移器拿到专家 B 的完整字节行，直接写进目标 `view` 对应的那一行，数据就已经原位落进了原模型槽位；后续 forward 继续按自己的 NZ 描述去读这个槽位，读出来的就是 B。代码里的 `"npu_format": _FORMAT_ND` 只是写在新建字节视图上的描述标签，不是在做 NZ→ND 数据重排。
+
+把新旧两条路径并排对照，砍掉和保留的部分一目了然：
+
+| 环节 | 旧路径（NZ↔ND 中转） | 新路径（共享物理存储字节视图） |
+| --- | --- | --- |
+| 迁移前准备 | 整层 `NZ→ND` 转换并整理连续性 | 零拷贝构造 `[E, bytes_per_expert] uint8` 视图 |
+| 整层中转副本 | 需要独立 ND 权重副本 | 取消，直接原地读写模型存储 |
+| 安全交换缓冲 | 需要 scratch 与 P2P 收发 | 保留，复用同一套公共 updater |
+| 迁移后写回 | 整层 `ND→NZ` 恢复后再 `copy_` 回原权重 | scratch 写回目标字节行即收尾，原地址不变 |
 
 ## 五、能否直接搬，取决于专家块的边界
 
@@ -177,17 +199,19 @@ NZ 没法套用普通逻辑 stride，因为它可能藏着物理 padding。实�
 
 完整分配里有 81 行，前 80 行是导出的 routed 专家，最后 1 行是共享专家后缀。单专家大小必须拿完整容量除以 81，得到 `679477248 ÷ 81 = 8388608` 字节（8 MiB）。由此建出的通信视图是 `[80, 8388608] uint8`（覆盖 640 MiB），完整分配 648 MiB 里末尾那 8 MiB 共享专家原地不动；要是误用 80 去除完整容量，整张表的边界全都会错位。
 
-这组探针虽无 padding 差额，却把内部转置、完整分配和导出前缀一次演全了；加上前面的 BF16 小实验（逻辑 2,176 字节对应物理 4,096 字节），两种情况走的都是同一套布局计算。而且沿专家轴截出前 80 行并不改变单行 stride，无需为了共享专家后缀放松校验，那个 FP4 适配问题最终只需把[格式常量](https://github.com/sgl-project/sglang/blob/2914be608009b65099c4c52ba118a597bf1b1421/python/sglang/srt/hardware_backend/npu/eplb.py#L33-L50)里允许的 NZ 家族从单一的 29 扩充到 `29、50～54`，并照旧执行完整的[NZ 专家块校验](https://github.com/sgl-project/sglang/blob/2914be608009b65099c4c52ba118a597bf1b1421/python/sglang/srt/hardware_backend/npu/eplb.py#L312-L331)。格式 50 在恢复原严格校验后经设备实测跑完 124 次重平衡（P 12 次、D 112 次）零异常，其余枚举的本轮依据为源码与 CPU 边界回归。整套校验不按芯片型号硬写分支，Ascend 910C 与 Ascend 950PR / 950DT 共享同一套基于实际格式与布局的存储契约。
+这组探针虽无 padding 差额，却把内部转置、完整分配和导出前缀一次演全了；加上前面的 BF16 小实验（逻辑 2,176 字节对应物理 4,096 字节），两种情况走的都是同一套布局计算。而且沿专家轴截出前 80 行并不改变单行 stride，无需为了共享专家后缀放松校验。
+
+因此，那个 FP4 适配问题最终只需把[格式常量](https://github.com/sgl-project/sglang/blob/2914be608009b65099c4c52ba118a597bf1b1421/python/sglang/srt/hardware_backend/npu/eplb.py#L33-L50)里允许的 NZ 家族从单一的 29 扩充到 `29、50～54`，并照旧执行完整的[NZ 专家块校验](https://github.com/sgl-project/sglang/blob/2914be608009b65099c4c52ba118a597bf1b1421/python/sglang/srt/hardware_backend/npu/eplb.py#L312-L331)。格式 50 在恢复原严格校验后经设备实测跑完 124 次重平衡（P 12 次、D 112 次）零异常，其余枚举的本轮依据为源码与 CPU 边界回归。整套校验不按芯片型号硬写分支，Ascend 910C 与 Ascend 950PR / 950DT 共享同一套基于实际格式与布局的存储契约。
 
 ## 六、接回迁移流程：scratch、生命周期和图地址都要保住
 
 布局算清楚之后，[`_ExpertWeightAdapter`](https://github.com/sgl-project/sglang/blob/2914be608009b65099c4c52ba118a597bf1b1421/python/sglang/srt/hardware_backend/npu/eplb.py#L368-L402) 只保留三件职责：校验同批（一个 chunk 内）各层的权重个数、shape、dtype、格式和容量布局是否一致，为整批层分配一套逐层复用的 scratch，以及通过 `make_weight_views()` 生成指向原权重的可写视图。特意把旧名 `load()` 改成 `make_weight_views()`，就是为了提醒调用方拿到的不是可随意修改的独立副本，往里写字节会直接改模型权重。
 
-这套方案对后端的具体依赖集中体现在三个 `torch_npu._C` 内部接口（恢复存储元数据、借用数据指针、按元数据构造张量），我们把它们全部收口在同一个 NPU 文件里，公共 updater 无需知晓后端细节；日后升级 `torch_npu` 时，只需集中复核这三个接口的参数与所有权行为，重跑 padding、dtype view、转置和前缀几组边界用例即可。
+这套方案对后端的具体依赖集中体现在三个 `torch_npu._C` 内部接口（恢复存储元数据、借用数据指针、按元数据构造张量）。我们把它们全部收口在同一个 NPU 文件里，公共 updater 无需知晓后端细节；日后升级 `torch_npu` 时，只需集中复核这三个接口的参数与所有权行为，重跑 padding、dtype view、转置和前缀几组边界用例即可。
 
 ### 本卡没变化，也可能要给别人发送
 
-在 [`migrate_expert_weights()` 的选择逻辑](https://github.com/sgl-project/sglang/blob/2914be608009b65099c4c52ba118a597bf1b1421/python/sglang/srt/hardware_backend/npu/eplb.py#L124-L178)里，代码先挑出全局布局有变动的层，再判断本 rank 需不需要参与。这里不能偷懒按“本卡槽位没变”就跳过——哪怕本卡的 B 原地不动，只要另一张卡准备新增 B 的副本，本卡依然可能是发送源。只有既无写入也无发送任务的 rank，才会在完成 chunk 布局校验后、分配 scratch 之前提前返回。
+在 [`migrate_expert_weights()` 的选择逻辑](https://github.com/sgl-project/sglang/blob/2914be608009b65099c4c52ba118a597bf1b1421/python/sglang/srt/hardware_backend/npu/eplb.py#L124-L178)里，代码先挑出全局布局有变动的层，再判断本 rank 需不需要参与。这里不能偷懒按“本卡槽位没变”就直接跳过，哪怕本卡的 B 原地不动，只要另一张卡准备新增 B 的副本，本卡依然可能是发送源。只有既无写入也无发送任务的 rank，才会在完成 chunk 布局校验后、分配 scratch 之前提前返回。
 
 ### 借来的指针不会自动拥有原权重
 
@@ -202,11 +226,15 @@ weight.record_stream(torch.npu.current_stream())
 
 ### 写完权重，再让新映射生效
 
-权重迁移全部写完返回后，[外层 `ExpertLocationUpdater.update()`](https://github.com/sgl-project/sglang/blob/2914be608009b65099c4c52ba118a597bf1b1421/python/sglang/srt/eplb/expert_location_updater.py#L43-L83) 才提交新的专家路由元数据。整个过程里，模型参数张量的地址、dtype、shape、stride 和 NZ 格式全部保持不变，已经捕获好的 NPU Graph 下一轮继续读原地址，自然读到新搬进来的专家内容。当前实现校验 `PP=1`、`TP=EP=EPLB group=WORLD`，同一 PR 中还有 TP 复用和通信预热两项配套改动（显存追踪详见[TP 与 WORLD 的显存追踪](ascend-eplb-tp-world-memory.md)），本文聚焦的字节视图解决的是权重表示与中转问题。
+权重迁移全部写完返回后，[外层 `ExpertLocationUpdater.update()`](https://github.com/sgl-project/sglang/blob/2914be608009b65099c4c52ba118a597bf1b1421/python/sglang/srt/eplb/expert_location_updater.py#L43-L83) 才提交新的专家路由元数据。整个过程里，模型参数张量的地址、dtype、shape、stride 和 NZ 格式全部保持不变，已经捕获好的 NPU Graph 下一轮继续读原地址，自然读到新搬进来的专家内容。
+
+在并行范围上，当前实现校验 `PP=1`、`TP=EP=EPLB group=WORLD`。同一 PR 中还有 TP 复用和通信预热两项配套改动（显存追踪详见[TP 与 WORLD 的显存追踪](ascend-eplb-tp-world-memory.md)），本文聚焦的字节视图解决的是权重表示与中转问题。
 
 ## 七、少掉的空间和时间，在完整服务里怎样体现
 
-看实测数据前，先对齐三类显存空间的去留：模型原权重常驻供 forward 读取，scratch 负责安全交换，这两类都照常保留；新方案砍掉的是旧路径的整层 ND 中转以及恢复格式、写回时的额外临时分配。这次既没把权重量化得更小，也没承诺迁移显存峰值为零；甚至在存在物理 padding 的布局下，按物理块搬运的网络传输字节数还可能略高于逻辑字节数，是否划算看的是省掉格式转换和整层中转后的总账。
+看实测数据前，先对齐三类显存空间的去留。模型原权重常驻供 forward 读取，scratch 负责安全交换，这两类都照常保留；新方案砍掉的是旧路径的整层 ND 中转，以及恢复格式、写回时的额外临时分配。
+
+这次既没把权重量化得更小，也没承诺迁移显存峰值为零。甚至在存在物理 padding 的布局下，按物理块搬运的网络传输字节数还可能略高于逻辑字节数，是否划算看的是省掉格式转换和整层中转后的总账。
 
 ### 同 KV 容量下的新旧服务对照
 
@@ -226,7 +254,7 @@ weight.record_stream(torch.npu.current_stream())
 | 客户端 | 原生 `sglang.benchmark.serving`，并发上限 32，不限速 |
 | 软件 | Python 3.12.13、PyTorch 2.10、torch-npu 2.10.0.post6、CANN 9.1 |
 
-对照特意锁死了实际 KV token 容量，而不只是填同一个显存比例参数，避免把少分 KV 带来的显存差误算成权重路径省下的空间。正式测试前两边均经过预热（旧版长预热完成 64/64 条；新版完成 63/64 条，最后一条在 profiling 后处理期间遭遇路由拒绝，刷新路由并跑完四条短检查后发起正式测试），两次正式压测均完成 256/256 条、零失败，下面的 HBM 对比反映这两份预热后的服务状态。
+对照特意锁死了实际 KV token 容量，而不只是填同一个显存比例参数，避免把少分 KV 带来的显存差误算成权重路径省下的空间。正式测试前两边均经过预热：旧版长预热完成 64/64 条；新版完成 63/64 条，最后一条在 profiling 后处理期间遭遇路由拒绝，刷新路由并跑完四条短检查后发起正式测试。两次正式压测均完成 256/256 条、零失败，下面的 HBM 对比反映这两份预热后的服务状态。
 
 ### 重平衡日志：P 三轮，D 一轮
 
@@ -252,14 +280,14 @@ new D: [EPLBManager] rebalance end time=0.658s
 
 ### HBM：先在同一芯片内比较，再汇总
 
-显存占用通过 `npu-smi` 在 benchmark 进程窗口内每隔五秒采样一次（P 旧版每芯片 25 个样本、新版 26 个，D 两边各 25 个，D 侧取窗同时校正了实测主机时钟偏移）。先求每块芯片各自运行的中位数，再算同芯片“旧版减新版”，最后汇总 16 块芯片：
+显存占用通过 `npu-smi` 在 benchmark 进程窗口内每隔五秒采样一次。P 端旧版每芯片 25 个样本、新版 26 个，D 端两边各 25 个，其中 D 侧取窗同时校正了实测主机时钟偏移。统计时先求每块芯片各自运行的中位数，再算同芯片“旧版减新版”，最后汇总 16 块芯片：
 
 | 端 | 同芯片 HBM 减少量的中位数 | 16 个芯片差值范围 |
 | --- | ---: | ---: |
 | P | 839.5 MiB | 678～843 MiB |
 | D | 1,641.5 MiB | 1,637～1,645 MiB |
 
-以 P 端 chip 0 为例，中位数从旧版 58,224 MiB 降到新版 57,422 MiB，减少 802 MiB。这组采样反映的是进程级的设备总占用（包含分配器缓存、scratch 及其他运行时资源），代码解释了为何有机会省空间，采样证实了这两次服务实际省了多少，但五秒级采样不能替代连续峰值监测，也不能直接把每个字节都贴上“转换缓冲”标签。原始数据见[逐芯片统计](https://github.com/AkiYangDev/sglang/releases/download/eplb-pr49701-update-memory-20261111/memory_per_chip.csv)与[全部选中样本](https://github.com/AkiYangDev/sglang/releases/download/eplb-pr49701-update-memory-20261111/memory_selected_samples.csv)。
+以 P 端 chip 0 为例，中位数从旧版 58,224 MiB 降到新版 57,422 MiB，减少 802 MiB。这组采样反映的是进程级的设备总占用，包含分配器缓存、scratch 及其他运行时资源。代码解释了为何有机会省空间，采样证实了这两次服务实际省了多少，但五秒级采样不能替代连续峰值监测，也不能直接把每个字节都贴上“转换缓冲”标签。原始数据见[逐芯片统计](https://github.com/AkiYangDev/sglang/releases/download/eplb-pr49701-update-memory-20261111/memory_per_chip.csv)与[全部选中样本](https://github.com/AkiYangDev/sglang/releases/download/eplb-pr49701-update-memory-20261111/memory_selected_samples.csv)。
 
 ### 整服务吞吐没有随 update 一起提高
 
@@ -273,7 +301,9 @@ new D: [EPLBManager] rebalance end time=0.658s
 | 平均 TPOT，ms | 9.61 | 9.50 |
 | 平均 E2E，ms | 17,505.27 | 17,265.96 |
 
-新版平均 TTFT、TPOT 和 E2E 略降，但包含起量与排空的整轮输出吞吐反而低了 2.23%（并非 AISBench 原生稳态）。仅凭这一组运行，绝不能把几次重平衡变快夸大成整服务吞吐提升。DSpark 遥测口径也一并留档：两次测试末尾，D 端各 rank 最新原生窗口都报 `AL=6.0`、接受率 `gauge=1.0`，但正式全程的实际 `accepted/proposed` 分母未采集，记为 `NOT_OBSERVED`，末尾窗口不能冒充整轮严格接受率。
+新版平均 TTFT、TPOT 和 E2E 略降，但包含起量与排空的整轮输出吞吐反而低了 2.23%（并非 AISBench 原生稳态）。仅凭这一组运行，绝不能把几次重平衡变快夸大成整服务吞吐提升。
+
+DSpark 遥测口径也一并留档：两次测试末尾，D 端各 rank 最新原生窗口都报 `AL=6.0`、接受率 `gauge=1.0`，但正式全程的实际 `accepted/proposed` 分母未采集，记为 `NOT_OBSERVED`，末尾窗口不能冒充整轮严格接受率。
 
 下面两张图是旧、新版本原生 benchmark 终端的原始截图（未重绘数字），完整上下半屏及校验值见[公开实验附件](https://github.com/AkiYangDev/sglang/releases/tag/eplb-pr49701-update-memory-20261111)。
 
@@ -283,12 +313,10 @@ new D: [EPLBManager] rebalance end time=0.658s
 
 ### 验证回到最初的问题：搬完的还是不是那位专家
 
-谈性能之前，最先验证的是数据有没有搬坏。我们在 Ascend 910C 上跑了十项设备小实验，覆盖基础 ND、int8→int32 打包 view、平面分配后 reshape、带 padding 的 format 29 与内部转置 NZ（每类各测完整 `parameter.data` 和专家前缀），P、D 两端均完整通过字节重排与恢复，且权重地址、shape、stride 与格式分毫未变，逐项记录保存在 [P 端原始探针输出](../../assets/ascend-eplb-physical-storage-migration/storage-smoke-P.jsonl) 和 [D 端原始探针输出](../../assets/ascend-eplb-physical-storage-migration/storage-smoke-D.jsonl) 中。
+谈性能之前，最先验证的是数据有没有搬坏。我们在 Ascend 910C 上跑了十项设备小实验，覆盖基础 ND、int8→int32 打包 view、平面分配后 reshape、带 padding 的 format 29 与内部转置 NZ，每类各测完整 `parameter.data` 和专家前缀。P、D 两端均完整通过字节重排与恢复，且权重地址、shape、stride 与格式分毫未变，逐项记录保存在 [P 端原始探针输出](../../assets/ascend-eplb-physical-storage-migration/storage-smoke-P.jsonl) 和 [D 端原始探针输出](../../assets/ascend-eplb-physical-storage-migration/storage-smoke-D.jsonl) 中。
 
-端到端模型精度方面，同一 PR 在 `08865d168` 上跑了全量 GSM8K（`sgl_eval 0.1.3`、thinking 关闭、`temperature=0`、`seed=0`、最大输出 4,096 token、并发 16）：1,319 题答对 1,283 题，准确率 97.2707%，错误与截断均为 0，逐题预测见[评测附件](https://github.com/AkiYangDev/sglang/releases/download/eplb-pr49701-validation-20261111/gsm8k-final-evidence.zip)（这份评测对应 `08865d168`，正文解读的 `2914be608` 随后补上了 NZ 格式家族和 review 修正，不同日期提交各自记账）。
+端到端模型精度方面，同一 PR 在 `08865d168` 上跑了全量 GSM8K（`sgl_eval 0.1.3`、thinking 关闭、`temperature=0`、`seed=0`、最大输出 4,096 token、并发 16）：1,319 题答对 1,283 题，准确率 97.2707%，错误与截断均为 0，逐题预测见[评测附件](https://github.com/AkiYangDev/sglang/releases/download/eplb-pr49701-validation-20261111/gsm8k-final-evidence.zip)。这份评测对应 `08865d168`，正文解读的 `2914be608` 随后补上了 NZ 格式家族和 review 修正，不同日期提交各自记账。
 
 最终决定保留物理存储路径，依据很实在：专家数据和模型地址完好维持，完整服务的采样显存明显下降，已测重平衡耗时更短。它既没有取消 scratch，也没有改写推理格式，更不是把原始字节当成无条件通用接口；省下那轮 NZ↔ND 的前提，是先把专家边界、存储生命周期和覆盖顺序逐一卡稳。后续如果要继续优化 P2P 提交或本卡重排，都可以直接站在这份共享存储视图上往前推。
 
-代码与数值来源集中整理在[本文配套证据索引](../../assets/ascend-eplb-physical-storage-migration/evidence.json)中。相关前置阅读可依次查看[动态专家怎样安全迁移](../distributed/ascend-dynamic-eplb-weight-migration.md)、[逐层迁移的临时显存](ascend-eplb-memory-bounded-staging.md)与[如何测 decode 的布局收益](dynamic-eplb-decode-benefit-measurement.md)；关于原位更新如何与图回放配合，见[图捕获以后，为什么还能改权重，却不能随便换张量？](graph-capture-tensor-storage.md)。
-
-[返回 EPLB 专题](../distributed/eplb-study-guide.md)。
+代码与数值来源集中整理在[本文配套证据索引](../../assets/ascend-eplb-physical-storage-migration/evidence.json)中。相关前置阅读可依次查看[动态专家怎样安全迁移](../distributed/ascend-dynamic-eplb-weight-migration.md)、[逐层迁移的临时显存](ascend-eplb-memory-bounded-staging.md)与[如何测 decode 的布局收益](dynamic-eplb-decode-benefit-measurement.md)；关于原位更新如何与图回放配合，见[图捕获以后，为什么还能改权重，却不能随便换张量？](graph-capture-tensor-storage.md)。如需回到系列目录，可[返回 EPLB 专题](../distributed/eplb-study-guide.md)。
