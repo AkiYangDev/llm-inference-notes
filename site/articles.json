@@ -1,4 +1,18 @@
 {
+  "docs/speculative-decoding/what-is-speculative-decoding.md": {
+    "summary": "零基础全景入门，用 8 张图讲清 Decode 闲置算力、单轮 Verify 与 KV 提交、无损拒绝采样、MTP / EAGLE / DSpark 演进及回本账。",
+    "category": "投机解码",
+    "tags": [
+      "Speculative Decoding",
+      "MTP",
+      "EAGLE",
+      "DSpark",
+      "入门",
+      "SGLang"
+    ],
+    "topic": "speculative-decoding",
+    "role": "entry"
+  },
   "docs/distributed/what-is-eplb-and-dynamic-eplb.md": {
     "summary": "零基础全景入门，用 7 张图讲清 MoE 热点木桶效应、逻辑专家与物理槽位、静态 vs 动态 EPLB 差异、运行期五步流程与常见误区。",
     "category": "分布式工程",

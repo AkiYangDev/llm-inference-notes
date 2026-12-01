@@ -4,6 +4,7 @@ Speculative Decoding 的 Draft / Verify、接受策略、Verify 调度、缓存�
 
 ## 核心执行链
 
+- [什么是投机解码？从 Draft / Verify 到 MTP、EAGLE 与 DSpark 一次讲清](what-is-speculative-decoding.md)：零基础全景入门，用 8 张图讲清 Decode 闲置算力、单轮 `R → A, B, C` 状态与 KV 提交、无损拒绝采样、独立小模型到 MTP / EAGLE / DSpark 的演进及收益回本账。
 - [DeepSeek-V4 DSpark：一轮 Draft、Verify、Accept 与 Commit](deepseek-v4-speculative-decoding-source-analysis.md)：从 DSpark Proposal 到 Target Verify、Accept / Reject、commit 与下一轮 Draft state。
 - [SGLang 投机解码调度：请求进度、设备状态与跨轮交接](sglang-speculative-decoding-scheduler-source-analysis.md)：解释 overlap 多时钟、publish fence、forward isolation 与 mixed-tail late binding。
 - [DeepSeek-V4 MTP：NextN 怎样逐步生成候选](deepseek-v4-mtp-speculative-decoding-source-analysis.md)：从 bundled MTP 权重、Draft Extend 到 multi-step NextN chain。
