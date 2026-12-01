@@ -1,20 +1,54 @@
 {
   "featured": [
     "docs/performance/deepseek-v41-flash-128k-launch-config.md",
+    "docs/distributed/dynamic-eplb-practical-config-guide.md",
     "docs/performance/engram-e8m0-int64-leftshift-ascend-950.md",
     "docs/distributed/eplb-study-guide.md"
+  ],
+  "starter_picks": [
+    "docs/fundamentals/what-is-kv-cache.md",
+    "docs/fundamentals/nvidia-gpu-architecture-primer.md",
+    "docs/fundamentals/roofline-and-arithmetic-intensity-primer.md",
+    "docs/distributed/collective-communication-primer.md",
+    "docs/fundamentals/operator-fusion-and-custom-kernel-primer.md",
+    "docs/performance/llm-benchmark-and-capacity-planning-primer.md"
   ],
   "guides": [
     {
       "id": "start",
       "title": "刚接触大模型推理",
-      "description": "先建起 Prefill / Decode、KV Cache、多卡并行、量化与 PD 分离的直觉，再进入源码。",
+      "description": "先建起 Prefill / Decode、KV Cache、连续批处理、多卡并行、量化与 PD 分离的直觉。",
       "items": [
         "docs/fundamentals/prefill-vs-decode-performance.md",
         "docs/fundamentals/what-is-kv-cache.md",
+        "docs/fundamentals/what-is-continuous-batching-and-chunked-prefill.md",
         "docs/distributed/why-large-models-need-multi-card-tp-dp-ep.md",
         "docs/fundamentals/what-is-llm-quantization.md",
         "docs/sglang/what-is-pd-disaggregation.md"
+      ]
+    },
+    {
+      "id": "hardware-and-kernels",
+      "title": "想搞懂 GPU / NPU 硬件与算子优化",
+      "description": "对照 NVIDIA GPU 与昇腾 NPU 底座，串起 Roofline、算子融合、手写 Kernel 与图捕获。",
+      "items": [
+        "docs/fundamentals/nvidia-gpu-architecture-primer.md",
+        "docs/ascend/ascend-npu-architecture-primer.md",
+        "docs/fundamentals/roofline-and-arithmetic-intensity-primer.md",
+        "docs/fundamentals/operator-fusion-and-custom-kernel-primer.md",
+        "docs/fundamentals/what-is-cuda-graph-and-acl-graph.md"
+      ]
+    },
+    {
+      "id": "memory-and-long-context",
+      "title": "显存 OOM 与长上下文怎么破局",
+      "description": "手算显存六笔账，从 FlashAttention、混合线性架构、RoPE/MLA 到多级 KV 卸载。",
+      "items": [
+        "docs/fundamentals/llm-inference-memory-budget-guide.md",
+        "docs/fundamentals/what-is-flashattention-and-long-context.md",
+        "docs/fundamentals/linear-attention-and-hybrid-architecture-primer.md",
+        "docs/fundamentals/rope-and-mla-decoupled-rope-primer.md",
+        "docs/sglang/hierarchical-kv-cache-and-offloading-primer.md"
       ]
     },
     {
@@ -30,15 +64,39 @@
       ]
     },
     {
+      "id": "distributed-and-eplb",
+      "title": "多卡集合通信与动态 EPLB 落地",
+      "description": "从四大集合通信原语与 Ring/Tree 算法，一路走到 SGLang 通信组与动态 EPLB 实战调参。",
+      "items": [
+        "docs/distributed/collective-communication-primer.md",
+        "docs/distributed/sglang-rank-group-deepseek-v4.md",
+        "docs/distributed/sglang-collectives-deepseek-v4.md",
+        "docs/distributed/dynamic-eplb-practical-config-guide.md",
+        "docs/distributed/eplb-study-guide.md"
+      ]
+    },
+    {
       "id": "performance",
       "title": "服务能跑，速度却不理想",
-      "description": "先把压测口径对齐，再结合 128K 配置、吞吐案例和 NPU 时间线定位瓶颈。",
+      "description": "先把指标和压测口径对齐，再结合 Trace 看图、128K 配置和 NPU 时间线定位瓶颈。",
       "items": [
+        "docs/fundamentals/llm-inference-metrics-primer.md",
+        "docs/performance/llm-benchmark-and-capacity-planning-primer.md",
+        "docs/fundamentals/how-to-read-gpu-npu-profiling-trace.md",
         "docs/performance/sglang-pure-p-pure-d-e2e-benchmark.md",
-        "docs/performance/aisbench-sglang-first-request-to-report.md",
-        "docs/performance/aisbench-whole-native-tpot-itl.md",
         "docs/performance/deepseek-v41-flash-128k-launch-config.md",
         "docs/performance/npu-timeline-gaps-and-recoverable-speedup.md"
+      ]
+    },
+    {
+      "id": "accuracy-and-sampling",
+      "title": "模型“变傻”或输出不稳定怎么排查",
+      "description": "分清正常浮点漂移与真 Bug，用 64 层二分定位和 GSM8K 全量配对排查线上精度事故。",
+      "items": [
+        "docs/fundamentals/llm-sampling-and-structured-output-primer.md",
+        "docs/fundamentals/llm-accuracy-eval-and-debugging-primer.md",
+        "docs/performance/same-prompt-different-batch-numerics.md",
+        "docs/sglang/gsm8k-accuracy-debugging-from-200-to-full-evaluation.md"
       ]
     },
     {

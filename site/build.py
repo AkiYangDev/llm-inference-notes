@@ -67,7 +67,7 @@ ARTICLE_TYPE_TOPICS = {
     '故障排查': 'engineering-practice',
     'PR 精读': 'pr-reviews',
 }
-HOME_TAGS = ('SGLang', 'Ascend', '投机解码', 'EPLB', 'DSpark', 'PD 分离')
+HOME_TAGS = ('SGLang', 'Ascend', '入门', 'EPLB', '投机解码', 'PD 分离', 'KV Cache', '前缀缓存')
 CONTENT_ROLES = {
     'entry': {'label': '入门', 'description': '从具体问题开始，理解推理系统的基础概念，找到适合自己的第一篇文章。'},
     'advanced': {'label': '进阶', 'description': '从概念走向实现，适合已经掌握基础概念后继续进入 SGLang 与 DeepSeek 工程链路。'},
@@ -120,7 +120,7 @@ def shell(title, body, kind='home', route='', description=DESCRIPTION, dates=Non
 {body}
 <footer class="footer wrap"><a href="{BASE}" class="footer-brand">AkiYang<span>{SITE_NAME}</span></a><div><a href="{BASE}articles/?saved=1">稍后阅读</a><a href="{BASE}feed.xml">RSS 订阅</a><a href="{BASE}sitemap.xml">站点地图</a><a href="{BASE}credits/">插画来源</a><a href="{REPO}">源代码 ↗</a><span>独立个人站 · 非 DeepSeek 官方</span></div></footer>
 <dialog id="menu-dialog" aria-labelledby="menu-title"><div class="dialog-top"><h2 id="menu-title">网站导航</h2><button class="close-menu icon-button" aria-label="关闭导航菜单">×</button></div><nav aria-label="移动端导航"><a href="{BASE}">首页</a><a href="{BASE}articles/">全部文章</a><a href="{BASE}series/">阅读地图</a><a href="{BASE}articles/?saved=1">稍后阅读</a><a href="{BASE}skills/">Skills</a><a href="{BASE}feed.xml">RSS 订阅</a><a href="{REPO}" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav></dialog>
-<dialog id="search-dialog" aria-labelledby="search-title"><div class="dialog-top"><h2 id="search-title"><span class="mascot mascot-search" aria-hidden="true"></span>搜索文章与 Skills</h2><button class="close-search icon-button" aria-label="关闭搜索">×</button></div><label for="search-input" class="sr-only">搜索标题、章节或正文</label><input id="search-input" type="search" placeholder="搜索标题、章节或正文…" autocomplete="off"><div class="search-suggestions" aria-label="常用搜索"><button data-search-query="SGLang">SGLang</button><button data-search-query="KV Cache">KV Cache</button><button data-search-query="DSpark">DSpark</button><button data-search-query="Ascend 910C">Ascend 910C</button></div><div id="search-results" aria-live="polite"></div><p class="dialog-hint">↑ ↓ 选择 · Enter 打开 · Esc 关闭 · Ctrl / ⌘ K 搜索</p></dialog>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="dialog-top"><h2 id="search-title"><span class="mascot mascot-search" aria-hidden="true"></span>搜索文章与 Skills</h2><button class="close-search icon-button" aria-label="关闭搜索">×</button></div><label for="search-input" class="sr-only">搜索标题、章节或正文</label><input id="search-input" type="search" placeholder="搜索标题、章节或正文…" autocomplete="off"><div class="search-suggestions" aria-label="常用搜索"><button data-search-query="SGLang">SGLang</button><button data-search-query="KV Cache">KV Cache</button><button data-search-query="EPLB">EPLB</button><button data-search-query="Roofline">Roofline</button><button data-search-query="MegaMoE">MegaMoE</button><button data-search-query="压测">压测</button><button data-search-query="Ascend 910C">Ascend 910C</button></div><div id="search-results" aria-live="polite"></div><p class="dialog-hint">↑ ↓ 选择 · Enter 打开 · Esc 关闭 · Ctrl / ⌘ K 搜索</p></dialog>
 <dialog id="diagram-dialog" aria-labelledby="diagram-title"><div class="dialog-top"><h2 id="diagram-title">工程图</h2><div class="diagram-controls"><button class="zoom-out icon-button" aria-label="缩小工程图">−</button><button class="zoom-reset" aria-label="工程图适应窗口">适应窗口</button><button class="zoom-in icon-button" aria-label="放大工程图">+</button><button class="close-diagram icon-button" aria-label="关闭工程图">×</button></div></div><div id="diagram-view" tabindex="0" aria-label="工程图，可滚动查看"></div></dialog>
 <div class="toast" role="status" aria-live="polite"></div></body></html>'''
 
@@ -541,7 +541,7 @@ def build():
 <details class="mobile-toc"><summary>本页目录 <span aria-hidden="true">⌄</span></summary>{md.toc}</details>
 <article class="prose">{rendered}</article>
 {pager}<!--related-articles-->
-<div class="article-end"><a href="{BASE}articles/" class="text-link">返回文章目录</a></div>
+<div class="article-end"><a href="{BASE}articles/" class="text-link">返回文章目录</a><a href="{REPO}/issues/new?title={quote(f'文章反馈：{title}')}" target="_blank" rel="noopener noreferrer" class="article-feedback-link">发现问题或补充讨论 ↗</a></div>
 </div>
 <aside class="toc-panel" aria-label="章节导航"><span class="toc-label">本页目录</span>{md.toc}<a class="back-top" href="#top">↑ 回到顶部</a></aside>
 </main>"""
@@ -571,7 +571,7 @@ def build():
 
     discovery = json.loads((ROOT / 'site/discovery.json').read_text(encoding='utf-8'))
     by_path = {a['path']: a for a in articles}
-    for path in discovery['featured'] + [p for guide in discovery['guides'] for p in guide['items']]:
+    for path in discovery['featured'] + discovery.get('starter_picks', []) + [p for guide in discovery['guides'] for p in guide['items']]:
         if path not in by_path:
             raise ValueError('Discovery links to an unpublished article: ' + path)
     guide_links = ''.join(
@@ -594,8 +594,13 @@ def build():
         ),
         reverse=True,
     )
-    latest_rows = ''.join(article_row(a, recent=True, home=True) for a in published_articles[:3])
+    latest_rows = ''.join(article_row(a, recent=True, home=True) for a in published_articles[:5])
     featured_rows = ''.join(article_row(by_path[p], home=True) for p in discovery['featured'])
+    starter_cards = ''.join(
+        f'''<a class="starter-card" href="{by_path[p]['url']}"><span class="starter-meta">{esc(by_path[p]['topic'])} · 约 {by_path[p]['minutes']} 分钟</span><strong>{title_html(by_path[p]['title'])}</strong><span>{esc(by_path[p]['excerpt'])}</span></a>'''
+        for p in discovery.get('starter_picks', [])
+    )
+    starter_section = f'''<section class="home-starters wrap" aria-labelledby="home-starters-title"><div class="section-heading"><h2 id="home-starters-title">零基础推荐入口</h2><a class="text-link" href="{BASE}series/#ai-infra-foundation">完整入门路线 <span aria-hidden="true">→</span></a></div><div class="starter-grid">{starter_cards}</div></section>''' if starter_cards else ''
     topic_counts = Counter(topic for a in articles for topic in a['topic_ids'])
     role_counts = Counter(a['role'] for a in articles)
     tag_counts = Counter(tag for a in articles for tag in a['tags'])
@@ -625,6 +630,7 @@ def build():
 <img class="hero-art" src="{BASE}assets/whale-note-home.webp" alt="" width="352" height="440" fetchpriority="high" decoding="async">
 </div>
 </section>
+{starter_section}
 <div class="home-columns wrap">
 <div>
 <section class="latest-section" aria-labelledby="latest-title">
@@ -788,7 +794,7 @@ def build():
 </div>
 </details>
 </aside>
-<section class="archive-results" aria-label="文章列表"><h2 class="sr-only">文章列表</h2><div class="catalog-tools" hidden><label class="catalog-query"><span class="sr-only">筛选当前目录</span><input id="catalog-query" type="search" placeholder="筛选标题、摘要、标签…" autocomplete="off"></label><label class="catalog-sort-label"><span class="sr-only">文章排序</span><select id="catalog-sort"><option value="published">最新发布</option><option value="updated">最近更新</option><option value="shortest">阅读时间短 → 长</option></select></label><button class="saved-filter" aria-pressed="false">稍后读</button><button class="catalog-reset" aria-label="重置筛选">重置</button></div><div class="catalog-status"><span data-catalog-count aria-live="polite">{len(selected)} 篇文章</span><button class="archive-search" hidden>搜索全文 ↗</button></div><div class="archive-list">{archive_cards}</div><div class="catalog-empty" hidden><span class="mascot mascot-lost" aria-hidden="true"></span><h2>没有找到符合条件的文章</h2><p>换个关键词，或清除“稍后读”筛选。收藏仅保存在当前浏览器。</p><button class="catalog-clear">清除筛选</button><a href="{BASE}articles/">查看全部文章</a></div></section></div></main>'''
+<section class="archive-results" aria-label="文章列表"><h2 class="sr-only">文章列表</h2><div class="catalog-tools" hidden><label class="catalog-query"><span class="sr-only">筛选当前目录</span><input id="catalog-query" type="search" placeholder="筛选标题、摘要、标签…" autocomplete="off"></label><label class="catalog-sort-label"><span class="sr-only">文章排序</span><select id="catalog-sort"><option value="published">最新发布</option><option value="updated">最近更新</option><option value="shortest">阅读时间短 → 长</option></select></label><button type="button" class="unread-filter" aria-pressed="false">仅看未读</button><button type="button" class="saved-filter" aria-pressed="false">稍后读</button><button type="button" class="catalog-reset" aria-label="重置筛选">重置</button></div><div class="catalog-status"><span data-catalog-count aria-live="polite">{len(selected)} 篇文章</span><button class="archive-search" hidden>搜索全文 ↗</button></div><div class="archive-list">{archive_cards}</div><div class="catalog-more-wrap" hidden><button type="button" class="catalog-more-btn">加载更多文章</button></div><div class="catalog-empty" hidden><span class="mascot mascot-lost" aria-hidden="true"></span><h2>没有找到符合条件的文章</h2><p>换个关键词，或清除筛选条件。阅读与收藏记录仅保存在当前浏览器。</p><button class="catalog-clear">清除筛选</button><a href="{BASE}articles/">查看全部文章</a></div></section></div></main>'''
         dest = OUT / route / 'index.html'
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(shell(label, page, 'archive-page', route, description, indexable=not bool(active_tag)), encoding='utf-8')

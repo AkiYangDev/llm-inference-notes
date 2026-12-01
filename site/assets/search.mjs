@@ -11,6 +11,19 @@ const aliases = [
   ['expertparallel', ['expert parallel', '专家并行']],
   ['speculative', ['speculative decoding', '投机解码']],
   ['prefixcache', ['prefix cache', 'prefixcache', '前缀缓存']],
+  ['operatorfusion', ['operator fusion', 'kernel fusion', '算子融合']],
+  ['quantization', ['quantization', '量化']],
+  ['collective', ['collective communication', '集合通信']],
+  ['cudagraph', ['cuda graph', 'acl graph', 'npu graph', '图捕获']],
+  ['roofline', ['arithmetic intensity', '算术强度', 'roofline']],
+  ['linearattention', ['linear attention', '线性注意力']],
+  ['benchmark', ['benchmark', '压测']],
+  ['rope', ['旋转位置编码', '位置编码', 'rope']],
+  ['flashattention', ['flashattention', 'flash attention']],
+  ['continuousbatching', ['continuous batching', '连续批处理']],
+  ['chunkedprefill', ['chunked prefill', '分块预填充']],
+  ['offloading', ['offloading', 'kv 卸载', 'kv卸载']],
+  ['structuredoutput', ['structured output', '结构化输出', '约束解码']],
 ];
 const escape = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const variants = aliases.flatMap(([canonical, names]) => names.map(name => ({canonical, name})))

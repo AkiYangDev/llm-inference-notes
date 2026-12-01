@@ -3,12 +3,11 @@
     "summary": "结合 SGLang 主线已合入 PR（#47574、#49701）与演进中特性 PR（#53290、#50784、#50517），用 7 张图讲清动态 EPLB 准入判断、I/W 与阈值参数联动、四大场景启动配置模板、四步灰度验收与 5 个常见配置坑。",
     "category": "分布式推理",
     "tags": [
-      "动态 EPLB",
+      "EPLB",
       "SGLang",
       "Ascend",
       "专家并行",
-      "参数配置",
-      "实战"
+      "性能调优"
     ],
     "topic": "distributed",
     "role": "entry"
@@ -17,11 +16,9 @@
     "summary": "零基础 GPU 硬件底座入门，以 H100 / Blackwell 为例用 7 张图讲清 SM 内部构造、Warp 零开销切换藏延迟、HBM 合并访存与 Bank Conflict、TMA / NVLink，并与昇腾 Ascend NPU 横向对照。",
     "category": "基础原理",
     "tags": [
-      "GPU 架构",
-      "SM",
-      "Tensor Core",
-      "HBM",
-      "NVLink",
+      "硬件架构",
+      "显存",
+      "集合通信",
       "入门"
     ],
     "topic": "fundamentals",
@@ -31,11 +28,7 @@
     "summary": "零基础全景入门，用 7 张图讲清 SWA、Mamba 与 Gated DeltaNet 如何把显存压成 O(1)、3:1 混合架构为何成为主流，以及 Prefix Cache 切片失效、投机解码回滚与异构内存池三大引擎痛点。",
     "category": "基础原理",
     "tags": [
-      "线性注意力",
-      "混合架构",
-      "SWA",
-      "Mamba",
-      "Gated DeltaNet",
+      "Attention",
       "入门"
     ],
     "topic": "fundamentals",
@@ -45,10 +38,7 @@
     "summary": "零基础精度评测与数值排障指南，用 7 张图讲清 Logits/KL 对齐、PPL 与 GSM8K 小样本标准误，区分正常浮点抖动与真 Bug，并梳理外围隔离、64 层二分定位与 6 类算子误差指纹。",
     "category": "基础原理",
     "tags": [
-      "精度评测",
-      "PPL",
-      "GSM8K",
-      "数值排障",
+      "精度与排障",
       "入门"
     ],
     "topic": "fundamentals",
@@ -58,11 +48,8 @@
     "summary": "零基础压测与容量规划指南，用 7 张图讲清闭环 vs 开环发压、5 大 Benchmark 假数据坑、曲棍球杆曲线与 Goodput，并用 5 步完整手算从峰值 QPS 与 SLA 推导出集群卡数和 PD 配比。",
     "category": "性能分析",
     "tags": [
-      "压测",
-      "容量规划",
-      "Goodput",
-      "Benchmark",
-      "SLA",
+      "压测方法",
+      "性能指标",
       "入门"
     ],
     "topic": "performance",
@@ -72,11 +59,7 @@
     "summary": "零基础全景入门，用 7 张图与 Add + RMSNorm 访存手算账讲清算子融合省下的三笔账、四道硬件红线，以及从 PyTorch Eager、torch.compile、Triton 到 CUDA C++ / Ascend C 的工程选型路径。",
     "category": "基础原理",
     "tags": [
-      "算子融合",
-      "Triton",
-      "torch.compile",
-      "Ascend C",
-      "Kernel",
+      "算子与 Kernel",
       "入门"
     ],
     "topic": "fundamentals",
@@ -87,9 +70,8 @@
     "category": "分布式推理",
     "tags": [
       "集合通信",
-      "NCCL",
       "HCCL",
-      "分布式并行",
+      "分布式推理",
       "入门"
     ],
     "topic": "distributed",
@@ -101,9 +83,6 @@
     "tags": [
       "量化",
       "W8A8",
-      "FP8",
-      "MXFP8",
-      "FP4",
       "入门"
     ],
     "topic": "fundamentals",
@@ -114,8 +93,6 @@
     "category": "SGLang 源码",
     "tags": [
       "PD 分离",
-      "Disaggregation",
-      "KV Transfer",
       "入门",
       "SGLang"
     ],
@@ -128,8 +105,6 @@
     "tags": [
       "KV Cache",
       "前缀缓存",
-      "HiCache",
-      "Mooncake",
       "SGLang",
       "入门"
     ],
@@ -143,7 +118,6 @@
       "SGLang",
       "前缀缓存",
       "PD 分离",
-      "集群路由",
       "入门"
     ],
     "topic": "sglang",
@@ -153,8 +127,6 @@
     "summary": "零基础全景入门，用 6 张图与“多速时钟”几何直觉讲清 RoPE 旋转位置编码、PI / NTK / YaRN 长上下文外推，以及 DeepSeek MLA 为何必须用 Decoupled RoPE 保住矩阵吸收。",
     "category": "基础原理",
     "tags": [
-      "RoPE",
-      "MLA",
       "Attention",
       "长上下文",
       "入门"
@@ -166,7 +138,7 @@
     "summary": "零基础全景入门，用 6 张图讲清 Byte-level BPE 分词、Chat Template 与 Special Tokens、为什么错一个换行符或时间戳就能废掉 128K 前缀缓存，以及大词表与流式防乱码机制。",
     "category": "基础原理",
     "tags": [
-      "Tokenizer",
+      "采样与词表",
       "前缀缓存",
       "SGLang",
       "入门"
@@ -191,8 +163,7 @@
     "summary": "零基础全景入门，用 6 张图与 5 词手算账讲清 Logits、Temperature、Top-K/Top-P 采样原理、Greedy 解码为何换 Batch 也会漂移，以及 XGrammar 掩码与 Jump-Forward 结构化输出。",
     "category": "基础原理",
     "tags": [
-      "Sampling",
-      "结构化输出",
+      "采样与词表",
       "数值精度",
       "SGLang",
       "入门"
@@ -204,8 +175,7 @@
     "summary": "零基础全景入门，用 6 张图与矩阵乘法手算讲清 Roofline 模型、算术强度、H100 BF16 / FP8 屋脊点、五大推理优化的物理落点以及四道现实瓶颈墙。",
     "category": "基础原理",
     "tags": [
-      "Roofline",
-      "算术强度",
+      "性能模型",
       "Prefill",
       "Decode",
       "性能调优",
@@ -220,7 +190,6 @@
     "tags": [
       "显存",
       "KV Cache",
-      "OOM",
       "SGLang",
       "入门"
     ],
@@ -244,9 +213,8 @@
     "summary": "零基础全景入门，用 7 张图讲清 128K Attention 显存墙、FlashAttention 片上分块与 Online Softmax、FlashDecoding，以及 Ring / Ulysses 上下文并行与因果掩码负载均衡。",
     "category": "基础原理",
     "tags": [
-      "FlashAttention",
-      "Context Parallelism",
       "Attention",
+      "Context Parallelism",
       "长上下文",
       "入门"
     ],
@@ -260,7 +228,6 @@
       "MoE",
       "专家并行",
       "DeepEP",
-      "GroupedMatmul",
       "入门",
       "SGLang"
     ],
@@ -273,9 +240,6 @@
     "tags": [
       "性能指标",
       "压测方法",
-      "TTFT",
-      "TPOT",
-      "ITL",
       "入门"
     ],
     "topic": "fundamentals",
@@ -286,8 +250,7 @@
     "category": "基础原理",
     "tags": [
       "计算图",
-      "CUDA Graph",
-      "ACL Graph",
+      "Graph",
       "Decode",
       "Ascend",
       "入门",
@@ -300,9 +263,8 @@
     "summary": "零基础全景入门，用 7 张图讲清静态批处理为何空转、Continuous Batching 与 Selective Batching、Chunked Prefill 混批权衡、调度器四笔账以及与 PD 分离的边界。",
     "category": "基础原理",
     "tags": [
-      "Continuous Batching",
-      "Chunked Prefill",
       "调度",
+      "Chunked Prefill",
       "Prefill",
       "Decode",
       "入门",
@@ -316,9 +278,8 @@
     "category": "基础原理",
     "tags": [
       "KV Cache",
-      "PagedAttention",
-      "RadixCache",
-      "MLA",
+      "前缀缓存",
+      "Attention",
       "入门",
       "SGLang"
     ],
@@ -329,9 +290,7 @@
     "summary": "零基础全景入门，用 8 张图讲清 Decode 闲置算力、单轮 Verify 与 KV 提交、无损拒绝采样、MTP / EAGLE / DSpark 演进及回本账。",
     "category": "投机解码",
     "tags": [
-      "Speculative Decoding",
-      "MTP",
-      "EAGLE",
+      "投机解码",
       "DSpark",
       "入门",
       "SGLang"
@@ -344,7 +303,6 @@
     "category": "分布式工程",
     "tags": [
       "EPLB",
-      "动态 EPLB",
       "MoE",
       "入门",
       "SGLang"
@@ -357,8 +315,8 @@
     "category": "分布式工程",
     "tags": [
       "EPLB",
-      "GPU/NPU",
-      "实现对比",
+      "硬件架构",
+      "源码解析",
       "SGLang",
       "Ascend"
     ],
@@ -371,7 +329,6 @@
     "tags": [
       "EPLB",
       "量化权重",
-      "字节边界",
       "SGLang"
     ],
     "topic": "performance",
@@ -382,9 +339,9 @@
     "category": "性能分析",
     "tags": [
       "EPLB",
-      "FP4",
+      "量化",
       "NZ",
-      "Ascend 950PR",
+      "Ascend 950DT",
       "SGLang"
     ],
     "topic": "performance",
@@ -395,8 +352,8 @@
     "category": "性能分析",
     "tags": [
       "EPLB",
-      "统计通信",
-      "优化设计",
+      "集合通信",
+      "性能调优",
       "SGLang"
     ],
     "topic": "performance",
@@ -414,7 +371,7 @@
     "category": "分布式工程",
     "tags": [
       "EPLB",
-      "阅读指南",
+      "入门",
       "SGLang",
       "Ascend"
     ],
@@ -438,8 +395,7 @@
     "category": "分布式工程",
     "tags": [
       "EPLB",
-      "路由统计",
-      "NPZ"
+      "路由统计"
     ],
     "topic": "distributed",
     "role": "advanced"
@@ -450,7 +406,7 @@
     "tags": [
       "EPLB",
       "PD 分离",
-      "参数设计",
+      "性能调优",
       "SGLang"
     ],
     "topic": "performance",
@@ -461,7 +417,6 @@
     "category": "分布式工程",
     "tags": [
       "EPLB",
-      "权重迁移",
       "P2P",
       "SGLang"
     ],
@@ -485,7 +440,7 @@
     "tags": [
       "EPLB",
       "P2P",
-      "带宽",
+      "性能模型",
       "SGLang"
     ],
     "topic": "performance",
@@ -496,8 +451,7 @@
     "category": "性能分析",
     "tags": [
       "EPLB",
-      "工程演进",
-      "源码评审",
+      "源码解析",
       "SGLang",
       "Ascend"
     ],
@@ -509,7 +463,7 @@
     "category": "性能分析",
     "tags": [
       "数值精度",
-      "可复现性",
+      "实验方法",
       "MoE",
       "Batch"
     ],
@@ -521,7 +475,7 @@
     "category": "性能分析",
     "tags": [
       "EPLB",
-      "TPOT",
+      "性能指标",
       "PD 分离",
       "吞吐"
     ],
@@ -533,7 +487,7 @@
     "category": "性能分析",
     "tags": [
       "EPLB",
-      "正确性验证",
+      "精度与排障",
       "量化权重",
       "Graph",
       "SGLang",
@@ -548,7 +502,6 @@
     "tags": [
       "EPLB",
       "MoE",
-      "Grouped GEMM",
       "执行依赖",
       "SGLang"
     ],
@@ -561,7 +514,7 @@
     "tags": [
       "EPLB",
       "KV Cache",
-      "显存预算",
+      "显存",
       "MoE",
       "SGLang"
     ],
@@ -573,7 +526,6 @@
     "category": "性能分析",
     "tags": [
       "EPLB",
-      "异步迁移",
       "Ascend",
       "执行依赖",
       "SGLang"
@@ -601,7 +553,7 @@
       "EPLB",
       "Profiling",
       "Ascend",
-      "性能测量",
+      "压测方法",
       "SGLang"
     ],
     "topic": "performance",
@@ -612,7 +564,7 @@
     "category": "性能分析",
     "tags": [
       "Graph",
-      "PyTorch",
+      "算子与 Kernel",
       "Ascend",
       "EPLB",
       "SGLang"
@@ -625,8 +577,7 @@
     "category": "源码解析",
     "tags": [
       "SGLang",
-      "Ascend",
-      "请求链路"
+      "Ascend"
     ],
     "topic": "sglang",
     "role": "entry",
@@ -639,7 +590,7 @@
     "tags": [
       "SGLang",
       "Scheduler",
-      "请求调度"
+      "调度"
     ],
     "topic": "sglang",
     "role": "advanced"
@@ -649,7 +600,6 @@
     "category": "源码解析",
     "tags": [
       "SGLang",
-      "ModelRunner",
       "DeepSeek-V4",
       "Ascend"
     ],
@@ -687,10 +637,8 @@
     "tags": [
       "SGLang",
       "DeepSeek-V4",
-      "TP/DP/EP",
-      "分布式并行",
-      "Ascend",
-      "分布式推理"
+      "分布式推理",
+      "Ascend"
     ],
     "topic": "distributed",
     "role": "advanced"
@@ -728,8 +676,7 @@
     "tags": [
       "SGLang",
       "DeepSeek-V4",
-      "Rank / Group",
-      "TP/DP/EP"
+      "分布式推理"
     ],
     "topic": "distributed",
     "role": "reference",
@@ -742,9 +689,9 @@
     "tags": [
       "SGLang",
       "DeepSeek-V4",
-      "Collective",
+      "集合通信",
       "DeepEP",
-      "分布式并行"
+      "分布式推理"
     ],
     "topic": "distributed",
     "role": "reference",
@@ -772,7 +719,7 @@
       "DeepSeek-V4",
       "Ascend 910C",
       "W8A8",
-      "ModelSlim",
+      "量化",
       "CANN",
       "SGLang"
     ],
@@ -786,7 +733,7 @@
       "DeepSeek-V4",
       "Ascend 910C",
       "W8A8",
-      "CANN Tiling",
+      "算子与 Kernel",
       "Profiling",
       "SGLang"
     ],
@@ -800,9 +747,7 @@
       "DeepSeek-V4",
       "DSpark",
       "投机解码",
-      "Ragged Verify",
-      "STS",
-      "SPS",
+      "性能调优",
       "Ascend 910C",
       "SGLang"
     ],
@@ -827,7 +772,7 @@
     "tags": [
       "SGLang",
       "Scheduler",
-      "ScheduleBatch",
+      "调度",
       "投机解码"
     ],
     "topic": "speculative-decoding",
@@ -839,7 +784,6 @@
     "tags": [
       "SGLang",
       "DeepSeek-V4",
-      "MTP",
       "投机解码"
     ],
     "topic": "speculative-decoding",
@@ -851,7 +795,6 @@
     "tags": [
       "SGLang",
       "DeepSeek-V4",
-      "EAGLE",
       "投机解码",
       "KV Cache"
     ],
@@ -864,7 +807,6 @@
     "tags": [
       "SGLang",
       "DeepSeek-V4",
-      "Tree Attention",
       "投机解码"
     ],
     "topic": "speculative-decoding",
@@ -876,8 +818,6 @@
     "tags": [
       "SGLang",
       "DeepSeek-V4",
-      "Accept Decision",
-      "Rejection Sampling",
       "投机解码"
     ],
     "topic": "speculative-decoding",
@@ -902,7 +842,6 @@
     "tags": [
       "DeepSeek-V4",
       "投机解码",
-      "Acceptance Rate",
       "性能模型",
       "SGLang"
     ],
@@ -915,8 +854,8 @@
     "tags": [
       "DeepSeek-V4",
       "Ascend 910C",
-      "NPU Graph",
-      "Communication Overlap",
+      "Graph",
+      "集合通信",
       "投机解码",
       "SGLang"
     ],
@@ -929,8 +868,7 @@
     "tags": [
       "SGLang",
       "DeepSeek-V4",
-      "多卡一致性",
-      "TP/DP/EP",
+      "分布式推理",
       "投机解码",
       "Ascend"
     ],
@@ -944,8 +882,7 @@
       "SGLang",
       "DeepSeek-V4",
       "DSpark",
-      "TP/DP/EP",
-      "分布式并行"
+      "分布式推理"
     ],
     "topic": "distributed",
     "role": "deep"
@@ -962,7 +899,7 @@
     "category": "基础原理",
     "tags": [
       "AI Infra",
-      "Prefill / Decode",
+      "Decode",
       "DeepSeek-V4",
       "SGLang",
       "Ascend 910C",
@@ -982,7 +919,7 @@
       "Decode",
       "KV Cache",
       "MoE",
-      "Sampling",
+      "采样与词表",
       "Ascend 910C"
     ],
     "topic": "fundamentals",
@@ -996,9 +933,8 @@
     "tags": [
       "SGLang",
       "PR 精读",
-      "DP Attention",
-      "Runtime Derivation",
-      "Observability"
+      "分布式推理",
+      "Profiling"
     ],
     "topic": "pr-reviews",
     "role": "deep"
@@ -1009,9 +945,7 @@
     "tags": [
       "SGLang",
       "PR 精读",
-      "PyTorch View",
-      "Storage",
-      "Memory Accounting"
+      "显存"
     ],
     "topic": "pr-reviews",
     "role": "deep"
@@ -1022,8 +956,7 @@
     "tags": [
       "DeepSeek-V4",
       "Ascend 910C",
-      "TP/DP/EP",
-      "分布式并行"
+      "分布式推理"
     ],
     "topic": "distributed",
     "role": "entry",
@@ -1035,9 +968,8 @@
     "category": "工程排查",
     "tags": [
       "SGLang",
-      "DeepSeek-V2-Lite",
-      "GSM8K",
-      "精度评测",
+      "DeepSeek-V4",
+      "精度与排障",
       "Ascend"
     ],
     "topic": "sglang",
@@ -1187,7 +1119,7 @@
     "tags": [
       "DeepSeek-V4",
       "Ascend 910C",
-      "IndexCache",
+      "前缀缓存",
       "Attention",
       "性能调优",
       "SGLang"
@@ -1249,7 +1181,7 @@
       "Ascend",
       "MoE",
       "EPLB",
-      "分布式通信"
+      "集合通信"
     ],
     "topic": "performance",
     "role": "advanced",
@@ -1390,7 +1322,7 @@
       "Ascend",
       "EPLB",
       "显存",
-      "异步执行",
+      "调度",
       "SGLang"
     ],
     "topic": "performance",
@@ -1403,7 +1335,6 @@
       "Ascend",
       "EPLB",
       "NZ",
-      "Tensor Storage",
       "显存",
       "SGLang"
     ],
@@ -1490,7 +1421,7 @@
     "category": "性能分析",
     "tags": [
       "DeepSeek-V4.1-Flash",
-      "MegaMoE",
+      "MoE",
       "DSpark",
       "Ascend",
       "专家并行"
@@ -1708,11 +1639,10 @@
     ],
     "category": "调优实践",
     "tags": [
-      "Engram",
-      "Ascend 950",
+      "算子与 Kernel",
+      "Ascend 950DT",
       "SGLang",
-      "DeepSeek-V4.1-Flash",
-      "算子替换"
+      "DeepSeek-V4.1-Flash"
     ],
     "topic": "performance",
     "role": "deep",
@@ -1747,8 +1677,6 @@
     "tags": [
       "EPLB",
       "PD 分离",
-      "选择性迁移",
-      "Canary",
       "Ascend",
       "SGLang",
       "分布式推理"
@@ -1762,7 +1690,6 @@
     "category": "性能分析",
     "tags": [
       "Ascend 950DT",
-      "DeepInfer",
       "SGLang",
       "DeepSeek-V4.1-Flash",
       "EPLB",

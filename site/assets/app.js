@@ -383,10 +383,14 @@ refreshBookmarks(); refreshLastReading();
 
 const catalog = $('.archive-list');
 if (catalog) {
-  const cards = [...catalog.querySelectorAll('.article-card')], query = $('#catalog-query'), sort = $('#catalog-sort'), savedButton = $('.saved-filter');
+  const cards = [...catalog.querySelectorAll('.article-card')], query = $('#catalog-query'), sort = $('#catalog-sort'), savedButton = $('.saved-filter'), unreadButton = $('.unread-filter');
+  const moreWrap = $('.catalog-more-wrap'), moreButton = $('.catalog-more-btn');
   const defaultSort = sort.options[0].value;
   const modifiedTime = card => card.dataset.modified ? Date.parse(card.dataset.modified) : -Infinity;
+  const PAGE_SIZE = 24;
+  let visibleLimit = PAGE_SIZE;
   let savedOnly = false;
+  let unreadOnly = false;
   $('.catalog-tools').hidden = false; $('.archive-search').hidden = false;
   function restoreFilters() {
     const params = new URL(location.href).searchParams;
@@ -394,6 +398,8 @@ if (catalog) {
     const sortValue = params.get('sort');
     sort.value = Array.from(sort.options).some(option => option.value === sortValue) ? sortValue : defaultSort;
     savedOnly = params.get('saved') === '1';
+    unreadOnly = params.get('unread') === '1';
+    visibleLimit = PAGE_SIZE;
     refreshCatalog();
   }
   refreshCatalog = () => {
@@ -401,7 +407,8 @@ if (catalog) {
     const byUpdate = sort.value === 'updated';
     if (byUpdate) ordered.sort((a,b) => modifiedTime(b) - modifiedTime(a));
     if (sort.value === 'shortest') ordered.sort((a,b) => Number(a.dataset.minutes) - Number(b.dataset.minutes));
-    let count = 0;
+    const filtering = Boolean(query.value.trim() || savedOnly || unreadOnly);
+    const matched = [];
     for (const card of ordered) {
       const stamp = card.querySelector('.card-date');
       if (stamp) {
@@ -410,17 +417,40 @@ if (catalog) {
         stamp.textContent = date.slice(0, 10);
         stamp.title = byUpdate ? '最近更新' : '发布日期';
       }
-      card.hidden = !matchesQuery(card.dataset.search, query.value) || (savedOnly && bookmarks[card.dataset.url] !== true);
-      if (!card.hidden) count++;
+      const isMatch = matchesQuery(card.dataset.search, query.value)
+        && (!savedOnly || bookmarks[card.dataset.url] === true)
+        && (!unreadOnly || readingState[card.dataset.url] !== true);
+      if (isMatch) matched.push(card);
+      card.hidden = true;
       catalog.append(card);
     }
-    const countLabel = count === cards.length ? count : count + ' / ' + cards.length;
-    $('[data-catalog-count]').textContent = countLabel + ' 篇文章'; $('.catalog-empty').hidden = count !== 0; savedButton.setAttribute('aria-pressed', String(savedOnly));
+    const showCount = filtering ? matched.length : Math.min(matched.length, visibleLimit);
+    for (let i = 0; i < showCount; i++) matched[i].hidden = false;
+    const remain = matched.length - showCount;
+    if (moreWrap && moreButton) {
+      moreWrap.hidden = remain <= 0;
+      if (remain > 0) moreButton.textContent = `加载更多（剩余 ${remain} 篇）`;
+    }
+    const countLabel = matched.length === cards.length ? matched.length : matched.length + ' / ' + cards.length;
+    $('[data-catalog-count]').textContent = countLabel + ' 篇文章';
+    $('.catalog-empty').hidden = matched.length !== 0;
+    savedButton.setAttribute('aria-pressed', String(savedOnly));
+    if (unreadButton) unreadButton.setAttribute('aria-pressed', String(unreadOnly));
   };
-  function updateFilters() { refreshCatalog(); const url = new URL(location.href); for (const [key,value] of [['q',query.value.trim()],['sort',sort.value === defaultSort ? '' : sort.value],['saved',savedOnly ? '1' : '']]) { if (value) url.searchParams.set(key,value); else url.searchParams.delete(key); } history.replaceState(null,'',url); }
+  function updateFilters() {
+    visibleLimit = PAGE_SIZE;
+    refreshCatalog();
+    const url = new URL(location.href);
+    for (const [key,value] of [['q',query.value.trim()],['sort',sort.value === defaultSort ? '' : sort.value],['saved',savedOnly ? '1' : ''],['unread',unreadOnly ? '1' : '']]) {
+      if (value) url.searchParams.set(key,value); else url.searchParams.delete(key);
+    }
+    history.replaceState(null,'',url);
+  }
   query.addEventListener('input', updateFilters); sort.addEventListener('change', updateFilters);
   savedButton.addEventListener('click', () => { savedOnly = !savedOnly; updateFilters(); });
-  const reset = () => { query.value = ''; sort.value = defaultSort; savedOnly = false; updateFilters(); query.focus(); };
+  unreadButton?.addEventListener('click', () => { unreadOnly = !unreadOnly; updateFilters(); });
+  moreButton?.addEventListener('click', () => { visibleLimit += PAGE_SIZE; refreshCatalog(); });
+  const reset = () => { query.value = ''; sort.value = defaultSort; savedOnly = false; unreadOnly = false; updateFilters(); query.focus(); };
   $('.catalog-reset').addEventListener('click', reset); $('.catalog-clear').addEventListener('click', reset);
   window.addEventListener('popstate', restoreFilters); restoreFilters();
   if (matchMedia('(max-width:800px)').matches) $('.catalog-filters').open = false;
@@ -614,4 +644,32 @@ if (seriesToolbar) {
   }));
   window.addEventListener('hashchange', () => expandTargetByHash(location.hash));
   expandTargetByHash(location.hash);
+}
+
+// Highlight active section in desktop TOC as reader scrolls through long articles.
+const tocPanel = $('.toc-panel');
+if (tocPanel && 'IntersectionObserver' in window) {
+  const tocLinks = [...tocPanel.querySelectorAll('a[href^="#"]')].filter(a => a.getAttribute('href') !== '#top');
+  const targets = tocLinks.map(link => ({link, el: document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1)))})).filter(item => item.el);
+  if (targets.length) {
+    let activeLink = null;
+    const setActive = link => {
+      if (activeLink === link) return;
+      activeLink?.classList.remove('is-active');
+      activeLink?.removeAttribute('aria-current');
+      activeLink = link;
+      activeLink?.classList.add('is-active');
+      activeLink?.setAttribute('aria-current', 'location');
+    };
+    const visible = new Set();
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      });
+      const current = targets.find(t => visible.has(t.el)) || targets.filter(t => t.el.getBoundingClientRect().top <= 140).pop();
+      if (current) setActive(current.link);
+    }, {rootMargin: '-84px 0px -65% 0px', threshold: 0});
+    targets.forEach(t => observer.observe(t.el));
+  }
 }
