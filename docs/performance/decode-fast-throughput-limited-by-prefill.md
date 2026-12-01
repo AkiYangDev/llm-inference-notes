@@ -1,4 +1,4 @@
-# Decode 已经很快了，吞吐为什么上不去？
+# Decode 很快却吃不满吞吐：从 Chunked Prefill 4-token 短尾块说起
 
 16388 个 token，按 8192 一块处理，最后会剩下 4 个。
 

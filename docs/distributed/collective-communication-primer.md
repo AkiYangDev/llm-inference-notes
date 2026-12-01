@@ -1,4 +1,4 @@
-# 大模型集合通信完全入门：AllReduce、AllGather、ReduceScatter、AllToAll 到底怎么搬数据，Ring 和 Tree 算法差在哪？
+# 大模型集合通信入门：AllReduce、AllGather、ReduceScatter、AllToAll 与 Ring / Tree 算法
 
 把一个大模型从单卡切到 8 卡张量并行（TP8）跑起来，很多新手的第一个困惑是，算力明明翻了 8 倍，端到端吞吐却远没有 8 倍。打开 Profiling Trace 一看，时间线上密密麻麻横着一堆名字很长的紫色或橙色色块，比如 `ncclDevKernel_AllReduce_Ring`、`ncclDevKernel_AllReduce_Tree` 或者 `hccl_alltoall`，轻轻松松吃掉一个推理步 20% 到 40% 的时间。
 

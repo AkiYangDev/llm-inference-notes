@@ -1,4 +1,4 @@
-# 线性注意力与混合架构推理入门：SWA、Mamba 与 Gated DeltaNet 为什么能让显存 O(1)，推理引擎又为什么头疼？
+# 线性注意力与混合架构推理入门：SWA、Mamba、Gated DeltaNet 的 O(1) 显存与引擎难题
 
 如果你看过前面讲 [KV Cache](what-is-kv-cache.md) 和 [FlashAttention](what-is-flashattention-and-long-context.md) 的文章，一定对传统 Transformer 的死穴印象深刻：**上下文越长，KV Cache 显存越是线性暴涨（\(O(N)\)），Decode 阶段每吐一个字要从 HBM 搬运的数据也跟着线性暴涨。** 哪怕用上了 GQA 和 DeepSeek MLA 压缩，只要上下文拉到 128K 甚至 1M，历史缓存依然会迅速吞掉整机显存。
 

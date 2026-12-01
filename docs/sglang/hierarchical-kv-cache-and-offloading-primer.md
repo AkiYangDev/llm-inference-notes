@@ -1,4 +1,4 @@
-# 多级 KV Cache 与 Offloading 入门：显存塞不下百万上下文时，HiCache、Mooncake 与 LMCache 怎么用内存和 SSD 扛流量？
+# 多级 KV Cache 与 Offloading 入门：HiCache、Mooncake 与 LMCache 如何用内存和 SSD 扛长上下文
 
 在 Coding Agent 和超长文档对话场景里，你会很快撞上一堵非常现实的显存墙。
 

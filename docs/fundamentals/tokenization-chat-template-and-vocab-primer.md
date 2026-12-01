@@ -1,4 +1,4 @@
-# Tokenization、Chat Template 与词表入门：一句话是怎么变成 Tensor 的，为什么错一个换行符就能废掉前缀缓存？
+# Tokenization、Chat Template 与词表入门：文本如何变 Tensor，为何错一换行就废掉前缀缓存
 
 线上做大模型推理优化时，经常会碰到一件让人哭笑不得的事。
 

@@ -34,7 +34,7 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 
 - [平均 TPOT 变差了，吞吐却提高了：这两个指标为什么不矛盾？](docs/performance/tpot-worse-throughput-better.md)：结合一组真实 OFF/ON 数据，拆开首 token 等待、生成节奏与流水线产出。
 
-- [权重搬完没报错，怎样证明模型还在算对的东西？](docs/performance/eplb-weight-migration-correctness.md)：从字节与量化参数，到映射、图读取和固定状态前向，讲清迁移正确性如何逐项验证。
+- [EPLB 权重搬完没报错，怎样验证模型还在算对？](docs/performance/eplb-weight-migration-correctness.md)：从字节与量化参数，到映射、图读取和固定状态前向，讲清迁移正确性如何逐项验证。
 
 - [专家收到的 token 一样多，为什么有的卡还是更慢？](docs/performance/moe-equal-token-counts-unequal-latency.md)：从每专家矩阵分组、尾块到通信到达时间，解释计数均衡与执行耗时之间的差别。
 
@@ -42,7 +42,7 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 
 - [让 EPLB 在后台搬权重，前台推理就不用等了吗？](docs/performance/async-eplb-foreground-wait.md)：沿后台接收、跨 rank 就绪和前台提交，解释异步迁移怎样隐藏时间、又留下哪些开销。
 
-- [动态负载均衡会不会追着旧热点跑？](docs/performance/dynamic-eplb-stale-hotspots.md)：用热点切换算例解释 I、W、布局生效延迟，以及如何验证更新能跟上真实业务。
+- [动态 EPLB 会不会追着旧热点跑？拆清检查间隔 I 与统计窗口 W 的滞后](docs/performance/dynamic-eplb-stale-hotspots.md)：用热点切换算例解释 I、W、布局生效延迟，以及如何验证更新能跟上真实业务。
 
 - [一轮 EPLB 更新的时间，究竟花在哪里？](docs/performance/eplb-update-time-breakdown.md)：沿统计、布局与权重迁移，解释 CPU 标注的包含关系、P2P 提交和更新成本的摊销。
 
@@ -59,20 +59,20 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 - [到了更新间隔，为什么不一定要搬专家？](docs/distributed/eplb-skip-unnecessary-migration.md)：区分周期判断、布局变化和真实搬运，核对默认配置与跳过成本。
 - [16 个冗余专家怎么分：从专家热度到副本，再到物理布局](docs/distributed/eplb-redundant-expert-allocation.md)：沿真实分配算法，把逻辑负载、副本数和物理槽位连起来。
 - [动态 EPLB 的 decode 收益怎么测：从一次 forward 到稳态吞吐](docs/performance/dynamic-eplb-decode-benefit-measurement.md)：把布局收益、迁移成本和整服务吞吐串成可核对的实验链路。
-- [给统计窗口加一个零，为什么会改变负载均衡？](docs/performance/eplb-zero-record-rolling-window.md)：从真实 200 条记录追到七轮副本分配，解释 draft 空记录与 target 窗口的关系。
+- [EPLB 滚动窗口排查：Draft 写入零记录为何会改变专家负载均衡？](docs/performance/eplb-zero-record-rolling-window.md)：从真实 200 条记录追到七轮副本分配，解释 draft 空记录与 target 窗口的关系。
 - [DeepEP 收到了多少路由，不等于模型真正执行了多少有效路由](docs/performance/deepep-received-vs-valid-routes.md)：结合两卡实测，解释 graph padding 如何混入接收计数，以及有效 TopK 统计怎样还原专家需求。
 - [复用 TP 通信组到底省在哪里？一次 WORLD 与 HCCL 显存分配追踪](docs/performance/ascend-eplb-tp-world-memory.md)：从 OFF 后续预热和首次 WORLD 通信，追踪复用 TP 避免的额外显存分配。
 - [一次 Ascend EPLB 显存优化：为什么逐层处理，仍然堆出了多层临时张量？](docs/performance/ascend-eplb-memory-bounded-staging.md)：解释逐层迁移中的跨 stream 临时张量积压，以及完成事件如何降低缓存水位。
 - [静态 EPLB 之后：动态专家负载均衡怎样安全地迁移权重？](docs/distributed/ascend-dynamic-eplb-weight-migration.md)：从专家槽位、W8A8/NZ暂存和通信等待，讲到逐层路由提交、验证范围与迁移成本。
 
 - [SGLang 流式压测：怎样保留接受率和缓存计数，又不改坏计时](docs/performance/sglang-stream-acceptance-cache-timing.md)：沿真实缺字段诊断、原SSE计时与observer写盘链，说明计数来源、事件扰动和统计窗口怎样对应。
-- [每攒 8 个 token 再发，吞吐会更高吗？](docs/performance/sglang-stream-interval-throughput.md)。用七张图讲清生成、发包和刷新，附请求级 stream_interval 配法、SSE 探针和八卡 1 对 8 实测。
+- [SGLang `stream_interval` 实测：每攒 8 个 token 再发 SSE，吞吐会更高吗？](docs/performance/sglang-stream-interval-throughput.md)。用七张图讲清生成、发包和刷新，附请求级 stream_interval 配法、SSE 探针和八卡 1 对 8 实测。
 
 - [128K 已经命中 90% 前缀缓存，为什么推理仍然不轻松？](docs/performance/128k-prefix-cache-remaining-costs.md)：解释前缀命中之后的新输入计算、压缩历史访问、PD状态交接和持续生成成本。
 
 - [用 AISBench 压测 SGLang：从第一条请求到一份可信报告](docs/performance/aisbench-sglang-first-request-to-report.md)：从现有服务和一条请求开始，沿独立配置、小测、正式负载与原生稳态后处理读懂报告。
 
-- [专家计数都采到了，为什么导出还会失败？](docs/performance/expert-count-export-hccl-gloo.md)：沿一次HCCL导出故障，解释异步错误、CPU/Gloo整数归约、真实多worker验证和循环计数的使用边界。
+- [EPLB 专家计数导出排查：为什么走 HCCL 会失败，改走 CPU / Gloo 才稳？](docs/performance/expert-count-export-hccl-gloo.md)：沿一次HCCL导出故障，解释异步错误、CPU/Gloo整数归约、真实多worker验证和循环计数的使用边界。
 
 - [DeepSeek-V4.1-Flash 热前缀压测，Ascend 910C 怎么配启动参数？](docs/performance/deepseek-v41-flash-ascend-910c-hot-prefix-tuning.md)。六档实测启动参数和 PR，附补批间隔、图档与 KV 容量的同负载对照。
 - [DeepSeek-V4.1-Flash 128K 热前缀压测，从并发 48 起步怎么改启动配置？](docs/performance/deepseek-v41-flash-128k-launch-config.md)。先用 C48 跑出基线，再按实测改并发、补批、DSpark、MoE 后端和图档。附起步和最终两份启动脚本。
@@ -82,12 +82,12 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 - [推理吞吐提升卡住时，下一组实验怎么选？](docs/performance/inference-tuning-next-experiment.md)：从 DeepSeek-V4.1-Flash 的 C48 基线讲到 30,000 tok/s 单轮过线，复盘如何用补批日志、全程和稳态、设备 trace 选下一组对照。
 - [压测开了 1,024 并发，为什么每卡只有 90 多条请求在解码？](docs/performance/sglang-concurrency-vs-decode-batch.md)。从 C48 的小例子讲清客户端在途、服务运行上限和实际 Decode 批量，附 C1024 两轮日志和排队诊断。
 - [投机解码配档指南：以 DSpark 为例，算清验证宽度与 Graph 档位](docs/performance/dspark-speculative-decoding-tuning.md)。从四个草稿、五行验证讲起，手算 92 请求档和 γ3、γ4、γ5 的吞吐持平线，再看八卡 128K 实测。
-- [解码批次空出一个位置，为什么不立刻补一条请求？](docs/performance/decode-batch-prefill-refill.md)。用两条调度时间线和 C112 实测，看懂补批间隔、低批量提前放行，以及怎么查 TTFT 和 TPOT。
+- [SGLang 补批调度：解码批次空出一个位置，为什么不立刻补 Prefill？](docs/performance/decode-batch-prefill-refill.md)。用两条调度时间线和 C112 实测，看懂补批间隔、低批量提前放行，以及怎么查 TTFT 和 TPOT。
 - [SGLang 补批怎么调？算清 Prefill 能等几轮，再定什么时候提前接请求](docs/performance/sglang-prefill-decode-interval-tuning.md)。从一次补批画到两个启动参数，用轮耗时估间隔、用本地请求数选阈值，再看 C112 和 C144 怎么测。
 - [128K 输入、1K 输出，SGLang 的上下文上限和 SWA 尾部预算怎么配？](docs/performance/sglang-swa-prefix-tails-and-context-length.md)。用 128K 实测算上下文长度和 SWA 尾部预算，再用冷 Prefill 对照看分块和首 token 时间。
 - [服务能启动，128K 预热为什么会 OOM？SGLang 的三个容量参数怎么配](docs/performance/sglang-serving-capacity-128k-warmup-oom.md)。用 128K 预热的实测，从静态显存、KV 池容量算到每卡运行批量，再按第一条异常决定改哪个参数。
 - [每卡 96 条请求，DeepEP 派发容量为什么要配到 480？](docs/performance/sglang-deepep-dispatch-capacity-96-to-480.md)。从 DSpark 的 5 个验证位置手算派发容量，区分图档、DeepEP 缓冲和 MC2 补齐，附 C896 排查与 C256 对照。
-- [SGLang Ascend MoE 后端配置指南：Prefill（alltoallv）、主模型 Decode（MegaMoE）与草稿模型（low_latency）怎么分开配？](docs/performance/sglang-ascend-moe-prefill-target-draft-backends.md)。从三项启动参数看懂主模型和草稿的 MoE 路径，附两份 AscendOps 配置、草稿捕图排查和 C304/C8 对照。
+- [SGLang Ascend MoE 后端配置：Prefill（alltoallv）、Decode（MegaMoE）与草稿（low_latency）](docs/performance/sglang-ascend-moe-prefill-target-draft-backends.md)。从三项启动参数看懂主模型和草稿的 MoE 路径，附两份 AscendOps 配置、草稿捕图排查和 C304/C8 对照。
 - [为什么 Engram 在 Ascend 950 上用乘法替代左移？](docs/performance/engram-e8m0-int64-leftshift-ascend-950.md)：沿 Engram PyTorch gather 路径与 PR #53702，讲清 `exps << 23` 在 Ascend 950DT 上落到 `int64` `LeftShift` 的现象、`exponent * (1 << 23)` 的防溢出与位级等价性，以及微基准、trace 和热前缀服务三层证据边界。
 
 - [128K 输入、90% 前缀缓存：怎样把压测场景真正跑准](docs/performance/128k-prefix-cache-benchmark-calibration.md)：从首轮实际命中不足九成，到多 DP 预热、逐条验收和成本记录，展开 128K/1K 缓存场景的校准过程。
@@ -111,14 +111,14 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 
 - [DeepSeek-V4 IndexCache freq2：跨层 TopK 复用省了什么，又改变了什么](docs/performance/deepseek-v4-indexcache-freq2-cross-layer-topk-reuse.md)：解释freq2按c4层复用历史位置选择，结合源码与同负载对照说明少算了什么、为何仍需质量验收。
 
-- [Ascend 910C上的P端场景静态EPLB：从路由计数、专家布局到实测收益](docs/performance/ascend-910c-prefill-scenario-static-eplb.md)：从P端路由计数生成固定专家布局，区分放置、副本分发与在线重排，并用16K/128K对照解释收益。
-- [Ascend 910C推理调优负例分析：为什么合理的优化没有带来吞吐收益](docs/performance/ascend-910c-inference-tuning-negative-results-and-stop-rules.md)：从TPOT降低却吞吐不增、whole升高但native不变等对照，分析负例能支持什么结论、何时应停止试验。
-- [一次Ascend 910C推理调优复盘：真正有效的优化、失败假设与实验成本](docs/performance/ascend-910c-inference-tuning-effective-optimizations-and-costs.md)：复盘P合批带来的32.27%稳态吞吐提升，以及Compact、静态布局与实验成本的取舍。
+- [Ascend 910C 上的 P 端场景静态 EPLB：从路由计数、专家布局到实测收益](docs/performance/ascend-910c-prefill-scenario-static-eplb.md)：从P端路由计数生成固定专家布局，区分放置、副本分发与在线重排，并用16K/128K对照解释收益。
+- [Ascend 910C 推理调优负例分析：为什么合理的优化没有带来吞吐收益](docs/performance/ascend-910c-inference-tuning-negative-results-and-stop-rules.md)：从TPOT降低却吞吐不增、whole升高但native不变等对照，分析负例能支持什么结论、何时应停止试验。
+- [一次 Ascend 910C 推理调优复盘：真正有效的优化、失败假设与实验成本](docs/performance/ascend-910c-inference-tuning-effective-optimizations-and-costs.md)：复盘P合批带来的32.27%稳态吞吐提升，以及Compact、静态布局与实验成本的取舍。
 从概念进入实现，连接 Scheduler、ModelRunner、Attention、MoE、分布式与量化执行。
 
-- [Decode 已经很快了，吞吐为什么上不去？](docs/performance/decode-fast-throughput-limited-by-prefill.md)：从 8.7ms TPOT 和 4-token 尾块追到 P 端合批，展开同负载 native 吞吐提高 32.27% 的实测过程。
+- [Decode 很快却吃不满吞吐：从 Chunked Prefill 4-token 短尾块说起](docs/performance/decode-fast-throughput-limited-by-prefill.md)：从 8.7ms TPOT 和 4-token 尾块追到 P 端合批，展开同负载 native 吞吐提高 32.27% 的实测过程。
 - [让 AI 连续调优几天后，我发现实验流程也有瓶颈](docs/performance/inference-tuning-workflow-postmortem.md)：回看复制脚本、反复检查、采集失败和多代理等待，追问为什么忙了很久，正式实验还没发出。
-- [把性能目标交给 AI 之后：大模型推理的全自动调优闭环](docs/performance/ai-driven-inference-autotuning-decision-loop.md)：沿 P 端尾块合批与并发取舍，讲清下一轮实验怎么选、什么结果值得保留。
+- [把性能目标交给 AI 之后：大模型推理自动调优的决策与实验选择](docs/performance/ai-driven-inference-autotuning-decision-loop.md)：沿 P 端尾块合批与并发取舍，讲清下一轮实验怎么选、什么结果值得保留。
 - [一轮实验什么时候算完成：全自动调优的状态、证据与恢复](docs/performance/ai-driven-inference-autotuning-execution-and-evidence.md)：跟着配置、进程、缓存和原始统计走完整条执行链，讨论出错后从哪里接。
 - [从缓存校准到并发取舍：DeepSeek-V4-Pro 在 Ascend 910C 上的一次 32k/1k 调优记录](docs/performance/deepseek-v4-pro-32k-prefix-cache-concurrency-tuning.md)：从 85.8%→91.8% 的缓存校准，到 C24/C36/C72 的吞吐与等待时间对照，解释 TPOT 的非单调变化和压测日志的统计口径。
 - [GSM8K 精度排查：从 200 题失败到全量与逐题对照](docs/sglang/gsm8k-accuracy-debugging-from-200-to-full-evaluation.md)：记录 DeepSeek-V2-Lite-W8A8 的配置对照、原始评测器核对与两轮全量结果，解释为什么准确率过线和逐题输出稳定需要分别判断。

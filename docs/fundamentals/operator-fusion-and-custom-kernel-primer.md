@@ -1,4 +1,4 @@
-# 什么是算子融合（Operator Fusion）与手写 Kernel？从 PyTorch Eager 到 torch.compile、Triton 与 Ascend C
+# 算子融合与手写 Kernel 入门：从 PyTorch Eager 到 torch.compile、Triton 与 Ascend C
 
 在大模型推理代码里，RMSNorm 加上残差连接（Residual Add）看起来再普通不过，用 PyTorch 写出来也就四五行：
 

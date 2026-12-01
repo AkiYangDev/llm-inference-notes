@@ -1,4 +1,4 @@
-# 怎么看懂一张 GPU / NPU Profiling Trace？从时间线里一眼揪出 5 类常见性能瓶颈
+# GPU / NPU Profiling Trace 怎么看：从时间线定位 5 类常见性能瓶颈
 
 性能调优时，前辈常说一句话：“别猜，抓一份 Trace 看看。”
 

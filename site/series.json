@@ -572,6 +572,11 @@
         "path": "docs/performance/ascend-950dt-single-node-pd-optimization.md",
         "label": "Ascend 950DT 单机 PD 调优实测",
         "description": "128K/1K、90% Cache 场景下代表吞吐从约 750 走到 1626 tok/s，按原始条件复盘配置、并发与缓存变化。"
+      },
+      {
+        "path": "docs/performance/deepinfer-ascend-950dt-to-sglang-porting-analysis.md",
+        "label": "DeepInfer 950DT 源码拆解与 SGLang 移植排名",
+        "description": "结合 950DT 与 SM100 实测拆解大页 KV、MegaMoE 零拷贝、UDMA EPLB 与全链路 ACLGraph 移植优先级。"
       }
     ]
   },

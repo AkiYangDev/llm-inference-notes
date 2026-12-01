@@ -11,15 +11,15 @@
 - [大模型推理性能指标入门：TTFT、TPOT、ITL、E2E、吞吐与稳态一次讲清](llm-inference-metrics-primer.md)：零基础全景入门，用 7 张图讲清流式请求时间线、TPOT 与 ITL 的差别、吞吐四种口径、Goodput 以及稳态与全段窗口差异。
 - [什么是 MoE 模型推理？从稠密 MLP 到路由、All-to-All 通信与 GroupedMatmul](what-is-moe-inference.md)：零基础全景入门，用 7 张图讲清共享与路由专家、MoE 显存与带宽账、EP 两趟 All-to-All 通信、GroupedMatmul 小 \(M_e\) 瓶颈与热点木桶效应。
 - [什么是 FlashAttention 与长上下文瓶颈？从 O(N²) 显存墙、分块计算到 Context Parallelism](what-is-flashattention-and-long-context.md)：零基础全景入门，用 7 张图讲清 128K 显存墙、片上分块 Tiling、Online Softmax、FlashDecoding 与 Ring / Ulysses 上下文并行。
-- [线性注意力与混合架构推理入门：SWA、Mamba 与 Gated DeltaNet 为什么能让显存 O(1)，推理引擎又为什么头疼？](linear-attention-and-hybrid-architecture-primer.md)：零基础全景入门，用 7 张图讲清 SWA、Mamba 与 Gated DeltaNet 如何把状态压成 O(1)、3:1 混合架构为何兼顾省显存与精确回忆，以及 Prefix Cache 快照、投机解码回滚与异构双内存池三大引擎难题。
-- [大模型推理显存到底被谁吃光了？权重、KV Cache、激活值、Graph 池与 OOM 手算指南](llm-inference-memory-budget-guide.md)：零基础全景入门，用 7 张图和 64 GB 单卡手算账，讲清静动态显存切分、`allocated` 与 `reserved` 碎片、四大隐形显存刺客以及不同阶段 OOM 的排障路径。
+- [线性注意力与混合架构推理入门：SWA、Mamba、Gated DeltaNet 的 O(1) 显存与引擎难题](linear-attention-and-hybrid-architecture-primer.md)：零基础全景入门，用 7 张图讲清 SWA、Mamba 与 Gated DeltaNet 如何把状态压成 O(1)、3:1 混合架构为何兼顾省显存与精确回忆，以及 Prefix Cache 快照、投机解码回滚与异构双内存池三大引擎难题。
+- [大模型推理显存手算指南：权重、KV Cache、激活值、Graph 池与 OOM 排查](llm-inference-memory-budget-guide.md)：零基础全景入门，用 7 张图和 64 GB 单卡手算账，讲清静动态显存切分、`allocated` 与 `reserved` 碎片、四大隐形显存刺客以及不同阶段 OOM 的排障路径。
 - [NVIDIA GPU 架构完全入门：SM、Warp、Tensor Core、HBM/SRAM 与 NVLink 到底怎么协同工作？](nvidia-gpu-architecture-primer.md)：零基础硬件底座入门，以 H100 / Blackwell 为例用 7 张图讲清 SM 内部解剖、Warp 零开销切换藏延迟、合并访存与 Bank Conflict、TMA / NVLink，并与昇腾 Ascend NPU 横向对照。
 - [Roofline 模型与算术强度入门：一张图算清你的算子是卡算力还是卡显存带宽](roofline-and-arithmetic-intensity-primer.md)：零基础全景入门，用 6 张图和矩阵乘法手算账，讲清算术强度、H100 BF16 / FP8 屋脊点、五大推理优化在 Roofline 上的落点以及四道现实天花板。
-- [什么是算子融合（Operator Fusion）与手写 Kernel？从 PyTorch Eager 到 torch.compile、Triton 与 Ascend C](operator-fusion-and-custom-kernel-primer.md)：零基础全景入门，用 7 张图与 `Add + RMSNorm` 访存手算账讲清算子融合省下的三笔账、四道硬件红线，以及从 Eager、`torch.compile`、Triton 到 CUDA C++ / Ascend C 的工程选型路径。
+- [算子融合与手写 Kernel 入门：从 PyTorch Eager 到 torch.compile、Triton 与 Ascend C](operator-fusion-and-custom-kernel-primer.md)：零基础全景入门，用 7 张图与 `Add + RMSNorm` 访存手算账讲清算子融合省下的三笔账、四道硬件红线，以及从 Eager、`torch.compile`、Triton 到 CUDA C++ / Ascend C 的工程选型路径。
 - [大模型采样与解码入门：从 Logits、Temperature、Top-K/P 到 Greedy 漂移与结构化输出](llm-sampling-and-structured-output-primer.md)：零基础全景入门，用 6 张图和 5 词手算例子，讲清采样流水线、Temperature/Top-K/Top-P、Greedy 跨 Batch 浮点漂移以及 XGrammar / Jump-Forward 结构化输出。
 - [大模型精度评测与“变傻”排障入门：PPL、GSM8K 怎么看，推理引擎改完代码模型胡言乱语怎么二分定位？](llm-accuracy-eval-and-debugging-primer.md)：零基础精度校验与排障指南，用 7 张图讲清 Logits 对齐、PPL 与 GSM8K 小样本标准误，区分正常浮点抖动与真 Bug，并给出外围开关隔离、64 层二分定位与 6 类底层误差指纹速查表。
-- [怎么看懂一张 GPU / NPU Profiling Trace？从时间线里一眼揪出 5 类常见性能瓶颈](how-to-read-gpu-npu-profiling-trace.md)：零基础看图指南，用 7 张图讲清四条核心轨道、发射空泡 / 同步断崖 / 串行楼梯 / AI CPU 回退与慢卡 / Wait-Anchor 假热点五类经典波形，以及多流并集口径。
-- [Tokenization、Chat Template 与词表入门：一句话是怎么变成 Tensor 的，为什么错一个换行符就能废掉前缀缓存？](tokenization-chat-template-and-vocab-primer.md)：零基础全景入门，用 6 张图讲清 Byte-level BPE、Chat Template 与 Special Tokens、换行符/时间戳破坏前缀缓存的机制、32K→152K 词表双向账及增量 Detokenizer 防乱码。
+- [GPU / NPU Profiling Trace 怎么看：从时间线定位 5 类常见性能瓶颈](how-to-read-gpu-npu-profiling-trace.md)：零基础看图指南，用 7 张图讲清四条核心轨道、发射空泡 / 同步断崖 / 串行楼梯 / AI CPU 回退与慢卡 / Wait-Anchor 假热点五类经典波形，以及多流并集口径。
+- [Tokenization、Chat Template 与词表入门：文本如何变 Tensor，为何错一换行就废掉前缀缓存](tokenization-chat-template-and-vocab-primer.md)：零基础全景入门，用 6 张图讲清 Byte-level BPE、Chat Template 与 Special Tokens、换行符/时间戳破坏前缀缓存的机制、32K→152K 词表双向账及增量 Detokenizer 防乱码。
 - [RoPE 旋转位置编码与长上下文外推入门：大模型怎么感知词序，为什么 DeepSeek MLA 要把 RoPE 单独拆出来？](rope-and-mla-decoupled-rope-primer.md)：零基础全景入门，用 6 张图与“多速时钟”直觉讲清 RoPE 2D 旋转、PI / NTK / YaRN 长上下文外推，以及 DeepSeek MLA 用 Decoupled RoPE 化解矩阵吸收冲突的原理。
 - [推理量化入门：BF16、W8A8、FP8、MXFP8、FP4 到底省了什么，为什么有时量化后反而变慢？](what-is-llm-quantization.md)：零基础全景入门，用 6 张图讲清异常值与量化粒度、BF16/W8A8/FP8/MXFP8/FP4 差异、W4A16 与原生低比特执行路径，以及量化后反而变慢的五个真实原因。
 - [Prefill 与 Decode 为什么性能不同：从计算形状到执行开销](prefill-vs-decode-performance.md)：从真实 Dense / MoE shape、Weight reuse、DSV4 SWA/C4/C128 历史读取与 Ascend 910C Profiling 指标建立第一套性能直觉。

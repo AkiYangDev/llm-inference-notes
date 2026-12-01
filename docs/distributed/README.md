@@ -7,7 +7,7 @@ TP、DP、EP、PP 与数据归属、通信正确性。
 ## 入门与坐标系
 
 - [模型怎样跨多卡运行：从显存容量到 TP、DP Attention 与 EP](why-large-models-need-multi-card-tp-dp-ep.md)：先从 304B 总参数、13B Active Params 和本地 HBM 约束说明“为什么必须分布式”，再区分 TP、普通 DP / DP Attention 与 EP 分别切什么，并用 TP16 / DP8 / EP16 建立进入 Rank / Group / Collective 源码前的整体地图。
-- [大模型集合通信完全入门：AllReduce、AllGather、ReduceScatter、AllToAll 到底怎么搬数据，Ring 和 Tree 算法差在哪？](collective-communication-primer.md)：零基础全景入门，用 7 张图与 4 卡手算推演讲清四大集合通信原语、AllReduce 拆分等式、Ring vs Tree 带宽与延迟账单，以及机内/机间拓扑、通信掩盖与慢节点排查。
+- [大模型集合通信入门：AllReduce、AllGather、ReduceScatter、AllToAll 与 Ring / Tree 算法](collective-communication-primer.md)：零基础全景入门，用 7 张图与 4 卡手算推演讲清四大集合通信原语、AllReduce 拆分等式、Ring vs Tree 带宽与延迟账单，以及机内/机间拓扑、通信掩盖与慢节点排查。
 - [SGLang Rank 与 Group：读懂 TP、DP Attention 和 EP 坐标](sglang-rank-group-deepseek-v4.md)：从 WORLD / TP Group 入手，区分 Native DP 与 DPA 下的 `dp_rank`，画清 Attention 的 `DP × CP × TP`、MoE 的 `DP × EP × TP`，并解释 Ascend 910C 上独立 `_MOE_EP` Group 的边界。
 - [SGLang Collective：从张量分片到 Attention 与 MoE 通信](sglang-collectives-deepseek-v4.md)：承接 Rank / Group，解释 TP Linear、DPA gather、MoE ReduceScatter，以及 Ascend DeepEP / FuseEP 的真实数据所有权变化与通信边界。
 - [DeepSeek-V4 分布式 Forward：Attention 与 MoE 怎样交换布局](../sglang/deepseek-v4-distributed-parallel-source-analysis.md)：从 Rank / Group 坐标进入真实 Attention→MoE layout bridge、collective 与 Ascend 通信边界。
@@ -20,7 +20,7 @@ TP、DP、EP、PP 与数据归属、通信正确性。
 ## 专家布局与运行时迁移
 
 - [什么是 EPLB 和动态 EPLB？MoE 专家负载均衡入门指南](what-is-eplb-and-dynamic-eplb.md)：零基础全景入门，用 7 张图讲清 MoE 热点木桶效应、逻辑专家与物理槽位、静态 vs 动态 EPLB 差异、运行期五步流程及新手五大误区。
-- [SGLang 动态 EPLB 实战使用与参数配置指南：什么时候该开、每个参数怎么配、不同场景怎么抄作业？](dynamic-eplb-practical-config-guide.md)：结合主线已合入 PR（`#47574`、`#49701`）与演进中 PR（`#53290`、`#50784`、`#50517`），用 7 张图讲清场景准入、`I / W` 与阈值联动、PD 分离与混部配置模板、四步灰度验收及 5 个常见配置坑。
+- [SGLang 动态 EPLB 使用与调参指南：准入条件、I/W 参数与多场景配置](dynamic-eplb-practical-config-guide.md)：结合主线已合入 PR（`#47574`、`#49701`）与演进中 PR（`#53290`、`#50784`、`#50517`），用 7 张图讲清场景准入、`I / W` 与阈值联动、PD 分离与混部配置模板、四步灰度验收及 5 个常见配置坑。
 - [SGLang 的动态 EPLB：GPU 和 NPU 到底共用了什么，又差在哪里？](sglang-eplb-gpu-npu-implementation.md)：用四张源码图对照计数入口、公共 planner、权重表示、共享 updater 与通信组，解释 NPU 适配应放在哪一层。
 
 - [EPLB 到底改了什么？从一次路由到一次专家搬家](eplb-routing-to-migration-primer.md)：用四位逻辑专家、六个物理槽位，串起路由、副本、统计、规划、权重迁移与映射提交。
