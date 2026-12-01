@@ -26,6 +26,19 @@
     "topic": "sglang",
     "role": "entry"
   },
+  "docs/fundamentals/rope-and-mla-decoupled-rope-primer.md": {
+    "summary": "零基础全景入门，用 6 张图与“多速时钟”几何直觉讲清 RoPE 旋转位置编码、PI / NTK / YaRN 长上下文外推，以及 DeepSeek MLA 为何必须用 Decoupled RoPE 保住矩阵吸收。",
+    "category": "基础原理",
+    "tags": [
+      "RoPE",
+      "MLA",
+      "Attention",
+      "长上下文",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/fundamentals/tokenization-chat-template-and-vocab-primer.md": {
     "summary": "零基础全景入门，用 6 张图讲清 Byte-level BPE 分词、Chat Template 与 Special Tokens、为什么错一个换行符或时间戳就能废掉 128K 前缀缓存，以及大词表与流式防乱码机制。",
     "category": "基础原理",
