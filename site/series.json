@@ -36,6 +36,11 @@
         "description": "从大模型单卡放不下的内存账出发，区分 TP、DP Attention 与 EP 各自拆分什么。"
       },
       {
+        "path": "docs/fundamentals/what-is-moe-inference.md",
+        "label": "什么是 MoE 模型推理",
+        "description": "从稠密 MLP 到路由、EP 两趟 All-to-All 通信、GroupedMatmul 小 Me 瓶颈与热点木桶效应。"
+      },
+      {
         "path": "docs/fundamentals/what-is-llm-quantization.md",
         "label": "推理量化入门",
         "description": "讲清 BF16、W8A8、FP8、MXFP8 与 FP4 省在哪里，以及为什么有时量化后反而变慢。"

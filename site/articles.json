@@ -26,6 +26,20 @@
     "topic": "sglang",
     "role": "entry"
   },
+  "docs/fundamentals/what-is-moe-inference.md": {
+    "summary": "零基础全景入门，用 7 张图讲清稠密 MLP 与 DeepSeekMoE 差异、为何计算轻但显存重、EP 两趟 All-to-All 通信、GroupedMatmul 小 Me 瓶颈以及热点木桶效应。",
+    "category": "基础原理",
+    "tags": [
+      "MoE",
+      "专家并行",
+      "DeepEP",
+      "GroupedMatmul",
+      "入门",
+      "SGLang"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/fundamentals/llm-inference-metrics-primer.md": {
     "summary": "零基础全景入门，用 7 张图讲清 TTFT、TPOT、ITL、E2E 延迟、吞吐四种口径、Goodput，以及为什么稳态窗口和全段压测结果会差一大截。",
     "category": "基础原理",
