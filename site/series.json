@@ -26,6 +26,11 @@
         "description": "用厨师与传菜员直觉和矩阵乘法手算，一眼判断算子卡在显存带宽还是峰值算力。"
       },
       {
+        "path": "docs/fundamentals/operator-fusion-and-custom-kernel-primer.md",
+        "label": "算子融合与手写 Kernel 入门",
+        "description": "算清 HBM 搬运与发射开销两笔账，看懂从 Eager、torch.compile、Triton 到 CUDA/Ascend C 的选型。"
+      },
+      {
         "path": "docs/fundamentals/what-is-kv-cache.md",
         "label": "什么是 KV Cache",
         "description": "讲清为何只存 K/V 不存 Q、MHA 显存爆炸、PagedAttention 分页、RadixCache 复用与 MLA 压缩。"

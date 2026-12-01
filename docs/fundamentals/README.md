@@ -13,6 +13,7 @@
 - [什么是 FlashAttention 与长上下文瓶颈？从 O(N²) 显存墙、分块计算到 Context Parallelism](what-is-flashattention-and-long-context.md)：零基础全景入门，用 7 张图讲清 128K 显存墙、片上分块 Tiling、Online Softmax、FlashDecoding 与 Ring / Ulysses 上下文并行。
 - [大模型推理显存到底被谁吃光了？权重、KV Cache、激活值、Graph 池与 OOM 手算指南](llm-inference-memory-budget-guide.md)：零基础全景入门，用 7 张图和 64 GB 单卡手算账，讲清静动态显存切分、`allocated` 与 `reserved` 碎片、四大隐形显存刺客以及不同阶段 OOM 的排障路径。
 - [Roofline 模型与算术强度入门：一张图算清你的算子是卡算力还是卡显存带宽](roofline-and-arithmetic-intensity-primer.md)：零基础全景入门，用 6 张图和矩阵乘法手算账，讲清算术强度、H100 BF16 / FP8 屋脊点、五大推理优化在 Roofline 上的落点以及四道现实天花板。
+- [什么是算子融合（Operator Fusion）与手写 Kernel？从 PyTorch Eager 到 torch.compile、Triton 与 Ascend C](operator-fusion-and-custom-kernel-primer.md)：零基础全景入门，用 7 张图与 `Add + RMSNorm` 访存手算账讲清算子融合省下的三笔账、四道硬件红线，以及从 Eager、`torch.compile`、Triton 到 CUDA C++ / Ascend C 的工程选型路径。
 - [大模型采样与解码入门：从 Logits、Temperature、Top-K/P 到 Greedy 漂移与结构化输出](llm-sampling-and-structured-output-primer.md)：零基础全景入门，用 6 张图和 5 词手算例子，讲清采样流水线、Temperature/Top-K/Top-P、Greedy 跨 Batch 浮点漂移以及 XGrammar / Jump-Forward 结构化输出。
 - [怎么看懂一张 GPU / NPU Profiling Trace？从时间线里一眼揪出 5 类常见性能瓶颈](how-to-read-gpu-npu-profiling-trace.md)：零基础看图指南，用 7 张图讲清四条核心轨道、发射空泡 / 同步断崖 / 串行楼梯 / AI CPU 回退与慢卡 / Wait-Anchor 假热点五类经典波形，以及多流并集口径。
 - [Tokenization、Chat Template 与词表入门：一句话是怎么变成 Tensor 的，为什么错一个换行符就能废掉前缀缓存？](tokenization-chat-template-and-vocab-primer.md)：零基础全景入门，用 6 张图讲清 Byte-level BPE、Chat Template 与 Special Tokens、换行符/时间戳破坏前缀缓存的机制、32K→152K 词表双向账及增量 Detokenizer 防乱码。

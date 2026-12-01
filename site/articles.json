@@ -1,4 +1,18 @@
 {
+  "docs/fundamentals/operator-fusion-and-custom-kernel-primer.md": {
+    "summary": "零基础全景入门，用 7 张图与 Add + RMSNorm 访存手算账讲清算子融合省下的三笔账、四道硬件红线，以及从 PyTorch Eager、torch.compile、Triton 到 CUDA C++ / Ascend C 的工程选型路径。",
+    "category": "基础原理",
+    "tags": [
+      "算子融合",
+      "Triton",
+      "torch.compile",
+      "Ascend C",
+      "Kernel",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/distributed/collective-communication-primer.md": {
     "summary": "零基础全景入门，用 7 张图与 4 卡手算推演讲清 AllReduce、ReduceScatter、AllGather、AllToAll 四大原语、Ring vs Tree 带宽与延迟账单，以及通信掩盖与慢节点排查。",
     "category": "分布式推理",
