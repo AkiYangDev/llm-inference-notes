@@ -1,4 +1,18 @@
 {
+  "docs/fundamentals/what-is-llm-quantization.md": {
+    "summary": "零基础全景入门，用 6 张图讲清 BF16、W8A8、FP8、MXFP8 与 FP4 差异、异常值与粒度、W4A16 vs 原生低比特路径，以及为何有时量化后反而变慢。",
+    "category": "基础原理",
+    "tags": [
+      "量化",
+      "W8A8",
+      "FP8",
+      "MXFP8",
+      "FP4",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/sglang/what-is-pd-disaggregation.md": {
     "summary": "零基础全景入门，用 6 张图讲清 PD 混部干扰与 DP 偏斜、跨机 KV 与首 Token 交接、MHA vs MLA 传输账以及 PD 分离选型。",
     "category": "SGLang 源码",
