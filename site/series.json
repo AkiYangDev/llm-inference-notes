@@ -76,6 +76,11 @@
         "description": "讲清普通 Nginx 轮询为何粉碎缓存、近似前缀树与双阈值防热点机制，以及 PD 双池路由。"
       },
       {
+        "path": "docs/sglang/hierarchical-kv-cache-and-offloading-primer.md",
+        "label": "多级 KV Cache 与 Offloading",
+        "description": "算清拉缓存 vs 重算 Prefill 的回本账，讲透 HiCache、Mooncake 与 LMCache 的 L1/L2/L3 分层协同。"
+      },
+      {
         "path": "docs/fundamentals/llm-sampling-and-structured-output-primer.md",
         "label": "大模型采样与结构化输出",
         "description": "讲清 Logits、Temperature、Top-K/P、Greedy 跨 Batch 浮点漂移以及 XGrammar / Jump-Forward 约束解码。"

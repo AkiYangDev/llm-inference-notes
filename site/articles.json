@@ -26,6 +26,20 @@
     "topic": "sglang",
     "role": "entry"
   },
+  "docs/sglang/hierarchical-kv-cache-and-offloading-primer.md": {
+    "summary": "零基础全景入门，用 6 张图与 64K GQA/MLA 带宽回本账讲清 L1 HBM、L2 宿主机内存与 L3 分布式存储金字塔，以及 SGLang HiCache、Mooncake 与 LMCache 的协同架构。",
+    "category": "集群与缓存",
+    "tags": [
+      "KV Cache",
+      "前缀缓存",
+      "HiCache",
+      "Mooncake",
+      "SGLang",
+      "入门"
+    ],
+    "topic": "sglang",
+    "role": "entry"
+  },
   "docs/sglang/llm-cluster-cache-aware-routing-primer.md": {
     "summary": "零基础全景入门，用 6 张图讲清为什么普通 Nginx 轮询会粉碎大模型前缀缓存、SGLang Router 近似前缀树与双阈值防热点保护，以及 PD 分离集群的双池协调路由。",
     "category": "集群与路由",
