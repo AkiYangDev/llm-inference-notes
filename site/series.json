@@ -1,9 +1,202 @@
 [
   {
-    "id": "eplb",
-    "title": "EPLB：统计、迁移与服务收益",
+    "id": "ai-infra-foundation",
+    "title": "大模型推理零基础入门",
+    "description": "不预设源码背景，从核心概念、显存与算力账平滑过渡到 SGLang 源码第一课",
+    "topic": "fundamentals",
+    "items": [
+      {
+        "path": "docs/fundamentals/ai-infra-working-glossary.md",
+        "label": "AI Infra 工作知识地图",
+        "description": "从 Token、Runtime、分布式到 Ascend Kernel，先建立一张不迷路的全局坐标。"
+      },
+      {
+        "path": "docs/fundamentals/prefill-vs-decode-performance.md",
+        "label": "Prefill 与 Decode 性能直觉",
+        "description": "从 Dense M、Expert M_e 与 DSV4 历史状态出发，理解两阶段为何性能特征完全不同。"
+      },
+      {
+        "path": "docs/fundamentals/what-is-kv-cache.md",
+        "label": "什么是 KV Cache",
+        "description": "讲清为何只存 K/V 不存 Q、MHA 显存爆炸、PagedAttention 分页、RadixCache 复用与 MLA 压缩。"
+      },
+      {
+        "path": "docs/distributed/why-large-models-need-multi-card-tp-dp-ep.md",
+        "label": "为什么需要多卡：TP / DP / EP",
+        "description": "从大模型单卡放不下的内存账出发，区分 TP、DP Attention 与 EP 各自拆分什么。"
+      },
+      {
+        "path": "docs/fundamentals/what-is-llm-quantization.md",
+        "label": "推理量化入门",
+        "description": "讲清 BF16、W8A8、FP8、MXFP8 与 FP4 省在哪里，以及为什么有时量化后反而变慢。"
+      },
+      {
+        "path": "docs/sglang/what-is-pd-disaggregation.md",
+        "label": "什么是 PD 分离",
+        "description": "解释为何把 Prefill 和 Decode 拆到不同机器，拆解混部干扰、跨机 KV 交接与选型边界。"
+      },
+      {
+        "path": "docs/fundamentals/sglang-decode-source-reading-primer.md",
+        "label": "SGLang Decode 源码第一课",
+        "description": "沿一枚 Token 串起 ForwardBatch、KV 归属、MoE、Logits 与 Sampling，正式进入源码阅读。"
+      }
+    ]
+  },
+  {
+    "id": "sglang-core",
+    "title": "SGLang 核心执行链",
+    "description": "沿着一条请求的完整生命周期，走通调度、模型执行、Attention 与 MoE 源码",
+    "topic": "sglang",
+    "items": [
+      {
+        "path": "docs/sglang/sglang-ascend-request-lifecycle.md",
+        "label": "请求执行全链路",
+        "description": "从请求进入服务到返回 Token，建立全局执行视角。"
+      },
+      {
+        "path": "docs/sglang/sglang-scheduler-source-analysis.md",
+        "label": "Scheduler 调度与组批",
+        "description": "理解请求如何排队、接纳、组批与进入连续批处理。"
+      },
+      {
+        "path": "docs/sglang/sglang-modelrunner-source-analysis.md",
+        "label": "ModelRunner 与 ForwardBatch",
+        "description": "跟随 ForwardBatch 进入模型前向，看清数据准备与执行边界。"
+      },
+      {
+        "path": "docs/sglang/deepseek-v4-attention-source-analysis.md",
+        "label": "Attention 与 KV Cache",
+        "description": "连接 Query、历史上下文与 KV Cache 读写路径。"
+      },
+      {
+        "path": "docs/sglang/deepseek-v4-moe-source-analysis.md",
+        "label": "MoE 与 Expert Parallel",
+        "description": "沿路由、分发与专家计算理解 MoE 层在多卡上的执行。"
+      }
+    ]
+  },
+  {
+    "id": "distributed-inference",
+    "title": "DeepSeek-V4 分布式推理",
+    "description": "从进程坐标系与集合通信出发，看清多卡并行布局、投机一致性与 PD 分离源码",
     "topic": "distributed",
     "items": [
+      {
+        "path": "docs/distributed/sglang-rank-group-deepseek-v4.md",
+        "label": "Rank 与通信组",
+        "description": "先建立进程编号、并行坐标系与通信组划分直觉。"
+      },
+      {
+        "path": "docs/distributed/sglang-collectives-deepseek-v4.md",
+        "label": "集合通信与 Tensor 归属",
+        "description": "看清 AllReduce、AllGather、ReduceScatter 与 All-to-All 到底在搬什么。"
+      },
+      {
+        "path": "docs/sglang/deepseek-v4-distributed-parallel-source-analysis.md",
+        "label": "TP / DP / EP 并行布局",
+        "description": "在源码中串联 Attention 与 MoE 各自的并行切分方式。"
+      },
+      {
+        "path": "docs/distributed/deepseek-v4-dspark-parallel-layout-analysis.md",
+        "label": "DSpark 并行布局边界",
+        "description": "理解 Draft 与 Target 在多卡拓扑上的布局边界与切换代价。"
+      },
+      {
+        "path": "docs/distributed/deepseek-v4-speculative-distributed-consistency-source-analysis.md",
+        "label": "多卡投机一致性",
+        "description": "理解 Draft、Verify 与 Accept 如何在跨 Rank 场景下保持一致。"
+      },
+      {
+        "path": "docs/sglang/deepseek-v4-pd-disaggregation-source-analysis.md",
+        "label": "PD 分离源码实现",
+        "description": "追踪跨实例请求调度与 KV Cache 状态交接的完整实现。"
+      }
+    ]
+  },
+  {
+    "id": "speculative-decoding",
+    "title": "投机解码与 DSpark",
+    "description": "从零基础直觉到源码状态机、DSpark 配档，再到 Ascend 910C 关键路径与 Profiling",
+    "topic": "speculative-decoding",
+    "items": [
+      {
+        "path": "docs/speculative-decoding/what-is-speculative-decoding.md",
+        "label": "什么是投机解码",
+        "description": "零基础入门，讲清 Decode 闲置算力、单轮 Verify、无损拒绝采样与 MTP / EAGLE / DSpark 演进。"
+      },
+      {
+        "path": "docs/speculative-decoding/deepseek-v4-speculative-decoding-source-analysis.md",
+        "label": "投机解码执行全链",
+        "description": "在源码中串起 Draft、Verify、Accept 与状态提交。"
+      },
+      {
+        "path": "docs/speculative-decoding/sglang-speculative-decoding-scheduler-source-analysis.md",
+        "label": "Speculative Scheduler",
+        "description": "理解 ScheduleBatch 如何管理 Draft / Verify / Accept 状态机。"
+      },
+      {
+        "path": "docs/speculative-decoding/deepseek-v4-mtp-speculative-decoding-source-analysis.md",
+        "label": "MTP 与 NextN",
+        "description": "理解多步候选生成的语义与模型侧实现。"
+      },
+      {
+        "path": "docs/speculative-decoding/deepseek-v4-eagle-draft-tree-source-analysis.md",
+        "label": "EAGLE Draft Tree",
+        "description": "从多分支候选树构建走到一次批量验证。"
+      },
+      {
+        "path": "docs/speculative-decoding/deepseek-v4-tree-attention-source-analysis.md",
+        "label": "Tree Attention",
+        "description": "理解多分支 Verify 时的注意力可见性与位置编码语义。"
+      },
+      {
+        "path": "docs/speculative-decoding/deepseek-v4-accept-decision-source-analysis.md",
+        "label": "Accept Decision",
+        "description": "理解候选分支如何收敛成唯一的 accepted path。"
+      },
+      {
+        "path": "docs/speculative-decoding/deepseek-v4-speculative-kv-commit-compact-rollback-source-analysis.md",
+        "label": "KV Commit / Compact / Rollback",
+        "description": "把 Accept 结果落实到 KV 写入、压缩与回滚生命周期。"
+      },
+      {
+        "path": "docs/speculative-decoding/deepseek-v4-dspark-adaptive-verify-scheduler.md",
+        "label": "DSpark 自适应 Verify",
+        "description": "从 Confidence / STS 到 SPS Budget、Ragged Verify 与 Ascend 910C compact 边界。"
+      },
+      {
+        "path": "docs/performance/deepseek-v4-speculative-performance-analysis.md",
+        "label": "性能回本边界（Break-even）",
+        "description": "算清 Acceptance Rate、Draft Cost 与 Verify Cost 的收益边界。"
+      },
+      {
+        "path": "docs/performance/dspark-speculative-decoding-tuning.md",
+        "label": "DSpark 验证宽度与 Graph 配档",
+        "description": "从四个草稿、五行验证讲起，手算 92 请求档与 γ3 / γ4 / γ5 吞吐持平线及八卡 128K 实测。"
+      },
+      {
+        "path": "docs/performance/deepseek-v4-speculative-ascend-performance-critical-path-analysis.md",
+        "label": "Ascend 关键路径拆解",
+        "description": "拆解 Graph 捕获、Multi-Stream 与通信计算重叠。"
+      },
+      {
+        "path": "docs/performance/deepseek-v4-speculative-decoding-ascend-profiling.md",
+        "label": "Ascend 910C Profiling 对照",
+        "description": "把源码中的各个投机阶段映射到真实的 NPU 时间线。"
+      }
+    ]
+  },
+  {
+    "id": "eplb",
+    "title": "EPLB：从概念到迁移与服务收益",
+    "description": "按入门与演进、统计与决策、存储与正确性、性能与服务验证四阶段系统读透 MoE 负载均衡",
+    "topic": "distributed",
+    "items": [
+      {
+        "path": "docs/distributed/what-is-eplb-and-dynamic-eplb.md",
+        "label": "什么是 EPLB 与动态 EPLB",
+        "description": "入门与方案演进 · 零基础全景入门，用 7 张图讲清 MoE 热点木桶效应、逻辑专家与物理槽位、静态与动态差异及五步流程。"
+      },
       {
         "path": "docs/distributed/eplb-study-guide.md",
         "label": "EPLB 专题入口",
@@ -52,7 +245,7 @@
       {
         "path": "docs/performance/expert-count-export-hccl-gloo.md",
         "label": "统计怎样可靠导出",
-        "description": "统计与决策 · 生成已结束，导出专家计数却让 scheduler 退出。沿错误栈解释 CPU/Gloo 导出为何能保持原统计含义。"
+        "description": "统计与决策 · 生成已结束，导出专家计数却让 scheduler 退出。沿错误栈解释 CPU / Gloo 导出为何能保持原统计含义。"
       },
       {
         "path": "docs/performance/eplb-count-reduction-before-communication.md",
@@ -68,6 +261,11 @@
         "path": "docs/performance/dynamic-eplb-stale-hotspots.md",
         "label": "I、W 与旧热点",
         "description": "统计与决策 · 同一次热点切换，W1000 看到 B 占 58%，W4000 只看到 22%。沿固定源码和可运行算例，解释统计、检查、布局生效与收益持续时间。"
+      },
+      {
+        "path": "docs/performance/ascend-dynamic-eplb-interval-tuning-design.md",
+        "label": "检查间隔怎样自动调优",
+        "description": "统计与决策 · 沿 PR #53290 拆解 fixed / recommend / auto 三档配置、三臂影子回放与八卡 PD 自动保留 D128（+29.4% 吞吐）的实测复盘。"
       },
       {
         "path": "docs/distributed/eplb-skip-unnecessary-migration.md",
@@ -158,257 +356,254 @@
         "path": "docs/performance/tpot-worse-throughput-better.md",
         "label": "吞吐与 TPOT 一起看",
         "description": "性能与服务验证 · 从真实 EPLB OFF/ON 对照出发，用请求时间分解、D 端负载和原生接受率解释吞吐与 TPOT 的不同变化，并讨论延迟门槛下该怎么选配置。"
+      },
+      {
+        "path": "docs/performance/ascend-pd-dynamic-eplb-selective-migration-design.md",
+        "label": "下一阶段：选择性迁移与租约控制",
+        "description": "性能与服务验证 · 基于 PR #53290 拆解留出评分选择性迁移、单层热点否决、外部 Canary 租约协议与 M0-M3 证伪路线。"
       }
     ]
   },
   {
-    "id": "ai-infra-foundation",
-    "title": "AI Infra 基础",
-    "topic": "fundamentals",
+    "id": "ascend-execution",
+    "title": "Ascend 910C / 950 算子、时间线与精度",
+    "description": "深入昇腾 NPU 算子底层，覆盖 W8A8 Tiling、Ascend 950 算子替换、时间线空隙与数值精度排查",
+    "topic": "ascend",
     "items": [
       {
-        "path": "docs/fundamentals/ai-infra-working-glossary.md",
-        "label": "工作知识地图",
-        "description": "从 Token、Runtime、分布式到 Ascend Kernel 建立全局坐标"
+        "path": "docs/ascend/deepseek-v4-w8a8-ascend-910c.md",
+        "label": "W8A8 与 INT8 Kernel",
+        "description": "从 ModelSlim 量化权重追到 ACLNN、CANN 与 AI Core。"
       },
       {
-        "path": "docs/fundamentals/prefill-vs-decode-performance.md",
-        "label": "Prefill / Decode 性能直觉",
-        "description": "从 Dense M、Expert M_e 与 DSV4 历史状态理解两阶段为何性能完全不同"
+        "path": "docs/performance/deepseek-v4-w8a8-ascend-910c-performance.md",
+        "label": "W8A8 性能与 CANN Tiling",
+        "description": "从 Decode 小 M、FRACTAL_NZ 与 Expert M_e 解释 INT8 性能能否兑现。"
       },
       {
-        "path": "docs/fundamentals/sglang-decode-source-reading-primer.md",
-        "label": "SGLang Decode 源码第一课",
-        "description": "沿一枚 Token 串起 ForwardBatch、KV ownership、MoE、Logits 与 Sampling"
+        "path": "docs/performance/engram-e8m0-int64-leftshift-ascend-950.md",
+        "label": "Ascend 950 Engram 乘法替代左移",
+        "description": "解释 int32 左移为何在 Ascend 950DT 上触发 int64 LeftShift，以及用常量乘法替换的位级证明与实测边界。"
+      },
+      {
+        "path": "docs/performance/npu-timeline-gaps-and-recoverable-speedup.md",
+        "label": "NPU 时间线空隙与可回收加速",
+        "description": "trace 里有 19% 空隙为何不能直接换算成 19% 加速？先求区间并集，再查跨 Rank 依赖与采样范围。"
+      },
+      {
+        "path": "docs/performance/same-prompt-different-batch-numerics.md",
+        "label": "换 Batch，为什么答案会变",
+        "description": "区分同路径确定性与跨 Batch 不变性，定位第一个数值和生成分叉。"
+      },
+      {
+        "path": "docs/sglang/gsm8k-accuracy-debugging-from-200-to-full-evaluation.md",
+        "label": "GSM8K 精度排查与逐题对照",
+        "description": "两轮全量成绩只差两题，逐题却翻转了 168 道。沿 200 题到 1314 题检查覆盖率与生成稳定性。"
       }
     ]
   },
   {
-    "id": "sglang-core",
-    "title": "SGLang 核心执行链",
-    "topic": "sglang",
+    "id": "sglang-serving-tuning",
+    "title": "SGLang 128K 生产配档与调优实战",
+    "description": "面向长上下文与高并发部署，从容量显存、补批调度、MoE 后端与图档一路走到八卡 30,000 tok/s 实录",
+    "topic": "performance",
     "items": [
       {
-        "path": "docs/sglang/sglang-ascend-request-lifecycle.md",
-        "label": "请求执行全链路",
-        "description": "从请求入口建立全局视角"
+        "path": "docs/performance/sglang-concurrency-vs-decode-batch.md",
+        "label": "并发数与实际解码批量",
+        "description": "区分客户端在途并发、服务运行上限与实际 Decode 批量，附 C1024 排队诊断。"
       },
       {
-        "path": "docs/sglang/sglang-scheduler-source-analysis.md",
-        "label": "Scheduler",
-        "description": "理解请求如何组批与调度"
+        "path": "docs/performance/sglang-serving-capacity-128k-warmup-oom.md",
+        "label": "128K 预热 OOM 与三个容量参数",
+        "description": "从静态显存、KV 池容量算到每卡运行批量，按第一条异常判断该改哪个启动参数。"
       },
       {
-        "path": "docs/sglang/sglang-modelrunner-source-analysis.md",
-        "label": "ModelRunner",
-        "description": "跟随 ForwardBatch 进入模型"
+        "path": "docs/performance/sglang-swa-prefix-tails-and-context-length.md",
+        "label": "上下文上限与 SWA 尾部预算",
+        "description": "用 128K 实测算清上下文长度与 SWA 尾部预算，对照冷 Prefill 分块与首字时间。"
       },
       {
-        "path": "docs/sglang/deepseek-v4-attention-source-analysis.md",
-        "label": "Attention 与 KV Cache",
-        "description": "连接 Query、历史上下文与缓存"
+        "path": "docs/performance/decode-batch-prefill-refill.md",
+        "label": "解码空位为何不立刻补批",
+        "description": "用两条调度时间线和 C112 实测，看懂补批间隔、低批量提前放行与 TTFT / TPOT 取舍。"
       },
       {
-        "path": "docs/sglang/deepseek-v4-moe-source-analysis.md",
-        "label": "MoE 与 Expert Parallel",
-        "description": "沿路由、分发与专家计算理解 MoE"
+        "path": "docs/performance/sglang-prefill-decode-interval-tuning.md",
+        "label": "补批间隔与提前放行阈值",
+        "description": "把补批画到两个启动参数，用轮耗时估间隔、用本地请求数定阈值，再看 C112 / C144 实测。"
+      },
+      {
+        "path": "docs/performance/sglang-stream-interval-throughput.md",
+        "label": "流式发包间隔与吞吐",
+        "description": "用七张图拆清生成、发包与刷新，附请求级 stream_interval 配法、SSE 探针与八卡实测。"
+      },
+      {
+        "path": "docs/performance/sglang-ascend-moe-prefill-target-draft-backends.md",
+        "label": "Prefill / Target / Draft MoE 后端",
+        "description": "从三项启动参数看懂主模型与草稿的 MoE 路径，附 AscendOps 配置与草稿捕图排查。"
+      },
+      {
+        "path": "docs/performance/sglang-deepep-dispatch-capacity-96-to-480.md",
+        "label": "DeepEP 派发容量为何配到 480",
+        "description": "从 DSpark 的 5 个验证位置手算派发容量，区分图档、DeepEP 缓冲与 MC2 补齐。"
+      },
+      {
+        "path": "docs/performance/deepseek-v41-flash-decode-graph-buckets.md",
+        "label": "解码图档怎么配：算最大档到补 92 档",
+        "description": "从 3 条请求为何落进 4 档讲起，手算八卡最大图档与填充行，按批量分布选新增档位。"
+      },
+      {
+        "path": "docs/performance/deepseek-v41-flash-megamoe-decode.md",
+        "label": "MegaMoE 在 Decode 为何还能加速",
+        "description": "跟着一个 Token 走过六个专家，用八卡时间线看清 190 行时省在哪、单请求时为何反而更慢。"
+      },
+      {
+        "path": "docs/performance/deepseek-v41-flash-128k-launch-config.md",
+        "label": "128K 热前缀从 C48 起步改配置",
+        "description": "先用 C48 跑出基线，再按实测逐步调整并发、补批、DSpark、MoE 后端与图档，附完整起步与最终脚本。"
+      },
+      {
+        "path": "docs/performance/deepseek-v41-flash-ascend-910c-hot-prefix-tuning.md",
+        "label": "Ascend 910C 热前缀启动参数",
+        "description": "单机八张 Ascend 910C 的六档热前缀实测，含启动参数、公开 PR 与补批 / 图档 / KV 容量对照。"
+      },
+      {
+        "path": "docs/performance/deepseek-v41-flash-128k-hot-decode-tuning.md",
+        "label": "128K 解码八卡突破 30,000 tok/s 实录",
+        "description": "从 C48 起步，沿补批、专家布局、尾页折叠、Engram 与 92 图档走到八卡单轮全程 30,345.12 tok/s。"
+      },
+      {
+        "path": "docs/performance/ascend-950dt-single-node-pd-optimization.md",
+        "label": "Ascend 950DT 单机 PD 调优实测",
+        "description": "128K/1K、90% Cache 场景下代表吞吐从约 750 走到 1626 tok/s，按原始条件复盘配置、并发与缓存变化。"
+      }
+    ]
+  },
+  {
+    "id": "sglang-aisbench-practice",
+    "title": "SGLang 与 AISBench 压测实战",
+    "description": "把压测口径、事件计时和指标分母对齐，确保每一组吞吐与延迟数字都可复核",
+    "topic": "performance",
+    "items": [
+      {
+        "path": "docs/performance/sglang-pure-p-pure-d-e2e-benchmark.md",
+        "label": "纯 P、纯 D 与端到端到底在测什么",
+        "description": "沿同一条长文档请求对照三种压测形态，讲清首 Token 前后怎么计时、结果怎么读。"
+      },
+      {
+        "path": "docs/performance/aisbench-sglang-first-request-to-report.md",
+        "label": "从第一条请求到压测报告",
+        "description": "梳理独立配置、小测验证、正式负载与原始结果落盘的完整流程。"
+      },
+      {
+        "path": "docs/performance/aisbench-whole-native-tpot-itl.md",
+        "label": "读懂 whole 与 native 指标",
+        "description": "拆清时间线、事件间隔、样本权重与稳定段分母的差异。"
+      },
+      {
+        "path": "docs/performance/sglang-stream-acceptance-cache-timing.md",
+        "label": "保留流式计数与原始计时",
+        "description": "从 SSE 字段到附加结果、计数分母和窗口匹配，避免监控改造污染原始计时。"
+      }
+    ]
+  },
+  {
+    "id": "ascend-910c-tuning-cases",
+    "title": "Ascend 910C 调优案例与负例复盘",
+    "description": "保留真实线上调优的成败对照，看清 Chunk、CP 切分、IndexCache 与并发取舍背后的约束",
+    "topic": "performance",
+    "items": [
+      {
+        "path": "docs/performance/deepseek-v4-prefill-chunk-size-selection.md",
+        "label": "Prefill Chunk 大小怎么选",
+        "description": "chunk 8192 改到 8320 少了一次分块，吞吐却略降。对照有效行、页对齐与通信轮次查明原因。"
+      },
+      {
+        "path": "docs/performance/ascend-910c-cp2-vs-cp4-prefill-throughput.md",
+        "label": "CP2 替代 CP4 为何总吞吐没涨",
+        "description": "CP4/DP4 改成 CP2/DP8，TPOT 降低，PD 总吞吐却略降。逐项核对行数、页预算与联合配置。"
+      },
+      {
+        "path": "docs/performance/deepseek-v4-indexcache-freq2-cross-layer-topk-reuse.md",
+        "label": "IndexCache freq2 跨层 TopK 复用",
+        "description": "21 个 c4 层中 11 层计算、10 层复用 TopK，沿执行路径和同负载对照看省下什么、仍需更新什么。"
+      },
+      {
+        "path": "docs/performance/deepseek-v4-pro-32k-prefix-cache-concurrency-tuning.md",
+        "label": "32K 热前缀缓存校准与并发取舍",
+        "description": "C72 吞吐更高，C24 首事件等待更短。记录缓存校准后一轮 32K/1K 调优留下的两种选择。"
+      },
+      {
+        "path": "docs/performance/ascend-910c-inference-tuning-effective-optimizations-and-costs.md",
+        "label": "有效优化与实验成本复盘",
+        "description": "P 端接纳上限从 1 改 2 带来主要收益，并列核对 IndexCache、静态组合和 Compact 的收益与成本。"
+      },
+      {
+        "path": "docs/performance/ascend-910c-inference-tuning-negative-results-and-stop-rules.md",
+        "label": "负例分析与止损规则",
+        "description": "保留没有带来吞吐收益的合理假设，解释原判断漏掉了什么、何时该及时停止投入。"
+      }
+    ]
+  },
+  {
+    "id": "ai-driven-inference-autotuning",
+    "title": "AI 辅助推理调优方法",
+    "description": "把瓶颈分析、对照实验、缓存校准与复盘沉淀为可重复的工程决策回路",
+    "topic": "performance",
+    "items": [
+      {
+        "path": "docs/performance/ai-driven-inference-autotuning-decision-loop.md",
+        "label": "下一轮实验怎么选",
+        "description": "从目标与瓶颈证据出发，走到短筛、确认与多目标取舍。"
+      },
+      {
+        "path": "docs/performance/inference-tuning-next-experiment.md",
+        "label": "吞吐卡住时的下一组对照",
+        "description": "结合 DeepSeek-V4.1-Flash 从 C48 到 30,000 tok/s 的过程，复盘如何用日志、全程与稳态和 trace 选实验。"
+      },
+      {
+        "path": "docs/performance/ai-driven-inference-autotuning-execution-and-evidence.md",
+        "label": "一轮实验怎样收尾",
+        "description": "连接配置快照、执行状态、统计口径与异常恢复。"
+      },
+      {
+        "path": "docs/performance/inference-tuning-workflow-postmortem.md",
+        "label": "回看走过的弯路",
+        "description": "从脚本复制、重复检查和多代理等待，追到工具层面的改进做法。"
+      },
+      {
+        "path": "docs/performance/decode-fast-throughput-limited-by-prefill.md",
+        "label": "Decode 很快却被 Prefill 拖住",
+        "description": "从低 TPOT 追到 4-token 尾块与 Prefill 合批的真实瓶颈实战。"
+      },
+      {
+        "path": "docs/performance/128k-prefix-cache-benchmark-calibration.md",
+        "label": "把 128K 缓存场景跑准",
+        "description": "从理论前缀比例落到逐请求实际命中与多 DP 预热校准。"
+      },
+      {
+        "path": "docs/performance/128k-prefix-cache-remaining-costs.md",
+        "label": "前缀命中之后的剩余成本",
+        "description": "从新 Query、压缩历史和 PD 交接解释 90% 命中为何不等于 90% 时间节省。"
       }
     ]
   },
   {
     "id": "sglang-pr-reviews",
     "title": "SGLang PR 精读",
+    "description": "从真实上游 PR 的评审与修复切入，提炼运行时架构约束与内存生命周期原则",
     "topic": "pr-reviews",
     "items": [
       {
         "path": "docs/pr-reviews/sglang-pr-39871-attention-parallel-widths.md",
         "label": "PR #39871 · Attention 并行宽度",
-        "description": "从错误日志追到 Runtime Derivation、Single Source of Truth 与 Maintainer Review Questions"
+        "description": "从错误日志追到 Runtime Derivation、Single Source of Truth 与 Maintainer Review Questions。"
       },
       {
         "path": "docs/pr-reviews/sglang-pr-39120-tensor-view-storage-cache.md",
         "label": "PR #39120 · View 与 Storage",
-        "description": "从 multimodal cache 学 Logical Payload、Backing Storage、Ownership 与 Lifetime"
-      }
-    ]
-  },
-  {
-    "id": "distributed-inference",
-    "title": "DeepSeek-V4 分布式推理",
-    "topic": "distributed",
-    "items": [
-      {
-        "path": "docs/distributed/sglang-rank-group-deepseek-v4.md",
-        "label": "Rank / Group",
-        "description": "先建立进程、坐标系与通信组直觉"
-      },
-      {
-        "path": "docs/distributed/sglang-collectives-deepseek-v4.md",
-        "label": "Collective 与 Tensor Ownership",
-        "description": "看清 AllReduce、Gather、ReduceScatter 与 A2A 到底搬什么"
-      },
-      {
-        "path": "docs/sglang/deepseek-v4-distributed-parallel-source-analysis.md",
-        "label": "TP / DP / EP",
-        "description": "串联 Attention 与 MoE 的并行布局"
-      },
-      {
-        "path": "docs/distributed/deepseek-v4-dspark-parallel-layout-analysis.md",
-        "label": "DSpark Layout",
-        "description": "理解 Draft 与 Target 的布局边界"
-      },
-      {
-        "path": "docs/distributed/deepseek-v4-speculative-distributed-consistency-source-analysis.md",
-        "label": "多卡一致性",
-        "description": "理解 Draft、Verify 与 Accept 如何跨 Rank 保持一致"
-      },
-      {
-        "path": "docs/sglang/deepseek-v4-pd-disaggregation-source-analysis.md",
-        "label": "Prefill / Decode 分离",
-        "description": "理解跨实例请求与缓存状态交接"
-      }
-    ]
-  },
-  {
-    "id": "speculative-decoding",
-    "title": "DeepSeek-V4 投机解码",
-    "topic": "speculative-decoding",
-    "items": [
-      {
-        "path": "docs/speculative-decoding/deepseek-v4-speculative-decoding-source-analysis.md",
-        "label": "投机解码执行链",
-        "description": "串起 Draft、Verify、Accept 与状态提交"
-      },
-      {
-        "path": "docs/speculative-decoding/sglang-speculative-decoding-scheduler-source-analysis.md",
-        "label": "Speculative Scheduler",
-        "description": "理解 ScheduleBatch 如何管理 Draft / Verify / Accept 状态机"
-      },
-      {
-        "path": "docs/speculative-decoding/deepseek-v4-mtp-speculative-decoding-source-analysis.md",
-        "label": "MTP 与 NextN",
-        "description": "理解多步候选生成的语义与实现"
-      },
-      {
-        "path": "docs/speculative-decoding/deepseek-v4-eagle-draft-tree-source-analysis.md",
-        "label": "EAGLE Draft Tree",
-        "description": "从多分支候选树走到一次验证"
-      },
-      {
-        "path": "docs/speculative-decoding/deepseek-v4-tree-attention-source-analysis.md",
-        "label": "Tree Attention",
-        "description": "理解多分支 Verify 的可见性与位置语义"
-      },
-      {
-        "path": "docs/speculative-decoding/deepseek-v4-accept-decision-source-analysis.md",
-        "label": "Accept Decision",
-        "description": "理解候选如何收敛成唯一 accepted path"
-      },
-      {
-        "path": "docs/speculative-decoding/deepseek-v4-speculative-kv-commit-compact-rollback-source-analysis.md",
-        "label": "KV Commit / Compact / Rollback",
-        "description": "把 Accept 结果落实到 KV 与缓存生命周期"
-      },
-      {
-        "path": "docs/speculative-decoding/deepseek-v4-dspark-adaptive-verify-scheduler.md",
-        "label": "DSpark 自适应 Verify",
-        "description": "从 Confidence/STS 到 SPS Budget、Ragged Verify 与 Ascend 910C compact 边界"
-      },
-      {
-        "path": "docs/performance/deepseek-v4-speculative-performance-analysis.md",
-        "label": "性能 Break-even",
-        "description": "理解 Acceptance Rate、Draft Cost 与 Verify Cost 的收益边界"
-      },
-      {
-        "path": "docs/performance/deepseek-v4-speculative-ascend-performance-critical-path-analysis.md",
-        "label": "Ascend Critical Path",
-        "description": "拆解 Graph、Multi-Stream 与 Communication Overlap"
-      },
-      {
-        "path": "docs/performance/deepseek-v4-speculative-decoding-ascend-profiling.md",
-        "label": "Ascend 910C Profiling",
-        "description": "把源码阶段映射到真实 NPU 时间线"
-      }
-    ]
-  },
-  {
-    "id": "ascend-execution",
-    "title": "Ascend 910C 执行链",
-    "topic": "ascend",
-    "items": [
-      {
-        "path": "docs/ascend/deepseek-v4-w8a8-ascend-910c.md",
-        "label": "W8A8 与 INT8 Kernel",
-        "description": "从 ModelSlim 量化权重追到 ACLNN、CANN 与 AI Core"
-      },
-      {
-        "path": "docs/performance/deepseek-v4-w8a8-ascend-910c-performance.md",
-        "label": "W8A8 性能与 CANN Tiling",
-        "description": "从 Decode 小 M、FRACTAL_NZ 与 Expert M_e 解释 INT8 性能能否兑现"
-      },
-      {
-        "path": "docs/performance/same-prompt-different-batch-numerics.md",
-        "label": "换 batch，为什么答案会变",
-        "description": "区分同路径确定性与跨 batch 不变性，定位第一个数值和生成分叉"
-      }
-    ]
-  },
-  {
-    "id": "ai-driven-inference-autotuning",
-    "title": "让AI调优大模型推理",
-    "topic": "performance",
-    "items": [
-      {
-        "path": "docs/performance/ai-driven-inference-autotuning-decision-loop.md",
-        "label": "下一轮实验怎么选",
-        "description": "从目标和瓶颈证据走到短筛、确认与取舍"
-      },
-      {
-        "path": "docs/performance/ai-driven-inference-autotuning-execution-and-evidence.md",
-        "label": "一轮实验怎样收尾",
-        "description": "连接配置、执行状态、统计与恢复"
-      },
-      {
-        "path": "docs/performance/inference-tuning-workflow-postmortem.md",
-        "label": "回看走过的弯路",
-        "description": "从脚本复制、重复检查和多代理等待追到工具层面的改法"
-      },
-      {
-        "path": "docs/performance/decode-fast-throughput-limited-by-prefill.md",
-        "label": "跟一次吞吐瓶颈实战",
-        "description": "从低TPOT追到4-token尾块与Prefill合批"
-      },
-      {
-        "path": "docs/performance/128k-prefix-cache-benchmark-calibration.md",
-        "label": "把128K缓存场景跑准",
-        "description": "从理论前缀比例到逐请求实际命中与多DP预热"
-      },
-      {
-        "path": "docs/performance/128k-prefix-cache-remaining-costs.md",
-        "label": "前缀命中之后的剩余成本",
-        "description": "从新Query、压缩历史和PD交接解释90%命中为何不等于90%时间节省"
-      }
-    ]
-  },
-  {
-    "id": "sglang-aisbench-practice",
-    "title": "SGLang与AISBench压测实战",
-    "topic": "performance",
-    "items": [
-      {
-        "path": "docs/performance/aisbench-sglang-first-request-to-report.md",
-        "label": "从第一条请求开始",
-        "description": "独立配置、小测、正式负载和原始结果"
-      },
-      {
-        "path": "docs/performance/aisbench-whole-native-tpot-itl.md",
-        "label": "读懂whole与native指标",
-        "description": "时间线、事件间隔、样本权重与稳定段分母"
-      },
-      {
-        "path": "docs/performance/sglang-stream-acceptance-cache-timing.md",
-        "label": "保留流式计数与原计时",
-        "description": "从SSE字段到附加结果、计数分母和窗口匹配"
+        "description": "从 multimodal cache 学 Logical Payload、Backing Storage、Ownership 与 Lifetime。"
       }
     ]
   }

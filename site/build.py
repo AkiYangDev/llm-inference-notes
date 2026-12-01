@@ -342,7 +342,8 @@ def reading_map(series, articles):
         for i, item in enumerate(group['items']):
             a = lookup[item['url']]
             nodes.append(f'''<li class="map-step" data-reading-item="{item['url']}"><a href="{item['url']}"><span class="map-number">{i+1:02d}</span><h3>{esc(item['label'])}</h3><p>{esc(item.get('description', a['excerpt']))}</p><span class="map-meta">约 {a['minutes']} 分钟 <span data-reading-status>未读</span></span></a></li>''')
-        blocks.append(f'''<section class="reading-map" id="{group['id']}" data-reading-group><div class="map-heading"><div><h2>{esc(group['title'])}</h2><p>{len(group['items'])} 篇 · 约 {total} 分钟 · 推荐阅读顺序</p></div><a class="text-link" data-continue-reading href="{group['items'][0]['url']}">开始阅读 →</a></div><ol class="map-steps">{''.join(nodes)}</ol><div class="map-progress" role="progressbar" aria-label="系列阅读进度" aria-valuemin="0" aria-valuemax="{len(group['items'])}" aria-valuenow="0"><div class="map-progress-fill"></div></div><div class="map-footer"><span data-reading-summary aria-live="polite">已读 0 / {len(group['items'])} 篇</span><span>进度仅保存在当前浏览器</span></div></section>''')
+        subtitle = f'{esc(group["description"])} · {len(group["items"])} 篇 · 约 {total} 分钟' if group.get('description') else f'{len(group["items"])} 篇 · 约 {total} 分钟 · 推荐阅读顺序'
+        blocks.append(f'''<section class="reading-map" id="{group['id']}" data-reading-group><div class="map-heading"><div><h2>{esc(group['title'])}</h2><p>{subtitle}</p></div><a class="text-link" data-continue-reading href="{group['items'][0]['url']}">开始阅读 →</a></div><ol class="map-steps">{''.join(nodes)}</ol><div class="map-progress" role="progressbar" aria-label="系列阅读进度" aria-valuemin="0" aria-valuemax="{len(group['items'])}" aria-valuenow="0"><div class="map-progress-fill"></div></div><div class="map-footer"><span data-reading-summary aria-live="polite">已读 0 / {len(group['items'])} 篇</span><span>进度仅保存在当前浏览器</span></div></section>''')
     return ''.join(blocks)
 
 
@@ -610,16 +611,18 @@ def build():
         f'<a href="#{group["id"]}">{esc(group["title"])}<span>{len(group["items"])} 篇</span></a>'
         for group in map_series
     )
+    mapped_count = sum(len(group['items']) for group in map_series)
+    series_intro = f'共 {len(map_series)} 个专题、覆盖 {mapped_count} 篇文章。从零基础概念和 SGLang 源码读起，再按需深入分布式、投机解码、EPLB 与 Ascend 性能调优。'
     series_page = f"""<main id="main" class="archive wrap">
 <div class="archive-heading series-intro">
 <img src="{BASE}assets/whale-note-guide.webp" alt="" width="280" height="280" decoding="async">
-<div><h1>源码阅读地图</h1><p>从一次请求开始，沿着调度、模型执行和并行通信读下去。</p></div>
+<div><h1>阅读地图</h1><p>{esc(series_intro)}</p></div>
 </div>
 <nav class="series-index" aria-label="全部系列">{series_links}</nav>
 {reading_map(map_series, articles)}
 </main>"""
     (OUT / 'series').mkdir(exist_ok=True)
-    (OUT / 'series/index.html').write_text(shell('源码阅读地图', series_page, 'series-index-page', 'series/'), encoding='utf-8')
+    (OUT / 'series/index.html').write_text(shell('阅读地图', series_page, 'series-index-page', 'series/', series_intro), encoding='utf-8')
     (OUT / 'index.html').write_text(shell(SITE_NAME, body), encoding='utf-8')
     all_tags = sorted(tag_counts, key=str.casefold)
     archive_routes = (
