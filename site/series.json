@@ -91,6 +91,11 @@
         "description": "讲清 Logits、Temperature、Top-K/P、Greedy 跨 Batch 浮点漂移以及 XGrammar / Jump-Forward 约束解码。"
       },
       {
+        "path": "docs/fundamentals/llm-accuracy-eval-and-debugging-primer.md",
+        "label": "精度评测与“变傻”二分排障",
+        "description": "讲清 Logits/KL、PPL 与 GSM8K 小样本陷阱，以及 64 层二分定位与底层算子误差指纹。"
+      },
+      {
         "path": "docs/fundamentals/sglang-decode-source-reading-primer.md",
         "label": "SGLang Decode 源码第一课",
         "description": "沿一枚 Token 串起 ForwardBatch、KV 归属、MoE、Logits 与 Sampling，正式进入源码阅读。"

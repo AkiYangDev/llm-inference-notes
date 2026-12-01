@@ -15,6 +15,7 @@
 - [Roofline 模型与算术强度入门：一张图算清你的算子是卡算力还是卡显存带宽](roofline-and-arithmetic-intensity-primer.md)：零基础全景入门，用 6 张图和矩阵乘法手算账，讲清算术强度、H100 BF16 / FP8 屋脊点、五大推理优化在 Roofline 上的落点以及四道现实天花板。
 - [什么是算子融合（Operator Fusion）与手写 Kernel？从 PyTorch Eager 到 torch.compile、Triton 与 Ascend C](operator-fusion-and-custom-kernel-primer.md)：零基础全景入门，用 7 张图与 `Add + RMSNorm` 访存手算账讲清算子融合省下的三笔账、四道硬件红线，以及从 Eager、`torch.compile`、Triton 到 CUDA C++ / Ascend C 的工程选型路径。
 - [大模型采样与解码入门：从 Logits、Temperature、Top-K/P 到 Greedy 漂移与结构化输出](llm-sampling-and-structured-output-primer.md)：零基础全景入门，用 6 张图和 5 词手算例子，讲清采样流水线、Temperature/Top-K/Top-P、Greedy 跨 Batch 浮点漂移以及 XGrammar / Jump-Forward 结构化输出。
+- [大模型精度评测与“变傻”排障入门：PPL、GSM8K 怎么看，推理引擎改完代码模型胡言乱语怎么二分定位？](llm-accuracy-eval-and-debugging-primer.md)：零基础精度校验与排障指南，用 7 张图讲清 Logits 对齐、PPL 与 GSM8K 小样本标准误，区分正常浮点抖动与真 Bug，并给出外围开关隔离、64 层二分定位与 6 类底层误差指纹速查表。
 - [怎么看懂一张 GPU / NPU Profiling Trace？从时间线里一眼揪出 5 类常见性能瓶颈](how-to-read-gpu-npu-profiling-trace.md)：零基础看图指南，用 7 张图讲清四条核心轨道、发射空泡 / 同步断崖 / 串行楼梯 / AI CPU 回退与慢卡 / Wait-Anchor 假热点五类经典波形，以及多流并集口径。
 - [Tokenization、Chat Template 与词表入门：一句话是怎么变成 Tensor 的，为什么错一个换行符就能废掉前缀缓存？](tokenization-chat-template-and-vocab-primer.md)：零基础全景入门，用 6 张图讲清 Byte-level BPE、Chat Template 与 Special Tokens、换行符/时间戳破坏前缀缓存的机制、32K→152K 词表双向账及增量 Detokenizer 防乱码。
 - [RoPE 旋转位置编码与长上下文外推入门：大模型怎么感知词序，为什么 DeepSeek MLA 要把 RoPE 单独拆出来？](rope-and-mla-decoupled-rope-primer.md)：零基础全景入门，用 6 张图与“多速时钟”直觉讲清 RoPE 2D 旋转、PI / NTK / YaRN 长上下文外推，以及 DeepSeek MLA 用 Decoupled RoPE 化解矩阵吸收冲突的原理。

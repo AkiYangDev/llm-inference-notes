@@ -1,4 +1,17 @@
 {
+  "docs/fundamentals/llm-accuracy-eval-and-debugging-primer.md": {
+    "summary": "零基础精度评测与数值排障指南，用 7 张图讲清 Logits/KL 对齐、PPL 与 GSM8K 小样本标准误，区分正常浮点抖动与真 Bug，并梳理外围隔离、64 层二分定位与 6 类算子误差指纹。",
+    "category": "基础原理",
+    "tags": [
+      "精度评测",
+      "PPL",
+      "GSM8K",
+      "数值排障",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/performance/llm-benchmark-and-capacity-planning-primer.md": {
     "summary": "零基础压测与容量规划指南，用 7 张图讲清闭环 vs 开环发压、5 大 Benchmark 假数据坑、曲棍球杆曲线与 Goodput，并用 5 步完整手算从峰值 QPS 与 SLA 推导出集群卡数和 PD 配比。",
     "category": "性能分析",
