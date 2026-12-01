@@ -8,6 +8,7 @@
 
 - [从一次 Decode 读懂 SGLang：Tensor、缓存与下一枚 Token](../fundamentals/sglang-decode-source-reading-primer.md)：解释普通 Decode 的 L→L+1 时间语义、V4 mHC 的 [T,4,H]↔[T,H] 边界、Ascend 910C DSV4 的 SWA/C4/C128 ownership，以及 DP Attention / Vocab Parallel 下 Logits 与 Sampling 的 Group 边界。
 - [什么是 PD 分离？为什么大模型推理要把 Prefill 和 Decode 拆到不同机器](what-is-pd-disaggregation.md)：零基础全景入门，用 6 张图讲清混部干扰与 DP 偏斜、Chunked Prefill 的边界、跨机 KV 与首 Token 交接六步流、MHA vs MLA 传输账以及落地选型。
+- [大模型推理集群路由入门：为什么不能用普通 Nginx 轮询？Prefix Cache 感知路由与 SGLang Router 原理](llm-cluster-cache-aware-routing-primer.md)：零基础全景入门，用 6 张图讲清轮询为何粉碎缓存、近似前缀树、双阈值防热点保护以及 PD 分离双池路由。
 
 ## 核心执行链
 

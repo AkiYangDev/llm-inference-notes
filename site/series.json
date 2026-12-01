@@ -71,6 +71,11 @@
         "description": "解释为何把 Prefill 和 Decode 拆到不同机器，拆解混部干扰、跨机 KV 交接与选型边界。"
       },
       {
+        "path": "docs/sglang/llm-cluster-cache-aware-routing-primer.md",
+        "label": "集群路由与 SGLang Router",
+        "description": "讲清普通 Nginx 轮询为何粉碎缓存、近似前缀树与双阈值防热点机制，以及 PD 双池路由。"
+      },
+      {
         "path": "docs/fundamentals/llm-sampling-and-structured-output-primer.md",
         "label": "大模型采样与结构化输出",
         "description": "讲清 Logits、Temperature、Top-K/P、Greedy 跨 Batch 浮点漂移以及 XGrammar / Jump-Forward 约束解码。"
