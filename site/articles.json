@@ -26,6 +26,19 @@
     "topic": "sglang",
     "role": "entry"
   },
+  "docs/ascend/ascend-npu-architecture-primer.md": {
+    "summary": "从 CUDA 视角零基础入门华为昇腾 NPU 推理架构，用 7 张图讲清 AI Core（Cube/Vector/MTE）、L1/UB 与 Tiling、FRACTAL_NZ 分形格式、AI CPU 回退、CANN 软件栈及 HCCL / MC2 通算融合。",
+    "category": "硬件与部署",
+    "tags": [
+      "Ascend",
+      "CANN",
+      "HCCL",
+      "NZ",
+      "入门"
+    ],
+    "topic": "ascend",
+    "role": "entry"
+  },
   "docs/fundamentals/what-is-flashattention-and-long-context.md": {
     "summary": "零基础全景入门，用 7 张图讲清 128K Attention 显存墙、FlashAttention 片上分块与 Online Softmax、FlashDecoding，以及 Ring / Ulysses 上下文并行与因果掩码负载均衡。",
     "category": "基础原理",

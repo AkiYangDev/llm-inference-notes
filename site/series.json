@@ -387,9 +387,14 @@
   {
     "id": "ascend-execution",
     "title": "Ascend 910C / 950 算子、时间线与精度",
-    "description": "深入昇腾 NPU 算子底层，覆盖 W8A8 Tiling、Ascend 950 算子替换、时间线空隙与数值精度排查",
+    "description": "从昇腾 Da Vinci 架构入门到 W8A8 Tiling、Ascend 950 算子替换、时间线空隙与数值精度排查",
     "topic": "ascend",
     "items": [
+      {
+        "path": "docs/ascend/ascend-npu-architecture-primer.md",
+        "label": "昇腾 Ascend NPU 推理架构入门",
+        "description": "从 CUDA 视角快速映射到 AI Core、UB、FRACTAL_NZ、AI CPU 回退、CANN 与 HCCL / MC2。"
+      },
       {
         "path": "docs/ascend/deepseek-v4-w8a8-ascend-910c.md",
         "label": "W8A8 与 INT8 Kernel",
