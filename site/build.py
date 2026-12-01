@@ -576,7 +576,7 @@ def build():
             raise ValueError('Discovery links to an unpublished article: ' + path)
     guide_links = ''.join(
         f'<a href="{BASE}guides/#{g["id"]}"><strong>{esc(g["title"])}</strong><span>{esc(g["description"])}</span><span class="entry-arrow" aria-hidden="true">›</span></a>'
-        for g in discovery['guides']
+        for g in discovery['guides'][:5]
     )
     guide_sections = []
     for guide in discovery['guides']:
@@ -596,11 +596,6 @@ def build():
     )
     latest_rows = ''.join(article_row(a, recent=True, home=True) for a in published_articles[:5])
     featured_rows = ''.join(article_row(by_path[p], home=True) for p in discovery['featured'])
-    starter_cards = ''.join(
-        f'''<a class="starter-card" href="{by_path[p]['url']}"><span class="starter-meta">{esc(by_path[p]['topic'])} · 约 {by_path[p]['minutes']} 分钟</span><strong>{title_html(by_path[p]['title'])}</strong><span>{esc(by_path[p]['excerpt'])}</span></a>'''
-        for p in discovery.get('starter_picks', [])
-    )
-    starter_section = f'''<section class="home-starters wrap" aria-labelledby="home-starters-title"><div class="section-heading"><h2 id="home-starters-title">零基础推荐入口</h2><a class="text-link" href="{BASE}series/#ai-infra-foundation">完整入门路线 <span aria-hidden="true">→</span></a></div><div class="starter-grid">{starter_cards}</div></section>''' if starter_cards else ''
     topic_counts = Counter(topic for a in articles for topic in a['topic_ids'])
     role_counts = Counter(a['role'] for a in articles)
     tag_counts = Counter(tag for a in articles for tag in a['tags'])
@@ -630,7 +625,6 @@ def build():
 <img class="hero-art" src="{BASE}assets/whale-note-home.webp" alt="" width="352" height="440" fetchpriority="high" decoding="async">
 </div>
 </section>
-{starter_section}
 <div class="home-columns wrap">
 <div>
 <section class="latest-section" aria-labelledby="latest-title">
@@ -647,7 +641,7 @@ def build():
 <section aria-labelledby="problem-title">
 <h2 id="problem-title">按问题选读</h2>
 <nav class="problem-entries" aria-labelledby="problem-title">{guide_links}</nav>
-<a class="text-link" href="{BASE}series/">查看阅读地图 <span aria-hidden="true">→</span></a>
+<div class="sidebar-links"><a class="text-link" href="{BASE}guides/">全部 {len(discovery['guides'])} 条问题路线 <span aria-hidden="true">→</span></a><a class="text-link" href="{BASE}series/">查看阅读地图 <span aria-hidden="true">→</span></a></div>
 </section>
 <section class="home-topics" aria-labelledby="topics-title">
 <h2 id="topics-title">按标签找文章</h2>

@@ -12,7 +12,7 @@ const media = matchMedia('(prefers-color-scheme: dark)');
 media.addEventListener('change', event => { try { if (localStorage.getItem('aki-theme')) return; } catch {} document.documentElement.dataset.theme = event.matches ? 'dark' : 'light'; themeLabel(); });
 
 const search = $('#search-dialog'), input = $('#search-input'), results = $('#search-results');
-let indexPromise, searchRevision = 0, searchTimer, searchLimit = 15, searchOpener, resultQuery;
+let indexPromise, indexLoaded = false, searchRevision = 0, searchTimer, searchLimit = 15, searchOpener, resultQuery;
 function highlight(node, value, query) {
   const terms = highlightTerms(query);
   if (!terms.length) { node.textContent = value; return; }
@@ -27,11 +27,18 @@ function highlight(node, value, query) {
     cursor = at + term.length;
   }
 }
+function loadSearchIndex() {
+  if (!indexPromise) indexPromise = fetch(new URL('search.json', base)).then(r => { if (!r.ok) throw Error(); return r.json(); }).then(data => { indexLoaded = true; return data; }).catch(error => { indexPromise = null; indexLoaded = false; throw error; });
+  return indexPromise;
+}
 async function searchArticles() {
   const revision = ++searchRevision, query = input.value.trim();
   try {
-    if (!indexPromise) indexPromise = fetch(new URL('search.json', base), {cache:'no-cache'}).then(r => { if (!r.ok) throw Error(); return r.json(); }).catch(error => { indexPromise = null; throw error; });
-    const articles = await indexPromise;
+    if (!indexLoaded) {
+      const loading = document.createElement('p'); loading.className = 'search-count'; loading.textContent = '正在加载搜索索引…';
+      results.replaceChildren(loading);
+    }
+    const articles = await loadSearchIndex();
     if (revision !== searchRevision) return;
     const found = rankSearchResults(articles, query);
     results.replaceChildren();
@@ -57,6 +64,8 @@ async function searchArticles() {
   } catch { if (revision === searchRevision) { results.textContent = '搜索暂时无法加载。'; const link = document.createElement('a'); link.href = new URL('articles/', base); link.textContent = '从文章目录浏览 →'; results.append(link); } }
 }
 function openSearch(query) { if (search.open) return; searchOpener = document.activeElement; if (typeof query === 'string') input.value = query; searchLimit = 15; search.showModal(); input.focus(); searchArticles(); }
+$('.search-trigger').addEventListener('pointerenter', () => loadSearchIndex().catch(() => {}), {once:true});
+$('.search-trigger').addEventListener('focus', () => loadSearchIndex().catch(() => {}), {once:true});
 $('.search-trigger').addEventListener('click', () => openSearch());
 $('.archive-search')?.addEventListener('click', () => openSearch($('#catalog-query')?.value));
 search.addEventListener('close', () => searchOpener?.focus({preventScroll:true}));

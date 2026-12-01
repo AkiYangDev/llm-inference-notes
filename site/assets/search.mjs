@@ -28,6 +28,7 @@ const aliases = [
 const escape = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const variants = aliases.flatMap(([canonical, names]) => names.map(name => ({canonical, name})))
   .sort((a,b) => b.name.length - a.name.length);
+const variantMap = new Map(variants.map(v => [v.name.replace(/\s/g,'').toLowerCase(), v.canonical]));
 const aliasPattern = new RegExp(variants.map(({name}) => {
   const body = escape(name).replace(/ /g, '\\s*');
   return /^[a-z]+$/i.test(name) ? `(?<![a-z])${body}(?![a-z])` : body;
@@ -36,7 +37,7 @@ const aliasPattern = new RegExp(variants.map(({name}) => {
 export function normalizeSearchText(value) {
   return String(value || '').normalize('NFKC').toLowerCase().replace(aliasPattern, match => {
     const key = match.replace(/\s/g,'');
-    return variants.find(v => v.name.replace(/\s/g,'') === key)?.canonical || match;
+    return variantMap.get(key) || match;
   }).replace(/([a-z0-9])[-_/](?=[a-z0-9])/g, '$1');
 }
 export function searchTerms(query) {
@@ -63,6 +64,20 @@ function prepare(article) {
   return prepared.get(article);
 }
 
+function editDistanceAtMostOne(a, b) {
+  const la = a.length, lb = b.length;
+  if (Math.abs(la - lb) > 1) return false;
+  let i = 0, j = 0, diffs = 0;
+  while (i < la && j < lb) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++diffs > 1) return false;
+    if (la > lb) i++;
+    else if (lb > la) j++;
+    else { i++; j++; }
+  }
+  return diffs + (la - i) + (lb - j) <= 1;
+}
+
 // One best destination per document keeps long articles from filling results.
 export function rankSearchResults(articles, query) {
   const terms = searchTerms(query), needle = normalizeSearchText(query).trim();
@@ -79,6 +94,18 @@ export function rankSearchResults(articles, query) {
       if (!best || score > best.score) best = {article, ...section, score};
     }
     if (best) found.push(best);
+  }
+  if (!found.length && terms.length === 1 && /^[a-z]{5,}$/.test(terms[0])) {
+    const q = terms[0];
+    for (const article of articles) {
+      const {title, meta} = prepare(article);
+      const words = meta.match(/[a-z]{5,}/g) || [];
+      if (words.some(word => editDistanceAtMostOne(word, q))) {
+        const titleWords = title.match(/[a-z]{5,}/g) || [];
+        const inTitle = titleWords.some(word => editDistanceAtMostOne(word, q));
+        found.push({article, heading:'', text:article.excerpt, anchor:'', score: inTitle ? 20 : 8});
+      }
+    }
   }
   return found.sort((a,b) => b.score - a.score);
 }
