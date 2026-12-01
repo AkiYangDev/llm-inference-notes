@@ -1,4 +1,4 @@
-# Prefill、主模型 Decode、草稿模型，MoE 后端怎么分别配？
+# SGLang Ascend MoE 后端配置指南：Prefill（alltoallv）、主模型 Decode（MegaMoE）与草稿模型（low_latency）怎么分开配？
 
 给 DeepSeek-V4.1-Flash 切换 MoE 后端时，启动脚本里一共涉及三项参数。我们最初试过只把配置 JSON 里的 `decode` 从分段模式改成融合模式 `fused_op`，结果主模型顺利捕完了图，草稿模型却在捕图阶段直接卡在权重形状检查上报错。表面上看只改了一个字段，背后其实同时牵动了主模型和草稿两个模型。
 

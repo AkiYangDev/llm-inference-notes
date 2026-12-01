@@ -535,7 +535,7 @@
       },
       {
         "path": "docs/performance/sglang-ascend-moe-prefill-target-draft-backends.md",
-        "label": "Prefill / Target / Draft MoE 后端",
+        "label": "Ascend MoE 后端：alltoallv / MegaMoE / low_latency",
         "description": "从三项启动参数看懂主模型与草稿的 MoE 路径，附 AscendOps 配置与草稿捕图排查。"
       },
       {
