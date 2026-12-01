@@ -26,6 +26,20 @@
     "topic": "sglang",
     "role": "entry"
   },
+  "docs/fundamentals/llm-inference-metrics-primer.md": {
+    "summary": "零基础全景入门，用 7 张图讲清 TTFT、TPOT、ITL、E2E 延迟、吞吐四种口径、Goodput，以及为什么稳态窗口和全段压测结果会差一大截。",
+    "category": "基础原理",
+    "tags": [
+      "性能指标",
+      "压测方法",
+      "TTFT",
+      "TPOT",
+      "ITL",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/fundamentals/what-is-cuda-graph-and-acl-graph.md": {
     "summary": "零基础全景入门，用 7 张图讲清 Decode 阶段为何会等 CPU 发指令、CUDA Graph / Ascend ACL Graph 捕图与重放、静态显存地址铁律，以及图档为什么需要手算。",
     "category": "基础原理",

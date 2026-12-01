@@ -493,9 +493,14 @@
   {
     "id": "sglang-aisbench-practice",
     "title": "SGLang 与 AISBench 压测实战",
-    "description": "把压测口径、事件计时和指标分母对齐，确保每一组吞吐与延迟数字都可复核",
+    "description": "从零基础指标定义到压测口径、事件计时和分母对齐，确保每一组吞吐与延迟数字都可复核",
     "topic": "performance",
     "items": [
+      {
+        "path": "docs/fundamentals/llm-inference-metrics-primer.md",
+        "label": "推理性能指标完全入门",
+        "description": "零基础讲清 TTFT、TPOT、ITL、E2E 延迟、吞吐口径、Goodput 以及稳态与全段窗口差异。"
+      },
       {
         "path": "docs/performance/sglang-pure-p-pure-d-e2e-benchmark.md",
         "label": "纯 P、纯 D 与端到端到底在测什么",
