@@ -6,6 +6,7 @@
 
 ## 压测入门
 
+- [大模型推理压测与容量规划入门：怎么测才不测假，给定 QPS 和 SLA 怎么手算需要几张卡？](llm-benchmark-and-capacity-planning-primer.md)：零基础压测与算卡指南，用 7 张图讲清闭环 vs 开环发压、5 个最容易测假的大坑、曲棍球杆曲线与 Goodput，并用 5 步完整手算从峰值 QPS 与 SLA 推导出精准卡数和 PD 配比。
 - [纯 P、纯 D、端到端压测，一条请求到底在测什么？](sglang-pure-p-pure-d-e2e-benchmark.md)。通过 DeepSeek 长文档问答理解首 token 前后的压测口径，附三组实测与发压命令。
 
 ## 调优实践

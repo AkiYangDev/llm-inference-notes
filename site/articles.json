@@ -1,4 +1,18 @@
 {
+  "docs/performance/llm-benchmark-and-capacity-planning-primer.md": {
+    "summary": "零基础压测与容量规划指南，用 7 张图讲清闭环 vs 开环发压、5 大 Benchmark 假数据坑、曲棍球杆曲线与 Goodput，并用 5 步完整手算从峰值 QPS 与 SLA 推导出集群卡数和 PD 配比。",
+    "category": "性能分析",
+    "tags": [
+      "压测",
+      "容量规划",
+      "Goodput",
+      "Benchmark",
+      "SLA",
+      "入门"
+    ],
+    "topic": "performance",
+    "role": "entry"
+  },
   "docs/fundamentals/operator-fusion-and-custom-kernel-primer.md": {
     "summary": "零基础全景入门，用 7 张图与 Add + RMSNorm 访存手算账讲清算子融合省下的三笔账、四道硬件红线，以及从 PyTorch Eager、torch.compile、Triton 到 CUDA C++ / Ascend C 的工程选型路径。",
     "category": "基础原理",

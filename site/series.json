@@ -567,6 +567,11 @@
         "description": "零基础讲清 TTFT、TPOT、ITL、E2E 延迟、吞吐口径、Goodput 以及稳态与全段窗口差异。"
       },
       {
+        "path": "docs/performance/llm-benchmark-and-capacity-planning-primer.md",
+        "label": "压测方法论与容量规划入门",
+        "description": "讲清开环泊松发压、5 大假数据坑、曲棍球杆曲线，以及从峰值 QPS 与 SLA 手算集群卡数。"
+      },
+      {
         "path": "docs/performance/sglang-pure-p-pure-d-e2e-benchmark.md",
         "label": "纯 P、纯 D 与端到端到底在测什么",
         "description": "沿同一条长文档请求对照三种压测形态，讲清首 Token 前后怎么计时、结果怎么读。"
