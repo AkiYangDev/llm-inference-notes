@@ -11,6 +11,11 @@
         "description": "从 Token、Runtime、分布式到 Ascend Kernel，先建立一张不迷路的全局坐标。"
       },
       {
+        "path": "docs/fundamentals/tokenization-chat-template-and-vocab-primer.md",
+        "label": "Tokenization、Chat Template 与词表",
+        "description": "讲清一句话怎么变成 Tensor、换行符或时间戳为何废掉前缀缓存，以及大词表双向账与流式防乱码。"
+      },
+      {
         "path": "docs/fundamentals/prefill-vs-decode-performance.md",
         "label": "Prefill 与 Decode 性能直觉",
         "description": "从 Dense M、Expert M_e 与 DSV4 历史状态出发，理解两阶段为何性能特征完全不同。"

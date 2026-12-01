@@ -26,6 +26,18 @@
     "topic": "sglang",
     "role": "entry"
   },
+  "docs/fundamentals/tokenization-chat-template-and-vocab-primer.md": {
+    "summary": "零基础全景入门，用 6 张图讲清 Byte-level BPE 分词、Chat Template 与 Special Tokens、为什么错一个换行符或时间戳就能废掉 128K 前缀缓存，以及大词表与流式防乱码机制。",
+    "category": "基础原理",
+    "tags": [
+      "Tokenizer",
+      "前缀缓存",
+      "SGLang",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/fundamentals/how-to-read-gpu-npu-profiling-trace.md": {
     "summary": "零基础看图指南，用 7 张图讲清 Profiling Trace 四条核心轨道、5 类经典性能瓶颈波形（发射空泡、同步断崖、通信未重叠、AI CPU/慢卡、Wait-Anchor 假热点）以及多流并集口径。",
     "category": "性能分析",
