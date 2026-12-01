@@ -132,6 +132,11 @@
     "topic": "distributed",
     "items": [
       {
+        "path": "docs/distributed/collective-communication-primer.md",
+        "label": "集合通信完全入门",
+        "description": "先用 4 卡图解搞懂 AllReduce、ReduceScatter、AllGather、AllToAll 与 Ring/Tree 算法。"
+      },
+      {
         "path": "docs/distributed/sglang-rank-group-deepseek-v4.md",
         "label": "Rank 与通信组",
         "description": "先建立进程编号、并行坐标系与通信组划分直觉。"

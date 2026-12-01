@@ -1,4 +1,17 @@
 {
+  "docs/distributed/collective-communication-primer.md": {
+    "summary": "零基础全景入门，用 7 张图与 4 卡手算推演讲清 AllReduce、ReduceScatter、AllGather、AllToAll 四大原语、Ring vs Tree 带宽与延迟账单，以及通信掩盖与慢节点排查。",
+    "category": "分布式推理",
+    "tags": [
+      "集合通信",
+      "NCCL",
+      "HCCL",
+      "分布式并行",
+      "入门"
+    ],
+    "topic": "distributed",
+    "role": "entry"
+  },
   "docs/fundamentals/what-is-llm-quantization.md": {
     "summary": "零基础全景入门，用 6 张图讲清 BF16、W8A8、FP8、MXFP8 与 FP4 差异、异常值与粒度、W4A16 vs 原生低比特路径，以及为何有时量化后反而变慢。",
     "category": "基础原理",
