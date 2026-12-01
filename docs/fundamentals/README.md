@@ -10,6 +10,7 @@
 - [什么是 CUDA Graph / ACL Graph？为什么 Decode 开图能变快，图档又为什么要手算？](what-is-cuda-graph-and-acl-graph.md)：零基础全景入门，用 7 张图讲清 Decode 发射开销、Capture / Replay 原理、静态显存地址铁律、图档 Padding 手算与昇腾 ACL Graph 差异。
 - [大模型推理性能指标入门：TTFT、TPOT、ITL、E2E、吞吐与稳态一次讲清](llm-inference-metrics-primer.md)：零基础全景入门，用 7 张图讲清流式请求时间线、TPOT 与 ITL 的差别、吞吐四种口径、Goodput 以及稳态与全段窗口差异。
 - [什么是 MoE 模型推理？从稠密 MLP 到路由、All-to-All 通信与 GroupedMatmul](what-is-moe-inference.md)：零基础全景入门，用 7 张图讲清共享与路由专家、MoE 显存与带宽账、EP 两趟 All-to-All 通信、GroupedMatmul 小 \(M_e\) 瓶颈与热点木桶效应。
+- [什么是 FlashAttention 与长上下文瓶颈？从 O(N²) 显存墙、分块计算到 Context Parallelism](what-is-flashattention-and-long-context.md)：零基础全景入门，用 7 张图讲清 128K 显存墙、片上分块 Tiling、Online Softmax、FlashDecoding 与 Ring / Ulysses 上下文并行。
 - [推理量化入门：BF16、W8A8、FP8、MXFP8、FP4 到底省了什么，为什么有时量化后反而变慢？](what-is-llm-quantization.md)：零基础全景入门，用 6 张图讲清异常值与量化粒度、BF16/W8A8/FP8/MXFP8/FP4 差异、W4A16 与原生低比特执行路径，以及量化后反而变慢的五个真实原因。
 - [Prefill 与 Decode 为什么性能不同：从计算形状到执行开销](prefill-vs-decode-performance.md)：从真实 Dense / MoE shape、Weight reuse、DSV4 SWA/C4/C128 历史读取与 Ascend 910C Profiling 指标建立第一套性能直觉。
 - [从一次 Decode 读懂 SGLang：Tensor、缓存与下一枚 Token](sglang-decode-source-reading-primer.md)：用一个普通 Decode Step 串起 ScheduleBatch、ForwardBatch、mHC、KV ownership、MoE、Vocab Parallel Logits 与 Sampling，建立源码阅读坐标。
