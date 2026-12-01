@@ -1,4 +1,18 @@
 {
+  "docs/fundamentals/linear-attention-and-hybrid-architecture-primer.md": {
+    "summary": "零基础全景入门，用 7 张图讲清 SWA、Mamba 与 Gated DeltaNet 如何把显存压成 O(1)、3:1 混合架构为何成为主流，以及 Prefix Cache 切片失效、投机解码回滚与异构内存池三大引擎痛点。",
+    "category": "基础原理",
+    "tags": [
+      "线性注意力",
+      "混合架构",
+      "SWA",
+      "Mamba",
+      "Gated DeltaNet",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/fundamentals/llm-accuracy-eval-and-debugging-primer.md": {
     "summary": "零基础精度评测与数值排障指南，用 7 张图讲清 Logits/KL 对齐、PPL 与 GSM8K 小样本标准误，区分正常浮点抖动与真 Bug，并梳理外围隔离、64 层二分定位与 6 类算子误差指纹。",
     "category": "基础原理",

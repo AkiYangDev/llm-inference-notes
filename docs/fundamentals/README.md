@@ -11,6 +11,7 @@
 - [大模型推理性能指标入门：TTFT、TPOT、ITL、E2E、吞吐与稳态一次讲清](llm-inference-metrics-primer.md)：零基础全景入门，用 7 张图讲清流式请求时间线、TPOT 与 ITL 的差别、吞吐四种口径、Goodput 以及稳态与全段窗口差异。
 - [什么是 MoE 模型推理？从稠密 MLP 到路由、All-to-All 通信与 GroupedMatmul](what-is-moe-inference.md)：零基础全景入门，用 7 张图讲清共享与路由专家、MoE 显存与带宽账、EP 两趟 All-to-All 通信、GroupedMatmul 小 \(M_e\) 瓶颈与热点木桶效应。
 - [什么是 FlashAttention 与长上下文瓶颈？从 O(N²) 显存墙、分块计算到 Context Parallelism](what-is-flashattention-and-long-context.md)：零基础全景入门，用 7 张图讲清 128K 显存墙、片上分块 Tiling、Online Softmax、FlashDecoding 与 Ring / Ulysses 上下文并行。
+- [线性注意力与混合架构推理入门：SWA、Mamba 与 Gated DeltaNet 为什么能让显存 O(1)，推理引擎又为什么头疼？](linear-attention-and-hybrid-architecture-primer.md)：零基础全景入门，用 7 张图讲清 SWA、Mamba 与 Gated DeltaNet 如何把状态压成 O(1)、3:1 混合架构为何兼顾省显存与精确回忆，以及 Prefix Cache 快照、投机解码回滚与异构双内存池三大引擎难题。
 - [大模型推理显存到底被谁吃光了？权重、KV Cache、激活值、Graph 池与 OOM 手算指南](llm-inference-memory-budget-guide.md)：零基础全景入门，用 7 张图和 64 GB 单卡手算账，讲清静动态显存切分、`allocated` 与 `reserved` 碎片、四大隐形显存刺客以及不同阶段 OOM 的排障路径。
 - [Roofline 模型与算术强度入门：一张图算清你的算子是卡算力还是卡显存带宽](roofline-and-arithmetic-intensity-primer.md)：零基础全景入门，用 6 张图和矩阵乘法手算账，讲清算术强度、H100 BF16 / FP8 屋脊点、五大推理优化在 Roofline 上的落点以及四道现实天花板。
 - [什么是算子融合（Operator Fusion）与手写 Kernel？从 PyTorch Eager 到 torch.compile、Triton 与 Ascend C](operator-fusion-and-custom-kernel-primer.md)：零基础全景入门，用 7 张图与 `Add + RMSNorm` 访存手算账讲清算子融合省下的三笔账、四道硬件红线，以及从 Eager、`torch.compile`、Triton 到 CUDA C++ / Ascend C 的工程选型路径。

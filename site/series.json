@@ -41,6 +41,11 @@
         "description": "从 128K 显存墙讲起，串起片上分块 Tiling、Online Softmax、FlashDecoding 与 Ring / Ulysses 上下文并行。"
       },
       {
+        "path": "docs/fundamentals/linear-attention-and-hybrid-architecture-primer.md",
+        "label": "线性注意力与混合架构推理",
+        "description": "讲清 SWA、Mamba 与 Gated DeltaNet 如何把显存压成 O(1)，以及前缀缓存、投机回滚与异构内存池难题。"
+      },
+      {
         "path": "docs/fundamentals/rope-and-mla-decoupled-rope-primer.md",
         "label": "RoPE 与 MLA 解耦位置编码",
         "description": "用 2D 旋转与多速时钟直觉讲清词序感知、YaRN 长上下文外推，以及 DeepSeek MLA 矩阵吸收冲突。"
