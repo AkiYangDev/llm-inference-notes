@@ -26,6 +26,20 @@
     "topic": "sglang",
     "role": "entry"
   },
+  "docs/fundamentals/roofline-and-arithmetic-intensity-primer.md": {
+    "summary": "零基础全景入门，用 6 张图与矩阵乘法手算讲清 Roofline 模型、算术强度、H100 BF16 / FP8 屋脊点、五大推理优化的物理落点以及四道现实瓶颈墙。",
+    "category": "基础原理",
+    "tags": [
+      "Roofline",
+      "算术强度",
+      "Prefill",
+      "Decode",
+      "性能调优",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/fundamentals/llm-inference-memory-budget-guide.md": {
     "summary": "零基础全景入门，用 7 张图与 64 GB 单卡手算账讲清权重、KV Cache、激活值、Graph 池、通信缓冲与分配器碎片六笔显存账，以及三类 OOM 的排障路径。",
     "category": "基础原理",
