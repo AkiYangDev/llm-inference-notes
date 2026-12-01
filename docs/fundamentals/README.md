@@ -7,6 +7,7 @@
 - [AI 推理基础设施名词表：从 Token 到 Ascend Kernel](ai-infra-working-glossary.md)：建立 Token、KV Cache、Scheduler、TP / DP / EP、DeepEP、DSpark、ModelSlim、CANN、Tiling 与 NPU Kernel 的全局坐标。
 - [什么是 KV Cache？从显存爆炸、PagedAttention、RadixCache 到 MLA 压缩](what-is-kv-cache.md)：零基础全景入门，用 6 张图讲清为何只存 K/V 不存 Q、MHA 显存爆炸算账、PagedAttention 分页、RadixCache 前缀复用、GQA / DeepSeek MLA 压缩与线上并发排障。
 - [什么是 Continuous Batching 与 Chunked Prefill？大模型推理调度器到底在调度什么](what-is-continuous-batching-and-chunked-prefill.md)：零基础全景入门，用 7 张图讲清静态批处理为何空转、迭代级调度与 Selective Batching、Chunked Prefill 混批原理、调度器四笔账以及与 PD 分离的边界。
+- [什么是 CUDA Graph / ACL Graph？为什么 Decode 开图能变快，图档又为什么要手算？](what-is-cuda-graph-and-acl-graph.md)：零基础全景入门，用 7 张图讲清 Decode 发射开销、Capture / Replay 原理、静态显存地址铁律、图档 Padding 手算与昇腾 ACL Graph 差异。
 - [推理量化入门：BF16、W8A8、FP8、MXFP8、FP4 到底省了什么，为什么有时量化后反而变慢？](what-is-llm-quantization.md)：零基础全景入门，用 6 张图讲清异常值与量化粒度、BF16/W8A8/FP8/MXFP8/FP4 差异、W4A16 与原生低比特执行路径，以及量化后反而变慢的五个真实原因。
 - [Prefill 与 Decode 为什么性能不同：从计算形状到执行开销](prefill-vs-decode-performance.md)：从真实 Dense / MoE shape、Weight reuse、DSV4 SWA/C4/C128 历史读取与 Ascend 910C Profiling 指标建立第一套性能直觉。
 - [从一次 Decode 读懂 SGLang：Tensor、缓存与下一枚 Token](sglang-decode-source-reading-primer.md)：用一个普通 Decode Step 串起 ScheduleBatch、ForwardBatch、mHC、KV ownership、MoE、Vocab Parallel Logits 与 Sampling，建立源码阅读坐标。

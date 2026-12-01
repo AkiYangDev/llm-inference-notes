@@ -26,6 +26,11 @@
         "description": "讲清静态批处理为何空转、迭代级调度与混批切片、调度器每轮算哪四笔账，以及与 PD 分离的关系。"
       },
       {
+        "path": "docs/fundamentals/what-is-cuda-graph-and-acl-graph.md",
+        "label": "CUDA Graph 与 ACL Graph",
+        "description": "讲清 Decode 发射开销、捕图重放与静态地址铁律、图档为什么需要手算，以及昇腾 ACL Graph 差异。"
+      },
+      {
         "path": "docs/distributed/why-large-models-need-multi-card-tp-dp-ep.md",
         "label": "为什么需要多卡：TP / DP / EP",
         "description": "从大模型单卡放不下的内存账出发，区分 TP、DP Attention 与 EP 各自拆分什么。"
