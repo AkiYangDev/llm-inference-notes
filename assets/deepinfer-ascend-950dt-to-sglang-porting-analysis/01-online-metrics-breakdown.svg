@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="420" viewBox="0 0 760 420" role="img" aria-labelledby="t1 d1" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t1">950DT-PC16 UBL128 与 SM100 线上关键指标比值拆解</title>
+<desc id="d1">对比 DeepSeek-V4.1-Flash 在 Ascend 950DT 与 SM100 上的 Prefill 非命中吞吐、Decode 吞吐、单用户输出速度与反推单卡并发比值，并展示 41.53% 除以 33.48% 等于 1.24 的 P:D 配比来源。</desc>
+<rect x="0.5" y="0.5" width="759" height="419" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">从线上数据倒推 950DT 的四条瓶颈：为什么 P:D 是 1.24:1？</text>
+<text x="24" y="56" font-size="12.5" fill="#4b5e76">DeepSeek-V4.1-Flash（2026-12-01 16:00–18:00）· 以 SM100 为 100% 基准看 950DT 相对比例</text>
+
+<!-- Left panel: horizontal ratio bars -->
+<rect x="24" y="74" width="460" height="248" rx="8" fill="#f8fafc" stroke="#dbe3ee"/>
+<text x="38" y="96" font-size="13" fill="#17283e" font-weight="700">950DT / SM100 各项相对比例</text>
+
+<!-- Bar 1: Prefill non-cached -->
+<text x="38" y="122" font-size="12" fill="#17283e" font-weight="650">Prefill 非命中吞吐</text>
+<text x="468" y="122" font-size="11.5" fill="#b45309" text-anchor="end" font-weight="700">33.48%（26.03K vs 77.74K tps）</text>
+<rect x="38" y="130" width="430" height="18" rx="4" fill="#e2e8f0"/>
+<rect x="38" y="130" width="144" height="18" rx="4" fill="#d97706"/>
+
+<!-- Bar 2: Decode throughput -->
+<text x="38" y="172" font-size="12" fill="#17283e" font-weight="650">Decode 单卡吞吐</text>
+<text x="468" y="172" font-size="11.5" fill="#235ab4" text-anchor="end" font-weight="700">41.53%（7.409K vs 17.84K tps）</text>
+<rect x="38" y="180" width="430" height="18" rx="4" fill="#e2e8f0"/>
+<rect x="38" y="180" width="179" height="18" rx="4" fill="#235ab4"/>
+
+<!-- Bar 3: Decode per-user speed -->
+<text x="38" y="222" font-size="12" fill="#17283e" font-weight="650">Decode 单用户速度</text>
+<text x="468" y="222" font-size="11.5" fill="#147167" text-anchor="end" font-weight="700">57.72%（137.9 vs 238.9 tps）</text>
+<rect x="38" y="230" width="430" height="18" rx="4" fill="#e2e8f0"/>
+<rect x="38" y="230" width="248" height="18" rx="4" fill="#147167"/>
+
+<!-- Bar 4: Implied concurrency -->
+<text x="38" y="272" font-size="12" fill="#17283e" font-weight="650">反推单卡稳态并发</text>
+<text x="468" y="272" font-size="11.5" fill="#475569" text-anchor="end" font-weight="700">71.9%（≈53.7 vs ≈74.7 req/卡）</text>
+<rect x="38" y="280" width="430" height="18" rx="4" fill="#e2e8f0"/>
+<rect x="38" y="280" width="309" height="18" rx="4" fill="#64748b"/>
+
+<!-- Right panel: 3 derived callouts -->
+<rect x="498" y="74" width="238" height="76" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="512" y="96" font-size="12.5" fill="#b45309" font-weight="750">① P:D 卡数配比的由来</text>
+<text x="512" y="116" font-size="12" fill="#17283e">41.53% ÷ 33.48% = <tspan font-weight="750" fill="#b45309">1.2404</tspan></text>
+<text x="512" y="136" font-size="11" fill="#4b5e76">Prefill 相对更吃紧，需多配 24% P 卡</text>
+
+<rect x="498" y="160" width="238" height="76" rx="8" fill="#f4fbf9" stroke="#147167"/>
+<text x="512" y="182" font-size="12.5" fill="#147167" font-weight="750">② 97.2% 命中压缩了 TTFT 差距</text>
+<text x="512" y="202" font-size="12" fill="#17283e">98.44K × 2.8% ≈ <tspan font-weight="750" fill="#147167">2.76K</tspan> 实算</text>
+<text x="512" y="222" font-size="11" fill="#4b5e76">P50 仅慢 72 ms（277 vs 205 ms）</text>
+
+<rect x="498" y="246" width="238" height="76" rx="8" fill="#f8fbff" stroke="#235ab4"/>
+<text x="512" y="268" font-size="12.5" fill="#235ab4" font-weight="750">③ 单卡并发少 28% 的隐含信号</text>
+<text x="512" y="288" font-size="12" fill="#17283e">7,409 ÷ 137.9 ≈ <tspan font-weight="750" fill="#235ab4">53.7 req/卡</tspan></text>
+<text x="512" y="308" font-size="11" fill="#4b5e76">NPU 尚未支持 Engram CPU Offload</text>
+
+<!-- Bottom strip: off-peak revenue check -->
+<rect x="24" y="336" width="712" height="64" rx="8" fill="#f4f7fb" stroke="#dbe3ee"/>
+<text x="38" y="358" font-size="12.5" fill="#17283e" font-weight="750">闲时单卡创收交叉验算（Prefill 80% 负载 · 命中 0.02 元/M · 未命中 1 元/M · 输出 4 元/M）</text>
+<text x="38" y="382" font-size="11.5" fill="#4b5e76">950DT：单 P 卡 ¥127.0/h，单 D 卡 ¥106.7/h，按 1.24:1 加权 = <tspan font-weight="750" fill="#17283e">¥117.9/卡·h（$17.6）</tspan>  |  SM100：P ¥379.3/h，D ¥256.9/h，1:1 平均 = <tspan font-weight="750" fill="#17283e">¥318.1/卡·h（$47.5）</tspan></text>
+</svg>

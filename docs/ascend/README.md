@@ -8,5 +8,6 @@
 - [DeepSeek-V4 W8A8 执行链：从量化权重到 Ascend INT8 算子](deepseek-v4-w8a8-ascend-910c.md)：从官方 ModelSlim `W8A8_DYNAMIC` 配方出发，追踪 Dense / MoE 的 INT8 数据流、DeepEP INT8 dispatch、`npu_quant_matmul` 到 op-plugin / ACLNN / CANN QuantBatchMatmulV3 的真实边界。
 - [DeepSeek-V4 W8A8 性能分析：小 M、NZ 布局与测量方法](../performance/deepseek-v4-w8a8-ascend-910c-performance.md)：承接 W8A8 执行链，进一步核对 DynamicQuant 小 M 并行度、WeightNz Tiling、NZ/ND A/B 与 MoE Expert-local `M_e` 性能边界。
 - [SGLang 请求生命周期：从 Chat Completion 到 Ascend NPU](../sglang/sglang-ascend-request-lifecycle.md)：以 DeepSeek-V4 为例，连接请求调度、ForwardBatch / ModelRunner、Ascend 算子入口与流式输出。
+- [DeepInfer 的 Ascend 950DT 源码拆解：哪些优化值得移植进 SGLang，怎么排优先级？](../performance/deepinfer-ascend-950dt-to-sglang-porting-analysis.md)：基于 `DeepInfer` 固定版本源码与线上运行数据，对比 SGLang 既有 950DT 实现，按预估收益和迁移难度排序梳理 10 项移植点与 Engram CPU Offload 独立突破点。
 
 [返回仓库首页](../../README.md)

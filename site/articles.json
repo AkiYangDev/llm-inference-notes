@@ -1742,5 +1742,21 @@
     "topic": "performance",
     "role": "deep",
     "seo_summary": "详述 Ascend PD 分离动态 EPLB 下一阶段设计：t-H 冻结留出评分与单层热点否决、ceil(T/E) 改善上界、C16 稀疏覆盖实证、设备否决与双套 Canary 交界、rank 0 单调时钟租约及 M0-M3 证伪条件。"
+  },
+  "docs/performance/deepinfer-ascend-950dt-to-sglang-porting-analysis.md": {
+    "summary": "基于 DeepSeek-V4.1-Flash 线上数据与 DeepInfer 固定源码，倒推 Ascend 950DT 瓶颈，对照 SGLang 现有实现，按预估收益与迁移难度排序梳理 10 项移植点与 Engram Offload 突破方向。",
+    "category": "性能分析",
+    "tags": [
+      "Ascend 950DT",
+      "DeepInfer",
+      "SGLang",
+      "DeepSeek-V4.1-Flash",
+      "EPLB",
+      "DSpark"
+    ],
+    "topic": "performance",
+    "role": "advanced",
+    "seo_title": "DeepInfer Ascend 950DT 源码拆解与 SGLang 移植优先级排名",
+    "seo_summary": "结合 DeepSeek-V4.1-Flash 线上 950DT 与 SM100 对照数据和 DeepInfer 源码，系统拆解 1GB 大页 KV、Pinned 零拷贝与 UB NUMA、MegaMoE 零拷贝契约、UDMA EPLB、全链路 ACLGraph 与 YOCO SWA 有界重放的 SGLang 移植排名。"
   }
 }

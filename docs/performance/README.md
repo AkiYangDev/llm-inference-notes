@@ -11,6 +11,7 @@
 
 ## 调优实践
 
+- [DeepInfer 的 Ascend 950DT 源码拆解：哪些优化值得移植进 SGLang，怎么排优先级？](deepinfer-ascend-950dt-to-sglang-porting-analysis.md)：从 DeepSeek-V4.1-Flash 线上数据反推 950DT 的 1.24:1 P:D 配比与 53.7 并发瓶颈，逐项拆解 1GB 大页、Pinned/UB NUMA、MegaMoE 零拷贝、UDMA EPLB、全链路 ACLGraph、YOCO SWA 截断与 ZOS 变长投机，按预估收益与迁移难度排序给出 SGLang 移植路线图。
 - [合法的 int32 权重，为什么被 EPLB 拒绝了？从元素个数到专家字节边界](eplb-packed-nd-byte-boundaries.md)：从 int8→int32 view 和二维 GPTQ reshape 的真实修复，算清专家字节跨度、容量、前缀与仍需拒绝的切片。
 - [FP4 第一次搬专家就报错：该补格式，还是放宽 stride 检查？](eplb-fp4-nz-format-validation.md)：沿 Ascend 950PR 三组真实探针和 124 次迁移记录，解释为什么补格式允许项就够了，原 NZ stride 条件应保留。
 - [1000 条热度记录都要跨卡传吗？先看 EPLB 算法最后用了什么](eplb-count-reduction-before-communication.md)：沿统计 dump 与算法消费者判断何时可压缩记录轴，用 144 组 CPU 对照说明等价条件、信息损失与通信容量。

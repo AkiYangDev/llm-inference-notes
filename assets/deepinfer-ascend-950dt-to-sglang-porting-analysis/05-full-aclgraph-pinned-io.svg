@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="368" viewBox="0 0 760 368" role="img" aria-labelledby="t5 d5" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t5">Decode 全链路三图共享内存池捕获与 ZOS 异步重叠时间线</title>
+<desc id="d5">展示 DeepInfer 如何把主模型、TargetSampling（含直读 pinned CPU 结构化输出掩码与融合采样校验）以及 DFlash 草稿全部捕获进共享内存池的设备图，并与 CPU 侧上一步后处理完全重叠。</desc>
+<rect x="0.5" y="0.5" width="759" height="367" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">Decode 全链路入图 + ZOS 异步重叠：怎样压掉 aarch64 的发射气泡？</text>
+<text x="24" y="56" font-size="12.5" fill="#4b5e76">950DT 线上每步约 23 ms（7.25 ms/token × ~3.2 接受长度），采样、掩码与草稿必须全部留在设备图内</text>
+
+<!-- CPU Track -->
+<text x="24" y="92" font-size="12" fill="#475569" font-weight="750">CPU（aarch64）</text>
+<rect x="132" y="74" width="604" height="58" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+
+<rect x="142" y="84" width="110" height="38" rx="5" fill="#e2e8f0"/>
+<text x="197" y="101" font-size="10.5" fill="#17283e" text-anchor="middle" font-weight="650">Schedule(N)</text>
+<text x="197" y="115" font-size="9.5" fill="#4b5e76" text-anchor="middle">+ 发射 Main 图</text>
+
+<rect x="260" y="84" width="218" height="38" rx="5" fill="#e1f2ee" stroke="#147167"/>
+<text x="369" y="101" font-size="11" fill="#147167" text-anchor="middle" font-weight="750">Post-Process(N-1) 与 Forward 重叠</text>
+<text x="369" y="115" font-size="9.5" fill="#147167" text-anchor="middle">更新历史 / 产出响应 / 写 SO pinned bitmask</text>
+
+<rect x="486" y="84" width="118" height="38" rx="5" fill="#e7effb" stroke="#235ab4"/>
+<text x="545" y="101" font-size="10.5" fill="#235ab4" text-anchor="middle" font-weight="650">发射 Sampling 图</text>
+<text x="545" y="115" font-size="9.5" fill="#235ab4" text-anchor="middle">+ 发射 DFlash 图</text>
+
+<rect x="612" y="84" width="114" height="38" rx="5" fill="#e2e8f0"/>
+<text x="669" y="101" font-size="10.5" fill="#17283e" text-anchor="middle" font-weight="650">Schedule(N+1)</text>
+<text x="669" y="115" font-size="9.5" fill="#4b5e76" text-anchor="middle">不必等 N 完成</text>
+
+<!-- NPU Device Stream Track -->
+<text x="24" y="182" font-size="12" fill="#147167" font-weight="750">NPU（950DT）</text>
+<rect x="132" y="148" width="604" height="92" rx="7" fill="#f4fbf9" stroke="#147167"/>
+<text x="144" y="166" font-size="10.5" fill="#147167" font-weight="700">共享同一 graph_memory_pool，同流顺序回放（无临时张量重复占显存）</text>
+
+<rect x="142" y="176" width="230" height="54" rx="6" fill="#235ab4"/>
+<text x="257" y="199" font-size="12" fill="#fff" text-anchor="middle" font-weight="750">图 1：Main Model Graph</text>
+<text x="257" y="218" font-size="10" fill="#dbeafe" text-anchor="middle">含设备端 ZOS seqlens 修正 + MegaMoE</text>
+
+<path d="M 372 203 L 384 203" stroke="#147167" stroke-width="2" fill="none"/>
+
+<rect x="386" y="176" width="194" height="54" rx="6" fill="#147167"/>
+<text x="483" y="198" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="750">图 2：TargetSampling Graph</text>
+<text x="483" y="216" font-size="9.8" fill="#ccfbf1" text-anchor="middle">Norm + LMHead + SO 掩码 + 拒绝采样</text>
+
+<path d="M 580 203 L 592 203" stroke="#147167" stroke-width="2" fill="none"/>
+
+<rect x="594" y="176" width="132" height="54" rx="6" fill="#0f766e"/>
+<text x="660" y="198" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="750">图 3：DFlash Graph</text>
+<text x="660" y="216" font-size="9.8" fill="#ccfbf1" text-anchor="middle">草稿前向 + 置信度头</text>
+
+<!-- Zero-copy Pinned Host Memory Bridge -->
+<rect x="24" y="256" width="712" height="94" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="38" y="278" font-size="12.5" fill="#b45309" font-weight="750">关键粘合层：Mapped Pinned-Host 零拷贝 I/O（PYTORCH_NPU_ALLOC_CONF=pinned_mem_register:True）</text>
+<text x="38" y="300" font-size="11.5" fill="#17283e">• <tspan font-weight="700">回放前 1 个核打包元数据</tspan>：prepare_verification_input 把所有行级参数与 padding 一次写入图输入，避免几十次小拷贝。</text>
+<text x="38" y="320" font-size="11.5" fill="#17283e">• <tspan font-weight="700">图内直读 CPU bitmask</tspan>：apply_token_bitmask 直接读取 pinned Host 上的 xgrammar 掩码，省去显式 H2D 同步。</text>
+<text x="38" y="340" font-size="11" fill="#b45309">注意：replay_done 事件必须在图外 record，保证 CPU 复写下轮 bitmask 前，本轮图内读取已经真正结束。</text>
+</svg>

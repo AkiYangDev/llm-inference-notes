@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="440" viewBox="0 0 760 440" role="img" aria-labelledby="t2 d2" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t2">DeepInfer Ascend 950DT 四层架构全景与开源边界</title>
+<desc id="d2">分层展示 DeepSeek V4.1 Flash 在 Ascend 950DT 上的四层软件栈，区分未开源的在线集群层与开源的引擎调度层、模型与 TileLang 算子层、Vendor 与硬件运行层。</desc>
+<rect x="0.5" y="0.5" width="759" height="439" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">DeepInfer 的 Ascend 950DT 四层全景与开源边界</text>
+<text x="24" y="56" font-size="12.5" fill="#4b5e76">看清哪些已随仓库公开、哪些仍留在内部基础设施，以及哪些适合按模块迁入 SGLang</text>
+
+<!-- Layer 0: Not open-sourced -->
+<rect x="24" y="74" width="712" height="70" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 4"/>
+<rect x="34" y="86" width="136" height="46" rx="6" fill="#e2e8f0"/>
+<text x="102" y="106" font-size="12.5" fill="#334155" text-anchor="middle" font-weight="750">线上集群控制层</text>
+<text x="102" y="123" font-size="11" fill="#64748b" text-anchor="middle">未开源（仅 QA 说明）</text>
+<text x="184" y="103" font-size="12" fill="#334155" font-weight="650">3FS 10+2 EC KV 存储（&gt;72h 保留） · E/P/D 分离编排 · Prefill/Decode/VE 负载均衡器</text>
+<text x="184" y="124" font-size="11.5" fill="#64748b">SGLang 已有成熟在线 Serving、RadixAttention、PD 分离与 Mooncake/HiCache，无需等这块</text>
+
+<!-- Layer 1: Engine & Graph Runtime -->
+<rect x="24" y="156" width="712" height="80" rx="8" fill="#f8fbff" stroke="#235ab4"/>
+<rect x="34" y="168" width="136" height="56" rx="6" fill="#e7effb"/>
+<text x="102" y="191" font-size="12.5" fill="#235ab4" text-anchor="middle" font-weight="750">调度与图运行时</text>
+<text x="102" y="210" font-size="11" fill="#235ab4" text-anchor="middle">C++ / Python 开源</text>
+<rect x="184" y="168" width="166" height="56" rx="6" fill="#fff" stroke="#bfdbfe"/>
+<text x="267" y="189" font-size="11.5" fill="#17283e" text-anchor="middle" font-weight="700">ZOS 零开销异步调度</text>
+<text x="267" y="208" font-size="10.5" fill="#4b5e76" text-anchor="middle">Prefill/Decode 后处理重叠</text>
+<rect x="360" y="168" width="178" height="56" rx="6" fill="#fff" stroke="#bfdbfe"/>
+<text x="449" y="189" font-size="11.5" fill="#17283e" text-anchor="middle" font-weight="700">三图共享内存池捕获</text>
+<text x="449" y="208" font-size="10.5" fill="#4b5e76" text-anchor="middle">Main + TargetSampling + DFlash</text>
+<rect x="548" y="168" width="176" height="56" rx="6" fill="#fff" stroke="#bfdbfe"/>
+<text x="636" y="189" font-size="11.5" fill="#17283e" text-anchor="middle" font-weight="700">MTP Varlen 变长校验</text>
+<text x="636" y="208" font-size="10.5" fill="#4b5e76" text-anchor="middle">在线双堆斜率 + DP 协同选图</text>
+
+<!-- Layer 2: Model & 34 TileLang Ascend ops -->
+<rect x="24" y="248" width="712" height="80" rx="8" fill="#f4fbf9" stroke="#147167"/>
+<rect x="34" y="260" width="136" height="56" rx="6" fill="#e1f2ee"/>
+<text x="102" y="283" font-size="12.5" fill="#147167" text-anchor="middle" font-weight="750">模型与 TileLang 层</text>
+<text x="102" y="302" font-size="11" fill="#147167" text-anchor="middle">34 个 Ascend 算子</text>
+<rect x="184" y="260" width="166" height="56" rx="6" fill="#fff" stroke="#99f6e4"/>
+<text x="267" y="281" font-size="11.5" fill="#17283e" text-anchor="middle" font-weight="700">YOCO SWA 有界重放</text>
+<text x="267" y="300" font-size="10.5" fill="#4b5e76" text-anchor="middle">compact 末尾 140 token</text>
+<rect x="360" y="260" width="178" height="56" rx="6" fill="#fff" stroke="#99f6e4"/>
+<text x="449" y="281" font-size="11.5" fill="#17283e" text-anchor="middle" font-weight="700">TileLang 950DT 融合核</text>
+<text x="449" y="300" font-size="10.5" fill="#4b5e76" text-anchor="middle">采样 / SO 掩码 / LUT KV 量化</text>
+<rect x="548" y="260" width="176" height="56" rx="6" fill="#fff" stroke="#99f6e4"/>
+<text x="636" y="281" font-size="11.5" fill="#17283e" text-anchor="middle" font-weight="700">Engram（NPU 全驻 HBM）</text>
+<text x="636" y="300" font-size="10.5" fill="#b45309" text-anchor="middle">暂未做 CPU Offload（缺口）</text>
+
+<!-- Layer 3: Vendor & Hardware -->
+<rect x="24" y="340" width="712" height="82" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<rect x="34" y="352" width="136" height="58" rx="6" fill="#fdf2e6"/>
+<text x="102" y="376" font-size="12.5" fill="#b45309" text-anchor="middle" font-weight="750">Vendor 与硬件层</text>
+<text x="102" y="395" font-size="11" fill="#b45309" text-anchor="middle">Ascend 950DT 专属</text>
+<rect x="184" y="352" width="166" height="58" rx="6" fill="#fff" stroke="#fed7aa"/>
+<text x="267" y="373" font-size="11.5" fill="#17283e" text-anchor="middle" font-weight="700">四大 Vendor 算子库</text>
+<text x="267" y="391" font-size="10.5" fill="#4b5e76" text-anchor="middle">DeepGEMM / DeepEP Ascend</text>
+<text x="267" y="405" font-size="10.5" fill="#4b5e76" text-anchor="middle">FlashMLA / DeepSelect</text>
+<rect x="360" y="352" width="178" height="58" rx="6" fill="#fff" stroke="#fed7aa"/>
+<text x="449" y="373" font-size="11.5" fill="#17283e" text-anchor="middle" font-weight="700">ACLSHMEM UDMA EPLB</text>
+<text x="449" y="391" font-size="10.5" fill="#4b5e76" text-anchor="middle">udma_copy.asc 单边 GET</text>
+<text x="449" y="405" font-size="10.5" fill="#4b5e76" text-anchor="middle">4 MESH QP / 1 CLOS QP</text>
+<rect x="548" y="352" width="176" height="58" rx="6" fill="#fff" stroke="#fed7aa"/>
+<text x="636" y="373" font-size="11.5" fill="#17283e" text-anchor="middle" font-weight="700">1G 大页 &amp; Pinned &amp; NUMA</text>
+<text x="636" y="391" font-size="10.5" fill="#4b5e76" text-anchor="middle">ACL_MEM_MALLOC_HUGE1G</text>
+<text x="636" y="405" font-size="10.5" fill="#4b5e76" text-anchor="middle">ubcore NUMA + HostRegisterV2</text>
+</svg>

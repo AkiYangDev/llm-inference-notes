@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="356" viewBox="0 0 760 356" role="img" aria-labelledby="t4 d4" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t4">EPLB 专家权重搬运：常规 HCCL 批量 P2P 对比 950DT ACLSHMEM UDMA 单边异步 GET</title>
+<desc id="d4">对比 SGLang 既有 480 次 HCCL 批量收发导致 1.56 秒卡顿的路径，与 DeepInfer 通过紧凑 SoA 描述符表、多 QP 分片和专用 remote_stream 单核发射 UDMA GET 实现异步重叠的路径。</desc>
+<rect x="0.5" y="0.5" width="759" height="355" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">动态 EPLB 搬权重：为什么 480 次 HCCL P2P 会卡 1.56 秒，UDMA GET 怎么破局？</text>
+<text x="24" y="56" font-size="12.5" fill="#4b5e76">把“搬运控制面（SGLang PR #53290）”与“搬运传输面（DeepInfer udma_copy.asc）”分开看</text>
+
+<!-- Top: HCCL batch P2P -->
+<rect x="24" y="74" width="712" height="92" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="38" y="96" font-size="12.5" fill="#b45309" font-weight="750">常规 HCCL 批量 P2P（站内实测：480 次收发事件并集 1,557.84 ms，前台 VERIFY→DRAFT 间隔拉到 1,687 ms）</text>
+<rect x="38" y="110" width="90" height="40" rx="5" fill="#e7effb" stroke="#235ab4"/>
+<text x="83" y="134" font-size="11" fill="#235ab4" text-anchor="middle" font-weight="650">Step N</text>
+<rect x="136" y="110" width="474" height="40" rx="5" fill="#fde68a" stroke="#d97706"/>
+<text x="373" y="128" font-size="11.5" fill="#92400e" text-anchor="middle" font-weight="750">数百次双边 Send/Recv 排队握手 + 同步等待（大量控制开销与链路抖动）</text>
+<text x="373" y="144" font-size="10.5" fill="#92400e" text-anchor="middle">即便用选择性迁移跳过一部分，一旦需要真正搬权重，单次停顿仍偏高</text>
+<rect x="618" y="110" width="104" height="40" rx="5" fill="#e7effb" stroke="#235ab4"/>
+<text x="670" y="134" font-size="11" fill="#235ab4" text-anchor="middle" font-weight="650">Step N+1</text>
+
+<!-- Bottom: DeepInfer UDMA GET -->
+<rect x="24" y="180" width="712" height="158" rx="8" fill="#f4fbf9" stroke="#147167"/>
+<text x="38" y="202" font-size="12.5" fill="#147167" font-weight="750">DeepInfer 950DT 路径：ACLSHMEM 对称镜像 + SoA 描述符表 + 单核 UDMA 异步 GET</text>
+
+<!-- Step 1: Host SoA table -->
+<rect x="38" y="216" width="186" height="68" rx="6" fill="#fff" stroke="#147167"/>
+<text x="131" y="236" font-size="11.5" fill="#17283e" text-anchor="middle" font-weight="700">1. Host 组装 SoA 描述符</text>
+<text x="131" y="254" font-size="10.5" fill="#4b5e76" text-anchor="middle">按 src_rank 分组、按字节降序</text>
+<text x="131" y="271" font-size="10.5" fill="#147167" text-anchor="middle">pinned H2D 一次拷入设备</text>
+
+<path d="M 224 250 L 248 250" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="248,250 241,246 241,254" fill="#147167"/>
+
+<!-- Step 2: Single AscendC vector kernel -->
+<rect x="250" y="216" width="234" height="68" rx="6" fill="#e1f2ee" stroke="#147167"/>
+<text x="367" y="236" font-size="11.5" fill="#147167" text-anchor="middle" font-weight="750">2. 单核 udma_copy.asc 发射</text>
+<text x="367" y="254" font-size="10.5" fill="#17283e" text-anchor="middle">每个 block 独占 1 个 (peer, qp)</text>
+<text x="367" y="271" font-size="10.5" fill="#147167" text-anchor="middle">aclshmemi_udma_read + qp_quiet</text>
+
+<path d="M 484 250 L 508 250" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="508,250 501,246 501,254" fill="#147167"/>
+
+<!-- Step 3: Remote stream overlap -->
+<rect x="510" y="216" width="212" height="68" rx="6" fill="#fff" stroke="#147167"/>
+<text x="616" y="236" font-size="11.5" fill="#17283e" text-anchor="middle" font-weight="700">3. 专用 _remote_stream 重叠</text>
+<text x="616" y="254" font-size="10.5" fill="#4b5e76" text-anchor="middle">远端单边 GET 不需对端协作</text>
+<text x="616" y="271" font-size="10.5" fill="#147167" text-anchor="middle">与本卡拷贝、下层规划并行</text>
+
+<!-- Topology note strip -->
+<rect x="38" y="296" width="684" height="30" rx="5" fill="#e1f2ee"/>
+<text x="380" y="315" font-size="11" fill="#147167" text-anchor="middle" font-weight="650">自适应 QP 策略：单机 ≤8 卡走 4 个 direct MESH QP（分摊 NET_LAYER 0/1）；跨机超节点 &gt;8 卡走 1 个 CLOS QP 按 peer 并行</text>
+</svg>
