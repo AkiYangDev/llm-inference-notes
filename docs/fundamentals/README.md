@@ -13,6 +13,7 @@
 - [什么是 FlashAttention 与长上下文瓶颈？从 O(N²) 显存墙、分块计算到 Context Parallelism](what-is-flashattention-and-long-context.md)：零基础全景入门，用 7 张图讲清 128K 显存墙、片上分块 Tiling、Online Softmax、FlashDecoding 与 Ring / Ulysses 上下文并行。
 - [线性注意力与混合架构推理入门：SWA、Mamba 与 Gated DeltaNet 为什么能让显存 O(1)，推理引擎又为什么头疼？](linear-attention-and-hybrid-architecture-primer.md)：零基础全景入门，用 7 张图讲清 SWA、Mamba 与 Gated DeltaNet 如何把状态压成 O(1)、3:1 混合架构为何兼顾省显存与精确回忆，以及 Prefix Cache 快照、投机解码回滚与异构双内存池三大引擎难题。
 - [大模型推理显存到底被谁吃光了？权重、KV Cache、激活值、Graph 池与 OOM 手算指南](llm-inference-memory-budget-guide.md)：零基础全景入门，用 7 张图和 64 GB 单卡手算账，讲清静动态显存切分、`allocated` 与 `reserved` 碎片、四大隐形显存刺客以及不同阶段 OOM 的排障路径。
+- [NVIDIA GPU 架构完全入门：SM、Warp、Tensor Core、HBM/SRAM 与 NVLink 到底怎么协同工作？](nvidia-gpu-architecture-primer.md)：零基础硬件底座入门，以 H100 / Blackwell 为例用 7 张图讲清 SM 内部解剖、Warp 零开销切换藏延迟、合并访存与 Bank Conflict、TMA / NVLink，并与昇腾 Ascend NPU 横向对照。
 - [Roofline 模型与算术强度入门：一张图算清你的算子是卡算力还是卡显存带宽](roofline-and-arithmetic-intensity-primer.md)：零基础全景入门，用 6 张图和矩阵乘法手算账，讲清算术强度、H100 BF16 / FP8 屋脊点、五大推理优化在 Roofline 上的落点以及四道现实天花板。
 - [什么是算子融合（Operator Fusion）与手写 Kernel？从 PyTorch Eager 到 torch.compile、Triton 与 Ascend C](operator-fusion-and-custom-kernel-primer.md)：零基础全景入门，用 7 张图与 `Add + RMSNorm` 访存手算账讲清算子融合省下的三笔账、四道硬件红线，以及从 Eager、`torch.compile`、Triton 到 CUDA C++ / Ascend C 的工程选型路径。
 - [大模型采样与解码入门：从 Logits、Temperature、Top-K/P 到 Greedy 漂移与结构化输出](llm-sampling-and-structured-output-primer.md)：零基础全景入门，用 6 张图和 5 词手算例子，讲清采样流水线、Temperature/Top-K/Top-P、Greedy 跨 Batch 浮点漂移以及 XGrammar / Jump-Forward 结构化输出。

@@ -21,6 +21,11 @@
         "description": "从 Dense M、Expert M_e 与 DSV4 历史状态出发，理解两阶段为何性能特征完全不同。"
       },
       {
+        "path": "docs/fundamentals/nvidia-gpu-architecture-primer.md",
+        "label": "NVIDIA GPU 架构完全入门",
+        "description": "讲清 SM、Warp、Tensor Core、HBM/SRAM、TMA 与 NVLink 协同机制，并与昇腾 NPU 对照。"
+      },
+      {
         "path": "docs/fundamentals/roofline-and-arithmetic-intensity-primer.md",
         "label": "Roofline 与算术强度入门",
         "description": "用厨师与传菜员直觉和矩阵乘法手算，一眼判断算子卡在显存带宽还是峰值算力。"
