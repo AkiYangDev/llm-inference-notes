@@ -813,7 +813,7 @@ def build():
     (OUT / 'credits/index.html').write_text(shell('插画来源', credits, 'credits-page', 'credits/'), encoding='utf-8')
     error = f'<main id="main" class="error-page wrap"><span class="mascot mascot-lost" aria-hidden="true"></span><span class="eyebrow">404 / PAGE NOT FOUND</span><h1>这一页，游到别处去了。</h1><p>链接可能已经变更，可以从文章目录继续阅读。</p><a class="button-primary" href="{BASE}articles/">浏览文章 →</a></main>'
     (OUT / '404.html').write_text(shell('页面未找到', error, route='404.html'), encoding='utf-8')
-    feeds(OUT, articles, ORIGIN, BASE)
+    feeds(OUT, published_articles, ORIGIN, BASE)
     subprocess.run(['node', str(ROOT / 'scripts/enhance_site.mjs')], cwd=ROOT, check=True)
     print(f'Built {len(articles)} article(s), {len(topic_counts)} topic(s), {len(skills)} skill(s) into {OUT}')
 

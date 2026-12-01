@@ -1,5 +1,6 @@
 """Validate generated search metadata and local navigation before deployment."""
 from datetime import datetime
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
@@ -96,6 +97,8 @@ tag_pages = [
 ]
 assert len(urls) == len(pages) - 1 - len(REDIRECT_INDEXES) - len(tag_pages)
 items = ET.parse(ROOT / 'feed.xml').findall('./channel/item')
+feed_dates = [parsedate_to_datetime(date).timestamp() if (date := item.findtext('pubDate')) else float('-inf') for item in items]
+assert feed_dates == sorted(feed_dates, reverse=True), 'RSS items must be newest first by publication time'
 article_pages = [
     p for p in (ROOT / 'articles').glob('*/*/index.html')
     if p.relative_to(ROOT).as_posix() not in REDIRECT_INDEXES

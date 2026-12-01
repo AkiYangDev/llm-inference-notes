@@ -138,7 +138,25 @@ if (location.hash) revealFragment();
 if ($('.prose')) {
   const progress = $('.reading-progress'), headings = [...document.querySelectorAll('.prose h2, .prose h3')], links = [...document.querySelectorAll('.toc a')];
   let scheduled = false;
-  const update = () => { const doc = document.documentElement; progress.style.width = (doc.scrollTop / Math.max(1, doc.scrollHeight - doc.clientHeight) * 100) + '%'; let current = headings[0]; for (const heading of headings) { if (!heading.getClientRects().length) continue; if (heading.getBoundingClientRect().top < $('.header').getBoundingClientRect().height + 110) current = heading; else break; } for (const link of links) { const selected = current && decodeURIComponent(link.hash.slice(1)) === current.id; link.classList.toggle('current', !!selected); if (selected) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); } scheduled = false; };
+  const update = () => {
+    const doc = document.documentElement;
+    progress.style.width = (doc.scrollTop / Math.max(1, doc.scrollHeight - doc.clientHeight) * 100) + '%';
+    const boundary = $('.header').getBoundingClientRect().height + 110;
+    let current;
+    for (const heading of headings) {
+      if (!heading.getClientRects().length) continue;
+      current ??= heading;
+      if (heading.getBoundingClientRect().top >= boundary) break;
+      current = heading;
+    }
+    for (const link of links) {
+      const selected = current?.id === safeFragment(link.hash);
+      link.classList.toggle('current', selected);
+      if (selected) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+    scheduled = false;
+  };
   window.addEventListener('scroll', () => { if (!scheduled) { scheduled = true; requestAnimationFrame(update); } }, {passive:true}); window.addEventListener('resize', update); update();
 }
 let zoom = 1;
@@ -193,8 +211,9 @@ window.addEventListener('resize', () => { if ($('#diagram-dialog').open) applyZo
 
 // Device-local reading state; completion is an explicit reader action.
 const readingKey = 'aki-reading-v1';
-let readingState = {};
-try { const value = JSON.parse(localStorage.getItem(readingKey) || '{}'); if (value && typeof value === 'object' && !Array.isArray(value)) readingState = value; } catch {}
+let readingState = readObject(readingKey);
+let refreshCatalogUnread = () => {};
+let refreshSeriesUnread = () => {};
 function refreshReading() {
   document.querySelectorAll('.article-card[data-url]').forEach(card => { const badge = card.querySelector('.read-badge'); if (badge) badge.hidden = readingState[card.dataset.url] !== true; });
   let totalItems = 0;
@@ -250,23 +269,25 @@ function refreshReading() {
     button.setAttribute('aria-pressed', String(done));
     button.textContent = done ? '已读 ✓ · 撤销标记' : '标记为已读';
   });
+  refreshCatalogUnread();
+  refreshSeriesUnread();
 }
 document.querySelectorAll('.reading-complete').forEach(button => button.addEventListener('click', () => {
   const path = button.dataset.articleUrl;
-  const done = readingState[path] !== true;
-  const next = {...readingState, [path]: done};
+  const next = readObject(readingKey);
+  const done = next[path] !== true;
+  next[path] = done;
   try { localStorage.setItem(readingKey, JSON.stringify(next)); readingState = next; refreshReading(); toast(done ? '已记录阅读进度' : '已取消已读标记'); }
   catch { toast('浏览器无法保存进度，请检查存储设置'); }
 }));
+function reloadReading() {
+  readingState = readObject(readingKey);
+  refreshReading();
+}
 window.addEventListener('storage', event => {
-  if (event.key !== readingKey && event.key !== null) return;
-  try { const value = JSON.parse(event.newValue || '{}'); readingState = value && typeof value === 'object' && !Array.isArray(value) ? value : {}; } catch { readingState = {}; }
-  refreshReading();
+  if (event.key === readingKey || event.key === null) reloadReading();
 });
-window.addEventListener('pageshow', () => {
-  try { const value = JSON.parse(localStorage.getItem(readingKey) || '{}'); readingState = value && typeof value === 'object' && !Array.isArray(value) ? value : {}; } catch { readingState = {}; }
-  refreshReading();
-});
+window.addEventListener('pageshow', reloadReading);
 refreshReading();
 
 // A line address highlights code without altering its copied text or syntax markup.
@@ -412,6 +433,8 @@ if (catalog) {
     refreshCatalog();
   }
   refreshCatalog = () => {
+    const focused = document.activeElement;
+    const focusedCard = focused.closest('.archive-list .article-card');
     const ordered = [...cards];
     const byUpdate = sort.value === 'updated';
     if (byUpdate) ordered.sort((a,b) => modifiedTime(b) - modifiedTime(a));
@@ -430,11 +453,16 @@ if (catalog) {
         && (!savedOnly || bookmarks[card.dataset.url] === true)
         && (!unreadOnly || readingState[card.dataset.url] !== true);
       if (isMatch) matched.push(card);
-      card.hidden = true;
-      catalog.append(card);
     }
     const showCount = filtering ? matched.length : Math.min(matched.length, visibleLimit);
-    for (let i = 0; i < showCount; i++) matched[i].hidden = false;
+    const visible = new Set(matched.slice(0, showCount));
+    let position = catalog.firstElementChild;
+    for (const card of ordered) {
+      const hidden = !visible.has(card);
+      if (card.hidden !== hidden) card.hidden = hidden;
+      if (card === position) position = position.nextElementSibling;
+      else catalog.insertBefore(card, position);
+    }
     const remain = matched.length - showCount;
     if (moreWrap && moreButton) {
       moreWrap.hidden = remain <= 0;
@@ -445,6 +473,15 @@ if (catalog) {
     $('.catalog-empty').hidden = matched.length !== 0;
     savedButton.setAttribute('aria-pressed', String(savedOnly));
     if (unreadButton) unreadButton.setAttribute('aria-pressed', String(unreadOnly));
+    if (focusedCard && focusedCard.hidden) {
+      const filter = savedOnly ? savedButton : unreadOnly ? unreadButton : query;
+      filter?.focus({preventScroll:true});
+    } else if (focusedCard && document.activeElement !== focused) {
+      focused.focus({preventScroll:true});
+    }
+  };
+  refreshCatalogUnread = () => {
+    if (unreadOnly) refreshCatalog();
   };
   function updateFilters() {
     visibleLimit = PAGE_SIZE;
@@ -602,6 +639,9 @@ if (seriesToolbar) {
 
     if (emptyNotice) emptyNotice.hidden = visibleGroups > 0;
   };
+  refreshSeriesUnread = () => {
+    if (unreadOnly) applySeriesFilters();
+  };
 
   stageButtons.forEach(btn => btn.addEventListener('click', () => {
     activeStage = btn.dataset.stageFilter || 'all';
@@ -655,30 +695,3 @@ if (seriesToolbar) {
   expandTargetByHash(location.hash);
 }
 
-// Highlight active section in desktop TOC as reader scrolls through long articles.
-const tocPanel = $('.toc-panel');
-if (tocPanel && 'IntersectionObserver' in window) {
-  const tocLinks = [...tocPanel.querySelectorAll('a[href^="#"]')].filter(a => a.getAttribute('href') !== '#top');
-  const targets = tocLinks.map(link => ({link, el: document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1)))})).filter(item => item.el);
-  if (targets.length) {
-    let activeLink = null;
-    const setActive = link => {
-      if (activeLink === link) return;
-      activeLink?.classList.remove('is-active');
-      activeLink?.removeAttribute('aria-current');
-      activeLink = link;
-      activeLink?.classList.add('is-active');
-      activeLink?.setAttribute('aria-current', 'location');
-    };
-    const visible = new Set();
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) visible.add(entry.target);
-        else visible.delete(entry.target);
-      });
-      const current = targets.find(t => visible.has(t.el)) || targets.filter(t => t.el.getBoundingClientRect().top <= 140).pop();
-      if (current) setActive(current.link);
-    }, {rootMargin: '-84px 0px -65% 0px', threshold: 0});
-    targets.forEach(t => observer.observe(t.el));
-  }
-}

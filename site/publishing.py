@@ -60,7 +60,7 @@ def metadata(title, description, kind, route, origin, base, dates=None, indexabl
         PAGES[url]=dates
     return tags
 
-def feeds(out, articles, origin, base):
+def feeds(out, published_articles, origin, base):
     ns='http://www.sitemaps.org/schemas/sitemap/0.9'
     ET.register_namespace('',ns);root=ET.Element('{'+ns+'}urlset')
     for url,dates in sorted(PAGES.items()):
@@ -69,7 +69,7 @@ def feeds(out, articles, origin, base):
     ET.ElementTree(root).write(out/'sitemap.xml',encoding='utf-8',xml_declaration=True)
     rss=ET.Element('rss',version='2.0');channel=ET.SubElement(rss,'channel')
     for tag,text in [('title',f'AkiYang · {SITE_NAME}'),('link',origin+base),('description','SGLang、Ascend 与 DeepSeek 推理工程文章'),('language','zh-CN')]:ET.SubElement(channel,tag).text=text
-    for a in sorted(articles,key=lambda a:a.get('published',''),reverse=True):
+    for a in published_articles:
         item=ET.SubElement(channel,'item');url=origin+a['url']
         for tag,text in [('title',a['title']),('link',url),('description',a['excerpt'])]:ET.SubElement(item,tag).text=text
         ET.SubElement(item,'guid',isPermaLink='true').text=url

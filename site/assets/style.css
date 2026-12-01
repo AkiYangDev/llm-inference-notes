@@ -359,7 +359,7 @@ kbd {font:12px ui-monospace,monospace;border:1px solid var(--line);background:va
 .prose h2 {font-size:1.42em;line-height:1.6;margin:52px 0 22px;letter-spacing:-.4px;padding-top:8px;border-top:1px solid var(--line)}
 .prose h3 {font-size:1.17em;line-height:1.6;margin:34px 0 16px}
 .prose h4 {font-size:1em;margin-top:26px}
-.prose :is(h2,h3,h4) {scroll-margin-top:75px;position:relative}
+.prose :is(h2,h3,h4,.section-alias) {scroll-margin-top:75px;position:relative}
 .prose :is(h2,h3):target {color:var(--blue)}
 .prose .heading-anchor {font-size:.65em;display:inline-flex;margin-left:10px;vertical-align:middle;text-decoration:none;opacity:0;color:var(--blue);min-width:28px;justify-content:center}
 .prose :is(h2,h3):hover .heading-anchor,.heading-anchor:focus-visible {opacity:1}
@@ -451,7 +451,6 @@ kbd {font:12px ui-monospace,monospace;border:1px solid var(--line);background:va
 .article-end p {font-size:15px;margin:7px 0;color:var(--muted)}
 .article-feedback-link {font-size:13px;color:var(--muted);padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
 .article-feedback-link:hover {color:var(--blue);border-color:var(--accent-line);background:var(--soft)}
-.toc-panel a.is-active {color:var(--blue);font-weight:600;background:var(--accent-soft);border-radius:6px;padding-inline:8px;margin-inline:-8px}
 .sidebar-links {display:flex;flex-wrap:wrap;gap:4px 18px}
 .unread-filter[aria-pressed="true"] {border-color:var(--accent-line);background:var(--accent-soft);color:var(--blue);font-weight:550}
 .catalog-more-wrap {margin-top:20px;display:flex;justify-content:center}
@@ -844,7 +843,7 @@ a,button,.article-card,.skill-card {transition:background-color .18s,border-colo
 .prose .hljs-title,.prose .hljs-function .hljs-title {color:var(--syntax-title)}
 .prose .hljs-comment,.prose .hljs-quote {color:var(--code-muted)}
 .prose .hljs-meta,.prose .hljs-deletion {color:var(--syntax-meta)}
-.math-rendered {overflow-x:auto;overscroll-behavior-inline:contain}
+.math-rendered {position:relative;overflow-x:auto;overscroll-behavior-inline:contain}
 .math-rendered .katex-display {margin:0;padding:10px 0}
 .math-rendered .katex {font-size:1.08em}
 .math-rendered .katex-html {white-space:nowrap}

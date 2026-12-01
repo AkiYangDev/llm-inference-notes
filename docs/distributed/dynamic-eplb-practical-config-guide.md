@@ -4,6 +4,8 @@
 
 本文的固定间隔配置以 SGLang 已合入的 [#47574](https://github.com/sgl-project/sglang/pull/47574) 和 [#49701](https://github.com/sgl-project/sglang/pull/49701) 为基础，并核对了 2026-12-01 查询到的 [SGLang 主线](https://github.com/sgl-project/sglang/tree/cb4d34b2929d007d6921e073d1e90414ed0b8c12) 和 [Ascend/sglang main](https://github.com/Ascend/sglang/tree/fdb172c40842712a5f235b9f0d18f332cf2737b6) 的 NPU 路径。部署时以实际镜像内的代码为准。间隔自调、异步搬运和 NPU LPLB 的分支能力见第四节。
 
+<div id="5-eplb" class="section-alias" aria-hidden="true"></div>
+
 ## 一、先确认 NPU 能搬，再判断值不值得搬
 
 固定拓扑下，NPU 同步搬运要求 **`PP=1`，且 `TP=EP=EPLB 通信组大小=WORLD`**。启动参数检查里的 `EP>1` 只是其中一层门槛。NPU 更新器拿到变化的层后，还会校验拓扑和权重存储。所以能起服、甚至能连续前向，都不足以证明第一次布局变更能成功。模型和 MoE 后端还要能提供可搬运的专家权重。用实际量化权重触发一次更新，并验证图回放与输出。 [NPU 搬运实现](https://github.com/Ascend/sglang/blob/fdb172c40842712a5f235b9f0d18f332cf2737b6/python/sglang/srt/hardware_backend/npu/eplb.py#L64-L125)
@@ -20,6 +22,8 @@ flowchart TD
 - **看关键路径。** 将最忙 rank 的 routed token 数、MoE 计算和通信时间与整步耗时对齐。只有排到关键路径上的偏斜才会拖慢端到端。MoE 占比可以帮助估计上限，`20%` 没有通用准入含义。
 - **先算槽位。** 每层 `R` 个额外槽位是整个 EP 组的额度。均分布局要求 `(逻辑专家数 + R) % EP = 0`。例如每层 256 个逻辑专家、EP16，`R=0` 或 `R=16` 可均分，`R=8` 不行。零冗余也能重排专家，适合多个热专家集中在一张卡时。若单个专家的负载就超过均摊水平，才需要考虑拆到副本上。 [物理槽位计算](https://github.com/sgl-project/sglang/blob/6c29aa5954a0dab3c2f8a23835fabda5d759947d/python/sglang/srt/eplb/expert_location.py#L79-L88)
 - **比较热点持续时间。** 如果代表性流量下的热点位置长期稳定，可以离线生成布局，用 `--init-expert-location` 加载，并在支持的 A2A 路径上用 `static` 选副本。热点会漂移时，再测动态方案是否来得及生效和回本。
+
+<div id="4" class="section-alias" aria-hidden="true"></div>
 
 ## 二、I 控制检查频率，W 控制布局用多少历史
 
@@ -47,6 +51,8 @@ flowchart TD
 - `--expert-balancedness-report-mode` 默认为 `off`。在本文核查的版本中，可用 `server_log`、`prometheus` 或 `both` 打开评分路径。它会在前向里增加计数归约。只想保留动态规划需要的计数时，可以保持 `off`。
 - `--eplb-min-rebalancing-utilization-threshold` 默认 `1.0`，跳过门槛不起作用。要试 `0.90`，还要开启上述评分路径。代码逐层用「各 rank 平均路由数 ÷ 最忙 rank 路由数」估计均衡度，再平均。跳过条件使用**本轮已有的最近最多 1,000 条评分的均值**，严格大于阈值才跳过。这条历史与规划用的 `W` 分开。检查时已经做了计数导出和归约，门槛省掉的是后续布局求解和迁移。 [评分与导出](https://github.com/Ascend/sglang/blob/fdb172c40842712a5f235b9f0d18f332cf2737b6/python/sglang/srt/eplb/expert_distribution.py#L999-L1095) · [跳过条件](https://github.com/Ascend/sglang/blob/fdb172c40842712a5f235b9f0d18f332cf2737b6/python/sglang/srt/eplb/eplb_manager.py#L412-L424)
 
+<div id="_1" class="section-alias" aria-hidden="true"></div>
+
 ## 三、PD 分离怎么选固定间隔
 
 下面两份启动参数来自 DeepSeek-V4-Flash W8A8、Ascend 910C、P 和 D 各 16 个逻辑设备（TP16 / EP16 / attention DP16）的配置。先确认模型、量化和 EP 拓扑相符，再把片段追加到对应节点的现有启动命令。换了拓扑时先重新计算 `R`。模板保持默认评分门槛，方便先测统计和迁移本身的成本。 [同配置配对实验](../performance/dynamic-eplb-decode-benefit-measurement.md)
@@ -73,6 +79,8 @@ flowchart TD
 
 相比同时改 `I`、`W` 和冗余数，先固定 `W` 比两档 `I` 更容易看出收益来自哪里。布局一直赶不上热点，再固定 `I` 比两档 `W`。 [P 与 D 的参数设计](../performance/eplb-prefill-decode-parameter-design.md)
 
+<div id="_2" class="section-alias" aria-hidden="true"></div>
+
 ## 四、三项仍在评审的 NPU 能力
 
 截至 2026-12-01，下列三项 PR 均未合入 `sgl-project/sglang`。表里的约束对应各 PR 核查到的版本。已有 `lp` 参数的镜像也要确认 NPU 路由和求解器是否真正接通。
@@ -89,7 +97,9 @@ flowchart TD
 
 **怎样解读收益数字。** 八卡 Ascend 950DT 混部的 DeepSeek-V4.1-Flash 测试中，并发 32、384 条请求，`I64 → I128` 时累计检查墙钟时间从 75.0 s 降到 35.8 s，整机输出吞吐从 569.6 升到 661.7 tok/s。切回 `I64` 后，吞吐回到 547.1 tok/s。另一组八卡 P 加八卡 D 的分离测试在并发 8 下比较固定 `D64` 与 `auto` 保留 `D128`，中位输出吞吐由 217.65 升到 281.66 tok/s（+29.4%），中位批 P95 E2E 同时升了 4.9%。这两组比较都开着 EPLB，回答的是间隔选得是否合适。 [实验条件与结果](../performance/ascend-dynamic-eplb-interval-tuning-design.md)
 
-## 五、用四步验收实际收益
+<div id="5" class="section-alias" aria-hidden="true"></div>
+
+## 五、用四步验收 EPLB 的实际收益
 
 ```mermaid
 flowchart TD
@@ -105,7 +115,9 @@ flowchart TD
 3. 等一次确实改变专家槽位的更新。记录检查次数、实际变化的层和槽位、各次迁移耗时，再验证布局更新前后的固定输入输出与图回放。只有 `rebalance start` 的日志，无法判断权重是否搬过。
 4. 对比包含迁移的完整窗口和迁移后的稳态。吞吐抬升时也要检查延迟预算和抢占数。若两次检查间的稳态节省覆盖不了更新开销，先拉开检查间隔或考虑静态布局。 [吞吐和 TPOT 并看](../performance/tpot-worse-throughput-better.md) · [迁移正确性验证](../performance/eplb-weight-migration-correctness.md)
 
-## 六、延伸阅读
+<div id="pr" class="section-alias" aria-hidden="true"></div>
+
+## 六、EPLB 延伸阅读
 
 - [什么是 EPLB 和动态 EPLB？](what-is-eplb-and-dynamic-eplb.md) 与 [EPLB 专题导读](eplb-study-guide.md)
 - [到了更新间隔，为什么不一定要搬专家？](eplb-skip-unnecessary-migration.md)
