@@ -1,10 +1,21 @@
 # Prefill 与 Decode 为什么性能不同：从计算形状到执行开销
 
-把同一份模型权重从显存搬进计算单元，2048 行 Prompt 能一次把它用满，单条普通 Decode 请求在当前这一轮里却只有 1 行新输入。哪怕把 64 条活跃请求拼成同一个批次，Dense 线性层也只攒到 64 行；继续往后走进 MoE 层，按后文均匀路由的算例分给 256 个专家，平均每个专家分到的只剩约 1.5 行。
+很多刚接触大模型推理的人，第一次看压测数据时都会觉得奇怪：跑的是同一套模型权重、同一批机器，为什么处理几千字 Prompt（Prefill）能把算力吃满，到了逐字吐结果（Decode）时，芯片利用率却掉了一大截？
 
-Prefill 和 Decode 的性能落差，根源就藏在这些形状变化里。一份权重同时服务多少行输入、路由后每个专家实际领到多少行、每生成一枚新 Token 又要回头扫多少历史，再加上每轮绕不开的调度与启动开销，共同决定了算力和显存带宽的比例。下面以 DeepSeek-V4-Flash 为具体样本，从最直观的矩阵形状一路拆到 MoE 路由分散、滑窗与压缩历史、跨轮固定开销，以及如何在 Ascend 910C 上用 Profile 验证真实瓶颈。
+把账摊开，差距就藏在“同一份权重每次服务多少行输入”里。把模型权重从显存搬进计算单元，2048 行 Prompt 能一次把它用满；而单条普通 Decode 请求在当前这一轮里，其实只有 1 行新输入。哪怕把 64 条活跃请求拼成同一个批次，Dense 线性层也只攒到 64 行；继续往后走进 MoE 层，按后文均匀路由的算例分给 256 个专家，平均每个专家分到的只剩约 1.5 行。
 
-前两节聚焦新 Token 数与权重复用，适合刚看推理日志时建立直觉；第三节往后展开 MoE、长上下文压缩路径、优化映射与 Profiling 实证方法。遇到陌生术语时，可随时查阅[推理基础设施名词表](ai-infra-working-glossary.md)。
+全篇会以 DeepSeek-V4-Flash 为具体样本，沿着下面四道逐层叠加的原因，把“为什么 Prefill 和 Decode 性能差这么多”从头到尾讲透：
+
+```mermaid
+flowchart LR
+    W["同一份 DeepSeek-V4 权重"] --> C1["1. 新输入行数 M 缩水（几千行 -> 几十行或 1 行）"]
+    C1 --> C2["2. MoE 路由二次切碎（64 行分给 256 专家 -> 平均 1.5 行）"]
+    C2 --> C3["3. 长上下文反复扫历史（SWA / C4 Indexer / C128）"]
+    C3 --> C4["4. 逐 Token 串行依赖（近千轮重复付调度与启动费）"]
+    C4 --> R["Prefill 偏算力（看 TTFT），Decode 偏带宽与延迟（看 TPOT）"]
+```
+
+前两节聚焦新 Token 数与权重复用，适合刚看推理日志时建立直觉；第三节往后展开 MoE、长上下文压缩路径、优化映射与 Ascend 910C Profiling 验证方法。遇到陌生术语时，可随时查阅[推理基础设施名词表](ai-infra-working-glossary.md)。
 
 <details markdown="1">
 <summary>源码版本、模型参数与估算口径</summary>
@@ -17,31 +28,31 @@ Prefill 和 Decode 的性能落差，根源就藏在这些形状变化里。一�
 
 先看一条具体请求。假设用户送进来 2048 个 Token 的 Prompt，期望模型生成 512 个 Token，整个生命周期会被切成节奏完全不同的两段：
 
-~~~mermaid
-flowchart TD
-    A["Prompt · 2048 Tokens"]
-    B["Prefill · 一次处理很多新 Token"]
-    C["First Token"]
-    D["Decode Step 1"]
-    E["Decode Step 2"]
-    F["..."]
-    G["Decode Step 511"]
+```mermaid
+flowchart LR
+    subgraph P["Prefill 阶段（并行一次算完）"]
+        A["Prompt：2048 个已知 Token"] --> B["一次性排成矩阵送入网络"] --> C["吐出 First Token"]
+    end
 
-    A --> B --> C --> D --> E --> F --> G
-~~~
+    subgraph D["Decode 阶段（逐轮串行推进）"]
+        D1["Step 1（+1 Token）"] --> D2["Step 2（+1 Token）"] --> D3["..."] --> D4["Step 511（+1 Token）"]
+    end
 
-Prompt 里的 2048 个 Token 在请求到达那一刻已经全部就绪，彼此不用等谁先算完，Prefill 阶段可以把它们一次性排成矩阵送进计算单元。普通自回归 Decode 则完全反过来：模型必须先采样出第 \(t\) 枚 Token，才知道下一轮要喂什么输入，单条请求在第 1、2、3 轮通常各新增一枚 Token，只能一轮压着一轮往前推。
+    C --> D1
+```
+
+Prompt 里的 2048 个 Token 在请求到达那一刻已经全部就绪，彼此不用等谁先算完，Prefill 阶段可以把它们一次性排成大矩阵送进计算单元。普通自回归 Decode 则完全反过来：模型必须先采样出第 \(t\) 枚 Token，才知道下一轮要喂什么输入，单条请求在第 1、2、3 轮通常各新增一枚 Token，只能一轮压着一轮往前推。
 
 这种前后咬死的约束就是自回归依赖（Autoregressive Dependency）。Batching 可以把多条不同请求“此刻已经算出来”的那一枚 Token 拼进同一轮一起算，却绕不开单条请求内部“未来 Token 必须等上一轮结束”的串行限制。
 
 SGLang Runtime 在代码里也是按这套节奏划分执行模式的。在固定版本的 `forward_batch_info.py` 中，`ForwardMode.EXTEND` 对应通常意义上的 Prefill，`ForwardMode.DECODE` 对应每请求推进一枚 Token 的普通 Decode，`ForwardMode.MIXED` 则用于 Chunked Prefill 这类 Extend 与 Decode 混排的批次。准备 DP Attention batch 时，Scheduler 对这两种模式的 Token 计数直接走了两条分支：
 
-~~~python
+```python
 if local_batch.forward_mode.is_decode():
     num_tokens = local_batch.batch_size()
 else:
     num_tokens = local_batch.extend_num_tokens
-~~~
+```
 
 结果非常直白：普通 Decode 下，64 条活跃请求这一轮只贡献约 64 行新输入；而在 Prefill / Extend 阶段，一轮就可能涌进 512、2048、8192 行甚至更多。线性层矩阵乘法里的 \(M\) 维，首先由本轮送进来的**新输入行数**决定，再叠加各 Rank 的并行切分和 Graph padding 形成真正落到设备上的执行尺寸。
 
@@ -50,6 +61,8 @@ else:
 往下走到 Attention 层，Ascend 910C 的 DSV4 backend 同样按阶段组织 metadata：Extend 阶段根据每条请求的 `extend_seq_lens` 构造 Query prefix sum，普通 Decode 则用 `actual_seq_lengths_q_pa = [0,1,2,...,B]`，每条请求只对应 1 个 Query row。从 Scheduler 计数、`ForwardBatch` 输入到 Attention Query，三层代码刻画的其实是同一个物理事实：同一份模型权重在这一轮里，究竟同时面对多少行新输入。
 
 ## 二、Dense GEMM：M 与权重复用
+
+为什么“行数 \(M\) 大小”对速度影响这么剧烈？先打个生活里的比方：把模型权重从 HBM 显存搬进计算单元，就像把一大箱食材搬上料理台。只炒 1 盘菜（\(M=1\)）和一口气炒 2048 盘菜（\(M=2048\)），搬箱子花的时间几乎一模一样，但每盘菜分摊到的搬运成本差出几百倍。
 
 ### 从 `wq_a` 算清算术强度
 
@@ -83,13 +96,26 @@ $$
 \end{aligned}
 $$
 
-两者相除得到算术强度（Arithmetic Intensity，简称 AI，单位 FLOP/B），衡量每从显存搬 1 字节数据能换来多少次浮点计算：
+两者相除得到算术强度（Arithmetic Intensity，简称 AI，单位 FLOP/B），衡量**每从显存搬 1 字节数据，能换来多少次浮点计算**：
 
 ~~~math
 \mathrm{AI} \approx \frac{2MKN}{2(MK + KN + MN)}
 ~~~
 
-只改 \(M\)，把不同行数代进去，落差非常刺眼：
+把 \(M=1\) 和 \(M=2048\) 的画面并排摆在一起，权重复用的差距立刻就出来了：
+
+```mermaid
+flowchart LR
+    subgraph M1["Decode M = 1（带宽受限）"]
+        W1["从 HBM 搬入 8 MiB wq_a 权重"] --> C1["只乘 1 行输入就丢弃"] --> A1["AI ≈ 1.0 FLOP/B（算力大半空转等显存）"]
+    end
+
+    subgraph M2K["Prefill M = 2048（算力受限）"]
+        W2["从 HBM 搬入同一块 8 MiB 权重"] --> C2["连续复用计算 2048 行输入"] --> A2["AI ≈ 585 FLOP/B（权重搬运被大幅摊薄）"]
+    end
+```
+
+只改 \(M\)，把中间几档也代进去看完整爬坡过程：
 
 | M | 理想 Arithmetic Intensity | 物理直觉（以 8 MiB `wq_a` 权重为例） |
 | ---: | ---: | --- |
@@ -99,7 +125,7 @@ $$
 | 512 | ≈ 315 FLOP/B | 权重搬运已被大幅摊薄 |
 | 2048 | ≈ 585 FLOP/B | 同样 8 MiB 权重被 2048 行反复复用，算力跑得起来 |
 
-这就是 Prefill 与 Decode 最核心的物理差别：\(M=1\) 时，芯片把整块 8 MiB 权重从 HBM 搬进计算单元，乘完 1 行向量就扔掉了，计算单元大半时间都在空转等数据；等 \(M\) 涨到 2048，同一份 8 MiB 权重搬进来一次就能连算 2048 行，算术强度跃升近 600 倍。当然，表里的数值未计入 Cache 命中、Tiling、多卡通信和量化 Scale，属于理想上界估算。
+从 \(M=1\) 到 \(M=2048\)，同一块 8 MiB 权重的算术强度跃升了近 600 倍。当然，表里的数值未计入 Cache 命中、Tiling、多卡通信和量化 Scale，属于理想上界估算。
 
 ### 小 M 下的量化与 Batching 转折点
 
@@ -123,18 +149,18 @@ M_{\mathrm{crossover}} \approx \frac{R_{\mathrm{eff}} \, b_w}{2}
 
 ## 三、MoE：总 Token 怎样分散到 Expert
 
-走到 Dense 线性层，很容易产生一个乐观错觉：只要 Decode 凑够 64 条甚至 128 条活跃请求，\(M\) 足够大，算力就能跑满。一进 MoE 层，这个判断就会立刻失效。
+走到 Dense 线性层，新手很容易产生一个乐观错觉：既然 Decode 凑够 64 条甚至 128 条活跃请求就能把 `wq_a` 的算术强度拉到约 59 FLOP/B，那是不是加大 batch 就万事大吉了？一进 MoE 层，这个判断就会立刻失效。
 
-Dense 层可以把本轮全部 \(M\) 行输入一口气吃掉，MoE 经过 Router 路由之后，每个 Expert `e` 的 GEMM 只能处理真正分给自己的 \(M_e\) 行。先对齐一个口径：估算平均 \(M_e\) 时，总 Token 数和专家总数必须取自同一个 EP 通信域。
+Dense 层可以把本轮全部 \(M\) 行输入一口气吃掉；MoE 经过 Router 路由之后，每个 Expert `e` 的 GEMM 只能处理真正分给自己的 \(M_e\) 行。先对齐一个口径：估算平均 \(M_e\) 时，总 Token 数和专家总数必须取自同一个 EP 通信域。
 
 对照 DeepSeek-V4-Flash 的公开配置来看：
 
-~~~text
+```text
 256 routed experts
 每个 Token 激活 6 个 routed experts
 moe_intermediate_size = 2048
 hidden_size = 4096
-~~~
+```
 
 单个 routed expert 里，Gate 和 Up 各输出 2048 维，拼成 4096 维组成 `W13`，紧接着再过 `W2` 投影回 4096 维：
 
@@ -146,7 +172,18 @@ hidden_size = 4096
 [M_e,2048] \times [2048,4096]
 ~~~
 
-按 BF16 估算，单单一个专家的 `W13` 权重就高达 \(4096 \times 4096 \times 2 = 32\,\mathrm{MiB}\)。每个 Token 激活 6 个 routed experts，因此 \(M\) 行输入总共产生约 \(6M\) 次 token-expert assignments。先按最理想的均匀路由算平均值，对比 Prefill \(M=2048\) 与普通 Decode 64 条活跃请求：
+按 BF16 估算，单单一个专家的 `W13` 权重就高达 \(4096 \times 4096 \times 2 = 32\,\mathrm{MiB}\)。每个 Token 激活 6 个 routed experts，因此 \(M\) 行输入总共产生约 \(6M\) 次 token-expert assignments。先按最理想的均匀路由算平均值，把 Prefill \(M=2048\) 与普通 Decode 64 条活跃请求放进同一张漏斗图对比：
+
+```mermaid
+flowchart LR
+    subgraph MP["Prefill：M = 2048"]
+        P1["2048 行 × 6 = 12288 次激活"] --> P2["分给 256 专家 -> 平均 M_e = 48"] --> P3["32 MiB W13 权重 -> AI ≈ 46.9 FLOP/B"]
+    end
+
+    subgraph MD["Decode：M = 64"]
+        D1["64 行 × 6 = 384 次激活"] --> D2["分给 256 专家 -> 平均 M_e = 1.5"] --> D3["32 MiB W13 权重 -> AI ≈ 1.5 FLOP/B"]
+    end
+```
 
 | 阶段 | M | Token–Expert assignments | 平均 M_e |
 | --- | ---: | ---: | ---: |
@@ -162,18 +199,18 @@ hidden_size = 4096
 | 6 | ≈ 6.0 FLOP/B |
 | 48 | ≈ 46.9 FLOP/B |
 
-把 Dense 和 MoE 摆在一起对比，反差一目了然：从 Prefill 切到 64 并发的 Decode，Dense 层 `wq_a` 的理想算术强度还能稳在约 59 FLOP/B；但到了 MoE 层，256 个专家把 384 次激活拆得支离破碎，平均 \(M_e\) 从 48 跌到 1.5，算术强度直接掉回 1.5 FLOP/B 附近。每激活一个专家，芯片都要从显存里搬动几十 MiB 权重，却只算一两行输入。
+把 Dense 和 MoE 摆在一起，反差非常刺眼：64 并发的 Decode 在 Dense 层 `wq_a` 还能稳在约 59 FLOP/B，一进 MoE 层，256 个专家把 384 次激活拆得支离破碎，平均 \(M_e\) 从 48 跌到 1.5，算术强度直接掉回 1.5 FLOP/B 附近。每激活一个专家，芯片都要从显存里搬动几十 MiB 权重，却只算一两行输入。
 
 何况真实业务流量几乎从不均匀，路由经常出现明显偏斜：
 
-~~~text
+```text
 Expert 0: 0
 Expert 1: 1
 Expert 2: 7
 Expert 3: 0
 Expert 4: 13
 ...
-~~~
+```
 
 GroupedMatmul 能把这堆大小不一的专家矩阵乘打包成一个分组算子，却改变不了单个分片过小、长短不一的硬件事实。一旦跨 Rank 叠加上 Dispatch / Combine 通信和同步等待，哪怕两轮总 Token 数完全相同，只要专家分布不同，耗时就会拉开差距。
 
@@ -181,32 +218,46 @@ GroupedMatmul 能把这堆大小不一的专家矩阵乘打包成一个分组算
 
 ## 四、长上下文下的滑窗与压缩历史
 
-除了模型权重，Decode 还要反复搬运第二座大山：历史上下文。教材里讲标准 MHA 的 Decode 历史读取通常很简单：
+除了模型权重，Decode 还要反复搬运第二座大山：历史上下文。教材里讲标准 MHA 的 Decode 历史读取通常很简单，每步拿着 `Q_new: [1, d]` 去扫全量 `K_cache[0:L]` 和 `V_cache[0:L]`，上下文长度 \(L\) 翻一倍，每生成一枚新 Token 要读的 KV Cache 就跟着翻一倍。
 
-~~~text
-Q_new: [1,d]
+但在 DeepSeek-V4 身上，直接套用“总长线性翻倍”的直觉会算偏，因为 V4 引入了滑动窗口和两档压缩历史，不同子路径随 \(L\) 增长的曲线完全不同。先看 DeepSeek-V4-Flash 的公开配置：
 
-读取:
-K_cache[0:L]
-V_cache[0:L]
-~~~
-
-在经典 MHA 里，上下文长度 \(L\) 翻一倍，每生成一枚新 Token 要读的 KV Cache 就跟着翻一倍。但在 DeepSeek-V4 身上，直接套用“总长线性翻倍”的直觉会算偏，因为 V4 引入了滑动窗口和两档压缩历史，不同子路径随 \(L\) 增长的曲线完全不同。
-
-先看 DeepSeek-V4-Flash 的公开配置：
-
-~~~text
+```text
 sliding_window = 128
 index_head_dim = 128
 index_topk = 512
 
 compress_ratios =
 [0, 0, 4, 128, 4, 128, ...]
-~~~
+```
 
-对应到 SGLang Ascend DSV4 的实现，Attention 历史访问要拆成五块来算：SWA、C4 compressed history、C128 compressed history、C4 Lightning Indexer 和 Compressor state。
+对应到 SGLang Ascend DSV4 的实现，Attention 历史访问要拆成五块来算。先用一张分叉图把它们按“随上下文长度 \(L\) 涨不涨”分清阵营：
 
-动手算之前先统一度量尺。配置里 `qk_nope_head_dim=448`、`qk_rope_head_dim=64`，加起来一行 512 维。本文讨论的是 Ascend 910C 非 arch35 的 `PA_ND` 路径，KV row 为 BF16，单行 logical payload 约为 \(512 \times 2 = 1024\,\mathrm{B}\)，正好 **1 KiB**。这里留两道边界：较新的 `arch35` 路径采用 packed FP8 KV，不能照搬这套字节数；同时 logical payload 也不等于实际 HBM transaction，真实带宽消耗还受 Cache、Prefetch、Page Layout、Tiling、数据格式及多 Head 复用影响。
+```mermaid
+flowchart TD
+    Q["Decode 当前 1 行 Query（上下文总长 L）"]
+
+    subgraph CAP["封顶组（长上下文下不再线性膨胀）"]
+        SWA["1. SWA 滑窗（≤ 128 行 ≈ 128 KiB）"]
+        C4A["2. C4 最终 Sparse Attention（top-512 ≈ 512 KiB）"]
+    end
+
+    subgraph LIN["随 L 线性增长组（长上下文真正涨起来的部分）"]
+        IDX["3. C4 Lightning Indexer（扫全量 L/4 行，增长最快）"]
+        C128["4. C128 全量压缩历史（读 L/128 行，斜率压低 128 倍）"]
+    end
+
+    subgraph ST["状态维护组"]
+        CMP["5. Compressor FP32 State（C4 8 KiB/行，C128 4 KiB/行）"]
+    end
+
+    Q --> SWA
+    Q --> IDX -->|"选出 Top-512 索引"| C4A
+    Q --> C128
+    Q --> CMP
+```
+
+动手细算之前先统一度量尺。配置里 `qk_nope_head_dim=448`、`qk_rope_head_dim=64`，加起来一行 512 维。本文讨论的是 Ascend 910C 非 arch35 的 `PA_ND` 路径，KV row 为 BF16，单行 logical payload 约为 \(512 \times 2 = 1024\,\mathrm{B}\)，正好 **1 KiB**。这里留两道边界：较新的 `arch35` 路径采用 packed FP8 KV，不能照搬这套字节数；同时 logical payload 也不等于实际 HBM transaction，真实带宽消耗还受 Cache、Prefetch、Page Layout、Tiling、数据格式及多 Head 复用影响。
 
 有了“1 行 = 1 KiB”这把尺子，下面把五块路径逐一称重。
 
@@ -286,9 +337,18 @@ compress_ratios =
 
 问题在于，每一轮并不只有矩阵乘和 Attention 在干活：Scheduler 调度、`ForwardBatch` 准备、Graph replay 或 kernel launch、Attention metadata 更新、Collective、DeepEP、Sampling、State publication，全都要跟着跑一遍。单项拿出来也许只有几微秒到几十微秒，乘上几百上千轮，就会直接刻进 TPOT。
 
-Prefill 同样要提交任务、填 metadata、跑 collective，但一次 2048-token 的 Prefill 能把这套固定过路费摊到 2048 个 Token 头上，均摊到单个 Token 几乎可以忽略。所以看执行效率时，“每次 launch 完成了多少有效工作”比单数 Kernel 启动次数更有解释力。
+```mermaid
+flowchart LR
+    subgraph PF["Prefill：1 轮处理 2048 个 Token"]
+        F1["1 次固定过路费（调度 / Launch / Metadata / 同步）"] --> F2["均摊到 2048 个 Token（单 Token 几乎可忽略）"]
+    end
 
-围绕这笔固定开销，工程上常用的手段各有分工：Graph Replay 把重复的 Host 算子下发压成一次回放；Fusion 合并相邻小算子，同时省下启动次数和中间结果回写显存；Host Overlap 与 Multi-Stream 试图把互不依赖的 Host 准备、设备计算和跨卡通信叠到一起跑。不过数据依赖和硬件资源竞争依然客观存在，这些手段到底有没有赚到，最终只能看整轮关键路径有没有真缩短。
+    subgraph DC["Decode：约 999 轮串行生成 1000 个 Token"]
+        G1["每轮都重付一次固定过路费"] --> G2["乘以近千轮，直接刻进 TPOT"]
+    end
+```
+
+所以看执行效率时，“每次 launch 完成了多少有效工作”比单数 Kernel 启动次数更有解释力。围绕这笔固定开销，工程上常用的手段各有分工：Graph Replay 把重复的 Host 算子下发压成一次回放；Fusion 合并相邻小算子，同时省下启动次数和中间结果回写显存；Host Overlap 与 Multi-Stream 试图把互不依赖的 Host 准备、设备计算和跨卡通信叠到一起跑。不过数据依赖和硬件资源竞争依然客观存在，这些手段到底有没有赚到，最终只能看整轮关键路径有没有真缩短。
 
 Chunked Prefill 也在拨“单轮干多少活”这个旋钮：一个超大 Prefill 能把设备算力吃满，却会把正在流式吐字的 Decode 请求晾在一旁；把它切短能及时给 Decode 让路，代价则是增加了批次数和相应的重复准备开销。
 
@@ -296,34 +356,37 @@ Chunked Prefill 也在拨“单轮干多少活”这个旋钮：一个超大 Pre
 
 把前面拆完的矩阵形状、历史访问和执行开销收拢进一张因果图，平时听到的各类推理优化就能准确落位：
 
-~~~mermaid
+```mermaid
 flowchart TD
     A["Same DeepSeek-V4 Weights"]
 
-    A --> P["Prefill"]
-    A --> D["Decode"]
+    subgraph PF["Prefill 路径"]
+        P["Prefill"] --> P1["很多 Query Rows"]
+        P1 --> P2["Dense M 大"]
+        P1 --> P3["Expert M_e 相对更大"]
+        P2 --> P4["Weight reuse ↑"]
+        P3 --> P4
+        P4 --> P5["更容易提高计算利用率"]
+        P5 --> TTFT["决定 TTFT / Input Throughput"]
+    end
 
-    P --> P1["很多 Query Rows"]
-    P1 --> P2["Dense M 大"]
-    P1 --> P3["Expert M_e 相对更大"]
-    P2 --> P4["Weight reuse ↑"]
-    P3 --> P4
-    P4 --> P5["更容易提高计算利用率"]
+    subgraph DC["Decode 路径"]
+        D["Decode"] --> D1["每 Request 1 Query"]
+        D1 --> D2["Dense M 小"]
+        D1 --> D3["Expert M_e 更碎"]
+        D1 --> D4["读取 SWA / C4 / C128 历史"]
+        D4 --> D5["Indexer / compressed history 随 Context 增长"]
+        D2 --> D6["固定 Launch 成本难摊薄"]
+        D3 --> D6
+        D --> D7["跨 Token 串行依赖"]
+        D5 --> TPOT["共同决定 TPOT / Output Throughput"]
+        D6 --> TPOT
+        D7 --> TPOT
+    end
 
-    D --> D1["每 Request 1 Query"]
-    D1 --> D2["Dense M 小"]
-    D1 --> D3["Expert M_e 更碎"]
-    D1 --> D4["读取 SWA / C4 / C128 历史"]
-    D4 --> D5["Indexer / compressed history 随 Context 增长"]
-    D2 --> D6["固定 Launch 成本难摊薄"]
-    D3 --> D6
-    D --> D7["跨 Token 串行依赖"]
-
-    P5 --> TTFT["TTFT / Input Throughput"]
-    D5 --> TPOT["TPOT / Output Throughput"]
-    D6 --> TPOT
-    D7 --> TPOT
-~~~
+    A --> P
+    A --> D
+```
 
 对照这张图，把七类常见优化各自的发力点和代价并排摆出来：
 
@@ -358,7 +421,15 @@ flowchart TD
 
 ### 一套可直接照跑的验证矩阵（尚未执行清单）
 
-如果你准备在目标机器上做一轮实证，下面这套尚未执行的验证方案可以直接当实验清单来用。开测前先锁死变量：固定 checkpoint、quantization、TP / DP / EP、CANN 版本、Attention backend 和 MoE 通信配置，并对齐上下文长度、缓存命中率、请求数和统计窗口。
+如果你准备在目标机器上做一轮实证，可以按下面三步收口排查，避免只盯着某一个算子误判全局：
+
+```mermaid
+flowchart LR
+    S1["1. 锁死模型 / 并行 / 量化，跑 Batch × Context 矩阵"] --> S2["2. 读单算子耗时与 memory_bound = mte2 / max(mac, vec)"]
+    S2 --> S3["3. 分开定位三个转折点：Dense / MoE / 整轮 TPOT"]
+```
+
+下面这套尚未执行的验证方案可以直接当实验清单来用。开测前先锁死变量：固定 checkpoint、quantization、TP / DP / EP、CANN 版本、Attention backend 和 MoE 通信配置，并对齐上下文长度、缓存命中率、请求数和统计窗口。
 
 | 实验方向 | 扫描变量 | 同步采集的核心指标 |
 | --- | --- | --- |
