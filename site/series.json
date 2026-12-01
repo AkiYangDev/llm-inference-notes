@@ -21,6 +21,11 @@
         "description": "讲清为何只存 K/V 不存 Q、MHA 显存爆炸、PagedAttention 分页、RadixCache 复用与 MLA 压缩。"
       },
       {
+        "path": "docs/fundamentals/what-is-continuous-batching-and-chunked-prefill.md",
+        "label": "Continuous Batching 与 Chunked Prefill",
+        "description": "讲清静态批处理为何空转、迭代级调度与混批切片、调度器每轮算哪四笔账，以及与 PD 分离的关系。"
+      },
+      {
         "path": "docs/distributed/why-large-models-need-multi-card-tp-dp-ep.md",
         "label": "为什么需要多卡：TP / DP / EP",
         "description": "从大模型单卡放不下的内存账出发，区分 TP、DP Attention 与 EP 各自拆分什么。"

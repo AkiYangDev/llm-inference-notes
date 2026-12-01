@@ -26,6 +26,21 @@
     "topic": "sglang",
     "role": "entry"
   },
+  "docs/fundamentals/what-is-continuous-batching-and-chunked-prefill.md": {
+    "summary": "零基础全景入门，用 7 张图讲清静态批处理为何空转、Continuous Batching 与 Selective Batching、Chunked Prefill 混批权衡、调度器四笔账以及与 PD 分离的边界。",
+    "category": "基础原理",
+    "tags": [
+      "Continuous Batching",
+      "Chunked Prefill",
+      "调度",
+      "Prefill",
+      "Decode",
+      "入门",
+      "SGLang"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/fundamentals/what-is-kv-cache.md": {
     "summary": "零基础全景入门，用 6 张图讲清为何只存 K/V 不存 Q、MHA 显存爆炸、PagedAttention 分页、RadixCache 前缀复用与 DeepSeek MLA 压缩。",
     "category": "基础原理",
