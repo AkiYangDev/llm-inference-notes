@@ -1151,8 +1151,8 @@
     "summary": "16388 个输入按 8192 分块，最后剩 4 个。沿这个短尾块追到 Prefill 合批，解释 Decode 很快却吃不满的原因。",
     "home_summary": "从 4 个 token 的短尾块，找到拖慢吞吐的原因。",
     "title_keep": [
-      "Decode 已经很快了，",
-      "吞吐为什么上不去？"
+      "Decode 很快却吃不满吞吐：",
+      "Chunked Prefill 4-token 短尾块"
     ],
     "category": "性能分析",
     "tags": [
