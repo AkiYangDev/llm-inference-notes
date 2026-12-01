@@ -1,4 +1,18 @@
 {
+  "docs/distributed/dynamic-eplb-practical-config-guide.md": {
+    "summary": "结合 SGLang 主线已合入 PR（#47574、#49701）与演进中特性 PR（#53290、#50784、#50517），用 7 张图讲清动态 EPLB 准入判断、I/W 与阈值参数联动、四大场景启动配置模板、四步灰度验收与 5 个常见配置坑。",
+    "category": "分布式推理",
+    "tags": [
+      "动态 EPLB",
+      "SGLang",
+      "Ascend",
+      "专家并行",
+      "参数配置",
+      "实战"
+    ],
+    "topic": "distributed",
+    "role": "entry"
+  },
   "docs/fundamentals/nvidia-gpu-architecture-primer.md": {
     "summary": "零基础 GPU 硬件底座入门，以 H100 / Blackwell 为例用 7 张图讲清 SM 内部构造、Warp 零开销切换藏延迟、HBM 合并访存与 Bank Conflict、TMA / NVLink，并与昇腾 Ascend NPU 横向对照。",
     "category": "基础原理",

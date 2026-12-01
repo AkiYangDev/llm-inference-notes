@@ -273,6 +273,11 @@
         "description": "入门与方案演进 · 零基础全景入门，用 7 张图讲清 MoE 热点木桶效应、逻辑专家与物理槽位、静态与动态差异及五步流程。"
       },
       {
+        "path": "docs/distributed/dynamic-eplb-practical-config-guide.md",
+        "label": "动态 EPLB 实战与参数配置指南",
+        "description": "入门与方案演进 · 结合主线已合入与演进中 PR，讲清准入判断、I/W 与阈值联动、四大场景模板与 5 个配置坑。"
+      },
+      {
         "path": "docs/distributed/eplb-study-guide.md",
         "label": "EPLB 专题入口",
         "description": "入门与方案演进 · 从专家身份与热度表，到物理存储、通信、显存和完整服务验证；按问题阅读，也可沿 PR 提交追踪优化取舍。"
