@@ -1,4 +1,18 @@
 {
+  "docs/fundamentals/what-is-kv-cache.md": {
+    "summary": "零基础全景入门，用 6 张图讲清为何只存 K/V 不存 Q、MHA 显存爆炸、PagedAttention 分页、RadixCache 前缀复用与 DeepSeek MLA 压缩。",
+    "category": "基础原理",
+    "tags": [
+      "KV Cache",
+      "PagedAttention",
+      "RadixCache",
+      "MLA",
+      "入门",
+      "SGLang"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/speculative-decoding/what-is-speculative-decoding.md": {
     "summary": "零基础全景入门，用 8 张图讲清 Decode 闲置算力、单轮 Verify 与 KV 提交、无损拒绝采样、MTP / EAGLE / DSpark 演进及回本账。",
     "category": "投机解码",
