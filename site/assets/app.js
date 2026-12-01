@@ -188,23 +188,54 @@ let readingState = {};
 try { const value = JSON.parse(localStorage.getItem(readingKey) || '{}'); if (value && typeof value === 'object' && !Array.isArray(value)) readingState = value; } catch {}
 function refreshReading() {
   document.querySelectorAll('.article-card[data-url]').forEach(card => { const badge = card.querySelector('.read-badge'); if (badge) badge.hidden = readingState[card.dataset.url] !== true; });
+  let totalItems = 0;
+  let totalRead = 0;
+  let firstUnreadUrl = null;
+  let firstAnyUrl = null;
   document.querySelectorAll('[data-reading-group]').forEach(group => {
     const items = [...group.querySelectorAll('[data-reading-item]')];
     let count = 0;
     items.forEach(item => {
-      const done = readingState[item.dataset.readingItem] === true;
+      const url = item.dataset.readingItem;
+      if (!firstAnyUrl) firstAnyUrl = url;
+      const done = readingState[url] === true;
       item.classList.toggle('is-read', done);
       item.querySelector('[data-reading-status]').textContent = done ? '已读 ✓' : '未读';
       if (done) count++;
+      else if (!firstUnreadUrl) firstUnreadUrl = url;
     });
+    totalItems += items.length;
+    totalRead += count;
+    const ratio = items.length ? count / items.length : 0;
     group.querySelector('[data-reading-summary]').textContent = `已读 ${count} / ${items.length} 篇`;
     const meter = group.querySelector('.map-progress');
-    if (meter) { meter.setAttribute('aria-valuenow', String(count)); meter.querySelector('.map-progress-fill').style.transform = `scaleX(${items.length ? count/items.length : 0})`; }
+    if (meter) { meter.setAttribute('aria-valuenow', String(count)); meter.querySelector('.map-progress-fill').style.transform = `scaleX(${ratio})`; }
+    const seriesId = group.dataset.seriesId || group.id;
+    const routeSummary = document.querySelector(`[data-route-summary="${seriesId}"]`);
+    if (routeSummary) routeSummary.textContent = `${count} / ${items.length}`;
+    const routeFill = document.querySelector(`[data-route-progress="${seriesId}"]`);
+    if (routeFill) routeFill.style.transform = `scaleX(${ratio})`;
     const next = items.find(item => readingState[item.dataset.readingItem] !== true);
     const link = group.querySelector('[data-continue-reading]');
     link.href = (next || items[0]).dataset.readingItem;
     link.textContent = count === items.length ? '重新阅读 →' : count ? '继续阅读 →' : '开始阅读 →';
   });
+  const globalCount = document.querySelector('[data-global-reading-count]');
+  if (globalCount && totalItems) {
+    const pct = Math.round((totalRead / totalItems) * 100);
+    globalCount.textContent = `已读 ${totalRead} / ${totalItems} 篇`;
+    const globalPct = document.querySelector('[data-global-reading-pct]');
+    if (globalPct) globalPct.textContent = `已完成 ${pct}% · 进度保存在当前浏览器`;
+    const globalMeter = document.querySelector('.map-progress-global');
+    if (globalMeter) globalMeter.setAttribute('aria-valuenow', String(totalRead));
+    const globalFill = document.querySelector('[data-global-progress-fill]');
+    if (globalFill) globalFill.style.transform = `scaleX(${totalRead / totalItems})`;
+    const globalCta = document.querySelector('[data-global-continue]');
+    if (globalCta && (firstUnreadUrl || firstAnyUrl)) {
+      globalCta.href = firstUnreadUrl || firstAnyUrl;
+      globalCta.textContent = totalRead === totalItems ? '从头复习 →' : totalRead ? '继续下一篇 →' : '开始第一篇 →';
+    }
+  }
   document.querySelectorAll('.reading-complete').forEach(button => {
     const done = readingState[button.dataset.articleUrl] === true;
     button.setAttribute('aria-pressed', String(done));
@@ -462,4 +493,125 @@ if (whaleVideo) {
     syncPlayback();
   }, {threshold:0.15}).observe(whaleVideo);
   else { visible = true; syncPlayback(); }
+}
+
+// Interactive stage filter, keyword search, unread toggle, and folding on /series/.
+const seriesToolbar = document.querySelector('.series-toolbar');
+if (seriesToolbar) {
+  const stageButtons = [...seriesToolbar.querySelectorAll('[data-stage-filter]')];
+  const filterInput = seriesToolbar.querySelector('[data-series-filter]');
+  const unreadButton = seriesToolbar.querySelector('[data-unread-only]');
+  const expandAllButton = seriesToolbar.querySelector('[data-expand-all]');
+  const routeCards = [...document.querySelectorAll('[data-route-card]')];
+  const groups = [...document.querySelectorAll('[data-reading-group]')];
+  const emptyNotice = document.querySelector('[data-series-empty]');
+  let activeStage = 'all';
+  let unreadOnly = false;
+  let allExpanded = false;
+
+  const setGroupFold = (group, expanded) => {
+    const limit = Number(group.dataset.foldLimit || 0);
+    if (!limit) return;
+    group.classList.toggle('is-folded', !expanded);
+    const btn = group.querySelector('[data-expand-series]');
+    if (btn) {
+      const total = group.querySelectorAll('[data-reading-item]').length;
+      btn.setAttribute('aria-expanded', String(expanded));
+      btn.textContent = expanded ? '收起本专题' : `展开其余 ${total - limit} 篇（共 ${total} 篇）`;
+    }
+  };
+
+  const applySeriesFilters = () => {
+    const q = (filterInput?.value || '').trim().toLowerCase();
+    const forceExpand = Boolean(q || unreadOnly || allExpanded);
+    let visibleGroups = 0;
+
+    groups.forEach(group => {
+      const stageMatch = activeStage === 'all' || group.dataset.stage === activeStage;
+      const groupTextMatch = q ? (group.dataset.groupSearch || '').includes(q) : true;
+      const items = [...group.querySelectorAll('[data-reading-item]')];
+      let visibleItems = 0;
+
+      items.forEach(item => {
+        const isRead = item.classList.contains('is-read');
+        const unreadMatch = !unreadOnly || !isRead;
+        const itemTextMatch = !q || groupTextMatch || (item.dataset.searchText || '').includes(q);
+        const showItem = stageMatch && unreadMatch && itemTextMatch;
+        item.hidden = !showItem;
+        if (showItem) visibleItems++;
+      });
+
+      const showGroup = stageMatch && visibleItems > 0;
+      group.hidden = !showGroup;
+      if (showGroup) visibleGroups++;
+
+      const limit = Number(group.dataset.foldLimit || 0);
+      if (limit) {
+        const btnWrap = group.querySelector('.map-expand-wrap');
+        if (forceExpand) {
+          group.classList.remove('is-folded');
+          if (btnWrap) btnWrap.hidden = Boolean(q || unreadOnly);
+        } else {
+          if (btnWrap) btnWrap.hidden = false;
+          setGroupFold(group, group.dataset.userExpanded === 'true');
+        }
+      }
+
+      const card = routeCards.find(c => c.dataset.routeCard === group.dataset.seriesId);
+      if (card) card.hidden = !showGroup;
+    });
+
+    if (emptyNotice) emptyNotice.hidden = visibleGroups > 0;
+  };
+
+  stageButtons.forEach(btn => btn.addEventListener('click', () => {
+    activeStage = btn.dataset.stageFilter || 'all';
+    stageButtons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    applySeriesFilters();
+  }));
+
+  filterInput?.addEventListener('input', applySeriesFilters);
+
+  unreadButton?.addEventListener('click', () => {
+    unreadOnly = !unreadOnly;
+    unreadButton.setAttribute('aria-pressed', String(unreadOnly));
+    applySeriesFilters();
+  });
+
+  expandAllButton?.addEventListener('click', () => {
+    allExpanded = !allExpanded;
+    expandAllButton.setAttribute('aria-pressed', String(allExpanded));
+    expandAllButton.textContent = allExpanded ? '收起长专题' : '展开全部';
+    groups.forEach(g => {
+      if (g.dataset.foldLimit) {
+        g.dataset.userExpanded = String(allExpanded);
+        setGroupFold(g, allExpanded);
+      }
+    });
+    applySeriesFilters();
+  });
+
+  groups.forEach(group => {
+    const btn = group.querySelector('[data-expand-series]');
+    btn?.addEventListener('click', () => {
+      const next = group.classList.contains('is-folded');
+      group.dataset.userExpanded = String(next);
+      setGroupFold(group, next);
+    });
+  });
+
+  const expandTargetByHash = hash => {
+    if (!hash || hash.length < 2) return;
+    const target = document.getElementById(hash.slice(1));
+    if (target && target.matches('[data-reading-group]') && target.dataset.foldLimit) {
+      target.dataset.userExpanded = 'true';
+      setGroupFold(target, true);
+    }
+  };
+
+  routeCards.forEach(card => card.addEventListener('click', () => {
+    expandTargetByHash('#' + card.dataset.routeCard);
+  }));
+  window.addEventListener('hashchange', () => expandTargetByHash(location.hash));
+  expandTargetByHash(location.hash);
 }

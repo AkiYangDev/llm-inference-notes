@@ -333,17 +333,66 @@ def series_pager(series, current):
     return '<nav class="series-pager" aria-label="系列前后篇">' + ''.join(links) + '</nav>' if links else ''
 
 
+SERIES_STAGES = [
+    ('foundation', '阶段一 · 零基础入门', '零基础入门', {'ai-infra-foundation'}),
+    ('engine', '阶段二 · 引擎与分布式', '引擎与分布式', {'sglang-core', 'distributed-inference', 'speculative-decoding', 'eplb'}),
+    ('performance', '阶段三 · 压测与 Ascend 实战', '压测与 Ascend', {'ascend-execution', 'sglang-serving-tuning', 'sglang-aisbench-practice', 'ascend-910c-tuning-cases'}),
+    ('advanced', '阶段四 · 自动化与 PR 精读', '自动化与 PR', {'ai-driven-inference-autotuning', 'sglang-pr-reviews'}),
+]
+
+
+def series_stage_for(series_id):
+    for stage_id, stage_label, stage_short, members in SERIES_STAGES:
+        if series_id in members:
+            return stage_id, stage_label, stage_short
+    return SERIES_STAGES[-1][0], SERIES_STAGES[-1][1], SERIES_STAGES[-1][2]
+
+
 def reading_map(series, articles):
     lookup = {a['url']: a for a in articles}
     blocks = []
     for group in series:
-        nodes = []
+        stage_id, stage_label, stage_short = series_stage_for(group['id'])
         total = sum(lookup[item['url']]['minutes'] for item in group['items'])
+        fold_limit = 6 if len(group['items']) > 10 else 0
+        nodes = []
         for i, item in enumerate(group['items']):
             a = lookup[item['url']]
-            nodes.append(f'''<li class="map-step" data-reading-item="{item['url']}"><a href="{item['url']}"><span class="map-number">{i+1:02d}</span><h3>{esc(item['label'])}</h3><p>{esc(item.get('description', a['excerpt']))}</p><span class="map-meta">约 {a['minutes']} 分钟 <span data-reading-status>未读</span></span></a></li>''')
-        subtitle = f'{esc(group["description"])} · {len(group["items"])} 篇 · 约 {total} 分钟' if group.get('description') else f'{len(group["items"])} 篇 · 约 {total} 分钟 · 推荐阅读顺序'
-        blocks.append(f'''<section class="reading-map" id="{group['id']}" data-reading-group><div class="map-heading"><div><h2>{esc(group['title'])}</h2><p>{subtitle}</p></div><a class="text-link" data-continue-reading href="{group['items'][0]['url']}">开始阅读 →</a></div><ol class="map-steps">{''.join(nodes)}</ol><div class="map-progress" role="progressbar" aria-label="系列阅读进度" aria-valuemin="0" aria-valuemax="{len(group['items'])}" aria-valuenow="0"><div class="map-progress-fill"></div></div><div class="map-footer"><span data-reading-summary aria-live="polite">已读 0 / {len(group['items'])} 篇</span><span>进度仅保存在当前浏览器</span></div></section>''')
+            desc = item.get('description', a['excerpt'])
+            folded_attr = ' data-folded-item' if fold_limit and i >= fold_limit else ''
+            search_blob = f"{item['label']} {item['title']} {desc}".lower()
+            nodes.append(
+                f'''<li class="map-step" data-reading-item="{item['url']}" data-search-text="{esc(search_blob)}"{folded_attr}><a href="{item['url']}"><span class="map-number">{i+1:02d}</span><div class="map-step-body"><h3>{esc(item['label'])}</h3><p>{esc(desc)}</p><span class="map-meta"><span>约 {a['minutes']} 分钟</span><span class="map-status-pill" data-reading-status>未读</span></span></div></a></li>'''
+            )
+        desc_text = esc(group['description']) if group.get('description') else '按推荐顺序系统阅读本专题。'
+        flagship_cls = ' is-flagship' if group['id'] == 'ai-infra-foundation' else ''
+        folded_cls = ' is-folded' if fold_limit else ''
+        fold_attr = f' data-fold-limit="{fold_limit}"' if fold_limit else ''
+        expand_btn = (
+            f'''<div class="map-expand-wrap"><button type="button" class="map-expand-btn" data-expand-series aria-expanded="false">展开其余 {len(group['items']) - fold_limit} 篇（共 {len(group['items'])} 篇）</button></div>'''
+            if fold_limit else ''
+        )
+        group_search = f"{group['title']} {group.get('description', '')} {stage_label}".lower()
+        blocks.append(
+            f'''<section class="reading-map{flagship_cls}{folded_cls}" id="{group['id']}" data-reading-group data-series-id="{group['id']}" data-stage="{stage_id}" data-group-search="{esc(group_search)}"{fold_attr}>
+<div class="map-heading">
+  <div class="map-heading-main">
+    <div class="map-kicker-row"><span class="map-stage-tag">{esc(stage_label)}</span><span class="map-stats">{len(group['items'])} 篇 · 约 {total} 分钟</span></div>
+    <h2>{esc(group['title'])}</h2>
+    <p>{desc_text}</p>
+  </div>
+  <div class="map-heading-actions">
+    <a class="map-cta" data-continue-reading href="{group['items'][0]['url']}">开始阅读 →</a>
+  </div>
+</div>
+<div class="map-progress-row">
+  <div class="map-progress" role="progressbar" aria-label="系列阅读进度" aria-valuemin="0" aria-valuemax="{len(group['items'])}" aria-valuenow="0"><div class="map-progress-fill"></div></div>
+  <span class="map-progress-text" data-reading-summary aria-live="polite">已读 0 / {len(group['items'])} 篇</span>
+</div>
+<ol class="map-steps">{''.join(nodes)}</ol>
+{expand_btn}
+</section>'''
+        )
     return ''.join(blocks)
 
 
@@ -607,18 +656,67 @@ def build():
 {skills_section}
 </main>"""
     map_series = sorted(series_list, key=lambda group: group['id'] != 'ai-infra-foundation')
-    series_links = ''.join(
-        f'<a href="#{group["id"]}">{esc(group["title"])}<span>{len(group["items"])} 篇</span></a>'
-        for group in map_series
-    )
+    article_lookup = {a['url']: a for a in articles}
     mapped_count = sum(len(group['items']) for group in map_series)
-    series_intro = f'共 {len(map_series)} 个专题、覆盖 {mapped_count} 篇文章。从零基础概念和 SGLang 源码读起，再按需深入分布式、投机解码、EPLB 与 Ascend 性能调优。'
-    series_page = f"""<main id="main" class="archive wrap">
-<div class="archive-heading series-intro">
-<img src="{BASE}assets/whale-note-guide.webp" alt="" width="280" height="280" decoding="async">
-<div><h1>阅读地图</h1><p>{esc(series_intro)}</p></div>
+    total_minutes = sum(article_lookup[item['url']]['minutes'] for group in map_series for item in group['items'])
+    total_hours = max(1, round(total_minutes / 60))
+    first_series_url = map_series[0]['items'][0]['url'] if map_series and map_series[0]['items'] else BASE + 'articles/'
+    stage_counts = {}
+    for group in map_series:
+        st_id, _, _ = series_stage_for(group['id'])
+        stage_counts[st_id] = stage_counts.get(st_id, 0) + 1
+    stage_pills = [f'<button type="button" class="series-stage-pill" data-stage-filter="all" aria-pressed="true">全部专题 <span>{len(map_series)}</span></button>']
+    for st_id, _, st_short, _ in SERIES_STAGES:
+        if stage_counts.get(st_id):
+            stage_pills.append(f'<button type="button" class="series-stage-pill" data-stage-filter="{st_id}" aria-pressed="false">{esc(st_short)} <span>{stage_counts[st_id]}</span></button>')
+    route_cards = []
+    for group in map_series:
+        st_id, _, st_short = series_stage_for(group['id'])
+        g_minutes = sum(article_lookup[item['url']]['minutes'] for item in group['items'])
+        flagship_cls = ' is-flagship' if group['id'] == 'ai-infra-foundation' else ''
+        route_cards.append(
+            f'''<a class="series-route-card{flagship_cls}" href="#{group['id']}" data-route-card="{group['id']}" data-stage="{st_id}">
+  <div class="route-card-top"><span class="route-stage-badge">{esc(st_short)}</span><span class="route-count">{len(group['items'])} 篇 · {g_minutes} 分钟</span></div>
+  <strong class="route-card-title">{esc(group['title'])}</strong>
+  <span class="route-card-desc">{esc(group.get('description', ''))}</span>
+  <div class="route-card-foot">
+    <span class="route-progress-track" aria-hidden="true"><span class="route-progress-fill" data-route-progress="{group['id']}"></span></span>
+    <span class="route-progress-label" data-route-summary="{group['id']}">0 / {len(group['items'])}</span>
+  </div>
+</a>'''
+        )
+    series_intro = f'共 {len(map_series)} 个专题、覆盖 {mapped_count} 篇文章（约 {total_hours} 小时系统读完）。从零基础概念与硬件底座出发，循序进入 SGLang 源码、分布式并行、投机解码、EPLB 与 Ascend 性能调优。'
+    series_page = f"""<main id="main" class="archive wrap series-atlas-page">
+<section class="series-intro" aria-label="阅读地图概览">
+  <div class="series-intro-main">
+    <img src="{BASE}assets/whale-note-guide.webp" alt="" width="280" height="280" decoding="async">
+    <div>
+      <h1>阅读地图</h1>
+      <p>{esc(series_intro)}</p>
+    </div>
+  </div>
+  <div class="series-global-progress">
+    <div class="series-global-head">
+      <span class="series-global-label">全局阅读进度</span>
+      <strong data-global-reading-count>已读 0 / {mapped_count} 篇</strong>
+    </div>
+    <div class="map-progress map-progress-global" role="progressbar" aria-label="全站阅读进度" aria-valuemin="0" aria-valuemax="{mapped_count}" aria-valuenow="0"><div class="map-progress-fill" data-global-progress-fill></div></div>
+    <div class="series-global-foot">
+      <span data-global-reading-pct>已完成 0% · 进度保存在当前浏览器</span>
+      <a class="series-global-cta" data-global-continue href="{first_series_url}">开始第一篇 →</a>
+    </div>
+  </div>
+</section>
+<div class="series-toolbar" role="region" aria-label="筛选阅读地图">
+  <div class="series-stage-tabs" role="group" aria-label="按学习阶段筛选">{''.join(stage_pills)}</div>
+  <div class="series-toolbar-controls">
+    <input type="search" class="series-filter-input" data-series-filter placeholder="筛选专题或文章..." aria-label="筛选专题或文章">
+    <button type="button" class="series-toggle-btn" data-unread-only aria-pressed="false">仅看未读</button>
+    <button type="button" class="series-toggle-btn" data-expand-all aria-pressed="false">展开全部</button>
+  </div>
 </div>
-<nav class="series-index" aria-label="全部系列">{series_links}</nav>
+<nav class="series-overview-grid" aria-label="全部系列速览">{''.join(route_cards)}</nav>
+<p class="series-empty" data-series-empty hidden>没有匹配的专题或篇目，试试清空关键词或切换筛选条件。</p>
 {reading_map(map_series, articles)}
 </main>"""
     (OUT / 'series').mkdir(exist_ok=True)
