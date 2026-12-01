@@ -64,11 +64,27 @@ export async function createDiagramRenderer(root, output) {
               deterministicIds: true,
               deterministicIDSeed: id,
             });
-            const {svg} = await mermaid.render(id, source);
-            // Mermaid can return HTML void tags inside foreignObject labels.
-            // Parse as HTML, then serialize as standalone XML for img elements.
             const template = document.createElement('template');
-            template.innerHTML = svg;
+            const renderIntoTemplate = async (diagram) => {
+              const {svg} = await mermaid.render(id, diagram);
+              template.innerHTML = svg;
+            };
+            // Mermaid accepts these plain labels in flowchart syntax but its
+            // Markdown renderer can replace them with list or deletion errors.
+            await renderIntoTemplate(source);
+            if (template.content.textContent.includes('Unsupported markdown:')) {
+              const escaped = source.replace(/"([^"\r\n]*)"/g, (_, label) => {
+                const plain = label
+                  .replace(/(^|<br\/>)(\s*\d+)\.(?=\s)/g, '$1$2\\.')
+                  .replace(/(?<![\\~])~(?!~)/g, '\\~');
+                return '"' + plain + '"';
+              });
+              if (escaped !== source) await renderIntoTemplate(escaped);
+              if (template.content.textContent.includes('Unsupported markdown:')) {
+                throw new Error('Mermaid produced an unsupported Markdown label');
+              }
+            }
+            // Parse HTML labels and serialize them as standalone XML for images.
             const graphic = template.content.querySelector('svg');
             if (!graphic) throw new Error('Mermaid emitted no SVG');
             const dimensions = (graphic.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);

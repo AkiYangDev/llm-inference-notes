@@ -224,5 +224,6 @@ for path, page in parsed_pages.items():
             assert svg.tag == '{http://www.w3.org/2000/svg}svg'
             assert float(svg.attrib['width']) == int(image['width']) > 0
             assert float(svg.attrib['height']) == int(image['height']) > 0
+            assert 'Unsupported markdown:' not in ''.join(svg.itertext()), (path, image['src'])
 assert diagram_count > 0, 'Static Mermaid rendering did not run'
 print(f'Reading checks passed: {len(covers)} unique PNG cards, {math_count} formulas, {diagram_count} Mermaid diagrams in two themes.')

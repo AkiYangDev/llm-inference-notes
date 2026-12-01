@@ -275,7 +275,7 @@
       {
         "path": "docs/distributed/dynamic-eplb-practical-config-guide.md",
         "label": "动态 EPLB 实战与参数配置指南",
-        "description": "入门与方案演进 · 结合主线已合入与演进中 PR，讲清准入判断、I/W 与阈值联动、四大场景模板与 5 个配置坑。"
+        "description": "入门与方案演进 · 核对 Ascend NPU 的拓扑约束、I/W、评分门槛和 P/D 配置。"
       },
       {
         "path": "docs/distributed/eplb-study-guide.md",

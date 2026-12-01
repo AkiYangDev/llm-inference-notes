@@ -1,6 +1,6 @@
 {
   "docs/distributed/dynamic-eplb-practical-config-guide.md": {
-    "summary": "结合 SGLang 主线已合入 PR（#47574、#49701）与演进中特性 PR（#53290、#50784、#50517），用 7 张图讲清动态 EPLB 准入判断、I/W 与阈值参数联动、四大场景启动配置模板、四步灰度验收与 5 个常见配置坑。",
+    "summary": "对照 SGLang Ascend NPU 后端，核对动态 EPLB 的拓扑要求、检查间隔与统计窗口，给出 P/D 固定间隔配置和迁移验收方法。",
     "category": "分布式推理",
     "tags": [
       "EPLB",
