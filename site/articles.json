@@ -26,6 +26,19 @@
     "topic": "sglang",
     "role": "entry"
   },
+  "docs/fundamentals/how-to-read-gpu-npu-profiling-trace.md": {
+    "summary": "零基础看图指南，用 7 张图讲清 Profiling Trace 四条核心轨道、5 类经典性能瓶颈波形（发射空泡、同步断崖、通信未重叠、AI CPU/慢卡、Wait-Anchor 假热点）以及多流并集口径。",
+    "category": "性能分析",
+    "tags": [
+      "Profiling",
+      "Ascend",
+      "关键路径",
+      "性能调优",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/fundamentals/llm-sampling-and-structured-output-primer.md": {
     "summary": "零基础全景入门，用 6 张图与 5 词手算账讲清 Logits、Temperature、Top-K/Top-P 采样原理、Greedy 解码为何换 Batch 也会漂移，以及 XGrammar 掩码与 Jump-Forward 结构化输出。",
     "category": "基础原理",

@@ -421,6 +421,11 @@
         "description": "解释 int32 左移为何在 Ascend 950DT 上触发 int64 LeftShift，以及用常量乘法替换的位级证明与实测边界。"
       },
       {
+        "path": "docs/fundamentals/how-to-read-gpu-npu-profiling-trace.md",
+        "label": "怎么看懂一张 Profiling Trace",
+        "description": "零基础看图入门：认清四条核心轨道，一眼揪出 5 类经典性能瓶颈波形并分清多流并集口径。"
+      },
+      {
         "path": "docs/performance/npu-timeline-gaps-and-recoverable-speedup.md",
         "label": "NPU 时间线空隙与可回收加速",
         "description": "trace 里有 19% 空隙为何不能直接换算成 19% 加速？先求区间并集，再查跨 Rank 依赖与采样范围。"
