@@ -1,0 +1,7 @@
+interface:
+  display_name: "AI 推理基础设施技术写作"
+  short_description: "充分展开推理基础设施机制与证据，写成自然有作者声音的技术文章"
+  default_prompt: "用 $ai-infra-technical-writer 根据材料完成充分展开的技术写作或改稿，讲清机制与例子，保留作者语气和证据边界。"
+
+policy:
+  allow_implicit_invocation: true

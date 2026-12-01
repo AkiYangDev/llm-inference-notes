@@ -1,0 +1,3 @@
+interface:
+  display_name: "跨 rank 通信契约核对"
+  short_description: "核对通信组、调用序列及张量分片匹配，区分协议分歧与待查根因"

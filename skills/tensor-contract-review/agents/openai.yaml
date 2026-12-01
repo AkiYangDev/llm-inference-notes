@@ -1,0 +1,3 @@
+interface:
+  display_name: "张量接口契约审查"
+  short_description: "Review tensor layouts, units, bounds, and lifetimes."

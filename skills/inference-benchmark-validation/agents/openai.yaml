@@ -1,0 +1,3 @@
+interface:
+  display_name: "推理压测计量验证"
+  short_description: "Validate inference timing, counters, and comparisons."
