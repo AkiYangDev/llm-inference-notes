@@ -18,6 +18,7 @@ TP、DP、EP、PP 与数据归属、通信正确性。
 
 ## 专家布局与运行时迁移
 
+- [什么是 EPLB 和动态 EPLB？MoE 专家负载均衡入门指南](what-is-eplb-and-dynamic-eplb.md)：零基础全景入门，用 7 张图讲清 MoE 热点木桶效应、逻辑专家与物理槽位、静态 vs 动态 EPLB 差异、运行期五步流程及新手五大误区。
 - [SGLang 的动态 EPLB：GPU 和 NPU 到底共用了什么，又差在哪里？](sglang-eplb-gpu-npu-implementation.md)：用四张源码图对照计数入口、公共 planner、权重表示、共享 updater 与通信组，解释 NPU 适配应放在哪一层。
 
 - [EPLB 到底改了什么？从一次路由到一次专家搬家](eplb-routing-to-migration-primer.md)：用四位逻辑专家、六个物理槽位，串起路由、副本、统计、规划、权重迁移与映射提交。

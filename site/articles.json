@@ -1,4 +1,17 @@
 {
+  "docs/distributed/what-is-eplb-and-dynamic-eplb.md": {
+    "summary": "零基础全景入门，用 7 张图讲清 MoE 热点木桶效应、逻辑专家与物理槽位、静态 vs 动态 EPLB 差异、运行期五步流程与常见误区。",
+    "category": "分布式工程",
+    "tags": [
+      "EPLB",
+      "动态 EPLB",
+      "MoE",
+      "入门",
+      "SGLang"
+    ],
+    "topic": "distributed",
+    "role": "entry"
+  },
   "docs/distributed/sglang-eplb-gpu-npu-implementation.md": {
     "summary": "用四张源码图对照计数入口、公共 planner、权重表示、共享 updater 与通信组，解释 NPU 适配应放在哪一层。",
     "category": "分布式工程",
