@@ -430,9 +430,14 @@
   {
     "id": "sglang-serving-tuning",
     "title": "SGLang 128K 生产配档与调优实战",
-    "description": "面向长上下文与高并发部署，从容量显存、补批调度、MoE 后端与图档一路走到八卡 30,000 tok/s 实录",
+    "description": "从显存六笔账与 OOM 手算起步，沿并发容量、补批调度、MoE 后端与图档一路走到八卡 30,000 tok/s 实录",
     "topic": "performance",
     "items": [
+      {
+        "path": "docs/fundamentals/llm-inference-memory-budget-guide.md",
+        "label": "大模型显存六笔账与 OOM 手算",
+        "description": "零基础讲清静动态显存切分、权重/KV/激活/Graph/通信/碎片六笔账与三类 OOM 排障。"
+      },
       {
         "path": "docs/performance/sglang-concurrency-vs-decode-batch.md",
         "label": "并发数与实际解码批量",

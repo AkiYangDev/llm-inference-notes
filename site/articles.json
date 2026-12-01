@@ -26,6 +26,19 @@
     "topic": "sglang",
     "role": "entry"
   },
+  "docs/fundamentals/llm-inference-memory-budget-guide.md": {
+    "summary": "零基础全景入门，用 7 张图与 64 GB 单卡手算账讲清权重、KV Cache、激活值、Graph 池、通信缓冲与分配器碎片六笔显存账，以及三类 OOM 的排障路径。",
+    "category": "基础原理",
+    "tags": [
+      "显存",
+      "KV Cache",
+      "OOM",
+      "SGLang",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/ascend/ascend-npu-architecture-primer.md": {
     "summary": "从 CUDA 视角零基础入门华为昇腾 NPU 推理架构，用 7 张图讲清 AI Core（Cube/Vector/MTE）、L1/UB 与 Tiling、FRACTAL_NZ 分形格式、AI CPU 回退、CANN 软件栈及 HCCL / MC2 通算融合。",
     "category": "硬件与部署",
