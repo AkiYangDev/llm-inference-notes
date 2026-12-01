@@ -50,10 +50,9 @@ def metadata(title, description, kind, route, origin, base, dates=None, indexabl
     tags+=f'<meta name="twitter:card" content="{"summary_large_image"}"><meta name="twitter:title" content="{html.escape(title,quote=True)}"><meta name="twitter:description" content="{html.escape(description,quote=True)}">'
     tags+=f'<meta name="twitter:image" content="{image}">'
     tags+=f'<link rel="alternate" type="application/rss+xml" title="AkiYang · 技术文章" href="{origin}{base}feed.xml">'
-    tags+='<script type="application/ld+json">'+json.dumps(data,ensure_ascii=False).replace('<','\\u003c')+'</script>'
     if article:
-        crumbs={'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'首页','item':origin+base},{'@type':'ListItem','position':2,'name':'文章目录','item':origin+base+'articles/'},{'@type':'ListItem','position':3,'name':title,'item':url}]}
-        tags+='<script type="application/ld+json">'+json.dumps(crumbs,ensure_ascii=False).replace('<','\\u003c')+'</script>'
+        data['breadcrumb']={'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'首页','item':origin+base},{'@type':'ListItem','position':2,'name':'文章目录','item':origin+base+'articles/'},{'@type':'ListItem','position':3,'name':title,'item':url}]}
+    tags+='<script type="application/ld+json">'+json.dumps(data,ensure_ascii=False).replace('<','\\u003c')+'</script>'
     if route=='404.html' or not indexable:
         tags+='<meta name="robots" content="noindex,follow">'
     else:
