@@ -61,6 +61,11 @@
         "description": "解释为何把 Prefill 和 Decode 拆到不同机器，拆解混部干扰、跨机 KV 交接与选型边界。"
       },
       {
+        "path": "docs/fundamentals/llm-sampling-and-structured-output-primer.md",
+        "label": "大模型采样与结构化输出",
+        "description": "讲清 Logits、Temperature、Top-K/P、Greedy 跨 Batch 浮点漂移以及 XGrammar / Jump-Forward 约束解码。"
+      },
+      {
         "path": "docs/fundamentals/sglang-decode-source-reading-primer.md",
         "label": "SGLang Decode 源码第一课",
         "description": "沿一枚 Token 串起 ForwardBatch、KV 归属、MoE、Logits 与 Sampling，正式进入源码阅读。"

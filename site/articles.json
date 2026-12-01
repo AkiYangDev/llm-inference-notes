@@ -26,6 +26,19 @@
     "topic": "sglang",
     "role": "entry"
   },
+  "docs/fundamentals/llm-sampling-and-structured-output-primer.md": {
+    "summary": "零基础全景入门，用 6 张图与 5 词手算账讲清 Logits、Temperature、Top-K/Top-P 采样原理、Greedy 解码为何换 Batch 也会漂移，以及 XGrammar 掩码与 Jump-Forward 结构化输出。",
+    "category": "基础原理",
+    "tags": [
+      "Sampling",
+      "结构化输出",
+      "数值精度",
+      "SGLang",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/fundamentals/roofline-and-arithmetic-intensity-primer.md": {
     "summary": "零基础全景入门，用 6 张图与矩阵乘法手算讲清 Roofline 模型、算术强度、H100 BF16 / FP8 屋脊点、五大推理优化的物理落点以及四道现实瓶颈墙。",
     "category": "基础原理",
