@@ -1,102 +1,100 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="456" viewBox="0 0 800 456" role="img" aria-labelledby="t6 d6" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
-<title id="t6">DeepInfer 950DT 到 SGLang 移植点收益与难度矩阵</title>
-<desc id="d6">以横轴表示迁移与维护难度、纵轴表示 Ascend 950DT 端到端预估收益，标出十项移植点与 Engram CPU Offload 独立突破点的优先级分布。</desc>
-<rect x="0.5" y="0.5" width="799" height="455" rx="12" fill="#fff" stroke="#dbe3ee"/>
-<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">DeepInfer 950DT → SGLang 移植点四象限地图（预估收益 × 迁移难度）</text>
-<text x="24" y="56" font-size="12.5" fill="#4b5e76">越靠左上角性价比越高；右上角决定性能上限，适合拆成多个小 PR 分步切入</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="462" viewBox="0 0 800 462" role="img" aria-labelledby="t6 d6" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t6">结合 SGLang 最新代码与待合入 PR 的 DeepInfer 950DT 移植矩阵</title>
+<desc id="d6">基于 sglang c92a64a1 与待合入 PR，以横轴表示剩余迁移难度、纵轴表示 Ascend 950DT 净收益，标出十项移植点及正在推进的 Engram Host Offload 抢跑线。</desc>
+<rect x="0.5" y="0.5" width="799" height="461" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">结合 SGLang 最新主线与在途 PR 的 950DT 移植四象限地图</text>
+<text x="24" y="56" font-size="12.5" fill="#4b5e76">扣除 main 已合入与待合入 PR 覆盖部分，按剩余真实工作量与 950DT 净收益排序</text>
 
-<!-- Plot area: x in [72, 768], y in [78, 390] -->
-<rect x="72" y="78" width="348" height="156" fill="#f4fbf9"/>
-<rect x="420" y="78" width="348" height="156" fill="#f8fbff"/>
-<rect x="72" y="234" width="348" height="156" fill="#f8fafc"/>
-<rect x="420" y="234" width="348" height="156" fill="#fffaf3"/>
+<!-- Plot area: x in [72, 768], y in [78, 392] -->
+<rect x="72" y="78" width="348" height="157" fill="#f4fbf9"/>
+<rect x="420" y="78" width="348" height="157" fill="#f8fbff"/>
+<rect x="72" y="235" width="348" height="157" fill="#f8fafc"/>
+<rect x="420" y="235" width="348" height="157" fill="#fffaf3"/>
 
-<rect x="72" y="78" width="696" height="312" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
-<line x1="420" y1="78" x2="420" y2="390" stroke="#94a3b8" stroke-dasharray="5 4"/>
-<line x1="72" y1="234" x2="768" y2="234" stroke="#94a3b8" stroke-dasharray="5 4"/>
+<rect x="72" y="78" width="696" height="314" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+<line x1="420" y1="78" x2="420" y2="392" stroke="#94a3b8" stroke-dasharray="5 4"/>
+<line x1="72" y1="235" x2="768" y2="235" stroke="#94a3b8" stroke-dasharray="5 4"/>
 
-<!-- Quadrant labels -->
-<text x="84" y="98" font-size="11.5" fill="#147167" font-weight="700">高收益 · 低/中难度（优先快赢）</text>
-<text x="756" y="98" font-size="11.5" fill="#235ab4" text-anchor="end" font-weight="700">极高收益 · 中/高难度（决定上限，分步攻坚）</text>
-<text x="84" y="380" font-size="11.5" fill="#64748b" font-weight="650">中等/质量收益 · 低难度（按需补齐）</text>
-<text x="756" y="380" font-size="11.5" fill="#b45309" text-anchor="end" font-weight="650">中收益 · 较高难度（后期工具链演进）</text>
+<text x="84" y="98" font-size="11.5" fill="#147167" font-weight="700">高收益 · 低/中难度（优先快赢与解锁）</text>
+<text x="756" y="98" font-size="11.5" fill="#235ab4" text-anchor="end" font-weight="700">极高收益 · 中/高难度（攻坚与协同在途 PR）</text>
+<text x="84" y="382" font-size="11.5" fill="#64748b" font-weight="650">收尾补齐 · 低难度（主线已有地基）</text>
+<text x="756" y="382" font-size="11.5" fill="#b45309" text-anchor="end" font-weight="650">进阶演进 · 中高难度（后期排期）</text>
 
-<!-- Axis titles -->
-<text x="420" y="416" font-size="12.5" fill="#17283e" text-anchor="middle" font-weight="700">迁移与维护难度（低 → 高）</text>
-<text x="26" y="234" font-size="12.5" fill="#17283e" text-anchor="middle" font-weight="700" transform="rotate(-90 26 234)">950DT 端到端预估收益（低 → 高）</text>
+<text x="420" y="418" font-size="12.5" fill="#17283e" text-anchor="middle" font-weight="700">相对 SGLang c92a64a1 的剩余迁移难度（低 → 高）</text>
+<text x="26" y="235" font-size="12.5" fill="#17283e" text-anchor="middle" font-weight="700" transform="rotate(-90 26 235)">Ascend 950DT 净收益（低 → 高）</text>
 
-<!-- #1 1G HugePage (P0) -->
-<circle cx="122" cy="176" r="13" fill="#147167"/>
-<text x="122" y="180" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">1</text>
-<text x="140" y="173" font-size="11.5" fill="#17283e" font-weight="700">1GB 大页 KV Cache</text>
-<text x="140" y="188" font-size="10" fill="#4b5e76">1–2 天 · 长上下文降 TLB miss</text>
+<!-- #1 1G HugePage HBM KV (P0, blank in main/PRs) -->
+<circle cx="118" cy="176" r="13" fill="#147167"/>
+<text x="118" y="180" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">1</text>
+<text x="136" y="173" font-size="11.5" fill="#17283e" font-weight="700">HBM 1GB 大页 KV Cache</text>
+<text x="136" y="188" font-size="10" fill="#147167">全仓空白无 PR · 1–2 天独立落地</text>
 
-<!-- #2 Runtime trio (P0) -->
-<circle cx="196" cy="216" r="13" fill="#147167"/>
-<text x="196" y="220" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">2</text>
-<text x="214" y="213" font-size="11.5" fill="#17283e" font-weight="700">Pinned 零拷贝 + UB/NUMA 绑核</text>
-<text x="214" y="228" font-size="10" fill="#4b5e76">3–5 天 · 稳 Host 与图内 I/O</text>
+<!-- #2 MegaMoE zero-copy + Vendor kernels (P0) -->
+<circle cx="526" cy="114" r="14" fill="#147167" stroke="#0f4c45" stroke-width="1.5"/>
+<text x="526" y="118" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">2</text>
+<text x="546" y="111" font-size="11.5" fill="#17283e" font-weight="750">MegaMoE 零拷贝 + 融合大核</text>
+<text x="546" y="126" font-size="10" fill="#147167">对齐 #46056 到 950，消 0.89ms 费</text>
 
-<!-- #3 MegaMoE zero-copy + Vendor kernels (P0) -->
-<circle cx="526" cy="116" r="14" fill="#147167" stroke="#0f4c45" stroke-width="1.5"/>
-<text x="526" y="120" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">3</text>
-<text x="546" y="113" font-size="11.5" fill="#17283e" font-weight="750">MegaMoE 零拷贝 + 融合大核</text>
-<text x="546" y="128" font-size="10" fill="#147167">去 0.89ms 整理费 + FP8 直出</text>
+<!-- #3 YOCO SWA bounded replay unlock on NPU (P0!) -->
+<circle cx="386" cy="126" r="13" fill="#147167"/>
+<text x="386" y="130" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">3</text>
+<text x="368" y="123" font-size="11.5" fill="#17283e" text-anchor="end" font-weight="700">950 解锁 YOCO SWA 重放</text>
+<text x="368" y="138" font-size="10" fill="#147167" text-anchor="end">复用主线骨架 + #54431，Prefill 省近半</text>
 
-<!-- #4 Full ACLGraph (P1) -->
-<circle cx="386" cy="134" r="13" fill="#235ab4"/>
-<text x="386" y="138" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">4</text>
-<text x="368" y="131" font-size="11.5" fill="#17283e" text-anchor="end" font-weight="700">采样 / 校验 / Draft 全入图</text>
-<text x="368" y="146" font-size="10" fill="#4b5e76" text-anchor="end">压掉 aarch64 发射气泡</text>
-
-<!-- #5 UDMA EPLB (P1) -->
+<!-- #4 UDMA EPLB (P0/P1, blank in main/PRs) -->
 <circle cx="458" cy="166" r="13" fill="#235ab4"/>
-<text x="458" y="170" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">5</text>
+<text x="458" y="170" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">4</text>
 <text x="476" y="163" font-size="11.5" fill="#17283e" font-weight="700">ACLSHMEM UDMA EPLB</text>
-<text x="476" y="178" font-size="10" fill="#4b5e76">替换 HCCL P2P，破 1.56s 阻塞</text>
+<text x="476" y="178" font-size="10" fill="#4b5e76">纯空白 · 破 1.56s P2P，配 #53290/#45282</text>
 
-<!-- #6 YOCO SWA bounded replay (P1) -->
-<circle cx="624" cy="164" r="13" fill="#235ab4"/>
-<text x="624" y="168" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">6</text>
-<text x="642" y="161" font-size="11.5" fill="#17283e" font-weight="700">YOCO SWA 有界重放</text>
-<text x="642" y="176" font-size="10" fill="#4b5e76">V4.1 Prefill 算力省近半</text>
+<!-- #5 Full ACLGraph Sampling/SO/DFlash (P1, active PRs) -->
+<circle cx="348" cy="196" r="13" fill="#235ab4"/>
+<text x="348" y="200" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">5</text>
+<text x="330" y="193" font-size="11.5" fill="#17283e" text-anchor="end" font-weight="700">采样 / SO / Draft 全入图</text>
+<text x="330" y="208" font-size="10" fill="#4b5e76" text-anchor="end">推合 #53224/#53002 等 + 补 SO 直读</text>
 
-<!-- #7 Prefill ZOS + quadratic chunk (P1) -->
-<circle cx="256" cy="272" r="13" fill="#235ab4"/>
-<text x="256" y="276" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">7</text>
-<text x="274" y="269" font-size="11.5" fill="#17283e" font-weight="700">Prefill 重叠 + 动态 Chunk</text>
-<text x="274" y="284" font-size="10" fill="#4b5e76">cost(q,c) 缓解 DP 尾延迟</text>
+<!-- #6 Host trio patch (P1, builds on #53731 & npu_host_memory) -->
+<circle cx="152" cy="264" r="13" fill="#235ab4"/>
+<text x="152" y="268" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">6</text>
+<text x="170" y="261" font-size="11.5" fill="#17283e" font-weight="700">Pinned / ubcore / IPC 补丁</text>
+<text x="170" y="276" font-size="10" fill="#4b5e76">承接 #53731 与 npu_host_memory</text>
 
-<!-- #8 MTP Varlen (P2) -->
+<!-- #7 Dynamic Chunk PP -> DP + Prefill ZOS (P1) -->
+<circle cx="238" cy="306" r="13" fill="#235ab4"/>
+<text x="238" y="310" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">7</text>
+<text x="256" y="303" font-size="11.5" fill="#17283e" font-weight="700">DynamicChunkSizer 扩 DP 组</text>
+<text x="256" y="318" font-size="10" fill="#4b5e76">复用主线 PP 二次模型加 AllReduce MIN</text>
+
+<!-- #8 MTP Varlen PD/ZOS (P2) -->
 <circle cx="526" cy="212" r="13" fill="#d97706"/>
 <text x="526" y="216" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">8</text>
-<text x="544" y="209" font-size="11.5" fill="#17283e" font-weight="700">变长置信度投机 + ZOS 设备重算</text>
-<text x="544" y="224" font-size="10" fill="#4b5e76">高并发 +5%–11%（含 ZOS 耦合）</text>
+<text x="544" y="209" font-size="11.5" fill="#17283e" font-weight="700">解禁 PD 变长校验 + 设备重算</text>
+<text x="544" y="224" font-size="10" fill="#4b5e76">高并发 +5%–11%（解 STATIC 门禁）</text>
 
-<!-- #9 TileLang ops (P2) -->
-<circle cx="496" cy="282" r="13" fill="#d97706"/>
-<text x="496" y="286" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">9</text>
-<text x="514" y="279" font-size="11.5" fill="#17283e" font-weight="700">TileLang 算子链 + LUT 量化</text>
-<text x="514" y="294" font-size="10" fill="#4b5e76">需同步建设 AOT / 持久化 JIT 缓存</text>
+<!-- #9 TileLang ops (P2, sgl-kernel-npu #1134) -->
+<circle cx="496" cy="280" r="13" fill="#d97706"/>
+<text x="496" y="284" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">9</text>
+<text x="514" y="277" font-size="11.5" fill="#17283e" font-weight="700">TileLang 算子链 + LUT 量化</text>
+<text x="514" y="292" font-size="10" fill="#4b5e76">顺接 kernel #1134，补 AOT 防冷编译</text>
 
-<!-- #10 Batch-invariant (P2) -->
-<circle cx="176" cy="332" r="13" fill="#64748b"/>
-<text x="176" y="336" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">10</text>
-<text x="194" y="329" font-size="11.5" fill="#17283e" font-weight="700">950DT 批不变与确定性采样</text>
-<text x="194" y="344" font-size="10" fill="#4b5e76">RL 对齐 / 精度回归需求</text>
+<!-- #10 Batch-invariant (P2, main already has npu_batch_invariant_ops) -->
+<circle cx="152" cy="348" r="13" fill="#64748b"/>
+<text x="152" y="352" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">10</text>
+<text x="170" y="345" font-size="11.5" fill="#17283e" font-weight="700">950 批不变收尾（#50295/#54335）</text>
+<text x="170" y="360" font-size="10" fill="#4b5e76">主线已有 npu_batch_invariant_ops</text>
 
-<!-- Independent leapfrog: Engram CPU Offload -->
-<rect x="466" y="322" width="276" height="44" rx="6" fill="#fff" stroke="#b45309" stroke-dasharray="4 3"/>
-<text x="604" y="340" font-size="11.5" fill="#b45309" text-anchor="middle" font-weight="750">★ 独立突破：Engram CPU Offload</text>
-<text x="604" y="357" font-size="10" fill="#4b5e76" text-anchor="middle">DeepInfer NPU 暂未实现，SGLang 可率先释放 HBM</text>
+<!-- In-flight leapfrog: Engram Host UVA Offload -->
+<rect x="454" y="324" width="296" height="44" rx="6" fill="#fff" stroke="#147167" stroke-dasharray="4 3" stroke-width="1.3"/>
+<text x="602" y="342" font-size="11.5" fill="#147167" text-anchor="middle" font-weight="750">★ 已抢跑：950 Engram Host UVA Offload</text>
+<text x="602" y="359" font-size="10" fill="#4b5e76" text-anchor="middle">sgl-kernel-npu #1138 + sglang #52582 领先 DeepInfer</text>
 
 <!-- Legend -->
-<circle cx="90" cy="438" r="6" fill="#147167"/>
-<text x="102" y="442" font-size="11" fill="#17283e">P0（立刻做 / 决定上限）</text>
-<circle cx="274" cy="438" r="6" fill="#235ab4"/>
-<text x="286" y="442" font-size="11" fill="#17283e">P1（中短期关键收益）</text>
-<circle cx="442" cy="438" r="6" fill="#d97706"/>
-<text x="454" y="442" font-size="11" fill="#17283e">P2（进阶优化 / 工具链）</text>
-<circle cx="614" cy="438" r="6" fill="#64748b"/>
-<text x="626" y="442" font-size="11" fill="#17283e">功能与质量对齐</text>
+<circle cx="88" cy="442" r="6" fill="#147167"/>
+<text x="100" y="446" font-size="11" fill="#17283e">P0（空白快赢 / 门禁解锁 / 上限攻坚）</text>
+<circle cx="316" cy="442" r="6" fill="#235ab4"/>
+<text x="328" y="446" font-size="11" fill="#17283e">P1（传输换底 / 推合在途 PR）</text>
+<circle cx="512" cy="442" r="6" fill="#d97706"/>
+<text x="524" y="446" font-size="11" fill="#17283e">P2（进阶扩展）</text>
+<circle cx="628" cy="442" r="6" fill="#64748b"/>
+<text x="640" y="446" font-size="11" fill="#17283e">主线已齐平收尾</text>
 </svg>
