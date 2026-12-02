@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="445" viewBox="0 0 800 445" role="img" aria-labelledby="t1 d1" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t1">DeepSeek-V4.1-Flash 线上推理系统全景：E/P/D 分离与独立 3FS KV 存储</title>
+<desc id="d1">展示请求从用户端经过 DeepSeek Recipe、Entrypoint、三套负载均衡器流向视觉编码、Prefill 和 Decode 集群的黑色请求链路，以及 3FS 外部 KV 存储在 Prefill 读取、P 到 D 传递、Decode 落盘的蓝色数据链路。</desc>
+<defs>
+<marker id="arrBlk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+  <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+</marker>
+<marker id="arrBlu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+  <path d="M 0 1 L 10 5 L 0 9 z" fill="#235ab4"/>
+</marker>
+</defs>
+
+<rect x="0.5" y="0.5" width="799" height="444" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">一条请求如何走完 DeepSeek 线上集群？</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">黑色细线为请求控制流，蓝色粗线为 KV Cache 数据流；E / P / D 与 3FS 存储完全解耦</text>
+
+<!-- Row 1: Client -> DeepSeek Recipe -->
+<rect x="24" y="76" width="166" height="48" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="107" y="97" font-size="12.5" fill="#17283e" text-anchor="middle" font-weight="750">用户 / 业务客户端</text>
+<text x="107" y="114" font-size="10.5" fill="#64748b" text-anchor="middle">Chat / Responses / Messages</text>
+
+<path d="M190 93 L254 93" stroke="#334155" stroke-width="1.6" marker-end="url(#arrBlk)"/>
+<text x="222" y="87" font-size="10" fill="#475569" text-anchor="middle">JSON 请求</text>
+<path d="M254 109 L190 109" stroke="#334155" stroke-width="1.6" marker-end="url(#arrBlk)"/>
+<text x="222" y="122" font-size="10" fill="#475569" text-anchor="middle">流式响应</text>
+
+<rect x="256" y="76" width="230" height="48" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.4"/>
+<text x="371" y="97" font-size="12.5" fill="#065f46" text-anchor="middle" font-weight="750">DeepSeek Recipe（Rust 协议层）</text>
+<text x="371" y="114" font-size="10.5" fill="#047857" text-anchor="middle">分段并行分词 · 防特殊 Token 注入 · 流式解析</text>
+
+<path d="M486 93 L556 93" stroke="#334155" stroke-width="1.6" marker-end="url(#arrBlk)"/>
+<text x="521" y="87" font-size="10" fill="#475569" text-anchor="middle">Token 列表</text>
+<path d="M556 109 L486 109" stroke="#334155" stroke-width="1.6" marker-end="url(#arrBlk)"/>
+<text x="521" y="122" font-size="10" fill="#475569" text-anchor="middle">输出 Token</text>
+
+<!-- Entrypoint -->
+<rect x="558" y="76" width="218" height="48" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1.4"/>
+<text x="667" y="97" font-size="12.5" fill="#991b1b" text-anchor="middle" font-weight="750">Entrypoint（多副本入口层）</text>
+<text x="667" y="114" font-size="10.5" fill="#b91c1c" text-anchor="middle">前缀 Hash 查重 · SWA 内存目录路由</text>
+
+<!-- Row 2: Three Load Balancers -->
+<rect x="24" y="156" width="228" height="42" rx="7" fill="#eff6ff" stroke="#3b82f6"/>
+<text x="138" y="175" font-size="12" fill="#1e40af" text-anchor="middle" font-weight="700">Vision Encoder 负载均衡器</text>
+<text x="138" y="190" font-size="10" fill="#3b82f6" text-anchor="middle">随机选机 · 按在途图像 patch 数择卡</text>
+
+<rect x="286" y="156" width="228" height="42" rx="7" fill="#eff6ff" stroke="#3b82f6"/>
+<text x="400" y="175" font-size="12" fill="#1e40af" text-anchor="middle" font-weight="700">Prefill 负载均衡器</text>
+<text x="400" y="190" font-size="10" fill="#3b82f6" text-anchor="middle">4 档长度分桶 · 引擎按余量主动拉活</text>
+
+<rect x="548" y="156" width="228" height="42" rx="7" fill="#eff6ff" stroke="#3b82f6"/>
+<text x="662" y="175" font-size="12" fill="#1e40af" text-anchor="middle" font-weight="700">Decode 负载均衡器</text>
+<text x="662" y="190" font-size="10" fill="#3b82f6" text-anchor="middle">全局视角 · 并发数 + KV 长度双维派发</text>
+
+<!-- Entrypoint down to Prefill LB -->
+<path d="M620 124 L620 140 L400 140 L400 154" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrBlk)"/>
+
+<!-- Row 3: Three Compute Service Clusters -->
+<!-- Vision Encoder -->
+<rect x="24" y="228" width="228" height="106" rx="8" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.4"/>
+<text x="138" y="250" font-size="13" fill="#5b21b6" text-anchor="middle" font-weight="750">Vision Encoder 集群（E）</text>
+<text x="138" y="269" font-size="10.5" fill="#6d28d9" text-anchor="middle">单卡即一实例 · 可用更便宜的卡</text>
+<rect x="42" y="282" width="192" height="38" rx="6" fill="#fff" stroke="#c4b5fd"/>
+<text x="138" y="299" font-size="10.5" fill="#4c1d95" text-anchor="middle" font-weight="650">图像编码 → 视觉 Embedding</text>
+<text x="138" y="313" font-size="9.5" fill="#64748b" text-anchor="middle">仅在多模态请求时由 Prefill 触发</text>
+
+<!-- Prefill Service -->
+<rect x="286" y="228" width="228" height="106" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="400" y="250" font-size="13" fill="#92400e" text-anchor="middle" font-weight="750">Prefill 集群（P）</text>
+<text x="400" y="269" font-size="10.5" fill="#b45309" text-anchor="middle">普通 8 卡机 · EP2–8 / DP2–8</text>
+<rect x="304" y="282" width="192" height="38" rx="6" fill="#fef3c7" stroke="#d97706"/>
+<text x="400" y="299" font-size="10.5" fill="#78350f" text-anchor="middle" font-weight="700">内部 EPLB（4 冗余 / 1K 步迁移）</text>
+<text x="400" y="313" font-size="9.5" fill="#92400e" text-anchor="middle">控制首字延迟（TTFT）· 动态 Chunk</text>
+
+<!-- Decode Service -->
+<rect x="548" y="228" width="228" height="106" rx="8" fill="#f0fdf9" stroke="#147167" stroke-width="1.4"/>
+<text x="662" y="250" font-size="13" fill="#115e59" text-anchor="middle" font-weight="750">Decode 集群（D）</text>
+<text x="662" y="269" font-size="10.5" fill="#0f766e" text-anchor="middle">64–128 卡超节点 · Wide-EP</text>
+<rect x="566" y="282" width="192" height="38" rx="6" fill="#ccfbf1" stroke="#0d9488"/>
+<text x="662" y="299" font-size="10.5" fill="#115e59" text-anchor="middle" font-weight="700">内部 EPLB（1 冗余 / 10K 步迁移）</text>
+<text x="662" y="313" font-size="9.5" fill="#0f766e" text-anchor="middle">控制吐字速度（TBT）· DSpark 变长验证</text>
+
+<!-- Arrows between LB and Services -->
+<path d="M138 198 L138 226" stroke="#334155" stroke-width="1.6" marker-end="url(#arrBlk)"/>
+<path d="M400 198 L400 226" stroke="#334155" stroke-width="1.6" marker-end="url(#arrBlk)"/>
+<path d="M662 198 L662 226" stroke="#334155" stroke-width="1.6" marker-end="url(#arrBlk)"/>
+
+<!-- Prefill <-> Vision Encoder -->
+<path d="M286 244 L268 244 L268 177 L254 177" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrBlk)"/>
+<path d="M252 276 L284 276" stroke="#334155" stroke-width="1.5" marker-end="url(#arrBlk)"/>
+
+<!-- Prefill -> Decode LB (control) and Prefill -> Decode (KVCache) -->
+<path d="M514 244 L532 244 L532 177 L546 177" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrBlk)"/>
+<path d="M514 294 L546 294" stroke="#235ab4" stroke-width="3" marker-end="url(#arrBlu)"/>
+<text x="530" y="286" font-size="9.5" fill="#235ab4" text-anchor="middle" font-weight="700">KV</text>
+
+<!-- Decode return path to Entrypoint -->
+<path d="M776 266 L788 266 L788 100 L778 100" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrBlk)"/>
+
+<!-- Row 4: 3FS External KVCache Storage -->
+<rect x="286" y="366" width="490" height="54" rx="8" fill="#eff6ff" stroke="#235ab4" stroke-width="1.6"/>
+<text x="531" y="388" font-size="13" fill="#1e3a8a" text-anchor="middle" font-weight="750">外部共享 KV Cache 存储集群（3FS · 约 100 PiB SSD）</text>
+<text x="531" y="407" font-size="10.5" fill="#1d4ed8" text-anchor="middle">10+2 纠删码 · Agent 保留 72 小时（跨周末） / Chatbot 保留 7 天 · 任意 Prefill 机均可命中</text>
+
+<!-- KVCache arrows to/from 3FS -->
+<path d="M400 366 L400 337" stroke="#235ab4" stroke-width="3" marker-end="url(#arrBlu)"/>
+<text x="412" y="355" font-size="10" fill="#235ab4" font-weight="700">读命中前缀 KV（异步 + GDR）</text>
+
+<path d="M662 334 L662 363" stroke="#235ab4" stroke-width="3" marker-end="url(#arrBlu)"/>
+<text x="674" y="355" font-size="10" fill="#235ab4" font-weight="700">写回新生成 KV</text>
+
+<!-- Legend bottom left -->
+<rect x="24" y="366" width="228" height="54" rx="8" fill="#f8fafc" stroke="#dbe3ee"/>
+<line x1="40" y1="386" x2="72" y2="386" stroke="#334155" stroke-width="1.8" marker-end="url(#arrBlk)"/>
+<text x="82" y="390" font-size="11" fill="#334155" font-weight="650">请求与控制流（Token / 调度）</text>
+<line x1="40" y1="407" x2="72" y2="407" stroke="#235ab4" stroke-width="3" marker-end="url(#arrBlu)"/>
+<text x="82" y="411" font-size="11" fill="#235ab4" font-weight="700">KV Cache 数据流（读/传/写）</text>
+</svg>

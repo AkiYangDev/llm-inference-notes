@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="390" viewBox="0 0 800 390" role="img" aria-labelledby="t7 d7" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t7">大 EP 推理集群的缩容长尾迁移与坏卡降级重启策略</title>
+<desc id="d7">上半部分展示 Decode 缩容时 1 分钟宽限期、一次性带 KV 迁移未完成请求与 0.8 水位防抖；下半部分展示 64 卡单通信域出现单卡故障后如何按健康卡数重定 EP 大小并依靠配额冗余兜底。</desc>
+<rect x="0.5" y="0.5" width="799" height="389" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">64 卡大 EP 怎么缩容、怎么扛坏卡？两套避免整组空转的容灾机制</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">大 EP 实例一旦因长尾拖住或坏掉单卡，浪费的就是整整 64 张卡，必须靠协议层和调度层兜底</text>
+
+<!-- Top: Scale-in grace period + KV migration -->
+<rect x="24" y="74" width="752" height="142" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="40" y="96" font-size="12.5" fill="#92400e" font-weight="750">一、缩容防长尾空烧：1 分钟宽限期 + 剩余请求带 KV 一次性迁走</text>
+
+<rect x="40" y="110" width="186" height="58" rx="6" fill="#fff" stroke="#fcd34d"/>
+<text x="133" y="130" font-size="11" fill="#17283e" text-anchor="middle" font-weight="700">1. 收到缩容通知</text>
+<text x="133" y="146" font-size="10" fill="#4b5e76" text-anchor="middle">进入 1 min 宽限期</text>
+<text x="133" y="160" font-size="9.5" fill="#b45309" text-anchor="middle">不再接新请求，消化常规长尾</text>
+
+<path d="M226 139 L254 139" stroke="#d97706" stroke-width="1.8"/>
+<polygon points="254,139 246,134 246,144" fill="#d97706"/>
+
+<rect x="256" y="110" width="240" height="58" rx="6" fill="#fef3c7" stroke="#d97706"/>
+<text x="376" y="130" font-size="11" fill="#78350f" text-anchor="middle" font-weight="700">2. 超时未完的极长请求一次性迁移</text>
+<text x="376" y="146" font-size="10" fill="#92400e" text-anchor="middle">把请求连同在途 KV Cache 打包</text>
+<text x="376" y="160" font-size="10" fill="#92400e" text-anchor="middle">转发到其他 Decode 实例继续生成</text>
+
+<path d="M496 139 L524 139" stroke="#d97706" stroke-width="1.8"/>
+<polygon points="524,139 516,134 516,144" fill="#d97706"/>
+
+<rect x="526" y="110" width="234" height="58" rx="6" fill="#ecfdf5" stroke="#10b981"/>
+<text x="643" y="130" font-size="11" fill="#065f46" text-anchor="middle" font-weight="700">3. 整组 64 卡立刻释放回收</text>
+<text x="643" y="146" font-size="10" fill="#047857" text-anchor="middle">不让 1 条长对话拖死 64 张卡</text>
+<text x="643" y="160" font-size="9.5" fill="#047857" text-anchor="middle">（回拨训练集群或归入待命池）</text>
+
+<text x="40" y="198" font-size="10.5" fill="#78350f">扩缩容依据：Prefill 看未命中 token 数，Decode 看运行请求数，均设速率上限与上下界；配额利用率 &gt; 0.8 时禁止缩容防抖。</text>
+
+<!-- Bottom: EP Failover -->
+<rect x="24" y="232" width="752" height="140" rx="8" fill="#f0fdf9" stroke="#147167" stroke-width="1.2"/>
+<text x="40" y="254" font-size="12.5" fill="#115e59" font-weight="750">二、大 EP 坏卡容灾：靠冗余配额扛分钟级重启 + 按剩余健康卡重定 EP 规模</text>
+
+<rect x="40" y="268" width="210" height="58" rx="6" fill="#fee2e2" stroke="#ef4444"/>
+<text x="145" y="288" font-size="11" fill="#991b1b" text-anchor="middle" font-weight="700">EP64 单通信域坏掉 1 张卡</text>
+<text x="145" y="304" font-size="10" fill="#7f1d1d" text-anchor="middle">64 卡同处一个集合通信域，</text>
+<text x="145" y="318" font-size="10" fill="#7f1d1d" text-anchor="middle">单卡故障会导致整个实例离线</text>
+
+<path d="M250 297 L278 297" stroke="#147167" stroke-width="1.8"/>
+<polygon points="278,297 270,292 270,302" fill="#147167"/>
+
+<rect x="280" y="268" width="224" height="58" rx="6" fill="#dbeafe" stroke="#235ab4"/>
+<text x="392" y="288" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700">前台流量立刻重路由兜底</text>
+<text x="392" y="304" font-size="10" fill="#1d4ed8" text-anchor="middle">靠常备冗余 PE / CE 实例与请求重路由</text>
+<text x="392" y="318" font-size="10" fill="#1d4ed8" text-anchor="middle">扛住分钟级重启（不硬压单机冷启动）</text>
+
+<path d="M504 297 L532 297" stroke="#147167" stroke-width="1.8"/>
+<polygon points="532,297 524,292 524,302" fill="#147167"/>
+
+<rect x="534" y="268" width="226" height="58" rx="6" fill="#ccfbf1" stroke="#0d9488"/>
+<text x="647" y="288" font-size="11" fill="#115e59" text-anchor="middle" font-weight="700">按剩余健康卡重定 EP 大小重启</text>
+<text x="647" y="304" font-size="10" fill="#0f766e" text-anchor="middle">平台自动清点当前所有健康卡，</text>
+<text x="647" y="318" font-size="10" fill="#0f766e" text-anchor="middle">实例拿到几张卡就以该数作为新 EP</text>
+
+<text x="40" y="354" font-size="10.5" fill="#134e4a">核心思路：单机重启本就是分钟级，不把宝押在“秒级原地拉起”，而是用“空池待命机 + 冗余在线配额 + 健康卡降级重编”保可用性。</text>
+</svg>

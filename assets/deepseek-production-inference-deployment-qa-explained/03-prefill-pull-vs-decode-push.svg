@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="390" viewBox="0 0 800 390" role="img" aria-labelledby="t3 d3" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t3">为什么 Prefill 用引擎主动拉取（Pull），Decode 却用均衡器全局派发（Push）</title>
+<desc id="d3">左右对比 Prefill 侧四档长度分桶、按当前步剩余时间提前拉活并反解二次代价动态 Chunk，与 Decode 侧基于全局平均并发数和总 KV 长度实施短长搭配派发的分工原因。</desc>
+<rect x="0.5" y="0.5" width="799" height="389" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">为什么 Prefill 是“引擎主动拉活”，Decode 是“中枢统一派活”？</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">两个阶段的请求驻留时长和均衡目标完全不同，因此采用了截然相反的调度方向</text>
+
+<!-- Left panel: Prefill Pull -->
+<rect x="24" y="74" width="368" height="296" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="42" y="100" font-size="14" fill="#92400e" font-weight="750">Prefill：引擎主动拉取（Pull）</text>
+<text x="42" y="119" font-size="11" fill="#b45309">目标：卡住下一步空隙，拉满算力并压低首字等待</text>
+
+<rect x="42" y="134" width="332" height="54" rx="7" fill="#fff" stroke="#fcd34d"/>
+<text x="54" y="154" font-size="11.5" fill="#17283e" font-weight="700">1. 按总长度分 4 档池子，动态调配引擎数</text>
+<text x="54" y="172" font-size="10.5" fill="#4b5e76">&lt;16K ｜ 16–64K ｜ 64–256K ｜ ≥256K（按上轮需求占比重分）</text>
+
+<rect x="42" y="198" width="332" height="62" rx="7" fill="#fff" stroke="#fcd34d"/>
+<text x="54" y="218" font-size="11.5" fill="#17283e" font-weight="700">2. 卡着当前步的剩余时间提前“伸手拉一批”</text>
+<text x="54" y="236" font-size="10.5" fill="#4b5e76">3FS 共享 KV 让任意机都能命中，无需按前缀粘滞路由；</text>
+<text x="54" y="251" font-size="10.5" fill="#4b5e76">刚够准备时间时就提前拉取，当前步算完下一批立刻无缝接上</text>
+
+<rect x="42" y="270" width="332" height="84" rx="7" fill="#fef3c7" stroke="#d97706"/>
+<text x="54" y="290" font-size="11.5" fill="#78350f" font-weight="700">3. 单机内不按固定 token 切，而是按时间预算反解</text>
+<text x="54" y="308" font-size="10.5" fill="#92400e">先给最轻的 DP rank；再用二次模型 cost(q, c) 反解</text>
+<text x="54" y="324" font-size="10.5" fill="#92400e">最大新 token 数 q（上限 32,768），组内 AllReduce MIN</text>
+<text x="54" y="340" font-size="10.5" fill="#92400e">对齐时间预算，避免长短前缀互相干等</text>
+
+<!-- Right panel: Decode Push -->
+<rect x="408" y="74" width="368" height="296" rx="10" fill="#f0fdf9" stroke="#147167" stroke-width="1.3"/>
+<text x="426" y="100" font-size="14" fill="#115e59" font-weight="750">Decode：均衡器全局派发（Push）</text>
+<text x="426" y="119" font-size="11" fill="#0f766e">目标：请求一粘就是几百步，必须从全局把两项指标拉平</text>
+
+<rect x="426" y="134" width="332" height="54" rx="7" fill="#fff" stroke="#5eead4"/>
+<text x="438" y="154" font-size="11.5" fill="#17283e" font-weight="700">1. 全局收集所有 Decode 实例的两笔实时账</text>
+<text x="438" y="172" font-size="10.5" fill="#4b5e76">请求条数（决定 batch）｜ 总 KV 长度（决定注意力）</text>
+
+<rect x="426" y="198" width="332" height="72" rx="7" fill="#fff" stroke="#5eead4"/>
+<text x="438" y="218" font-size="11.5" fill="#17283e" font-weight="700">2. “短长搭配”双向拉向全局均值</text>
+<text x="438" y="236" font-size="10.5" fill="#0f766e" font-weight="650">• 新来短请求 → 派给“并发少、但已有 KV 总长很大”的卡</text>
+<text x="438" y="253" font-size="10.5" fill="#235ab4" font-weight="650">• 新来长请求 → 派给“总 KV 长度最小”的卡</text>
+<text x="438" y="266" font-size="9.5" fill="#64748b">（单机看不到集群全局水位，所以只能由中央均衡器统一派发）</text>
+
+<rect x="426" y="280" width="332" height="74" rx="7" fill="#ccfbf1" stroke="#0d9488"/>
+<text x="438" y="300" font-size="11.5" fill="#115e59" font-weight="700">3. 真实线上能逼近理想基准多少？</text>
+<text x="438" y="318" font-size="10.5" fill="#134e4a">官方实测：叠加四套均衡器（含 EPLB 与视觉按 patch 数分发），</text>
+<text x="438" y="335" font-size="10.5" fill="#134e4a">线上真实动态流量可稳定跑到完美离线基准的约 80%</text>
+</svg>

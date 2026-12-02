@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="430" viewBox="0 0 800 430" role="img" aria-labelledby="t4 d4" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t4">三类 KV Cache 存储介质、3FS 10+2 纠删码并发读与三段重叠加载</title>
+<desc id="d4">上半部分展示在途显存、本机内存 SWA 与 100 PiB 3FS 共享 SSD 的分层及 10+2 纠删码 11 读取 10 机制；下半部分展示前缀匹配、异步拉取到共享内存与 GDR 网卡直传 HBM 的流水线。</desc>
+<rect x="0.5" y="0.5" width="799" height="429" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">100 PiB 3FS 共享缓存怎么存、怎么抗抖动、怎么藏住读取延迟？</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">不搞“本机分层缓存”强绑前缀亲和，而是按数据类型切三层，把块级 KV 全部放进共享 3FS</text>
+
+<!-- Top: 3 storage tiers -->
+<rect x="24" y="74" width="234" height="122" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="38" y="96" font-size="12.5" fill="#17283e" font-weight="750">① 在途 Block + State KV</text>
+<text x="38" y="115" font-size="11" fill="#235ab4" font-weight="650">介质：推理卡 HBM 显存</text>
+<text x="38" y="135" font-size="10.2" fill="#4b5e76">• Prefill 与 Decode 均用分页块管理</text>
+<text x="38" y="152" font-size="10.2" fill="#4b5e76">• Decode 阶段不开启 KV 卸载</text>
+<text x="38" y="169" font-size="10.2" fill="#4b5e76">• 生成完毕异步写回 3FS 提命中率</text>
+<text x="38" y="186" font-size="10.2" fill="#64748b">（Decode 显存容量不是主瓶颈）</text>
+
+<rect x="272" y="74" width="234" height="122" rx="8" fill="#fffbeb" stroke="#f59e0b"/>
+<text x="286" y="96" font-size="12.5" fill="#92400e" font-weight="750">② 滑动窗口 SWA KV</text>
+<text x="286" y="115" font-size="11" fill="#b45309" font-weight="650">介质：本机主机内存（不进 3FS）</text>
+<text x="286" y="135" font-size="10.2" fill="#4b5e76">• 仅单副本，每条请求固定 1.42 MB</text>
+<text x="286" y="152" font-size="10.2" fill="#4b5e76">• Entrypoint 维护分布式内存目录</text>
+<text x="286" y="169" font-size="10.2" fill="#4b5e76">• 跨机命中走 400G VLAN 直接拉回</text>
+<text x="286" y="186" font-size="10.2" fill="#92400e">• 丢了也无妨，重算 128 token 即可</text>
+
+<rect x="520" y="74" width="256" height="122" rx="8" fill="#eff6ff" stroke="#235ab4" stroke-width="1.4"/>
+<text x="534" y="96" font-size="12.5" fill="#1e3a8a" font-weight="750">③ 块级主 KV + Indexer K</text>
+<text x="534" y="115" font-size="11" fill="#1d4ed8" font-weight="650">介质：独立 3FS（约 100 PiB SSD）</text>
+<text x="534" y="135" font-size="10.2" fill="#1e3a8a">• 约 14.4 TB 逻辑容量 / 线上 GPU</text>
+<text x="534" y="152" font-size="10.2" fill="#1e3a8a">• 标配机：20×30.73TB SSD，≥40GB/s 读</text>
+<text x="534" y="169" font-size="10.2" fill="#1e3a8a">• TTL：Agent 72h（跨周末）/ Chat 7 天</text>
+<text x="534" y="186" font-size="10.2" fill="#1d4ed8">• 3FS 节点 LRU 水位 GC 自动回收</text>
+
+<!-- Middle: 10+2 EC fast read -->
+<rect x="24" y="210" width="752" height="72" rx="8" fill="#f0fdf9" stroke="#99f6e4"/>
+<text x="40" y="232" font-size="12.5" fill="#115e59" font-weight="750">3FS 为什么又稳又快？10+2 纠删码 + “并发读 11 个节点，凑齐 10 份即返回”</text>
+<text x="40" y="252" font-size="10.8" fill="#134e4a">• 高可用：同组同时挂掉 2 台存储节点仍不丢数据；计算节点故障率比存储节点高一个数量级，存算分离天然隔离故障。</text>
+<text x="40" y="270" font-size="10.8" fill="#134e4a">• 抗尾延迟：每次读取同时向 11 台存储节点发请求，只要最快 10 台回来就立刻解码，自动屏蔽最慢那 1 台的网络/磁盘毛刺。</text>
+
+<!-- Bottom: 3-stage overlap pipeline -->
+<rect x="24" y="296" width="752" height="116" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="40" y="318" font-size="12.5" fill="#17283e" font-weight="750">缓存读取的 3 个步骤，哪一步藏不住，哪两步能完全重叠？</text>
+
+<rect x="40" y="330" width="218" height="68" rx="7" fill="#fee2e2" stroke="#ef4444"/>
+<text x="149" y="349" font-size="11.5" fill="#991b1b" text-anchor="middle" font-weight="700">Step 1：前缀 Hash 链查重</text>
+<text x="149" y="366" font-size="10" fill="#7f1d1d" text-anchor="middle">Entrypoint 查元数据算命中长度</text>
+<text x="149" y="383" font-size="10" fill="#b91c1c" text-anchor="middle" font-weight="700">路由前必须完成 → 无法隐藏</text>
+
+<path d="M258 364 L286 364" stroke="#64748b" stroke-width="1.8"/>
+<polygon points="286,364 278,359 278,369" fill="#64748b"/>
+
+<rect x="288" y="330" width="224" height="68" rx="7" fill="#dbeafe" stroke="#235ab4"/>
+<text x="400" y="349" font-size="11.5" fill="#1e3a8a" text-anchor="middle" font-weight="700">Step 2：独立进程异步拉取</text>
+<text x="400" y="366" font-size="10" fill="#1d4ed8" text-anchor="middle">3FS SSD → 本机共享内存</text>
+<text x="400" y="383" font-size="10" fill="#147167" text-anchor="middle" font-weight="700">与请求排队及前序计算重叠</text>
+
+<path d="M512 364 L540 364" stroke="#64748b" stroke-width="1.8"/>
+<polygon points="540,364 532,359 532,369" fill="#64748b"/>
+
+<rect x="542" y="330" width="218" height="68" rx="7" fill="#ccfbf1" stroke="#147167"/>
+<text x="651" y="349" font-size="11.5" fill="#115e59" text-anchor="middle" font-weight="700">Step 3：GDR 网卡直传 HBM</text>
+<text x="651" y="366" font-size="10" fill="#0f766e" text-anchor="middle">逐层换入，与前向计算重叠</text>
+<text x="651" y="383" font-size="10" fill="#115e59" text-anchor="middle" font-weight="700">绕开弱拷贝引擎，不占算力核心</text>
+</svg>

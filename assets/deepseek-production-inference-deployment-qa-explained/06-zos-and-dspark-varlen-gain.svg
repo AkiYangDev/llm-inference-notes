@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="440" viewBox="0 0 800 440" role="img" aria-labelledby="t6 d6" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t6">异步调度（ZOS）消除设备空等与 DSpark 变长验证吞吐增益</title>
+<desc id="d6">上半部分对比常规同步调度与异步调度 ZOS 如何重叠 CPU 后处理和下一步前向计算；下半部分基于官方 Open-PerfectBlend 实测表绘制并发 16 到 96 下 DSpark 变长验证相对固定 5 草稿的吞吐变化。</desc>
+<rect x="0.5" y="0.5" width="799" height="439" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">把每一毫秒榨干：异步调度（ZOS）与 DSpark 变长投机验证</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">上：用 CPU/设备流水重叠消灭步间空泡；下：按置信度动态分配验证长度，高并发多拿 5%–11% 吞吐</text>
+
+<!-- Top: ZOS timeline -->
+<rect x="24" y="72" width="752" height="148" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="40" y="93" font-size="12" fill="#17283e" font-weight="750">一、异步调度（DEEPINFER_ZERO_OVERHEAD_SCHEDULING）：把 post-process(N) 藏进 forward(N+1)</text>
+
+<!-- Sync row -->
+<text x="40" y="124" font-size="11" fill="#9a3412" font-weight="700">同步调度</text>
+<rect x="108" y="106" width="160" height="26" rx="4" fill="#93c5fd" stroke="#235ab4"/>
+<text x="188" y="123" font-size="10.5" fill="#1e3a8a" text-anchor="middle" font-weight="700">forward(N) + sample(N)</text>
+<rect x="268" y="106" width="160" height="26" rx="4" fill="#fee2e2" stroke="#ef4444" stroke-dasharray="4 3"/>
+<text x="348" y="123" font-size="10" fill="#b91c1c" text-anchor="middle" font-weight="700">设备空闲（等 CPU 后处理+调度）</text>
+<rect x="428" y="106" width="160" height="26" rx="4" fill="#93c5fd" stroke="#235ab4"/>
+<text x="508" y="123" font-size="10.5" fill="#1e3a8a" text-anchor="middle" font-weight="700">forward(N+1) + sample(N+1)</text>
+<rect x="588" y="106" width="160" height="26" rx="4" fill="#fee2e2" stroke="#ef4444" stroke-dasharray="4 3"/>
+<text x="668" y="123" font-size="10" fill="#b91c1c" text-anchor="middle" font-weight="700">设备再次空闲</text>
+
+<!-- ZOS Device row -->
+<text x="40" y="164" font-size="11" fill="#115e59" font-weight="700">ZOS 设备</text>
+<rect x="108" y="146" width="160" height="26" rx="4" fill="#5eead4" stroke="#147167"/>
+<text x="188" y="163" font-size="10.5" fill="#115e59" text-anchor="middle" font-weight="700">forward(N) + sample(N)</text>
+<rect x="272" y="146" width="160" height="26" rx="4" fill="#5eead4" stroke="#147167"/>
+<text x="352" y="163" font-size="10.5" fill="#115e59" text-anchor="middle" font-weight="700">forward(N+1) + sample(N+1)</text>
+<rect x="436" y="146" width="160" height="26" rx="4" fill="#5eead4" stroke="#147167"/>
+<text x="516" y="163" font-size="10.5" fill="#115e59" text-anchor="middle" font-weight="700">forward(N+2) + sample(N+2)</text>
+<rect x="600" y="146" width="148" height="26" rx="4" fill="#ccfbf1" stroke="#0d9488"/>
+<text x="674" y="163" font-size="10.5" fill="#115e59" text-anchor="middle" font-weight="700">几乎无步间空泡</text>
+
+<!-- ZOS CPU row -->
+<text x="40" y="198" font-size="11" fill="#475569" font-weight="700">ZOS CPU</text>
+<rect x="108" y="180" width="160" height="24" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>
+<text x="188" y="196" font-size="9.8" fill="#334155" text-anchor="middle">schedule(N+1) → launch_fwd(N+1)</text>
+<rect x="272" y="180" width="160" height="24" rx="4" fill="#fef3c7" stroke="#d97706"/>
+<text x="352" y="196" font-size="9.8" fill="#92400e" text-anchor="middle" font-weight="700">post-process(N) → launch_smp(N+1)</text>
+<rect x="436" y="180" width="160" height="24" rx="4" fill="#fef3c7" stroke="#d97706"/>
+<text x="516" y="196" font-size="9.8" fill="#92400e" text-anchor="middle" font-weight="700">post-process(N+1) → launch_smp(N+2)</text>
+
+<!-- Bottom: DSpark variable-length gain bar chart -->
+<rect x="24" y="232" width="752" height="190" rx="8" fill="#fafcff" stroke="#cbd5e1"/>
+<text x="40" y="254" font-size="12" fill="#17283e" font-weight="750">二、DSpark 置信度变长验证 vs 固定 5 草稿：不同并发下的实测吞吐增益（Open-PerfectBlend）</text>
+
+<!-- Baseline y = 368 (0%) ; scale: +1% = 8 px -> +11% = 88 px (y = 280), -1.5% = +12 px (y = 380) -->
+<line x1="74" y1="368" x2="490" y2="368" stroke="#64748b" stroke-width="1.4"/>
+<line x1="74" y1="328" x2="490" y2="328" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+<line x1="74" y1="288" x2="490" y2="288" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+<text x="66" y="372" font-size="10" fill="#4b5e76" text-anchor="end">0%</text>
+<text x="66" y="332" font-size="10" fill="#4b5e76" text-anchor="end">+5%</text>
+<text x="66" y="292" font-size="10" fill="#4b5e76" text-anchor="end">+10%</text>
+
+<!-- Bars: conc 16 (-1.5%), 32 (+1.6%), 48 (+3.6%), 60 (+5.4%), 72 (+6.7%), 96 (+11.0%) -->
+<rect x="92" y="368" width="42" height="12" rx="3" fill="#fca5a5" stroke="#dc2626"/>
+<text x="113" y="394" font-size="10" fill="#b91c1c" text-anchor="middle" font-weight="700">−1.5%</text>
+<text x="113" y="408" font-size="10" fill="#4b5e76" text-anchor="middle">16 并发</text>
+
+<rect x="158" y="355.2" width="42" height="12.8" rx="3" fill="#93c5fd" stroke="#235ab4"/>
+<text x="179" y="349" font-size="10" fill="#235ab4" text-anchor="middle" font-weight="700">+1.6%</text>
+<text x="179" y="408" font-size="10" fill="#4b5e76" text-anchor="middle">32 并发</text>
+
+<rect x="224" y="339.2" width="42" height="28.8" rx="3" fill="#60a5fa" stroke="#235ab4"/>
+<text x="245" y="333" font-size="10" fill="#235ab4" text-anchor="middle" font-weight="700">+3.6%</text>
+<text x="245" y="408" font-size="10" fill="#4b5e76" text-anchor="middle">48 并发</text>
+
+<rect x="290" y="324.8" width="42" height="43.2" rx="3" fill="#2dd4bf" stroke="#147167" stroke-width="1.5"/>
+<text x="311" y="318" font-size="10.5" fill="#115e59" text-anchor="middle" font-weight="750">+5.4%</text>
+<text x="311" y="408" font-size="10" fill="#115e59" text-anchor="middle" font-weight="700">60(线上)</text>
+
+<rect x="356" y="314.4" width="42" height="53.6" rx="3" fill="#14b8a6" stroke="#115e59"/>
+<text x="377" y="308" font-size="10" fill="#115e59" text-anchor="middle" font-weight="700">+6.7%</text>
+<text x="377" y="408" font-size="10" fill="#4b5e76" text-anchor="middle">72 并发</text>
+
+<rect x="422" y="280" width="42" height="88" rx="3" fill="#0f766e" stroke="#134e4a"/>
+<text x="443" y="274" font-size="10.5" fill="#115e59" text-anchor="middle" font-weight="750">+11.0%</text>
+<text x="443" y="408" font-size="10" fill="#4b5e76" text-anchor="middle">96 并发</text>
+
+<!-- Right takeaway box -->
+<rect x="510" y="272" width="250" height="134" rx="7" fill="#f0fdf9" stroke="#99f6e4"/>
+<text x="524" y="294" font-size="11.5" fill="#115e59" font-weight="750">为什么并发越高，变长验证赚得越多？</text>
+<text x="524" y="314" font-size="10.2" fill="#4b5e76">• 平均验证草稿数砍掉 ~30%（5.0 → 3.2~4.4）</text>
+<text x="524" y="331" font-size="10.2" fill="#4b5e76">• 平均接受长度几乎没掉（3.29 vs 3.20）</text>
+<text x="524" y="348" font-size="10.2" fill="#4b5e76">• 16 并发算力本就空闲，少验草稿反亏 1.5%</text>
+<text x="524" y="365" font-size="10.2" fill="#115e59" font-weight="650">• 60+ 并发算力吃紧，把预算留给高置信度</text>
+<text x="524" y="381" font-size="10.2" fill="#115e59" font-weight="650">  草稿立刻换来 +5.4% ~ +11.0% 吞吐</text>
+<text x="524" y="397" font-size="9.6" fill="#64748b">ZOS 下 CPU 定预算，TileLang 核现场排 top-k</text>
+</svg>

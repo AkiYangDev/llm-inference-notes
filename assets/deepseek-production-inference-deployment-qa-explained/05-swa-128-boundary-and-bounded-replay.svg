@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="410" viewBox="0 0 800 410" role="img" aria-labelledby="t5 d5" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t5">SWA 滑动窗口 KV 的 128-token 存盘边界、缺失回退与有界重放</title>
+<desc id="d5">展示输入长度为 L 时最大命中上限 L-134、块级 KV 命中 L1 后 SWA 命中与缺失退回 128 token 局部重放的差异，以及 Decoder 侧用 128 token 有界重放替代 2560 token 精确重算。</desc>
+<rect x="0.5" y="0.5" width="799" height="409" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">SWA KV 为什么只在 128 的整数倍落盘？丢了怎么用 128 token 补救？</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">块级 KV 决定能命中多长（L1），本机内存里的 SWA 状态只决定最后 1 个块要不要局部重放</text>
+
+<!-- Section 1: Prefix hit timeline -->
+<rect x="24" y="74" width="752" height="174" rx="8" fill="#fafcff" stroke="#cbd5e1"/>
+<text x="40" y="96" font-size="12.5" fill="#17283e" font-weight="750">一、输入长度 L 的前缀命中规则（上限 L − 134，留出 128 窗口 + 6 步投机回溯）</text>
+
+<!-- Case A: SWA Hit -->
+<text x="40" y="132" font-size="11.5" fill="#115e59" font-weight="700">SWA 命中</text>
+<rect x="118" y="114" width="380" height="30" rx="5" fill="#dbeafe" stroke="#235ab4"/>
+<text x="308" y="133" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700">块级 KV 命中长度 L1（128 的整数倍）· 直接复用</text>
+<rect x="498" y="114" width="256" height="30" rx="5" fill="#fef3c7" stroke="#d97706"/>
+<text x="626" y="133" font-size="11" fill="#92400e" text-anchor="middle" font-weight="700">未命中后缀（≥134 tokens）现场算</text>
+
+<!-- Marker L1 -->
+<line x1="498" y1="106" x2="498" y2="212" stroke="#235ab4" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="498" y="156" font-size="10" fill="#235ab4" text-anchor="middle" font-weight="700">L1（128×k）</text>
+
+<!-- Case B: SWA Miss -->
+<text x="40" y="185" font-size="11.5" fill="#b45309" font-weight="700">SWA 缺失</text>
+<rect x="118" y="167" width="286" height="30" rx="5" fill="#dbeafe" stroke="#235ab4"/>
+<text x="261" y="186" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700">L1 − 128：块级 KV 原样复用</text>
+<rect x="404" y="167" width="94" height="30" rx="5" fill="#ccfbf1" stroke="#147167" stroke-width="1.5"/>
+<text x="451" y="181" font-size="9.5" fill="#115e59" text-anchor="middle" font-weight="750">退回 128 tok</text>
+<text x="451" y="193" font-size="9" fill="#0f766e" text-anchor="middle">只重建 SWA</text>
+<rect x="498" y="167" width="256" height="30" rx="5" fill="#fef3c7" stroke="#d97706"/>
+<text x="626" y="186" font-size="11" fill="#92400e" text-anchor="middle" font-weight="700">未命中后缀（与退回 128 tok 合并跑前向）</text>
+
+<text x="118" y="232" font-size="10.5" fill="#4b5e76">关键点：退回的 128 token 段只把注意力截断在段内 max(s, i−127) 到 i，仅重建近似 SWA 状态，块级 KV 不重算也不覆盖。</text>
+
+<!-- Section 2: Bottom two cards -->
+<rect x="24" y="262" width="366" height="128" rx="8" fill="#fffaf0" stroke="#fed7aa"/>
+<text x="40" y="284" font-size="12.5" fill="#9a3412" font-weight="750">二、为什么每条请求存 134 而不是 128 个 token？</text>
+<text x="40" y="305" font-size="10.8" fill="#4b5e76">• 固定存盘字节：20 层 × 134 tok × 528 B = 1,415,040 B</text>
+<text x="40" y="323" font-size="10.8" fill="#4b5e76">• Decode 每次跨过 128 边界时，把当前窗口拷入设备副本区</text>
+<text x="40" y="341" font-size="10.8" fill="#4b5e76">• 投机解码单步一次吐多个 token，拷贝点最多越界 5 个 token</text>
+<text x="40" y="359" font-size="10.8" fill="#9a3412" font-weight="650">• 环形槽多留的 6 个空位（128+6=134）刚好把越界全兜住</text>
+<text x="40" y="377" font-size="10.2" fill="#64748b">（Chunked Prefill 中途不落盘，只在最后一个 chunk 落盘）</text>
+
+<rect x="410" y="262" width="366" height="128" rx="8" fill="#f0fdf9" stroke="#99f6e4"/>
+<text x="426" y="284" font-size="12.5" fill="#115e59" font-weight="750">三、Decoder 侧同样用有界重放：2,560 → 128 token</text>
+<text x="426" y="305" font-size="10.8" fill="#4b5e76">• YOCO 架构里，Decoder 块级 KV 由最后一层 Encoder 直接投影</text>
+<text x="426" y="323" font-size="10.8" fill="#4b5e76">• 若要精确恢复 20 层 Decoder 的 SWA，得重跑末尾 2,560 tok</text>
+<text x="426" y="341" font-size="10.8" fill="#115e59" font-weight="650">• 改用有界重放：每次 Prefill 只跑最后 128 token 重建 SWA</text>
+<text x="426" y="359" font-size="10.8" fill="#4b5e76">• 重建结果只供本次 Decode，不进前缀缓存，算力直接砍近一半</text>
+<text x="426" y="377" font-size="10.2" fill="#64748b">（StateBlock 里 YOCO 消费层 SWA 归入 dropped 区，无需落盘）</text>
+</svg>
