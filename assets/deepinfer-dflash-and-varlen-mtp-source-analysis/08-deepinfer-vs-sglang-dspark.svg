@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="378" viewBox="0 0 800 378" role="img" aria-labelledby="t8 d8" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t8">DeepInfer DFlash/Varlen MTP 与 SGLang DSpark 架构对照</title>
+<desc id="d8">从草稿缓存注入、变长验证调度、静态图拆分边界和 Ascend NPU 适配四个维度对照 DeepInfer 与 SGLang 的实现差异。</desc>
+<rect x="0.5" y="0.5" width="799" height="377" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">对照 SGLang 主线（DSpark）：同一套算法，两套工程落地路线</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">对照 DeepInfer@70081482 与 SGLang@c92a64a1（dspark_components 与 ascend_dsv4_backend）</text>
+
+<!-- Table header -->
+<rect x="24" y="74" width="136" height="34" rx="6" fill="#1e293b"/>
+<text x="92" y="96" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">对比维度</text>
+
+<rect x="168" y="74" width="298" height="34" rx="6" fill="#147167"/>
+<text x="317" y="96" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">DeepInfer（DFlash + MTPVarlen）</text>
+
+<rect x="474" y="74" width="302" height="34" rx="6" fill="#2563eb"/>
+<text x="625" y="96" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">SGLang（dspark_components）</text>
+
+<!-- Row 1: Main KV Injection -->
+<rect x="24" y="116" width="136" height="56" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="92" y="141" font-size="10.6" fill="#17283e" text-anchor="middle" font-weight="750">主干 KV 注入</text>
+<text x="92" y="158" font-size="9.2" fill="#64748b" text-anchor="middle">与被拒槽处理</text>
+
+<rect x="168" y="116" width="298" height="56" rx="6" fill="#f4fbf9" stroke="#147167"/>
+<text x="180" y="136" font-size="9.8" fill="#115e59" font-weight="700">Graph 1 尾声盲写 + Graph 3 原地覆写</text>
+<text x="180" y="155" font-size="9.3" fill="#4b5e76">不关心接受结果，无侧流切换，状态极简</text>
+
+<rect x="474" y="116" width="302" height="56" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+<text x="486" y="136" font-size="9.8" fill="#1e3a8a" font-weight="700">DeferredDraftKVStore 侧流延后提交</text>
+<text x="486" y="155" font-size="9.3" fill="#4b5e76">logits_pre_hook 拆投影，下轮草稿图再写入</text>
+
+<!-- Row 2: Varlen Scheduling -->
+<rect x="24" y="180" width="136" height="56" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="92" y="205" font-size="10.6" fill="#17283e" text-anchor="middle" font-weight="750">变长验证规划</text>
+<text x="92" y="222" font-size="9.2" fill="#64748b" text-anchor="middle">与异步交错</text>
+
+<rect x="168" y="180" width="298" height="56" rx="6" fill="#f4fbf9" stroke="#147167"/>
+<text x="180" y="200" font-size="9.8" fill="#115e59" font-weight="700">C++ MTPVarlen（N-2）+ TileLang 核（N-1）</text>
+<text x="180" y="219" font-size="9.3" fill="#4b5e76">启动曲线 + 双 multiset 斜率 + DP 三种同步策略</text>
+
+<rect x="474" y="180" width="302" height="56" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+<text x="486" y="200" font-size="9.8" fill="#1e3a8a" font-weight="700">DSparkVerifyPlanner + RaggedVerifyLayout</text>
+<text x="486" y="219" font-size="9.3" fill="#4b5e76">SPS 代价表 + STS 温度校准 + CONFIDENCE_RELAY</text>
+
+<!-- Row 3: Graph Split -->
+<rect x="24" y="244" width="136" height="56" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="92" y="269" font-size="10.6" fill="#17283e" text-anchor="middle" font-weight="750">采样与验收集图</text>
+<text x="92" y="286" font-size="9.2" fill="#64748b" text-anchor="middle">静态图覆盖面</text>
+
+<rect x="168" y="244" width="298" height="56" rx="6" fill="#f4fbf9" stroke="#147167"/>
+<text x="180" y="264" font-size="9.8" fill="#115e59" font-weight="700">TargetSampling 图一把全包（含结构化位图）</text>
+<text x="180" y="283" font-size="9.3" fill="#4b5e76">top-k/top-p、温度、位图与拒绝采样全在图内</text>
+
+<rect x="474" y="244" width="302" height="56" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+<text x="486" y="264" font-size="9.8" fill="#1e3a8a" font-weight="700">VerifyEpilogue（贪心）+ SamplingAcceptGraph</text>
+<text x="486" y="283" font-size="9.3" fill="#4b5e76">温度采样另录图；带 top-k/top-p 或语法回退 eager</text>
+
+<!-- Row 4: Ascend NPU -->
+<rect x="24" y="308" width="136" height="56" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="92" y="333" font-size="10.6" fill="#17283e" text-anchor="middle" font-weight="750">Ascend NPU</text>
+<text x="92" y="350" font-size="9.2" fill="#64748b" text-anchor="middle">算子与后端现状</text>
+
+<rect x="168" y="308" width="298" height="56" rx="6" fill="#f4fbf9" stroke="#147167"/>
+<text x="180" y="328" font-size="9.8" fill="#115e59" font-weight="700">Ascend 950DT 全栈 TileLang 闭环</text>
+<text x="180" y="347" font-size="9.3" fill="#4b5e76">含 confidence_head、schedule_mtp_varlen、store_mtp</text>
+
+<rect x="474" y="308" width="302" height="56" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+<text x="486" y="328" font-size="9.8" fill="#1e3a8a" font-weight="700">ascend_dsv4_backend 已接 DSpark Ragged</text>
+<text x="486" y="347" font-size="9.3" fill="#4b5e76">侧流延后提交与复杂采样入图仍在对齐 CUDA 侧</text>
+</svg>

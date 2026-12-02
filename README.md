@@ -28,6 +28,8 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 
 ## 专题文章
 
+- [DFlash 块级并行草稿与变长 MTP：DeepInfer 如何把投机解码塞进 ZOS 与静态图](docs/performance/deepinfer-dflash-and-varlen-mtp-source-analysis.md)：对照 `DeepInfer@70081482` 与 `sglang@c92a64a1`，面向基础薄弱与引擎开发读者，用 8 张图和小数字示例讲清 DFlash 块级并行草稿、SWA 环形覆写不变量、低秩 Markov 与 `ConfidenceHead`、变长 MTP 名额拍卖、ZOS 下“CPU 看 N-2 定大桶 + 设备看 N-1 分小格”以及三图共享显存池的完整执行节拍。
+
 - [mHC（流形约束超连接）与 Engram 在推理侧怎么落地：惰性合并、mega_mhc 融合与 Host 卸载](docs/performance/deepinfer-mhc-and-engram-inference-source-analysis.md)：对照 `DeepInfer@70081482` 与 `sglang@c92a64a1`，系统拆解 4 路 mHC 的 `HCLazyPostData` 惰性合并与 `mega_mhc` 五合一融合、Engram 词表压缩/素数哈希/第 0 层前异步预取、`hc_post_intervention` 交汇打断机制，以及 GPU 单边 RDMA 对比 SGLang 950DT 两条 Host 卸载路线，附 8 张机制图。
 
 - [DeepInfer 的 34 个 Ascend 950DT TileLang 算子剖析：从免除法 LUT 量化到无状态批不变采样](docs/performance/deepinfer-ascend-950dt-tilelang-ops-source-analysis.md)：盘点 `DeepInfer@70081482` 的 `tilelang_ops/asc/` 33 个生产算子模块与 `SimdVF / SimtVF` 通用骨架，拆解免除法 8 项寄存器 LUT、粘滞位 FP4 防二次舍入打包、16 轮四分搜索与两级 `2^31` 无状态批不变采样，并梳理 `sgl-kernel-npu #1134` 的工程踩坑与优先复用清单，附 8 张机制图。

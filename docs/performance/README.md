@@ -11,6 +11,7 @@
 
 ## 调优实践
 
+- [DFlash 块级并行草稿与变长 MTP：DeepInfer 如何把投机解码塞进 ZOS 与静态图](deepinfer-dflash-and-varlen-mtp-source-analysis.md)：对照 `DeepInfer@70081482` 与 `sglang@c92a64a1`，用 8 张图和小数字示例讲透 DFlash 块级并行输入与双向注意力、SWA 环形槽位“盲写+覆写”不变量、`ConfidenceHead` 与 `MTPInfoPool` 稳定槽位、累积置信度“名额拍卖”、ZOS 下“CPU 看第 N-2 轮定大桶 + 设备看第 N-1 轮分小格”以及 `TargetSampling` 与三图共享显存池的完整节拍。
 - [mHC（流形约束超连接）与 Engram 在推理侧怎么落地：惰性合并、mega_mhc 融合与 Host 卸载](deepinfer-mhc-and-engram-inference-source-analysis.md)：对照 `DeepInfer@70081482` 与 `sglang@c92a64a1`，拆解 4 路 mHC 的 `HCLazyPostData` 惰性合并与五合一 `mega_mhc` 融合、Engram 压缩词表与第 0 层前异步预取、`hc_post_intervention` 交汇约束，以及 GPU 单边 RDMA 与 SGLang Ascend 950 两条 Host 卸载路线，附 8 张机制图。
 - [DeepInfer 的 34 个 Ascend 950DT TileLang 算子剖析：从免除法 LUT 量化到无状态批不变采样](deepinfer-ascend-950dt-tilelang-ops-source-analysis.md)：盘点 `DeepInfer@70081482` 的 `tilelang_ops/asc/` 全部 33 个生产算子模块，深挖 `SimdVF / SimtVF` 与多级 UB 流水骨架、FP8 E4M3 免除法 8 项寄存器 LUT、粘滞位 FP4 防二次舍入打包、16 轮四分搜索与 `2^31` 两级定点无状态采样，并梳理 `sgl-kernel-npu #1134` 优先复用清单，附 8 张机制图。
 - [Prefill 计算量减半的底层实现：DeepInfer YOCO SWA 有界重放（140-token Compact）与 StateBlock 落盘布局](deepinfer-ascend-950dt-yoco-swa-bounded-replay-source-analysis.md)：沿着 `DeepInfer@70081482` 的 `yoco.py`、`prepare_tensor_input_v4.cpp`、`StateBlock` 与 Ascend TileLang 重排核，讲透 2,560→140 截断数学、chunk 单行占位、低高地址落盘分区（1,415,040 B）与 `yoco_equiv.py` 两级验收，并定位 `sglang@c92a64a1` 挡住 950DT 的三道平台门禁，附 6 张机制图。

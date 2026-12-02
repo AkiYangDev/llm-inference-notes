@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="392" viewBox="0 0 800 392" role="img" aria-labelledby="t5 d5" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t5">ZOS 下变长 MTP 的“CPU 看第 N-2 轮定大桶、设备看第 N-1 轮分小格”机制</title>
+<desc id="d5">展示 ZOS 流水线中 CPU 调度第 N 步时第 N-1 步尚未结束的时序差，以及如何通过 N-2 定 total_q 与设备端 TileLang 核按 N-1 精准分桶来避免 CPU 同步。</desc>
+<rect x="0.5" y="0.5" width="799" height="391" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">ZOS 零同步怎么配变长 MTP？“CPU 定大桶 + 设备分小格”</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">对应 mtp_varlen.hpp（C++ 调度侧）与 worker.py / schedule_mtp_varlen.py（设备侧 TileLang 核）</text>
+
+<!-- Problem callout -->
+<rect x="24" y="72" width="752" height="46" rx="7" fill="#fef2f2" stroke="#dc2626"/>
+<text x="40" y="92" font-size="10.8" fill="#991b1b" font-weight="750">核心矛盾：开启 ZOS 后，CPU 排第 N 步计划时，第 N-1 步还在 NPU/GPU 上跑，CPU 根本拿不到第 N-1 步的新置信度！</text>
+<text x="40" y="109" font-size="10" fill="#7f1d1d">如果 CPU 硬等第 N-1 步算完再调度，零开销异步流水线立刻退化回同步停顿；DeepInfer 把决策拆成了两段：</text>
+
+<!-- Left: CPU N-2 -->
+<rect x="24" y="132" width="358" height="186" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+<text x="203" y="154" font-size="11.8" fill="#1e3a8a" text-anchor="middle" font-weight="750">① CPU 侧（看第 N-2 轮旧置信度定总桶 total_q）</text>
+
+<rect x="40" y="166" width="326" height="40" rx="5" fill="#fff" stroke="#93c5fd"/>
+<text x="52" y="183" font-size="10.1" fill="#17283e" font-weight="700">查启动性能曲线 + 在线双中位数斜率修正</text>
+<text x="52" y="198" font-size="9.2" fill="#4b5e76">cost(g) = baseline_ms + slope_ms × g + sampler_ms</text>
+
+<rect x="40" y="214" width="326" height="40" rx="5" fill="#fff" stroke="#93c5fd"/>
+<text x="52" y="231" font-size="10.1" fill="#17283e" font-weight="700">遍历每档 Graph 桶，挑吞吐 expected / cost 最大值</text>
+<text x="52" y="246" font-size="9.2" fill="#4b5e76">大桶档位是粗粒度聚合值，N-2 与 N-1 轮几乎一致</text>
+
+<rect x="40" y="262" width="326" height="44" rx="5" fill="#dbeafe" stroke="#2563eb"/>
+<text x="52" y="279" font-size="10.1" fill="#1e3a8a" font-weight="700">跨 DP 卡同步 target_q（防快卡等慢卡）</text>
+<text x="52" y="295" font-size="9.2" fill="#1e40af">simple 取上中位数；complex 归约 SUM 收益 / MAX 耗时</text>
+
+<!-- Bridge arrow -->
+<path d="M 382 225 L 416 225" stroke="#147167" stroke-width="2.4" fill="none"/>
+<polygon points="416,225 408,220 408,230" fill="#147167"/>
+<text x="399" y="214" font-size="9.5" fill="#0f766e" text-anchor="middle" font-weight="700">只传</text>
+<text x="399" y="244" font-size="9.5" fill="#0f766e" text-anchor="middle" font-weight="700">total_q</text>
+
+<!-- Right: Device N-1 -->
+<rect x="418" y="132" width="358" height="186" rx="8" fill="#f4fbf9" stroke="#147167" stroke-width="1.3"/>
+<text x="597" y="154" font-size="11.8" fill="#115e59" text-anchor="middle" font-weight="750">② 设备侧（看第 N-1 轮最新置信度分每条请求）</text>
+
+<rect x="434" y="166" width="326" height="40" rx="5" fill="#fff" stroke="#147167"/>
+<text x="446" y="183" font-size="10.1" fill="#17283e" font-weight="700">在 N-1 结束后的同一计算流上启动 TileLang 核</text>
+<text x="446" y="198" font-size="9.2" fill="#4b5e76">直读显存里刚落盘的 prev_confidence_rates，零同步</text>
+
+<rect x="434" y="214" width="326" height="40" rx="5" fill="#fff" stroke="#147167"/>
+<text x="446" y="231" font-size="10.1" fill="#17283e" font-weight="700">SIMD 全批两两比较算名次 + Hillis-Steele 前缀和</text>
+<text x="446" y="246" font-size="9.2" fill="#4b5e76">rank &lt; extra_budget 即获名额 → 算出 seqlens_q / cu_q</text>
+
+<rect x="434" y="262" width="326" height="44" rx="5" fill="#ccfbf1" stroke="#0f766e"/>
+<text x="446" y="279" font-size="10.1" fill="#115e59" font-weight="700">顺手把 seqlens_q 写进 MappedHost + 修正 seqlens_k</text>
+<text x="446" y="295" font-size="9.2" fill="#0f766e">主模型跑完前就已落好主机内存，采样前等 ready_evt 即可</text>
+
+<!-- Footer -->
+<rect x="24" y="330" width="752" height="48" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="40" y="350" font-size="10.8" fill="#b45309" font-weight="700">为什么这套拆分很稳？“选哪个 Graph 大桶”对 1 步滞后不敏感，而“具体给谁分名额”最怕滞后（否则刚发散的请求白占坑）。</text>
+<text x="40" y="368" font-size="10" fill="#4b5e76">两段分工后：CPU 依然完全不用等设备，设备端用的却是最新的第 N-1 步置信度，兼得零气泡与高命中率。</text>
+</svg>

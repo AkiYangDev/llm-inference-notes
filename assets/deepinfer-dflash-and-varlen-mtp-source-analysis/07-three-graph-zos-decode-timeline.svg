@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="402" viewBox="0 0 800 402" role="img" aria-labelledby="t7 d7" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t7">三图共享显存池 + ZOS 零开销调度的单个 Decode 步完整时序图</title>
+<desc id="d7">展示第 N 个 Decode 步里 CPU 线程与 NPU/GPU 计算流如何并行推进，串联设备端变长修正、Graph 1 主模型、Graph 2 TargetSampling 与 Graph 3 DFlash。</desc>
+<rect x="0.5" y="0.5" width="799" height="401" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">拼回全景：三图共享显存池 + ZOS 下的一个完整 Decode 步</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">对应 worker.py execute_model_step 与 model_runner.py；三张图共用同一个 graph_memory_pool 串行回放</text>
+
+<!-- Swimlane labels -->
+<rect x="24" y="76" width="84" height="84" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+<text x="66" y="113" font-size="11.5" fill="#1e3a8a" text-anchor="middle" font-weight="750">CPU 调度</text>
+<text x="66" y="131" font-size="9.5" fill="#1d4ed8" text-anchor="middle">主机线程</text>
+
+<rect x="24" y="174" width="84" height="118" rx="6" fill="#f4fbf9" stroke="#147167"/>
+<text x="66" y="225" font-size="11.5" fill="#115e59" text-anchor="middle" font-weight="750">NPU / GPU</text>
+<text x="66" y="243" font-size="9.5" fill="#0f766e" text-anchor="middle">同一计算流</text>
+
+<!-- Timeline tracks -->
+<rect x="116" y="76" width="660" height="84" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<rect x="116" y="174" width="660" height="118" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+
+<!-- CPU Lane blocks -->
+<rect x="126" y="88" width="118" height="60" rx="5" fill="#dbeafe" stroke="#2563eb"/>
+<text x="185" y="107" font-size="9.8" fill="#1e3a8a" text-anchor="middle" font-weight="750">1. 派发第 N 步前向</text>
+<text x="185" y="122" font-size="8.8" fill="#1e40af" text-anchor="middle">N-2 定 total_q</text>
+<text x="185" y="136" font-size="8.8" fill="#1e40af" text-anchor="middle">发射修正核 + 图 1</text>
+
+<rect x="254" y="88" width="198" height="60" rx="5" fill="#fef3c7" stroke="#d97706"/>
+<text x="353" y="107" font-size="10" fill="#92400e" text-anchor="middle" font-weight="750">2. 掩盖窗口：后处理第 N-1 步</text>
+<text x="353" y="123" font-size="8.9" fill="#b45309" text-anchor="middle">收第 N-1 步输出、更新 KV 块与</text>
+<text x="353" y="137" font-size="8.9" fill="#b45309" text-anchor="middle">MTPVarlen 耗时估测（与图 1 并行）</text>
+
+<rect x="462" y="88" width="158" height="60" rx="5" fill="#ede9fe" stroke="#7c3aed"/>
+<text x="541" y="107" font-size="9.8" fill="#5b21b6" text-anchor="middle" font-weight="750">3. 派发采样与草稿</text>
+<text x="541" y="122" font-size="8.8" fill="#6d28d9" text-anchor="middle">等 ready_evt 刷 CPU 元数据</text>
+<text x="541" y="136" font-size="8.8" fill="#6d28d9" text-anchor="middle">连续发射图 2 + 图 3</text>
+
+<rect x="630" y="88" width="136" height="60" rx="5" fill="#e2e8f0" stroke="#64748b"/>
+<text x="698" y="107" font-size="9.8" fill="#334155" text-anchor="middle" font-weight="750">4. 立即返回！</text>
+<text x="698" y="122" font-size="8.8" fill="#475569" text-anchor="middle">记 sample_end_evt</text>
+<text x="698" y="136" font-size="8.8" fill="#475569" text-anchor="middle">马上排第 N+1 步</text>
+
+<!-- Device Lane blocks -->
+<rect x="126" y="188" width="108" height="90" rx="5" fill="#fde68a" stroke="#d97706"/>
+<text x="180" y="208" font-size="9.8" fill="#92400e" text-anchor="middle" font-weight="750">设备端 ZOS 修正</text>
+<text x="180" y="225" font-size="8.7" fill="#78350f" text-anchor="middle">schedule_mtp_varlen</text>
+<text x="180" y="240" font-size="8.7" fill="#78350f" text-anchor="middle">按 N-1 置信度分桶</text>
+<text x="180" y="255" font-size="8.7" fill="#78350f" text-anchor="middle">+ seqlens_k 修正</text>
+<text x="180" y="270" font-size="8.7" fill="#b45309" text-anchor="middle" font-weight="700">→ ready_evt</text>
+
+<rect x="242" y="188" width="218" height="90" rx="5" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.4"/>
+<text x="351" y="208" font-size="10.8" fill="#1e3a8a" text-anchor="middle" font-weight="750">Graph 1：主模型 Decode 图</text>
+<text x="351" y="226" font-size="9.2" fill="#1e40af" text-anchor="middle">分桶键：total_q（验证总词数）</text>
+<text x="351" y="243" font-size="9.2" fill="#17283e" text-anchor="middle">61 层主干前向 + 抽取目标层特征</text>
+<text x="351" y="261" font-size="9.2" fill="#1d4ed8" text-anchor="middle" font-weight="700">尾声：dflash.update_main_cache</text>
+
+<rect x="468" y="188" width="148" height="90" rx="5" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="542" y="208" font-size="10.5" fill="#5b21b6" text-anchor="middle" font-weight="750">Graph 2：TargetSampling</text>
+<text x="542" y="226" font-size="9" fill="#6d28d9" text-anchor="middle">分桶键：total_q</text>
+<text x="542" y="243" font-size="9" fill="#17283e" text-anchor="middle">LM Head + 位图掩码</text>
+<text x="542" y="260" font-size="9" fill="#5b21b6" text-anchor="middle">拒绝采样 + 前缀截断</text>
+
+<rect x="624" y="188" width="142" height="90" rx="5" fill="#99f6e4" stroke="#0f766e" stroke-width="1.4"/>
+<text x="695" y="208" font-size="10.5" fill="#115e59" text-anchor="middle" font-weight="750">Graph 3：DFlash 图</text>
+<text x="695" y="226" font-size="9" fill="#0f766e" text-anchor="middle">分桶键：req_cnt（请求数）</text>
+<text x="695" y="243" font-size="9" fill="#17283e" text-anchor="middle">覆写脏槽 + 并行草稿</text>
+<text x="695" y="260" font-size="9" fill="#115e59" text-anchor="middle">双写 Pool 与锁页 CPU</text>
+
+<!-- Connecting dashed arrows -->
+<path d="M 180 148 L 180 186" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="3 2" fill="none"/>
+<path d="M 218 188 L 468 148" stroke="#d97706" stroke-width="1.2" stroke-dasharray="3 2" fill="none"/>
+<path d="M 541 148 L 541 186" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="3 2" fill="none"/>
+
+<!-- Bottom note -->
+<rect x="24" y="306" width="752" height="80" rx="8" fill="#f4fbf9" stroke="#147167"/>
+<text x="40" y="327" font-size="11.2" fill="#115e59" font-weight="750">为什么必须拆成三张独立图，而不是把它们录成一张大图？</text>
+<text x="40" y="346" font-size="10" fill="#17283e">1) 分桶维度不同：主模型和验证图按 total_q 分桶，DFlash 草稿图按 req_cnt 分桶，硬合在一起会让图数量做笛卡尔积爆炸；</text>
+<text x="40" y="363" font-size="10" fill="#17283e">2) 重叠节奏不同：CPU 正是趁 Graph 1 跑主干的空档处理第 N-1 步，再在 Graph 2 前用极轻量的 ready_evt 拿到精确采样元数据；</text>
+<text x="40" y="379" font-size="9.8" fill="#0f766e">3) 显存零浪费：三张图在同一流上严格串行回放，共享一个 graph_memory_pool，临时显存（logits、中间激活）互相复用。</text>
+</svg>

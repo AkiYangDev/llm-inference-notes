@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="384" viewBox="0 0 800 384" role="img" aria-labelledby="t6 d6" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t6">Graph 2 TargetSampling 拒绝采样、位图掩码与前缀截断流水线</title>
+<desc id="d6">展示主模型隐状态进入 TargetSamplingCudaGraphRunner 后，依次经过 LM Head、结构化输出位图掩码、草稿与目标 Top-K 对齐、拒绝采样与前缀截断的完整流程。</desc>
+<rect x="0.5" y="0.5" width="799" height="383" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">Graph 2（TargetSampling）怎么验草稿？从 Logits 到前缀截断</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">对应 target_sampling.py、sampler_utils.py 与 tilelang_ops/sampler.py；整条链路录进独立静态图</text>
+
+<!-- Top pipeline row (4 stages) -->
+<rect x="24" y="76" width="172" height="118" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+<text x="110" y="97" font-size="11.2" fill="#1e3a8a" text-anchor="middle" font-weight="750">① 汇集 + 算 Logits</text>
+<text x="110" y="118" font-size="9.8" fill="#17283e" text-anchor="middle">gather 到固定显存缓冲</text>
+<text x="110" y="136" font-size="9.8" fill="#17283e" text-anchor="middle">output_norm + LM Head</text>
+<text x="110" y="156" font-size="9.5" fill="#1d4ed8" text-anchor="middle">直读锁页 CPU 位图做</text>
+<text x="110" y="172" font-size="9.5" fill="#1d4ed8" text-anchor="middle">apply_token_bitmask</text>
+
+<path d="M 196 135 L 214 135" stroke="#2563eb" stroke-width="2" fill="none"/>
+<polygon points="214,135 207,131 207,139" fill="#2563eb"/>
+
+<rect x="216" y="76" width="178" height="118" rx="8" fill="#f4fbf9" stroke="#147167"/>
+<text x="305" y="97" font-size="11.2" fill="#115e59" text-anchor="middle" font-weight="750">② 空间对齐 + 拒绝采样</text>
+<text x="305" y="118" font-size="9.8" fill="#17283e" text-anchor="middle">查 MTPInfoPool 旧草稿概率</text>
+<text x="305" y="136" font-size="9.5" fill="#0f766e" text-anchor="middle">若开 force_topk：先跑</text>
+<text x="305" y="152" font-size="9.5" fill="#0f766e" text-anchor="middle">remap_draft_topk 对齐词集</text>
+<text x="305" y="172" font-size="9.6" fill="#17283e" text-anchor="middle">fused_sample 逐行判 raw_accept</text>
+
+<path d="M 394 135 L 412 135" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="412,135 405,131 405,139" fill="#147167"/>
+
+<rect x="414" y="76" width="178" height="118" rx="8" fill="#fff7ed" stroke="#d97706"/>
+<text x="503" y="97" font-size="11.2" fill="#9a3412" text-anchor="middle" font-weight="750">③ 前缀截断 get_accept</text>
+<text x="503" y="118" font-size="9.8" fill="#17283e" text-anchor="middle">任意草稿位被拒即截断后续</text>
+<text x="503" y="136" font-size="9.6" fill="#b45309" text-anchor="middle">算出 effective_accept</text>
+<text x="503" y="154" font-size="9.6" fill="#b45309" text-anchor="middle">与首个终止行 is_final</text>
+<text x="503" y="172" font-size="9.4" fill="#4b5e76" text-anchor="middle">顺带写回 predicted_accept_rates</text>
+
+<path d="M 592 135 L 610 135" stroke="#d97706" stroke-width="2" fill="none"/>
+<polygon points="610,135 603,131 603,139" fill="#d97706"/>
+
+<rect x="612" y="76" width="164" height="118" rx="8" fill="#faf5ff" stroke="#7c3aed"/>
+<text x="694" y="97" font-size="11.2" fill="#5b21b6" text-anchor="middle" font-weight="750">④ 打包与交接给 Graph 3</text>
+<text x="694" y="118" font-size="9.8" fill="#17283e" text-anchor="middle">finalize_sampling 落盘</text>
+<text x="694" y="136" font-size="9.5" fill="#6d28d9" text-anchor="middle">last_valid_offset = final - ftp</text>
+<text x="694" y="154" font-size="9.5" fill="#6d28d9" text-anchor="middle">输出新 golden_token 与</text>
+<text x="694" y="172" font-size="9.5" fill="#6d28d9" text-anchor="middle">emitted_stop_token</text>
+
+<!-- Concrete visual example of prefix truncation -->
+<rect x="24" y="210" width="752" height="158" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="40" y="232" font-size="11.6" fill="#17283e" font-weight="750">新手一眼看懂“前缀截断 + Bonus 词”：假设单条请求送入 4 行（1 个确认词 + 3 个草稿，is_verify = [T, T, T, F]）</text>
+
+<g transform="translate(40,246)">
+  <rect x="0" y="0" width="166" height="58" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="83" y="18" font-size="10.5" fill="#166534" text-anchor="middle" font-weight="750">行 0（验草稿 d1）</text>
+  <text x="83" y="35" font-size="9.6" fill="#15803d" text-anchor="middle">raw_accept = True ✓</text>
+  <text x="83" y="50" font-size="9.2" fill="#166534" text-anchor="middle">effective = True（放行）</text>
+
+  <rect x="184" y="0" width="166" height="58" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+  <text x="267" y="18" font-size="10.5" fill="#991b1b" text-anchor="middle" font-weight="750">行 1（验草稿 d2）</text>
+  <text x="267" y="35" font-size="9.6" fill="#b91c1c" text-anchor="middle">raw_accept = False ✗</text>
+  <text x="267" y="50" font-size="9.2" fill="#991b1b" text-anchor="middle" font-weight="700">is_final = True → 吐修正词</text>
+
+  <rect x="368" y="0" width="166" height="58" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4 2"/>
+  <text x="451" y="18" font-size="10.5" fill="#64748b" text-anchor="middle" font-weight="700">行 2（验草稿 d3）</text>
+  <text x="451" y="35" font-size="9.6" fill="#64748b" text-anchor="middle">哪怕 raw = True 也作废</text>
+  <text x="451" y="50" font-size="9.2" fill="#94a3b8" text-anchor="middle">alive = False（已被截断）</text>
+
+  <rect x="552" y="0" width="168" height="58" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4 2"/>
+  <text x="636" y="18" font-size="10.5" fill="#64748b" text-anchor="middle" font-weight="700">行 3（Fresh Bonus 位）</text>
+  <text x="636" y="35" font-size="9.6" fill="#64748b" text-anchor="middle">is_verify = False</text>
+  <text x="636" y="50" font-size="9.2" fill="#94a3b8" text-anchor="middle">仅当全中时才启用此行</text>
+</g>
+<text x="40" y="328" font-size="10.2" fill="#17283e" font-weight="700">本步战果：接受 1 个草稿（d1）+ 在行 1 吐出 1 个主模型修正词（共前进 2 词），last_valid_offset = 1，直接交给 Graph 3！</text>
+<text x="40" y="348" font-size="9.8" fill="#4b5e76">如果 3 个草稿全中，行 3（is_verify = False）成为 is_final，主模型免费多送 1 个 Bonus 词，单步一次前进 4 个词且分布严格等价。</text>
+</svg>

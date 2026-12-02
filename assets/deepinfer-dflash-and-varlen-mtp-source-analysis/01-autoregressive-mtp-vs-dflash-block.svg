@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="388" viewBox="0 0 800 388" role="img" aria-labelledby="t1 d1" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t1">传统串行 MTP 与 DeepInfer DFlash 块级并行草稿对比</title>
+<desc id="d1">对比传统串行 MTP 逐词跑 K 趟草稿前向与 DFlash 拼出 [golden, noise, noise, noise] 块一次并行前向的结构与延迟差异。</desc>
+<rect x="0.5" y="0.5" width="799" height="387" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">为什么投机解码还要改草稿机？串行 MTP 与 DFlash 块级并行对比</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">对应 models/mtp/dflash.py；以 max_MTP_value = 4（一次提议 4 个草稿词）为例</text>
+
+<!-- Top half: Serial MTP -->
+<rect x="24" y="72" width="752" height="118" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="40" y="94" font-size="12.5" fill="#334155" font-weight="750">① 传统串行 MTP（逐词吐草稿）：猜 4 个词必须串行跑 4 趟 Draft 层，延迟线性累加</text>
+
+<rect x="40" y="108" width="88" height="58" rx="6" fill="#e2e8f0" stroke="#64748b"/>
+<text x="84" y="131" font-size="10.8" fill="#17283e" text-anchor="middle" font-weight="700">确认词 g0</text>
+<text x="84" y="150" font-size="9.5" fill="#4b5e76" text-anchor="middle">主模型刚验完</text>
+
+<path d="M 128 137 L 146 137" stroke="#64748b" stroke-width="1.8" fill="none"/>
+<polygon points="146,137 140,133 140,141" fill="#64748b"/>
+
+<rect x="148" y="108" width="118" height="58" rx="6" fill="#fff" stroke="#94a3b8"/>
+<text x="207" y="130" font-size="10.5" fill="#17283e" text-anchor="middle" font-weight="700">第 1 趟 Draft</text>
+<text x="207" y="147" font-size="9.5" fill="#64748b" text-anchor="middle">读一遍权重 → 吐 d1</text>
+
+<path d="M 266 137 L 284 137" stroke="#64748b" stroke-width="1.8" fill="none"/>
+<polygon points="284,137 278,133 278,141" fill="#64748b"/>
+
+<rect x="286" y="108" width="118" height="58" rx="6" fill="#fff" stroke="#94a3b8"/>
+<text x="345" y="130" font-size="10.5" fill="#17283e" text-anchor="middle" font-weight="700">第 2 趟 Draft</text>
+<text x="345" y="147" font-size="9.5" fill="#64748b" text-anchor="middle">再读权重 → 吐 d2</text>
+
+<path d="M 404 137 L 422 137" stroke="#64748b" stroke-width="1.8" fill="none"/>
+<polygon points="422,137 416,133 416,141" fill="#64748b"/>
+
+<rect x="424" y="108" width="118" height="58" rx="6" fill="#fff" stroke="#94a3b8"/>
+<text x="483" y="130" font-size="10.5" fill="#17283e" text-anchor="middle" font-weight="700">第 3 趟 Draft</text>
+<text x="483" y="147" font-size="9.5" fill="#64748b" text-anchor="middle">再读权重 → 吐 d3</text>
+
+<path d="M 542 137 L 560 137" stroke="#64748b" stroke-width="1.8" fill="none"/>
+<polygon points="560,137 554,133 554,141" fill="#64748b"/>
+
+<rect x="562" y="108" width="118" height="58" rx="6" fill="#fff" stroke="#94a3b8"/>
+<text x="621" y="130" font-size="10.5" fill="#17283e" text-anchor="middle" font-weight="700">第 4 趟 Draft</text>
+<text x="621" y="147" font-size="9.5" fill="#64748b" text-anchor="middle">再读权重 → 吐 d4</text>
+
+<rect x="690" y="108" width="72" height="58" rx="6" fill="#fef2f2" stroke="#dc2626"/>
+<text x="726" y="131" font-size="10.5" fill="#991b1b" text-anchor="middle" font-weight="750">4 次访存</text>
+<text x="726" y="149" font-size="9.5" fill="#b91c1c" text-anchor="middle">串行依赖</text>
+
+<!-- Bottom half: DFlash Parallel Block -->
+<rect x="24" y="204" width="752" height="168" rx="8" fill="#f4fbf9" stroke="#147167" stroke-width="1.3"/>
+<text x="40" y="226" font-size="12.5" fill="#115e59" font-weight="750">② DeepInfer DFlash 块级并行草稿：把 1 个确认词 + 3 个噪声占位词拼成整块，1 趟前向全算完</text>
+
+<!-- Input block -->
+<rect x="40" y="242" width="184" height="64" rx="6" fill="#e7effb" stroke="#235ab4"/>
+<text x="132" y="261" font-size="10.5" fill="#1e3a8a" text-anchor="middle" font-weight="750">初始输入块（长度 = 4）</text>
+<rect x="50" y="270" width="38" height="26" rx="4" fill="#2563eb"/>
+<text x="69" y="287" font-size="9.8" fill="#fff" text-anchor="middle" font-weight="700">g0</text>
+<rect x="92" y="270" width="38" height="26" rx="4" fill="#fff" stroke="#235ab4" stroke-dasharray="3 2"/>
+<text x="111" y="287" font-size="9.2" fill="#1e3a8a" text-anchor="middle">noise</text>
+<rect x="134" y="270" width="38" height="26" rx="4" fill="#fff" stroke="#235ab4" stroke-dasharray="3 2"/>
+<text x="153" y="287" font-size="9.2" fill="#1e3a8a" text-anchor="middle">noise</text>
+<rect x="176" y="270" width="38" height="26" rx="4" fill="#fff" stroke="#235ab4" stroke-dasharray="3 2"/>
+<text x="195" y="287" font-size="9.2" fill="#1e3a8a" text-anchor="middle">noise</text>
+
+<path d="M 224 274 L 248 274" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="248,274 241,270 241,278" fill="#147167"/>
+
+<!-- DFlashDecoderLayer -->
+<rect x="250" y="242" width="244" height="64" rx="6" fill="#ccfbf1" stroke="#147167"/>
+<text x="372" y="261" font-size="10.8" fill="#115e59" text-anchor="middle" font-weight="750">单趟 DFlashDecoderLayer 并行前向</text>
+<text x="372" y="278" font-size="9.6" fill="#17283e" text-anchor="middle">读历史 SWA 主干 KV + 块内 4 个词双向互看</text>
+<text x="372" y="294" font-size="9.4" fill="#0f766e" text-anchor="middle">权重只搬 1 遍 → 一次输出 [N×4, H] 隐状态</text>
+
+<path d="M 494 274 L 518 274" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="518,274 511,270 511,278" fill="#147167"/>
+
+<!-- Lightweight sampler loop -->
+<rect x="520" y="242" width="240" height="64" rx="6" fill="#fff" stroke="#0f766e"/>
+<text x="640" y="261" font-size="10.8" fill="#0f766e" text-anchor="middle" font-weight="750">轻量解码头：并行 LM Head + 极简步进</text>
+<text x="640" y="278" font-size="9.5" fill="#17283e" text-anchor="middle">1 次大矩阵算全块 logits → 4 步小头修正与采样</text>
+<text x="640" y="294" font-size="9.4" fill="#4b5e76" text-anchor="middle">顺带输出 (d1..d4) + 置信度 (p1..p4)</text>
+
+<!-- Bottom note -->
+<rect x="40" y="318" width="720" height="40" rx="6" fill="#fffaf3" stroke="#d97706"/>
+<text x="54" y="336" font-size="10.2" fill="#b45309" font-weight="700">给新手的直觉：DFlash 把“填完第 1 空再算第 2 空”改成“把 4 个空位一起塞进网络，照着主模型笔记一次性全填出来”。</text>
+<text x="54" y="352" font-size="9.8" fill="#4b5e76">采样阶段加了极轻量的低秩 Markov 偏置（只看前一个草稿词），既保住并行速度，又补回相邻词之间的衔接概率。</text>
+</svg>

@@ -21,5 +21,6 @@ Speculative Decoding 的 Draft / Verify、接受策略、Verify 调度、缓存�
 - [Speculative Decoding 性能模型](../performance/deepseek-v4-speculative-performance-analysis.md)：Acceptance Rate、Draft Cost、Verify Cost 与 break-even。
 - [Ascend 910C Critical Path](../performance/deepseek-v4-speculative-ascend-performance-critical-path-analysis.md)：NPU Graph、Multi-Stream 与 Communication Overlap。
 - [Ascend 910C Profiling 指南](../performance/deepseek-v4-speculative-decoding-ascend-profiling.md)：把 Draft / Verify 阶段映射到真实 NPU Timeline。
+- [DFlash 块级并行草稿与变长 MTP](../performance/deepinfer-dflash-and-varlen-mtp-source-analysis.md)：基于 `DeepInfer@70081482` 与 `sglang@c92a64a1`，用 8 张图讲透块级并行草稿、SWA 环形槽位覆写、累积置信度变长拍卖、ZOS 两段式分工与三图共享池。
 
 [返回仓库首页](../../README.md)

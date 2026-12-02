@@ -1789,5 +1789,20 @@
     "role": "deep",
     "seo_title": "mHC 与 Engram 推理落地源码剖析：惰性合并、mega_mhc 融合与 Host 卸载",
     "seo_summary": "源码级拆解 DeepSeek-V4.1-Flash 的 mHC 流形约束超连接与 Engram 推理落地：4 路残差带宽瓶颈、HCLazyPostData 惰性合并与 mega_mhc 零拷贝直写 sym_buffer、Engram 素数哈希与异步预取、hc_post_intervention 交汇约束及 GPU RDMA / Ascend 950 UVA / MemFabric 三条 Host 卸载路线。"
+  },
+  "docs/performance/deepinfer-dflash-and-varlen-mtp-source-analysis.md": {
+    "summary": "对照 DeepInfer@70081482 与 sglang@c92a64a1，用 8 张图和小数字例子讲透 DFlash 块级并行草稿、SWA 环形槽位覆写不变量、低秩 Markov 与 ConfidenceHead、累积置信度变长拍卖、ZOS 两段式分工（CPU 看 N-2 定大桶、设备看 N-1 分小格）及三图共享池完整时序。",
+    "category": "性能分析",
+    "tags": [
+      "投机解码",
+      "DFlash",
+      "DeepInfer",
+      "Ascend 950DT",
+      "SGLang"
+    ],
+    "topic": "performance",
+    "role": "deep",
+    "seo_title": "DFlash 块级并行草稿与变长 MTP 源码剖析：DeepInfer 如何把投机解码塞进 ZOS 与静态图",
+    "seo_summary": "源码级拆解 DeepInfer@70081482 的 DFlash 块级并行草稿与变长 MTP：双向草稿块、SWA 环形槽位盲写与原地覆写、ConfidenceHead 与 MTPInfoPool 双写、MTPVarlen 吞吐拍卖与 ZOS N-2/N-1 拆分、TargetSampling 全图拒绝采样，并对照 SGLang DSpark 路线。"
   }
 }

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="410" viewBox="0 0 800 410" role="img" aria-labelledby="t2 d2" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t2">DFlash SWA 环形缓存的“盲写 + 原地覆写”不变量</title>
+<desc id="d2">以位置 100 至 103 验证且仅接受 100 与 101 为例，演示 Graph 1 盲写全部主干 Key 后，Graph 3 从 102 起写草稿 KV 自动覆盖被拒位置的过程。</desc>
+<rect x="0.5" y="0.5" width="799" height="409" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">为什么 Graph 1 可以“盲写”草稿缓存？SWA 环形槽位覆写不变量</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">对应 dflash.py update_main_cache 与 get_kv_index.py；假设本步验证位置 100..103，最终仅 100、101 被接受</text>
+
+<!-- Stage 1 -->
+<rect x="24" y="74" width="752" height="86" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+<text x="40" y="96" font-size="11.8" fill="#1e3a8a" font-weight="750">阶段 1 · Graph 1（主模型前向尾声）：此时还不知道谁会被拒，直接把 100..103 全部写进 DFlash SWA 环</text>
+<g transform="translate(40,108)">
+  <rect x="0" y="0" width="118" height="38" rx="5" fill="#e2e8f0" stroke="#64748b"/>
+  <text x="59" y="16" font-size="10" fill="#334155" text-anchor="middle" font-weight="700">历史窗口 ..99</text>
+  <text x="59" y="31" font-size="9" fill="#64748b" text-anchor="middle">早已落盘的主干 Key</text>
+
+  <rect x="126" y="0" width="96" height="38" rx="5" fill="#bfdbfe" stroke="#2563eb"/>
+  <text x="174" y="16" font-size="10.2" fill="#1e3a8a" text-anchor="middle" font-weight="700">pos 100</text>
+  <text x="174" y="31" font-size="9" fill="#1d4ed8" text-anchor="middle">写入 main_k</text>
+
+  <rect x="230" y="0" width="96" height="38" rx="5" fill="#bfdbfe" stroke="#2563eb"/>
+  <text x="278" y="16" font-size="10.2" fill="#1e3a8a" text-anchor="middle" font-weight="700">pos 101</text>
+  <text x="278" y="31" font-size="9" fill="#1d4ed8" text-anchor="middle">写入 main_k</text>
+
+  <rect x="334" y="0" width="96" height="38" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-dasharray="4 2"/>
+  <text x="382" y="16" font-size="10.2" fill="#1e3a8a" text-anchor="middle" font-weight="700">pos 102</text>
+  <text x="382" y="31" font-size="9" fill="#1d4ed8" text-anchor="middle">先盲写 main_k</text>
+
+  <rect x="438" y="0" width="96" height="38" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-dasharray="4 2"/>
+  <text x="486" y="16" font-size="10.2" fill="#1e3a8a" text-anchor="middle" font-weight="700">pos 103</text>
+  <text x="486" y="31" font-size="9" fill="#1d4ed8" text-anchor="middle">先盲写 main_k</text>
+
+  <rect x="542" y="0" width="178" height="38" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="631" y="16" font-size="10" fill="#64748b" text-anchor="middle">pos 104, 105 ...</text>
+  <text x="631" y="31" font-size="9" fill="#94a3b8" text-anchor="middle">尚未使用的后续槽位</text>
+</g>
+
+<!-- Stage 2 -->
+<rect x="24" y="174" width="752" height="86" rx="8" fill="#fff7ed" stroke="#d97706"/>
+<text x="40" y="196" font-size="11.8" fill="#9a3412" font-weight="750">阶段 2 · Graph 2（TargetSampling 拒绝采样）：判定 100、101 命中（last_valid_offset = 1），102、103 作废</text>
+<g transform="translate(40,208)">
+  <rect x="0" y="0" width="118" height="38" rx="5" fill="#e2e8f0" stroke="#64748b"/>
+  <text x="59" y="23" font-size="10" fill="#334155" text-anchor="middle">历史窗口 ..99</text>
+
+  <rect x="126" y="0" width="96" height="38" rx="5" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="174" y="16" font-size="10.2" fill="#166534" text-anchor="middle" font-weight="700">pos 100 ✓</text>
+  <text x="174" y="31" font-size="9" fill="#15803d" text-anchor="middle">保留有效</text>
+
+  <rect x="230" y="0" width="96" height="38" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="278" y="16" font-size="10.2" fill="#166534" text-anchor="middle" font-weight="750">pos 101 ✓</text>
+  <text x="278" y="31" font-size="9" fill="#15803d" text-anchor="middle">ap_var = 101</text>
+
+  <rect x="334" y="0" width="96" height="38" rx="5" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="382" y="16" font-size="10.2" fill="#991b1b" text-anchor="middle" font-weight="700">pos 102 ✗</text>
+  <text x="382" y="31" font-size="9" fill="#b91c1c" text-anchor="middle">拒绝（脏槽）</text>
+
+  <rect x="438" y="0" width="96" height="38" rx="5" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="486" y="16" font-size="10.2" fill="#991b1b" text-anchor="middle" font-weight="700">pos 103 ✗</text>
+  <text x="486" y="31" font-size="9" fill="#b91c1c" text-anchor="middle">拒绝（脏槽）</text>
+
+  <rect x="542" y="0" width="178" height="38" rx="5" fill="#fef3c7" stroke="#d97706"/>
+  <text x="631" y="16" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700">同时吐出新确认词 g</text>
+  <text x="631" y="31" font-size="9" fill="#b45309" text-anchor="middle">作为 pos 102 的正确词</text>
+</g>
+
+<!-- Stage 3 -->
+<rect x="24" y="274" width="752" height="120" rx="8" fill="#f4fbf9" stroke="#147167" stroke-width="1.3"/>
+<text x="40" y="296" font-size="11.8" fill="#115e59" font-weight="750">阶段 3 · Graph 3（DFlash 生成下轮草稿）：从 ap_var + 1 = 102 起写新草稿 KV，读取前恰好把脏槽洗净</text>
+<g transform="translate(40,308)">
+  <rect x="0" y="0" width="118" height="38" rx="5" fill="#e2e8f0" stroke="#64748b"/>
+  <text x="59" y="16" font-size="10" fill="#334155" text-anchor="middle" font-weight="700">历史窗口 ..99</text>
+  <text x="59" y="31" font-size="9" fill="#64748b" text-anchor="middle">只读主干 Key</text>
+
+  <rect x="126" y="0" width="96" height="38" rx="5" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="174" y="16" font-size="10.2" fill="#166534" text-anchor="middle" font-weight="700">pos 100</text>
+  <text x="174" y="31" font-size="9" fill="#15803d" text-anchor="middle">只读主干 Key</text>
+
+  <rect x="230" y="0" width="96" height="38" rx="5" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="278" y="16" font-size="10.2" fill="#166534" text-anchor="middle" font-weight="700">pos 101</text>
+  <text x="278" y="31" font-size="9" fill="#15803d" text-anchor="middle">只读主干 Key</text>
+
+  <rect x="334" y="0" width="96" height="38" rx="5" fill="#99f6e4" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="382" y="16" font-size="10.2" fill="#115e59" text-anchor="middle" font-weight="750">pos 102 覆盖</text>
+  <text x="382" y="31" font-size="9" fill="#0f766e" text-anchor="middle">写 g 的 draft KV</text>
+
+  <rect x="438" y="0" width="96" height="38" rx="5" fill="#99f6e4" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="486" y="16" font-size="10.2" fill="#115e59" text-anchor="middle" font-weight="750">pos 103 覆盖</text>
+  <text x="486" y="31" font-size="9" fill="#0f766e" text-anchor="middle">写 noise1 KV</text>
+
+  <rect x="542" y="0" width="85" height="38" rx="5" fill="#ccfbf1" stroke="#147167"/>
+  <text x="584" y="16" font-size="10" fill="#115e59" text-anchor="middle" font-weight="700">pos 104</text>
+  <text x="584" y="31" font-size="9" fill="#0f766e" text-anchor="middle">noise2 KV</text>
+
+  <rect x="635" y="0" width="85" height="38" rx="5" fill="#ccfbf1" stroke="#147167"/>
+  <text x="677" y="16" font-size="10" fill="#115e59" text-anchor="middle" font-weight="700">pos 105</text>
+  <text x="677" y="31" font-size="9" fill="#0f766e" text-anchor="middle">noise3 KV</text>
+</g>
+<text x="40" y="368" font-size="10.2" fill="#115e59" font-weight="700">读窗 dflash_kv_index = [ap_var - W + 1 .. ap_var + 4]：4 个草稿位读完全同一段窗口，脏槽 102、103 已被新 KV 覆盖！</text>
+<text x="40" y="384" font-size="9.8" fill="#4b5e76">效果：update_main_cache 彻底不需要依赖 Graph 2 的验证结果，可以直接留在 Graph 1 内部随主模型一起录图与回放。</text>
+</svg>
