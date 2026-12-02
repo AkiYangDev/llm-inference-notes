@@ -23,11 +23,11 @@
 <text x="420" y="418" font-size="12.5" fill="#17283e" text-anchor="middle" font-weight="700">相对 SGLang c92a64a1 的剩余迁移难度（低 → 高）</text>
 <text x="26" y="235" font-size="12.5" fill="#17283e" text-anchor="middle" font-weight="700" transform="rotate(-90 26 235)">Ascend 950DT 净收益（低 → 高）</text>
 
-<!-- #4 1G HugePage HBM KV (P0, in development) -->
-<circle cx="118" cy="176" r="13" fill="#147167"/>
-<text x="118" y="180" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">4</text>
-<text x="136" y="173" font-size="11.5" fill="#17283e" font-weight="700">HBM 1GB 大页 KV Cache</text>
-<text x="136" y="188" font-size="10" fill="#147167">开发中 · 全 rank MIN 对齐防 OOM</text>
+<!-- #4 FP4 Main KV + FlashMLA (P0) -->
+<circle cx="116" cy="164" r="13" fill="#147167"/>
+<text x="116" y="168" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">4</text>
+<text x="134" y="161" font-size="11.5" fill="#17283e" font-weight="700">主 KV 切 FP4（288 B/tok）</text>
+<text x="134" y="176" font-size="10" fill="#147167">需 FlashMLA FP4 算子支持</text>
 
 <!-- #1 MegaMoE zero-copy + Vendor kernels (P0) -->
 <circle cx="526" cy="114" r="14" fill="#147167" stroke="#0f4c45" stroke-width="1.5"/>

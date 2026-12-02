@@ -57,7 +57,7 @@
 <text x="449" y="391" font-size="10.5" fill="#4b5e76" text-anchor="middle">udma_copy.asc 单边 GET</text>
 <text x="449" y="405" font-size="10.5" fill="#4b5e76" text-anchor="middle">4 MESH QP / 1 CLOS QP</text>
 <rect x="548" y="352" width="176" height="58" rx="6" fill="#fff" stroke="#fed7aa"/>
-<text x="636" y="373" font-size="11.5" fill="#17283e" text-anchor="middle" font-weight="700">1G 大页 &amp; Pinned &amp; NUMA</text>
-<text x="636" y="391" font-size="10.5" fill="#4b5e76" text-anchor="middle">ACL_MEM_MALLOC_HUGE1G</text>
+<text x="636" y="373" font-size="11.5" fill="#17283e" text-anchor="middle" font-weight="700">Pinned &amp; UB NUMA &amp; IPC</text>
+<text x="636" y="391" font-size="10.5" fill="#4b5e76" text-anchor="middle">pinned_mem_register:True</text>
 <text x="636" y="405" font-size="10.5" fill="#4b5e76" text-anchor="middle">ubcore NUMA + HostRegisterV2</text>
 </svg>

@@ -1698,6 +1698,6 @@
     "topic": "performance",
     "role": "advanced",
     "seo_title": "DeepInfer Ascend 950DT 源码拆解：对照 SGLang 主线与在途 PR 的移植优先级",
-    "seo_summary": "结合 DeepSeek-V4.1-Flash 线上 950DT/SM100 数据、官方 128K Pareto 曲线、DeepInfer 源码及 sglang@c92a64a1 / sgl-kernel-npu 在途 PR，梳理 MegaMoE 零拷贝、YOCO SWA 解锁、UDMA EPLB、1GB 大页 KV、采样入图与 Engram Host Offload 的现状与优先级。"
+    "seo_summary": "结合 DeepSeek-V4.1-Flash 线上 950DT 与 SM100（B200/GB200 NVL72）数据、官方 128K Pareto 曲线、DeepInfer 源码及 sglang@c92a64a1 / sgl-kernel-npu 在途 PR，梳理 MegaMoE 零拷贝、YOCO SWA 解锁、UDMA EPLB、FP4/FP8 主 KV、采样入图与 Engram Host Offload 的现状与优先级。"
   }
 }
