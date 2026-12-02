@@ -1,12 +1,10 @@
 # DeepInfer 的 Ascend 950DT 源码拆解：对照 SGLang 最新主线与在途 PR，哪些优化还值得迁？
 
-2026 年 12 月 1 日，DeepSeek 公开了一组 DeepSeek-V4.1-Flash 的线上运行数据，把华为昇腾 **950DT-PC16 UBL128** 和一列标为“某竞品”的加速卡摆在一起对比。翻开 DeepInfer 仓库里的 [推理部署 Q&A](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/doc/inference_deployment_qa.md#L17) 可以直接对上口径：单集群日吞吐 155 万亿 token，对照卡就是 **NVIDIA SM100**，两边的闲时单卡小时收入（17.6 美元对 47.5 美元）完全一致。
+11 月 28 日，DeepSeek 在 DeepInfer 仓库里合入了一轮面向 Ascend 950DT 的优化，涵盖 1GB 大页 KV Cache、UDMA 专家权重重排、融合注意力、Mega-MHC 和采样校验入图。三天后（12 月 1 日），官方公开了 DeepSeek-V4.1-Flash 在 `950DT-PC16 UBL128` 与 NVIDIA SM100 上的线上运行数据（[推理部署 Q&A](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/doc/inference_deployment_qa.md#L17) 中“某竞品”即 SM100，单集群日吞吐 155 万亿 token）。
 
-把表里的数字折成比值，有三个地方很显眼：950DT 的单卡 Prefill 非命中满载吞吐只有 SM100 的 **33.5%**（26.03K 对 77.74K tok/s），首字时延（TTFT）中位数却只慢了 **72 ms**（277 ms 对 205 ms）；SM100 集群按 **1:1** 配 Prefill 和 Decode 卡，950DT 集群配成了 **1.24:1**；拿单卡 Decode 吞吐除以单用户输出速度，950DT 稳态每卡大约挂着 **53.7 条**并发请求，比 SM100 的 **74.7 条**少了近三成。公开这组数据的前三天（2026-11-28），DeepInfer 合并了一轮面向 Ascend 950DT 的更新，加入 1GB 大页 KV Cache、UDMA 专家权重重排、融合注意力、Mega-MHC 和采样校验全入图。
+把 DeepInfer 这批 950DT 实现和 SGLang 主线、在途 PR 逐项核对后，当前 SGLang 完全空白且尚无在途 PR 的只剩两块：NPU HBM 的 1GB 独占大页 KV Cache，以及 EPLB 走 ACLSHMEM + UDMA 的单边异步搬运。YOCO SWA 有界重放和二次代价动态 Chunk 主线已有骨架，950DT 主要是被 `deepseek_v4_hook.py` 的平台门禁挡住了；MegaMoE 零拷贝、DSpark 采样入图和 TileLang-Ascend 也各有在途 PR，适合跟上游协作推进后补齐剩余部分。
 
-更新放出来后，把 DeepInfer 源码和 SGLang 主线、待合入 PR 逐项对了一遍，实际情况和单看 Release Note 差别挺大：将近一半内容 SGLang 已经合入或者正在 PR 里推进，真正缺的反而是几块底层实现，以及两处挡住 NPU 的平台门禁。
-
-下面的源码与 PR 核对均基于 2026-12-02 的三个提交：`deepseek-ai/DeepInfer@700814822b63fd04b73146b7deb346380cd90351`、`sgl-project/sglang@c92a64a1e0ae0b5ccdff58ca5a16f182794d3047` 和 `sgl-project/sgl-kernel-npu@2308203e716b151cdee449ddca4aef9f56851fd5`。
+下文源码与 PR 核对固定在 2026-12-02 的三个提交：`deepseek-ai/DeepInfer@700814822b63fd04b73146b7deb346380cd90351`、`sgl-project/sglang@c92a64a1e0ae0b5ccdff58ca5a16f182794d3047` 和 `sgl-project/sgl-kernel-npu@2308203e716b151cdee449ddca4aef9f56851fd5`。
 
 ## 一、把线上数据放回官方 Pareto 曲线：950DT 的四个约束
 
@@ -198,7 +196,7 @@ DSpark 草稿模型会给每个草稿 token 打一个置信度分。定长验证
 
 ## 四、给 1.24:1 的 Prefill 减负：1GB HBM 大页、解锁 YOCO 骨架与 DP 动态 Chunk
 
-看 Prefill 端（平均 98.44K 上下文、2.76K 非命中后缀）时，核对 `sglang@c92a64a1` 的结果有些出乎意料：YOCO 截断和二次动态 Chunk 在 SGLang 主线里都已有骨架，真正全仓空白的反而是改动最小的 1GB HBM 大页 KV。
+线上 Prefill 平均输入 98.44K、非命中后缀约 2.76K。按改动成本和收益拆开看，SGLang 950DT 在 Prefill 上有三项直接可落地的优化：1GB HBM 大页 KV（全仓空白）、解锁主线已有的 YOCO SWA 有界重放骨架，以及把 PP 版的 `DynamicChunkSizer` 扩到 DP 组。
 
 ### 4.1 NPU HBM 1GB 独占大页 KV Cache：全仓空白且改动最小的 P0 项
 
