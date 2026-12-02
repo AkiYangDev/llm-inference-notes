@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="358" viewBox="0 0 800 358" role="img" aria-labelledby="t3 d3" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t3">Engram 推理全链路：词表压缩、多头素数哈希、异步预取与门控融合</title>
+<desc id="d3">展示 DeepInfer Engram 从原始 token 经 CompressedTokenizer 归一、n-gram 窗口组装、全局唯一素数哈希、第 0 层前发起异步 fetch，到目标层经 fused_kv_projection 和 engram_gate_fwd 原地融进 4 路 mHC 干线的全过程。</desc>
+<rect x="0.5" y="0.5" width="799" height="357" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">Engram 推理全链路：词表压缩 → 多头素数哈希 → 异步预取 → 门控融合</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">对应 engram_metadata.py、engram.py 与 deepseek.py L205–L216；仅挂在部分编码器层，不增加 FFN 矩阵算力</text>
+
+<!-- 4 stages -->
+<rect x="24" y="76" width="174" height="174" rx="8" fill="#f8fafc" stroke="#64748b"/>
+<text x="111" y="98" font-size="11.5" fill="#17283e" text-anchor="middle" font-weight="750">1. 词表归一压缩</text>
+<text x="111" y="118" font-size="10" fill="#4b5e76" text-anchor="middle">CompressedVocabulary</text>
+<text x="111" y="136" font-size="9.8" fill="#17283e" text-anchor="middle">NFKC → NFD → 去重音</text>
+<text x="111" y="153" font-size="9.8" fill="#17283e" text-anchor="middle">小写化 + 空白折叠</text>
+<rect x="36" y="168" width="150" height="66" rx="5" fill="#fff" stroke="#cbd5e1"/>
+<text x="111" y="186" font-size="9.8" fill="#235ab4" text-anchor="middle" font-weight="700">非法 UTF-8 保护</text>
+<text x="111" y="203" font-size="9.4" fill="#4b5e76" text-anchor="middle">含 \ufffd 保留原字面</text>
+<text x="111" y="220" font-size="9.4" fill="#b45309" text-anchor="middle">图像 token 置 -1 哨兵</text>
+
+<path d="M 198 163 L 216 163" stroke="#235ab4" stroke-width="2" fill="none"/>
+<polygon points="216,163 209,159 209,167" fill="#235ab4"/>
+
+<rect x="218" y="76" width="182" height="174" rx="8" fill="#e7effb" stroke="#235ab4"/>
+<text x="309" y="98" font-size="11.5" fill="#1e3a8a" text-anchor="middle" font-weight="750">2. 多头素数哈希</text>
+<text x="309" y="118" font-size="10" fill="#17283e" text-anchor="middle">NgramHashMapping</text>
+<text x="309" y="136" font-size="9.8" fill="#17283e" text-anchor="middle">每层每头全局唯一素数</text>
+<text x="309" y="153" font-size="9.8" fill="#235ab4" text-anchor="middle">seed + 10007 * layer_id</text>
+<rect x="230" y="168" width="158" height="66" rx="5" fill="#fff" stroke="#93c5fd"/>
+<text x="309" y="186" font-size="9.8" fill="#1e3a8a" text-anchor="middle" font-weight="700">ZOS 设备端拼窗口</text>
+<text x="309" y="203" font-size="9.4" fill="#4b5e76" text-anchor="middle">gather_engram_tokens_zos</text>
+<text x="309" y="220" font-size="9.4" fill="#147167" text-anchor="middle">第 0 层前即算出全部哈希</text>
+
+<path d="M 400 163 L 418 163" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="418,163 411,159 411,167" fill="#147167"/>
+
+<rect x="420" y="76" width="174" height="174" rx="8" fill="#f4fbf9" stroke="#147167"/>
+<text x="507" y="98" font-size="11.5" fill="#115e59" text-anchor="middle" font-weight="750">3. 异步后台拉取</text>
+<text x="507" y="118" font-size="10" fill="#17283e" text-anchor="middle">EngramBuffer.fetch()</text>
+<text x="507" y="136" font-size="9.8" fill="#17283e" text-anchor="middle">按 ENP 词表分片拉 FP8</text>
+<text x="507" y="153" font-size="9.8" fill="#147167" text-anchor="middle">立刻返回 {layer: hook}</text>
+<rect x="432" y="168" width="150" height="66" rx="5" fill="#ccfbf1" stroke="#147167"/>
+<text x="507" y="187" font-size="9.8" fill="#115e59" text-anchor="middle" font-weight="700">与前序层并行重叠</text>
+<text x="507" y="205" font-size="9.4" fill="#17283e" text-anchor="middle">前几层正常跑注意力/MoE</text>
+<text x="507" y="222" font-size="9.4" fill="#115e59" text-anchor="middle">到目标层才调 embed_hook</text>
+
+<path d="M 594 163 L 612 163" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="612,163 605,159 605,167" fill="#147167"/>
+
+<rect x="614" y="76" width="162" height="174" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="695" y="98" font-size="11.5" fill="#b45309" text-anchor="middle" font-weight="750">4. 投影与门控融合</text>
+<text x="695" y="118" font-size="10" fill="#17283e" text-anchor="middle">fused_kv_projection</text>
+<text x="695" y="136" font-size="9.8" fill="#17283e" text-anchor="middle">投影成 (4+1)×H 维</text>
+<text x="695" y="153" font-size="9.8" fill="#b45309" text-anchor="middle">1 路 Key + 4 路 Value</text>
+<rect x="626" y="168" width="138" height="66" rx="5" fill="#fef3c7" stroke="#d97706"/>
+<text x="695" y="187" font-size="9.8" fill="#92400e" text-anchor="middle" font-weight="700">engram_gate_fwd</text>
+<text x="695" y="204" font-size="9.4" fill="#17283e" text-anchor="middle">inplace 写回 [n, 4, H]</text>
+<text x="695" y="221" font-size="9.4" fill="#92400e" text-anchor="middle">跳过图像 token 掩码</text>
+
+<!-- Bottom strip -->
+<rect x="24" y="266" width="752" height="76" rx="8" fill="#f8fafc" stroke="#dbe3ee"/>
+<text x="40" y="288" font-size="11.5" fill="#17283e" font-weight="700">两处容易忽略的推理优化细节（engram.py L137 &amp; L178）</text>
+<text x="40" y="310" font-size="10.8" fill="#4b5e76">• 静态权重预融合：weight_hidden 与 weight_embed 推理期不变，初始化时用 fused_weight() 合并一次，前向省掉重复计算。</text>
+<text x="40" y="330" font-size="10.8" fill="#4b5e76">• 压测防热点倾斜：开 DEEPINFER_FORCE_LOAD_BALANCE 时预生成随机压缩 ID 视图，避免合成路由把查表流量全打到同一分片。</text>
+</svg>

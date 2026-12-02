@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="366" viewBox="0 0 800 366" role="img" aria-labelledby="t5 d5" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t5">DeepInfer Engram 存储架构对比：GPU 单边 RDMA 卸载 vs Ascend 950DT 常驻 HBM</title>
+<desc id="d5">对比 DeepInfer 在 NVIDIA GPU 上将 FP8 词表分片留在主机内存并由网卡单边 RDMA 后台拉取、仅把小体积 UE8M0 scale 留 HBM，与 Ascend 950DT 当前强制全驻 HBM 挤压 KV 空间的现状。</desc>
+<rect x="0.5" y="0.5" width="799" height="365" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">DeepInfer 的 Engram 存储分工：GPU 走主机 RDMA，950DT 暂全驻 HBM</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">对应 Q&amp;A L81–L88、environ.py L155 与 engram.py L193–L253；按独立并行组 ENP 沿词表维切分</text>
+
+<!-- Left: GPU RDMA Host Offload -->
+<rect x="24" y="74" width="376" height="274" rx="8" fill="#f4fbf9" stroke="#147167" stroke-width="1.3"/>
+<text x="40" y="96" font-size="12.5" fill="#115e59" font-weight="750">① NVIDIA GPU：主机 DRAM 卸载 + 单边 RDMA</text>
+<text x="40" y="114" font-size="10.2" fill="#4b5e76">Prefill 用 ENP8；Decode 用 ENP = DP/EP（如 64）</text>
+
+<rect x="40" y="128" width="344" height="66" rx="6" fill="#fff" stroke="#147167"/>
+<text x="212" y="148" font-size="11" fill="#115e59" text-anchor="middle" font-weight="750">本地主机内存（每卡仅持 1/ENP 分片）</text>
+<text x="212" y="166" font-size="10" fill="#17283e" text-anchor="middle">大容量 FP8 静态词表权重（注册为 RDMA 可读）</text>
+<text x="212" y="183" font-size="9.5" fill="#147167" text-anchor="middle">cuda_view_for_write 移交 DeepEP 后 release_storage()</text>
+
+<path d="M 140 194 L 140 220" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="140,220 136,213 144,213" fill="#147167"/>
+<text x="150" y="211" font-size="9.8" fill="#115e59" font-weight="700">网卡后台单边 RDMA Read</text>
+
+<rect x="40" y="222" width="344" height="68" rx="6" fill="#e1f2ee" stroke="#147167"/>
+<text x="212" y="242" font-size="11" fill="#115e59" text-anchor="middle" font-weight="750">GPU HBM（极省显存）</text>
+<text x="212" y="260" font-size="10" fill="#17283e" text-anchor="middle">仅常驻极小 UE8M0 scale（gather_sf 走 NVLink）</text>
+<text x="212" y="277" font-size="10" fill="#147167" text-anchor="middle" font-weight="700">+ 当步拉回的少量命中行 → HBM 留给 KV 并发</text>
+
+<rect x="40" y="302" width="344" height="32" rx="5" fill="#ccfbf1"/>
+<text x="212" y="322" font-size="10.2" fill="#115e59" text-anchor="middle" font-weight="700">SM100 线上单卡稳态并发可达 ~74.7 req/卡</text>
+
+<!-- Right: Ascend 950DT HBM resident -->
+<rect x="416" y="74" width="360" height="274" rx="8" fill="#fffaf3" stroke="#d97706" stroke-width="1.3"/>
+<text x="432" y="96" font-size="12.5" fill="#b45309" font-weight="750">② DeepInfer 950DT：强制全驻 NPU HBM</text>
+<text x="432" y="114" font-size="10.2" fill="#92400e">environ.py L155：ascend 强制 FORCE_GPU_STORAGE=True</text>
+
+<rect x="432" y="128" width="328" height="56" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+<text x="596" y="151" font-size="10.8" fill="#94a3b8" text-anchor="middle" font-weight="650">aarch64 主机 DRAM</text>
+<text x="596" y="170" font-size="9.8" fill="#94a3b8" text-anchor="middle">尚未支持 NPU 侧 CPU RDMA 卸载</text>
+
+<rect x="432" y="198" width="328" height="92" rx="6" fill="#fef3c7" stroke="#d97706"/>
+<text x="596" y="218" font-size="11" fill="#92400e" text-anchor="middle" font-weight="750">NPU HBM（同时塞权重、词表与 KV）</text>
+<rect x="446" y="228" width="96" height="48" rx="4" fill="#cbd5e1"/>
+<text x="494" y="256" font-size="9.8" fill="#1e293b" text-anchor="middle" font-weight="700">模型权重</text>
+<rect x="548" y="228" width="104" height="48" rx="4" fill="#fdba74" stroke="#c2410c"/>
+<text x="600" y="249" font-size="9.8" fill="#7c2d12" text-anchor="middle" font-weight="750">全量 Engram</text>
+<text x="600" y="265" font-size="9" fill="#9a3412" text-anchor="middle">常驻挤占 HBM</text>
+<rect x="658" y="228" width="88" height="48" rx="4" fill="#dbeafe" stroke="#235ab4"/>
+<text x="702" y="249" font-size="9.8" fill="#1e3a8a" text-anchor="middle" font-weight="700">KV Cache</text>
+<text x="702" y="265" font-size="9" fill="#235ab4" text-anchor="middle">可用空间变窄</text>
+
+<rect x="432" y="302" width="328" height="32" rx="5" fill="#fed7aa"/>
+<text x="596" y="322" font-size="10.2" fill="#9a3412" text-anchor="middle" font-weight="700">950DT 线上并发停在 ~53.7 req/卡（少 28%）</text>
+</svg>

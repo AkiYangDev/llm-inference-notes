@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="352" viewBox="0 0 800 352" role="img" aria-labelledby="t8 d8" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t8">Engram 主机内存卸载三条工程路线对比</title>
+<desc id="d8">对比 DeepInfer GPU 的网卡单边 RDMA 卸载、SGLang Ascend 路线 A（Mapped Host UVA）与 SGLang Ascend 路线 B（MemFabric acc_offload）的硬件依赖、延迟掩盖与落地状态。</desc>
+<rect x="0.5" y="0.5" width="799" height="351" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">Engram Host 卸载三条路线：SGLang 正在 Ascend 950 上反超 DeepInfer</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">DeepInfer 950DT 暂全驻 HBM；SGLang 社区同时推进 Mapped Host UVA 与 MemFabric 两条 NPU 卸载路径</text>
+
+<!-- Route 1: DeepInfer GPU -->
+<rect x="24" y="76" width="240" height="196" rx="8" fill="#f8fafc" stroke="#64748b"/>
+<text x="144" y="98" font-size="12" fill="#17283e" text-anchor="middle" font-weight="750">路线 1：DeepInfer GPU</text>
+<text x="144" y="116" font-size="10" fill="#64748b" text-anchor="middle">DeepEP + 单边 NIC RDMA</text>
+<rect x="38" y="128" width="212" height="58" rx="5" fill="#fff" stroke="#cbd5e1"/>
+<text x="144" y="147" font-size="10" fill="#17283e" text-anchor="middle" font-weight="700">每卡主机持 1/ENP 分片</text>
+<text x="144" y="164" font-size="9.5" fill="#4b5e76" text-anchor="middle">第 0 层前网卡单边 RDMA 拉行</text>
+<text x="144" y="179" font-size="9.5" fill="#4b5e76" text-anchor="middle">scale 留 GPU 走 NVLink</text>
+<text x="144" y="210" font-size="10" fill="#147167" text-anchor="middle" font-weight="700">优点：跨机大 ENP 吞吐极高</text>
+<text x="144" y="229" font-size="10" fill="#b45309" text-anchor="middle">局限：Ascend 950DT 暂未实现</text>
+<text x="144" y="254" font-size="9.5" fill="#64748b" text-anchor="middle">（950DT 强设 FORCE_GPU）</text>
+
+<!-- Route 2: SGLang Ascend UVA -->
+<rect x="280" y="76" width="240" height="196" rx="8" fill="#f4fbf9" stroke="#147167" stroke-width="1.3"/>
+<text x="400" y="98" font-size="12" fill="#115e59" text-anchor="middle" font-weight="750">路线 2：SGLang Mapped UVA</text>
+<text x="400" y="116" font-size="10" fill="#147167" text-anchor="middle">kernel #1138 + sglang #52582</text>
+<rect x="294" y="128" width="212" height="58" rx="5" fill="#e1f2ee" stroke="#147167"/>
+<text x="400" y="147" font-size="10" fill="#115e59" text-anchor="middle" font-weight="700">mapped_engram_gather 核</text>
+<text x="400" y="164" font-size="9.5" fill="#17283e" text-anchor="middle">按 int64 mapped-host 基址查表</text>
+<text x="400" y="179" font-size="9.5" fill="#147167" text-anchor="middle">支持 E4M3FN / INT8 + packed E8M0</text>
+<text x="400" y="210" font-size="10" fill="#115e59" text-anchor="middle" font-weight="700">优点：单核零拷贝直读主机</text>
+<text x="400" y="229" font-size="10" fill="#4b5e76" text-anchor="middle">可与 ACLGraph 天然兼容</text>
+<text x="400" y="254" font-size="9.5" fill="#147167" text-anchor="middle">（配合 engram_host_uva.py）</text>
+
+<!-- Route 3: SGLang Ascend MemFabric -->
+<rect x="536" y="76" width="240" height="196" rx="8" fill="#f8fbff" stroke="#235ab4" stroke-width="1.3"/>
+<text x="656" y="98" font-size="12" fill="#1e3a8a" text-anchor="middle" font-weight="750">路线 3：SGLang MemFabric</text>
+<text x="656" y="116" font-size="10" fill="#235ab4" text-anchor="middle">sglang #52723（acc_offload）</text>
+<rect x="550" y="128" width="212" height="58" rx="5" fill="#e7effb" stroke="#235ab4"/>
+<text x="656" y="147" font-size="10" fill="#1e3a8a" text-anchor="middle" font-weight="700">复用 acc_offload 内存池</text>
+<text x="656" y="164" font-size="9.5" fill="#17283e" text-anchor="middle">统一管理 A3 / A5 主机卸载</text>
+<text x="656" y="179" font-size="9.5" fill="#235ab4" text-anchor="middle">直接覆盖 DSV4.1 Engram 词表</text>
+<text x="656" y="210" font-size="10" fill="#1e3a8a" text-anchor="middle" font-weight="700">优点：同时兼容 910C 与 950</text>
+<text x="656" y="229" font-size="10" fill="#4b5e76" text-anchor="middle">复用现有 MemFabric 传输底座</text>
+<text x="656" y="254" font-size="9.5" fill="#235ab4" text-anchor="middle">（与 HiCache 卸载基础设施对齐）</text>
+
+<!-- Bottom strip: Supporting 950 kernels -->
+<rect x="24" y="286" width="752" height="50" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="40" y="307" font-size="11.5" fill="#b45309" font-weight="700">Ascend 950 配套算子进展：</text>
+<text x="40" y="325" font-size="10.8" fill="#4b5e76">sglang #53837（950 融合 Engram gate）与 #53702（乘法替代 E8M0 int64 LeftShift）同步推进，合入后即可释放 950DT 宝贵 HBM。</text>
+</svg>

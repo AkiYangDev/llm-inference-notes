@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="366" viewBox="0 0 800 366" role="img" aria-labelledby="t1 d1" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t1">常规单路残差与 DeepSeek-V4.1 四路 mHC（流形约束超连接）对比</title>
+<desc id="d1">对比常规单路残差流与四路 mHC 残差干线在 pre 汇聚、子层计算、post 回写及 Sinkhorn 双随机矩阵约束上的张量形状和带宽差异。</desc>
+<rect x="0.5" y="0.5" width="799" height="365" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">从 1 路残差到 4 路 mHC：为什么推理侧带宽压力瞬间乘以 4？</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">对应 hc.py 与 mhc_ops.py；DeepSeek-V4.1 取 hc_mult = 4，每个子层都要从 4 路干线汇聚输入再写回 4 路</text>
+
+<!-- Left: Standard residual -->
+<rect x="24" y="74" width="246" height="214" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="147" y="96" font-size="12.5" fill="#334155" text-anchor="middle" font-weight="750">① 常规 Transformer 单路残差</text>
+
+<rect x="44" y="114" width="206" height="34" rx="5" fill="#e2e8f0"/>
+<text x="147" y="135" font-size="11" fill="#17283e" text-anchor="middle" font-weight="700">残差干线 R：[n, H]</text>
+
+<path d="M 147 148 L 147 170" stroke="#64748b" stroke-width="2" fill="none"/>
+<polygon points="147,170 143,163 151,163" fill="#64748b"/>
+
+<rect x="44" y="172" width="206" height="42" rx="5" fill="#fff" stroke="#94a3b8"/>
+<text x="147" y="191" font-size="11" fill="#17283e" text-anchor="middle" font-weight="700">RMSNorm → Attn / FFN</text>
+<text x="147" y="207" font-size="9.8" fill="#64748b" text-anchor="middle">输入输出都是 [n, H]</text>
+
+<path d="M 147 214 L 147 236" stroke="#64748b" stroke-width="2" fill="none"/>
+<polygon points="147,236 143,229 151,229" fill="#64748b"/>
+
+<rect x="44" y="238" width="206" height="34" rx="5" fill="#e2e8f0"/>
+<text x="147" y="259" font-size="11" fill="#17283e" text-anchor="middle" font-weight="700">简单相加：R_new = R + x</text>
+
+<!-- Right: 4-stream mHC -->
+<rect x="288" y="74" width="488" height="214" rx="8" fill="#f4fbf9" stroke="#147167" stroke-width="1.3"/>
+<text x="532" y="96" font-size="12.5" fill="#115e59" text-anchor="middle" font-weight="750">② 4 路流形约束超连接（mHC，hc_mult = 4，H = 5120）</text>
+
+<rect x="304" y="112" width="146" height="62" rx="6" fill="#e7effb" stroke="#235ab4"/>
+<text x="377" y="132" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="750">4 路干线 R</text>
+<text x="377" y="149" font-size="10.2" fill="#17283e" text-anchor="middle">[n, 4, H]</text>
+<text x="377" y="165" font-size="9.5" fill="#235ab4" text-anchor="middle">带宽为单路 4 倍</text>
+
+<path d="M 450 143 L 470 143" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="470,143 463,139 463,147" fill="#147167"/>
+
+<rect x="472" y="112" width="144" height="62" rx="6" fill="#ccfbf1" stroke="#147167"/>
+<text x="544" y="131" font-size="10.8" fill="#115e59" text-anchor="middle" font-weight="750">Pre 算 24 个系数</text>
+<text x="544" y="148" font-size="9.6" fill="#17283e" text-anchor="middle">pre[4] + post[4]</text>
+<text x="544" y="164" font-size="9.6" fill="#147167" text-anchor="middle">+ Sinkhorn comb[4×4]</text>
+
+<path d="M 616 143 L 636 143" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="636,143 629,139 629,147" fill="#147167"/>
+
+<rect x="638" y="112" width="122" height="62" rx="6" fill="#fff" stroke="#147167"/>
+<text x="699" y="132" font-size="10.8" fill="#17283e" text-anchor="middle" font-weight="750">汇聚进子层</text>
+<text x="699" y="149" font-size="9.8" fill="#4b5e76" text-anchor="middle">x_in = pre^T · R</text>
+<text x="699" y="165" font-size="9.6" fill="#147167" text-anchor="middle">→ [n, H] 进 Attn/FFN</text>
+
+<!-- Post writeback strip inside right box -->
+<rect x="304" y="190" width="456" height="82" rx="6" fill="#fff" stroke="#0f766e"/>
+<text x="318" y="211" font-size="11.2" fill="#0f766e" font-weight="750">Post 回写 4 路干线：R_new = comb[4×4] · R + post[4×1] · x_out</text>
+<text x="318" y="232" font-size="9.8" fill="#17283e">• <tspan font-weight="700">流形约束</tspan>：Sinkhorn 迭代把 4×4 矩阵投影为双随机矩阵，防深层激活爆炸。</text>
+<text x="318" y="252" font-size="9.8" fill="#4b5e76">• <tspan font-weight="700">Shifted mHC</tspan>：pre_mix 错半层传递，首层取流 0，末层直出免 HCHead。</text>
+
+<!-- Bottom takeaway -->
+<rect x="24" y="302" width="752" height="48" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="40" y="323" font-size="11.5" fill="#b45309" font-weight="700">核心痛点：每个 Transformer 层有 Attn 与 FFN 两次切换，若 post 和 pre 分开落盘 HBM，4 路干线会被反复搬运 4 趟以上。</text>
+<text x="40" y="341" font-size="10.8" fill="#4b5e76">解决思路：把上一子层的 post 推迟到下一子层开头，用惰性包 HCLazyPostData 跨界传递，由单个 mega_mhc 核一次吞掉。</text>
+</svg>

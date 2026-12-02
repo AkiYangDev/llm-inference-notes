@@ -369,7 +369,7 @@ DeepInfer 在 Ascend 950DT 上目前把 Engram 写死为全驻 HBM（[environ.py
 - 走 Mapped Host UVA 的 [`sgl-kernel-npu #1138`](https://github.com/sgl-kernel-npu/pull/1138) 新增 `mapped_engram_gather`，支持按 `int64` mapped-host 基址查表并覆盖 `E4M3FN` / `INT8` 载荷加 packed E8M0 scale；配套 [`sglang #52582`](https://github.com/sgl-project/sglang/pull/52582)（draft）加入 `hardware_backend/npu/dsv4/engram_host_uva.py`。
 - 走 MemFabric Offload 的 [`sglang #52723`](https://github.com/sgl-project/sglang/pull/52723) 通过 `acc_offload` 池卸载 A3 / A5 上的 DSV4.1 Engram 词表。
 
-周边算子同时还有 [`#53837`](https://github.com/sgl-project/sglang/pull/53837)（950 融合 Engram gate）和 [`#53702`](https://github.com/sgl-project/sglang/pull/53702)（消除 E8M0 `int64` LeftShift，原理见本站 [Engram 乘法替代左移拆解](engram-e8m0-int64-leftshift-ascend-950.md)）。这批 PR 合入后，SGLang 可以比 DeepInfer 更早在 950DT 上释放这部分常驻 HBM。
+周边算子同时还有 [`#53837`](https://github.com/sgl-project/sglang/pull/53837)（950 融合 Engram gate）和 [`#53702`](https://github.com/sgl-project/sglang/pull/53702)（消除 E8M0 `int64` LeftShift，原理见本站 [Engram 乘法替代左移拆解](engram-e8m0-int64-leftshift-ascend-950.md)）。这批 PR 合入后，SGLang 可以比 DeepInfer 更早在 950DT 上释放这部分常驻 HBM（mHC 与 Engram 两条主线的完整推理落地拆解见同目录 [mHC 与 Engram 推理侧落地源码剖析](deepinfer-mhc-and-engram-inference-source-analysis.md)）。
 
 ### 6.3 950DT 真机复现与移植的四个坑点
 

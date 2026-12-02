@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="332" viewBox="0 0 800 332" role="img" aria-labelledby="t7 d7" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t7">mHC 融合程度跨平台对照：DeepInfer vs SGLang c92a64a1</title>
+<desc id="d7">对比 DeepInfer 与 SGLang 在 NVIDIA SM100、AMD gfx950 和 Ascend 950DT 三个平台上对 mHC post、pre、RMSNorm 与 sym_buffer FP8 直写的融合进度。</desc>
+<rect x="0.5" y="0.5" width="799" height="331" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">对照 SGLang c92a64a1：三个硬件平台上的 mHC 融合走到哪了？</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">对应 sglang/models/deepseek_v4_mhc.py L548–L850；Ascend 950 已合并 pre-mix，但尚未融进 post 与 sym_buffer</text>
+
+<!-- Table header -->
+<rect x="24" y="74" width="166" height="32" rx="5" fill="#17283e"/>
+<text x="107" y="95" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">引擎与硬件平台</text>
+<rect x="196" y="74" width="286" height="32" rx="5" fill="#235ab4"/>
+<text x="339" y="95" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">已融进单核的步骤</text>
+<rect x="488" y="74" width="288" height="32" rx="5" fill="#147167"/>
+<text x="632" y="95" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">与 DeepInfer _mega_mhc 的差距</text>
+
+<!-- Row 1: DeepInfer -->
+<rect x="24" y="112" width="166" height="46" rx="5" fill="#e1f2ee" stroke="#147167"/>
+<text x="107" y="132" font-size="11" fill="#115e59" text-anchor="middle" font-weight="750">DeepInfer 950DT / GPU</text>
+<text x="107" y="149" font-size="9.5" fill="#147167" text-anchor="middle">deep_gemm.mega_mhc</text>
+<rect x="196" y="112" width="286" height="46" rx="5" fill="#f4fbf9" stroke="#99f6e4"/>
+<text x="208" y="132" font-size="10.5" fill="#115e59" font-weight="700">Post + Pre + Sinkhorn + RMSNorm + MXFP8</text>
+<text x="208" y="149" font-size="9.8" fill="#4b5e76">单核直写 y_bf16 与 sym_buffer.(x, x_sf)</text>
+<rect x="488" y="112" width="288" height="46" rx="5" fill="#f4fbf9" stroke="#99f6e4"/>
+<text x="500" y="139" font-size="10.5" fill="#115e59" font-weight="700">基线参考（Engram 层除外均走此核）</text>
+
+<!-- Row 2: SGLang SM100 -->
+<rect x="24" y="164" width="166" height="46" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="107" y="184" font-size="11" fill="#17283e" text-anchor="middle" font-weight="700">SGLang SM100</text>
+<text x="107" y="201" font-size="9.5" fill="#64748b" text-anchor="middle">DeepGEMM + #46056</text>
+<rect x="196" y="164" width="286" height="46" rx="5" fill="#f8fbff" stroke="#bfdbfe"/>
+<text x="208" y="184" font-size="10.5" fill="#17283e">Prefill Mega-mHC + Decode post-combine</text>
+<text x="208" y="201" font-size="9.8" fill="#235ab4">#46056 在途：大 batch Prefill 直写 sym_buffer</text>
+<rect x="488" y="164" width="288" height="46" rx="5" fill="#f8fbff" stroke="#bfdbfe"/>
+<text x="500" y="184" font-size="10.5" fill="#17283e">最接近 DeepInfer 契约</text>
+<text x="500" y="201" font-size="9.8" fill="#4b5e76">接口形态可直接平移到 Ascend 950</text>
+
+<!-- Row 3: SGLang AMD gfx950 -->
+<rect x="24" y="216" width="166" height="46" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="107" y="236" font-size="11" fill="#17283e" text-anchor="middle" font-weight="700">SGLang AMD gfx950</text>
+<text x="107" y="253" font-size="9.5" fill="#64748b" text-anchor="middle">aiter flydsl_mega_mhc</text>
+<rect x="196" y="216" width="286" height="46" rx="5" fill="#f8fbff" stroke="#bfdbfe"/>
+<text x="208" y="236" font-size="10.5" fill="#17283e">Post + Pre + Sinkhorn + BF16 RMSNorm</text>
+<text x="208" y="253" font-size="9.8" fill="#4b5e76">通过 HcPending 延迟 post，仅限 Prefill</text>
+<rect x="488" y="216" width="288" height="46" rx="5" fill="#f8fbff" stroke="#bfdbfe"/>
+<text x="500" y="236" font-size="10.5" fill="#17283e">输出为 BF16，下游 GEMM 仍单独量化</text>
+<text x="500" y="253" font-size="9.8" fill="#4b5e76">未覆盖 CP Prefill 与 Decode sym_buffer</text>
+
+<!-- Row 4: SGLang Ascend 950 -->
+<rect x="24" y="268" width="166" height="48" rx="5" fill="#fffaf3" stroke="#d97706"/>
+<text x="107" y="288" font-size="11" fill="#b45309" text-anchor="middle" font-weight="750">SGLang Ascend 950</text>
+<text x="107" y="305" font-size="9.5" fill="#92400e" text-anchor="middle">#53057 mhc_pre_dpskv4</text>
+<rect x="196" y="268" width="286" height="48" rx="5" fill="#fffaf3" stroke="#fdba74"/>
+<text x="208" y="288" font-size="10.5" fill="#9a3412" font-weight="700">已融合上轮 pre_mix + 本轮 triplet + Sinkhorn</text>
+<text x="208" y="305" font-size="9.8" fill="#b45309">随后仍单独调 hc.norm(y) 与 post 核</text>
+<rect x="488" y="268" width="288" height="48" rx="5" fill="#fffaf3" stroke="#fdba74"/>
+<text x="500" y="288" font-size="10.5" fill="#9a3412" font-weight="700">缺口：尚未把 post + pre + Norm 融成单核</text>
+<text x="500" y="305" font-size="9.8" fill="#b45309">也未直写 MegaMoE sym_buffer（差 0.89 ms）</text>
+</svg>

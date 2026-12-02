@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="296" viewBox="0 0 800 296" role="img" aria-labelledby="t6 d6" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t6">Engram 前向开头异步预取与前序编码器层重叠时间线</title>
+<desc id="d6">展示为什么 Engram 放在主机内存也能不拖慢端到端延迟：在第 0 层开始前就由 engram_hash 加 EngramBuffer.fetch 发起异步读取，数据传输完全藏在前序编码器层计算之下。</desc>
+<rect x="0.5" y="0.5" width="799" height="295" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">把词表放去主机内存，为什么不会卡住推理？靠第 0 层前异步预取</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">对应 deepseek.py L205–L216 与 engram.py L233–L253；每步仅按当前 token ID 拉取极少几行</text>
+
+<!-- Track 1: Compute Stream -->
+<text x="24" y="106" font-size="11.5" fill="#1e3a8a" font-weight="750">计算流</text>
+<rect x="92" y="82" width="684" height="44" rx="6" fill="#f8fbff" stroke="#bfdbfe"/>
+<rect x="102" y="90" width="94" height="28" rx="4" fill="#dbeafe" stroke="#235ab4"/>
+<text x="149" y="108" font-size="10" fill="#1e3a8a" text-anchor="middle" font-weight="700">engram_hash</text>
+<rect x="202" y="90" width="184" height="28" rx="4" fill="#235ab4"/>
+<text x="294" y="108" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="700">Layer 0 .. K-1 正常计算</text>
+<rect x="392" y="90" width="150" height="28" rx="4" fill="#d97706"/>
+<text x="467" y="108" font-size="10.2" fill="#fff" text-anchor="middle" font-weight="750">Layer K: hook() + 门控</text>
+<rect x="548" y="90" width="218" height="28" rx="4" fill="#235ab4"/>
+<text x="657" y="108" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="700">Layer K+1 .. 后续层（或下一 Engram 层）</text>
+
+<!-- Track 2: Background RDMA / Host Transfer -->
+<text x="24" y="168" font-size="11.5" fill="#115e59" font-weight="750">后台拉取</text>
+<rect x="92" y="144" width="684" height="44" rx="6" fill="#f4fbf9" stroke="#99f6e4"/>
+<rect x="202" y="152" width="184" height="28" rx="4" fill="#147167"/>
+<text x="294" y="170" font-size="10.2" fill="#fff" text-anchor="middle" font-weight="750">单边 RDMA / Host 异步读 Layer K 行</text>
+<rect x="392" y="152" width="150" height="28" rx="4" fill="#ccfbf1" stroke="#147167"/>
+<text x="467" y="170" font-size="10" fill="#115e59" text-anchor="middle" font-weight="700">已到达 HBM，零等待消费</text>
+<rect x="548" y="152" width="166" height="28" rx="4" fill="#0f766e"/>
+<text x="631" y="170" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">同步预取更深 Engram 层</text>
+
+<!-- Arrows connecting hash -> bg fetch -> hook -->
+<path d="M 196 118 L 208 150" stroke="#147167" stroke-width="1.8" fill="none"/>
+<path d="M 386 152 L 398 118" stroke="#d97706" stroke-width="1.8" fill="none"/>
+
+<!-- Bottom note -->
+<rect x="24" y="206" width="752" height="72" rx="8" fill="#f8fafc" stroke="#dbe3ee"/>
+<text x="40" y="228" font-size="11.5" fill="#17283e" font-weight="700">关键前置条件：为什么 Engram 可以提前到第 0 层前就算出所有层的哈希？</text>
+<text x="40" y="249" font-size="10.8" fill="#4b5e76">因为 Engram 的查表键只依赖输入 token 的 n-gram 窗口（纯离散 ID），不依赖任何前序隐藏态计算结果；</text>
+<text x="40" y="267" font-size="10.8" fill="#4b5e76">这也决定了它既适合用 NIC 单边 RDMA 后台拉取，也适合 SGLang 在没有 ATS 时由调度器提前分期暂存（EngramRowStager）。</text>
+</svg>

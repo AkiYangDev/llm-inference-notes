@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="366" viewBox="0 0 800 366" role="img" aria-labelledby="t2 d2" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t2">拆分执行与 HCLazyPostData 惰性合并加 mega_mhc 一核融合对比</title>
+<desc id="d2">对比逐核拆分执行 post、pre、RMSNorm 和 FP8 量化产生的多次 4 路干线 HBM 往返，与 DeepInfer 通过 HCLazyPostData 传递系数并由单个 deep_gemm.mega_mhc 核直接写入 BF16 与 sym_buffer FP8 的零往返路径。</desc>
+<rect x="0.5" y="0.5" width="799" height="365" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">惰性合并 + mega_mhc：把跨子层的 5 个操作压成 1 次核启动</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">对应 hc_lazy.py 与 hc.py L188–L308；上一子层不立刻回写 4 路干线，交给下一子层开头一次融合完成</text>
+
+<!-- Top: Unfused separate kernels -->
+<rect x="24" y="74" width="752" height="114" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="40" y="96" font-size="12" fill="#b45309" font-weight="750">① 逐核拆分执行（4 路残差 [n, 4, H] 与单路 [n, H] 反复落 HBM）</text>
+
+<rect x="40" y="112" width="126" height="58" rx="5" fill="#fff" stroke="#fdba74"/>
+<text x="103" y="133" font-size="10.8" fill="#9a3412" text-anchor="middle" font-weight="700">1. mhc_post</text>
+<text x="103" y="151" font-size="9.5" fill="#4b5e76" text-anchor="middle">写 [n, 4, H] 回 HBM</text>
+
+<path d="M 166 141 L 186 141" stroke="#d97706" stroke-width="2" fill="none"/>
+<polygon points="186,141 179,137 179,145" fill="#d97706"/>
+
+<rect x="188" y="112" width="142" height="58" rx="5" fill="#fff" stroke="#fdba74"/>
+<text x="259" y="133" font-size="10.8" fill="#9a3412" text-anchor="middle" font-weight="700">2. prenorm+Sinkhorn</text>
+<text x="259" y="151" font-size="9.5" fill="#4b5e76" text-anchor="middle">重读 [n, 4, H] 算系数</text>
+
+<path d="M 330 141 L 350 141" stroke="#d97706" stroke-width="2" fill="none"/>
+<polygon points="350,141 343,137 343,145" fill="#d97706"/>
+
+<rect x="352" y="112" width="126" height="58" rx="5" fill="#fff" stroke="#fdba74"/>
+<text x="415" y="133" font-size="10.8" fill="#9a3412" text-anchor="middle" font-weight="700">3. pre_apply_mix</text>
+<text x="415" y="151" font-size="9.5" fill="#4b5e76" text-anchor="middle">再读 4 路写 [n, H]</text>
+
+<path d="M 478 141 L 498 141" stroke="#d97706" stroke-width="2" fill="none"/>
+<polygon points="498,141 491,137 491,145" fill="#d97706"/>
+
+<rect x="500" y="112" width="114" height="58" rx="5" fill="#fff" stroke="#fdba74"/>
+<text x="557" y="133" font-size="10.8" fill="#9a3412" text-anchor="middle" font-weight="700">4. RMSNorm</text>
+<text x="557" y="151" font-size="9.5" fill="#4b5e76" text-anchor="middle">读写 [n, H]</text>
+
+<path d="M 614 141 L 634 141" stroke="#d97706" stroke-width="2" fill="none"/>
+<polygon points="634,141 627,137 627,145" fill="#d97706"/>
+
+<rect x="636" y="112" width="124" height="58" rx="5" fill="#fef3c7" stroke="#d97706"/>
+<text x="698" y="133" font-size="10.8" fill="#92400e" text-anchor="middle" font-weight="700">5. MXFP8 Cast</text>
+<text x="698" y="151" font-size="9.5" fill="#92400e" text-anchor="middle">写临时缓冲再拷</text>
+
+<!-- Bottom: DeepInfer HCLazyPostData + mega_mhc -->
+<rect x="24" y="202" width="752" height="148" rx="8" fill="#f4fbf9" stroke="#147167" stroke-width="1.3"/>
+<text x="40" y="224" font-size="12" fill="#115e59" font-weight="750">② DeepInfer 惰性合并路径：HCLazyPostData 透传 + 单核 deep_gemm.mega_mhc 一镜到底</text>
+
+<rect x="40" y="240" width="212" height="92" rx="6" fill="#e7effb" stroke="#235ab4"/>
+<text x="146" y="260" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="750">输入：上子层输出 + Lazy 包</text>
+<text x="146" y="278" font-size="9.8" fill="#17283e" text-anchor="middle">x [n, H] + residual [n, 4, H]</text>
+<text x="146" y="295" font-size="9.8" fill="#17283e" text-anchor="middle">post_mix / comb_res / prev_pre</text>
+<text x="146" y="314" font-size="9.5" fill="#b45309" text-anchor="middle" font-weight="700">核前立刻 prev_lazy_data.clear()</text>
+
+<path d="M 252 286 L 278 286" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="278,286 271,282 271,290" fill="#147167"/>
+
+<rect x="280" y="240" width="234" height="92" rx="6" fill="#147167"/>
+<text x="397" y="262" font-size="12" fill="#fff" text-anchor="middle" font-weight="750">deep_gemm.mega_mhc</text>
+<text x="397" y="282" font-size="10" fill="#ccfbf1" text-anchor="middle">1 次核启动融掉全部 5 步：</text>
+<text x="397" y="299" font-size="9.8" fill="#fff" text-anchor="middle">Post → Pre+Sinkhorn → Apply</text>
+<text x="397" y="316" font-size="9.8" fill="#ccfbf1" text-anchor="middle">→ RMSNorm → MXFP8 量化</text>
+
+<path d="M 514 286 L 540 286" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="540,286 533,282 533,290" fill="#147167"/>
+
+<rect x="542" y="240" width="218" height="92" rx="6" fill="#fff" stroke="#147167"/>
+<text x="651" y="260" font-size="11" fill="#115e59" text-anchor="middle" font-weight="750">三路输出直供下游消费</text>
+<text x="651" y="279" font-size="9.8" fill="#17283e" text-anchor="middle">• 新 HCLazyPostData（下子层）</text>
+<text x="651" y="297" font-size="9.8" fill="#17283e" text-anchor="middle">• y_bf16（给 Router Gate）</text>
+<text x="651" y="315" font-size="9.8" fill="#147167" text-anchor="middle" font-weight="700">• y_fp8+sf 直写 sym_buffer</text>
+</svg>

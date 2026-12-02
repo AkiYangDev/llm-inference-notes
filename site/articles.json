@@ -1774,5 +1774,20 @@
     "role": "deep",
     "seo_title": "DeepInfer 34 个 Ascend 950DT TileLang 算子剖析：免除法 LUT 量化与无状态批不变采样",
     "seo_summary": "源码级拆解 DeepInfer@70081482 tilelang_ops/asc/ 全部 33 个 Ascend 950DT 生产算子：Vendor 与 TileLang 分工、SimdVF/SimtVF 与 UB 流水骨架、FP8 E4M3 8 项寄存器 LUT 免除法倒数、粘滞位 FP4 防二次舍入、16 轮四分搜索 top_p/top_k 与 2^31 两级定点无状态采样，以及 SGLang 迁移踩坑。"
+  },
+  "docs/performance/deepinfer-mhc-and-engram-inference-source-analysis.md": {
+    "summary": "基于 DeepInfer@70081482 与 sglang@c92a64a1，用 8 张图拆解 4 路 mHC 的 HCLazyPostData 惰性合并与 mega_mhc 五合一融合、Engram 压缩词表与第 0 层前异步预取、hc_post_intervention 交汇点，以及 GPU RDMA 对比 SGLang 950DT 两条 Host 卸载路线。",
+    "category": "性能分析",
+    "tags": [
+      "mHC",
+      "Engram",
+      "DeepInfer",
+      "Ascend 950DT",
+      "SGLang"
+    ],
+    "topic": "performance",
+    "role": "deep",
+    "seo_title": "mHC 与 Engram 推理落地源码剖析：惰性合并、mega_mhc 融合与 Host 卸载",
+    "seo_summary": "源码级拆解 DeepSeek-V4.1-Flash 的 mHC 流形约束超连接与 Engram 推理落地：4 路残差带宽瓶颈、HCLazyPostData 惰性合并与 mega_mhc 零拷贝直写 sym_buffer、Engram 素数哈希与异步预取、hc_post_intervention 交汇约束及 GPU RDMA / Ascend 950 UVA / MemFabric 三条 Host 卸载路线。"
   }
 }

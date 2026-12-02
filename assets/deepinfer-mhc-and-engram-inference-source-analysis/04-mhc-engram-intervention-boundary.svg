@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="352" viewBox="0 0 800 352" role="img" aria-labelledby="t4 d4" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t4">mHC 与 Engram 的交汇点：hc_post_intervention 为什么会绕过 mega_mhc</title>
+<desc id="d4">对比普通层直接走单核 mega_mhc 融合，与挂载了 Engram 的编码器层通过 hc_post_intervention 钩子先显式物化 4 路干线、原地门控后再走 _hc_pre 的执行分支。</desc>
+<rect x="0.5" y="0.5" width="799" height="351" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">两条主线的交汇点：Engram 作为 hc_post_intervention 怎样接进 mHC？</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">对应 decoder_layer.py L111–L143 与 hc.py L188–L218；Engram 必须作用在已物化的 4 路干线 [n, 4, H] 上</text>
+
+<!-- Top: Normal layer -->
+<rect x="24" y="74" width="752" height="92" rx="8" fill="#f4fbf9" stroke="#147167"/>
+<text x="40" y="96" font-size="12" fill="#115e59" font-weight="750">普通层（hc_post_intervention is None）：直接进入 mega_mhc 融合快路径</text>
+
+<rect x="40" y="110" width="166" height="40" rx="5" fill="#fff" stroke="#147167"/>
+<text x="123" y="134" font-size="10.8" fill="#17283e" text-anchor="middle" font-weight="650">上层 FFN 输出 + Lazy 包</text>
+<path d="M 206 130 L 236 130" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="236,130 229,126 229,134" fill="#147167"/>
+<rect x="238" y="110" width="296" height="40" rx="5" fill="#147167"/>
+<text x="386" y="134" font-size="11.2" fill="#fff" text-anchor="middle" font-weight="750">单核 deep_gemm.mega_mhc（Post+Pre+Norm+FP8）</text>
+<path d="M 534 130 L 564 130" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="564,130 557,126 557,134" fill="#147167"/>
+<rect x="566" y="110" width="194" height="40" rx="5" fill="#e1f2ee" stroke="#147167"/>
+<text x="663" y="134" font-size="10.8" fill="#115e59" text-anchor="middle" font-weight="700">直接进本层 Attention</text>
+
+<!-- Bottom: Engram layer -->
+<rect x="24" y="180" width="752" height="156" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="40" y="202" font-size="12" fill="#b45309" font-weight="750">Engram 挂载层（hc_post_intervention != None）：主动退回拆分路径，在 post 与 pre 之间插入门控</text>
+
+<rect x="40" y="218" width="144" height="62" rx="6" fill="#fff" stroke="#d97706"/>
+<text x="112" y="238" font-size="10.8" fill="#9a3412" text-anchor="middle" font-weight="750">1. 显式 hc_post</text>
+<text x="112" y="255" font-size="9.6" fill="#17283e" text-anchor="middle">物化 next_residual</text>
+<text x="112" y="270" font-size="9.5" fill="#4b5e76" text-anchor="middle">[n, 4, H] + clear()</text>
+
+<path d="M 184 249 L 204 249" stroke="#d97706" stroke-width="2" fill="none"/>
+<polygon points="204,249 197,245 197,253" fill="#d97706"/>
+
+<rect x="206" y="218" width="204" height="62" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="308" y="238" font-size="10.8" fill="#92400e" text-anchor="middle" font-weight="750">2. hc_post_intervention()</text>
+<text x="308" y="255" font-size="9.8" fill="#17283e" text-anchor="middle">self.engram(trunk, embed_hook)</text>
+<text x="308" y="270" font-size="9.5" fill="#b45309" text-anchor="middle">原地门控更新 4 路干线</text>
+
+<path d="M 410 249 L 430 249" stroke="#235ab4" stroke-width="2" fill="none"/>
+<polygon points="430,249 423,245 423,253" fill="#235ab4"/>
+
+<rect x="432" y="218" width="166" height="62" rx="6" fill="#e7effb" stroke="#235ab4"/>
+<text x="515" y="238" font-size="10.8" fill="#1e3a8a" text-anchor="middle" font-weight="750">3. 汇聚层输入</text>
+<text x="515" y="255" font-size="9.6" fill="#17283e" text-anchor="middle">首层直取 trunk[:, 0, :]</text>
+<text x="515" y="270" font-size="9.5" fill="#235ab4" text-anchor="middle">其余走 mhc_pre_apply_mix</text>
+
+<path d="M 598 249 L 618 249" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="618,249 611,245 611,253" fill="#147167"/>
+
+<rect x="620" y="218" width="140" height="62" rx="6" fill="#e1f2ee" stroke="#147167"/>
+<text x="690" y="238" font-size="10.8" fill="#115e59" text-anchor="middle" font-weight="750">4. _hc_pre + Norm</text>
+<text x="690" y="255" font-size="9.6" fill="#17283e" text-anchor="middle">算新 Lazy 包</text>
+<text x="690" y="270" font-size="9.5" fill="#147167" text-anchor="middle">恢复正常快路径</text>
+
+<text x="40" y="316" font-size="10.8" fill="#92400e">结构约束（yoco.py L129）：Engram 只出现在前半段编码器层（producer-only），因此绝不会把被 Engram 清空的 lazy 状态带入 YOCO 截断边界。</text>
+</svg>
