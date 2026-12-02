@@ -1711,7 +1711,7 @@
       "容量规划"
     ],
     "topic": "performance",
-    "role": "core",
+    "role": "advanced",
     "seo_title": "读懂 DeepSeek 线上推理部署 Q&A：架构、100 PiB 3FS 存储、负载均衡与大 EP 容灾",
     "seo_summary": "结合 DeepInfer@70081482 官方部署 Q&A 与 Wide-EP Pareto 实测，详解 E/P/D 分离、EP64 vs EP8 带宽收益、Prefill 拉取与 Decode 全局派发、3FS 10+2 纠删码与 72 小时/7 天缓存策略、SWA 128-token 有界重放、ZOS、DSpark 变长验证及大 EP 容灾缩容。"
   }
