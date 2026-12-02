@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="352" viewBox="0 0 800 352" role="img" aria-labelledby="t6 d6" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t6">SGLang c92a64a1 主线 YOCO 骨架与 Ascend 950DT 三道门禁对照</title>
+<desc id="d6">展示 SGLang 主线已有 DecoderReplayTail 与 Encoder SWA 有界重放骨架，标出挡住 Ascend 950DT 的三处平台门禁与两级等价性验收路线。</desc>
+<rect x="0.5" y="0.5" width="799" height="351" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">SGLang c92a64a1 已有骨架，950DT 卡在哪三道平台门禁？</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">无需重写 YOCO 截断算法；重点是适配 NPU 注意力与图捕获并解开三处硬编码限制</text>
+
+<!-- Left: What SGLang already has -->
+<rect x="24" y="76" width="356" height="176" rx="8" fill="#f4fbf9" stroke="#147167"/>
+<text x="40" y="98" font-size="12.5" fill="#115e59" font-weight="750">SGLang 主线与在途已备好的地基</text>
+<text x="40" y="122" font-size="11" fill="#17283e">• <tspan font-weight="700">DecoderReplayTail</tspan>（deepseek_v4_replay_tail.py）</text>
+<text x="52" y="140" font-size="10.2" fill="#4b5e76">已实现按 SWA_WINDOW 分桶的尾层图与 DP 对齐</text>
+<text x="40" y="164" font-size="11" fill="#17283e">• <tspan font-weight="700">Encoder SWA 有界重放</tspan>（已在主线）</text>
+<text x="52" y="182" font-size="10.2" fill="#4b5e76">结合 #43009 / #51749 / #46920 补逐出重算与 CP</text>
+<text x="40" y="206" font-size="11" fill="#17283e">• <tspan font-weight="700">HiCache 只存编码器 SWA</tspan>（PR #54431 在途）</text>
+<text x="52" y="224" font-size="10.2" fill="#4b5e76">对齐 DeepInfer StateBlock，省去一半 Host SWA 缓存</text>
+<text x="40" y="242" font-size="10" fill="#147167">→ 算法与存储骨架均已成形，不需要从零造轮子</text>
+
+<!-- Right: 3 explicit gates blocking NPU -->
+<rect x="400" y="76" width="376" height="176" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="416" y="98" font-size="12.5" fill="#b45309" font-weight="750">挡住 Ascend 950DT 的三道门禁</text>
+
+<rect x="414" y="110" width="348" height="40" rx="5" fill="#fff" stroke="#fdba74"/>
+<text x="424" y="127" font-size="10.5" fill="#9a3412" font-weight="700">门禁 1：deepseek_v4_hook.py L469–L472</text>
+<text x="424" y="143" font-size="9.8" fill="#4b5e76">Decoder 自动开启仅认 is_cuda/is_hip，PD 仅认 is_cuda</text>
+
+<rect x="414" y="156" width="348" height="40" rx="5" fill="#fff" stroke="#fdba74"/>
+<text x="424" y="173" font-size="10.5" fill="#9a3412" font-weight="700">门禁 2：deepseek_v4_hook.py L335–L343</text>
+<text x="424" y="189" font-size="9.8" fill="#4b5e76">Encoder 有界重放对 CUDA / gfx950 以外直接抛 ValueError</text>
+
+<rect x="414" y="202" width="348" height="40" rx="5" fill="#fff" stroke="#fdba74"/>
+<text x="424" y="219" font-size="10.5" fill="#9a3412" font-weight="700">门禁 3：deepseek_v4_replay_tail.py L165–L171</text>
+<text x="424" y="235" font-size="9.8" fill="#4b5e76">DecoderReplayTail.maybe_create() 写死 and is_cuda()</text>
+
+<!-- Bottom strip: Verification checklist -->
+<rect x="24" y="268" width="752" height="68" rx="8" fill="#f8fbff" stroke="#235ab4"/>
+<text x="40" y="290" font-size="12" fill="#1e3a8a" font-weight="750">950DT 解锁验收参考：DeepInfer examples/yoco/yoco_equiv.py 两级测试</text>
+<text x="40" y="311" font-size="10.8" fill="#17283e">• L1（单卡秒级，免加载权重）：比对 mask 与 compact 的 SWA pivots、可见 key、store slot 与压缩区范围。</text>
+<text x="40" y="328" font-size="10.8" fill="#4b5e76">• L2（八卡真权重 teacher-forcing）：逐元素比对 logprob / top-K，开 --mtp 5 时逐位校验 DFlash 置信度；同时避开 PR #337 重复分配坑。</text>
+</svg>

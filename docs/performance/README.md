@@ -11,6 +11,7 @@
 
 ## 调优实践
 
+- [Prefill 计算量减半的底层实现：DeepInfer YOCO SWA 有界重放（140-token Compact）与 StateBlock 落盘布局](deepinfer-ascend-950dt-yoco-swa-bounded-replay-source-analysis.md)：沿着 `DeepInfer@70081482` 的 `yoco.py`、`prepare_tensor_input_v4.cpp`、`StateBlock` 与 Ascend TileLang 重排核，讲透 2,560→140 截断数学、chunk 单行占位、低高地址落盘分区（1,415,040 B）与 `yoco_equiv.py` 两级验收，并定位 `sglang@c92a64a1` 挡住 950DT 的三道平台门禁，附 6 张机制图。
 - [三图共享内存池与 ZOS 异步调度：DeepInfer 如何在 Ascend 950DT 压掉 23 ms Decode 里的主机气泡](deepinfer-ascend-950dt-three-graph-zos-source-analysis.md)：逐层拆解 `DeepInfer@70081482` 的 Main / TargetSampling / DFlash 三图共享 `graph_memory_pool`、ZOS 四阶段异步循环与设备端 `remap` 拼接、`MappedHostMemoryTensor` 双向零拷贝 I/O 及图外 `replay_done` 与 `forbid_cuda_sync()` 防线，并对照 `sglang@c92a64a1` 标明采样与结构化输出入图缺口，附 6 张机制图。
 - [从 HCCL P2P 到 UDMA 单边搬运：DeepInfer 的 Ascend 950DT 动态 EPLB 全链路源码剖析](deepinfer-ascend-950dt-udma-eplb-source-analysis.md)：逐行拆解 `DeepInfer@70081482` 的图内计数核、TileLang 按层分片规划、单层 SHMEM Mirror 双流重叠、SoA 描述符与 64 行 Ascend C UDMA GET 核，并对照 `sglang@c92a64a1` HCCL P2P 梳理迁移前提，附 6 张机制图。
 - [DeepSeek-V4.1-Flash 线上部署 Q&A 拆解：E/P/D 架构、3FS 缓存与集群调度](deepseek-production-inference-deployment-qa-explained.md)：拆解 `DeepInfer@70081482` 官方线上 Q&A，用 7 张图讲清 E/P/D 与 Wide-EP、Prefill 拉取 vs Decode 全局派发、100 PiB 3FS 10+2 纠删码与 SWA 128-token 有界重放、ZOS/DSpark 变长验证、大 EP 缩容容灾与 DeepSeek Recipe。

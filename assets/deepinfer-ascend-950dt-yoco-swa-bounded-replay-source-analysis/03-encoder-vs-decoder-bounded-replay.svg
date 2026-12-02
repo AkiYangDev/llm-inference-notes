@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="352" viewBox="0 0 800 352" role="img" aria-labelledby="t3 d3" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t3">编码器 SWA 有界重放与解码器 SWA 有界重放的职责边界</title>
+<desc id="d3">对比 SWA 有界重放在编码器端处理前缀缓存缺失回退 128 token，与在解码器端只重算末尾 140 token 且不落盘的两套不同命中与存储语义。</desc>
+<rect x="0.5" y="0.5" width="799" height="351" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">同一套有界重放，用在编码器与解码器两端解决两个不同问题</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">依据 Q&amp;A L235–L246 与 cache_engine.py：输入总长 L 时，YOCO 截断下前缀命中上限为 L − 134</text>
+
+<!-- Top: Encoder SWA bounded replay -->
+<rect x="24" y="74" width="752" height="124" rx="8" fill="#f8fbff" stroke="#235ab4"/>
+<text x="40" y="96" font-size="12.5" fill="#1e3a8a" font-weight="750">① 编码器 SWA 有界重放（解耦 Block KV 命中率与 SWA 状态命中率）</text>
+
+<rect x="40" y="110" width="388" height="32" rx="5" fill="#dbeafe" stroke="#235ab4"/>
+<text x="234" y="130" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700">Block KV 命中前缀 [0, L1 − 128)（直接复用 3FS 缓存）</text>
+
+<rect x="434" y="110" width="154" height="32" rx="5" fill="#fde68a" stroke="#d97706"/>
+<text x="511" y="130" font-size="10.5" fill="#92400e" text-anchor="middle" font-weight="750">回退重放 128 token</text>
+
+<rect x="594" y="110" width="166" height="32" rx="5" fill="#235ab4"/>
+<text x="677" y="130" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">未命中后缀 [L1, L)</text>
+
+<text x="40" y="164" font-size="11" fill="#17283e">• 若 SWA 状态在 [L1 − 128, L1] 存在：命中长度就是 L1；若 SWA 缺失（例如跨机淘汰），仅回退 1 个 128 块与后缀一起过编码器。</text>
+<text x="40" y="184" font-size="11" fill="#4b5e76">• 回退重放段<tspan font-weight="700" fill="#1e3a8a">只重建前 20 层编码器 SWA 状态</tspan>，原有 Block KV 直接复用，不重算也不覆写。</text>
+
+<!-- Bottom: Decoder SWA bounded replay -->
+<rect x="24" y="212" width="752" height="124" rx="8" fill="#f4fbf9" stroke="#147167"/>
+<text x="40" y="234" font-size="12.5" fill="#115e59" font-weight="750">② 解码器 SWA 有界重放（削减 Prefill 计算量近一半，且省去一半 SWA 落盘）</text>
+
+<rect x="40" y="248" width="548" height="32" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+<text x="314" y="268" font-size="11" fill="#94a3b8" text-anchor="middle">前序全部 token（含命中段与未命中前段）均跳过后 20 层解码器 query 计算</text>
+
+<rect x="594" y="248" width="166" height="32" rx="5" fill="#147167"/>
+<text x="677" y="268" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">仅末尾 140 token 过解码器</text>
+
+<text x="40" y="302" font-size="11" fill="#17283e">• 后 20 层解码器生成的 SWA 状态<tspan font-weight="700" fill="#147167">只随 PE → CE 传给 Decode 使用</tspan>，绝不进入前缀缓存（StateBlock 放在 dropped region）。</text>
+<text x="40" y="322" font-size="11" fill="#4b5e76">• 命中上限 L − 134 保证即使命中极长，末尾仍至少留出 134 token（128 滑窗 + 6 投机回退）用于完整建立解码器 SWA。</text>
+</svg>

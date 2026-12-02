@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="366" viewBox="0 0 800 366" role="img" aria-labelledby="t2 d2" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t2">YOCO 编码器到解码器边界的 Compact 张量压缩与元数据切换流程</title>
+<desc id="d2">展示第 n_prefill_layer 边界上 compact_yoco_boundary 如何释放全长索引、压缩 hidden_states 与 HCLazyPostData 和 topk_indices，并由 get_consumer_view 切换 compact pivots 交由 expand_swa_index_tl 展开。</desc>
+<rect x="0.5" y="0.5" width="799" height="365" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">跨过 YOCO 边界时代码做了什么：compact_yoco_boundary() 全流程</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">对应 v4_modules/yoco.py L112–L144、input_metadata/yoco.py L98–L120 与 asc/swa_index.py</text>
+
+<!-- Step 1 -->
+<rect x="24" y="76" width="176" height="186" rx="8" fill="#e7effb" stroke="#235ab4" stroke-width="1.3"/>
+<text x="112" y="98" font-size="12" fill="#1e3a8a" text-anchor="middle" font-weight="750">1. C++ 预建索引</text>
+<text x="112" y="118" font-size="10.2" fill="#17283e" text-anchor="middle">clip_prefix 裁掉前缀</text>
+<text x="112" y="136" font-size="10.2" fill="#17283e" text-anchor="middle">生成 query_indices</text>
+<text x="112" y="154" font-size="10.2" fill="#17283e" text-anchor="middle">生成 compact pivots</text>
+<text x="112" y="172" font-size="10.2" fill="#17283e" text-anchor="middle">生成 ks / ke / positions</text>
+<rect x="34" y="190" width="156" height="58" rx="5" fill="#fff" stroke="#93c5fd"/>
+<text x="112" y="209" font-size="10" fill="#1e3a8a" text-anchor="middle" font-weight="700">Chunk 保护（L252）</text>
+<text x="112" y="226" font-size="9.5" fill="#4b5e76" text-anchor="middle">非末尾块留 1 占位行</text>
+<text x="112" y="241" font-size="9.5" fill="#b45309" text-anchor="middle">slot_store_swa = -1</text>
+
+<path d="M 200 169 L 218 169" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="218,169 211,165 211,173" fill="#147167"/>
+
+<!-- Step 2 -->
+<rect x="220" y="76" width="194" height="186" rx="8" fill="#e1f2ee" stroke="#147167" stroke-width="1.3"/>
+<text x="317" y="98" font-size="12" fill="#115e59" text-anchor="middle" font-weight="750">2. 压缩张量与运行态</text>
+<text x="317" y="118" font-size="10.2" fill="#b45309" text-anchor="middle" font-weight="700">先置空 prefill_kv_index</text>
+<text x="317" y="136" font-size="10.2" fill="#17283e" text-anchor="middle">gather hidden_states</text>
+<text x="317" y="154" font-size="10.2" fill="#17283e" text-anchor="middle">gather HCLazyPostData</text>
+<text x="317" y="172" font-size="10.2" fill="#17283e" text-anchor="middle">gather topk / candidate</text>
+<rect x="230" y="190" width="174" height="58" rx="5" fill="#fff" stroke="#5eead4"/>
+<text x="317" y="209" font-size="10" fill="#115e59" text-anchor="middle" font-weight="700">CP &gt; 1 边界重分布</text>
+<text x="317" y="226" font-size="9.5" fill="#4b5e76" text-anchor="middle">单贡献者走 cp.broadcast</text>
+<text x="317" y="241" font-size="9.5" fill="#4b5e76" text-anchor="middle">多贡献者走 cp.all_gather</text>
+
+<path d="M 414 169 L 432 169" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="432,169 425,165 425,173" fill="#147167"/>
+
+<!-- Step 3 -->
+<rect x="434" y="76" width="166" height="186" rx="8" fill="#f8fbff" stroke="#235ab4" stroke-width="1.3"/>
+<text x="517" y="98" font-size="12" fill="#1e3a8a" text-anchor="middle" font-weight="750">3. 切换元数据视图</text>
+<text x="517" y="118" font-size="10.2" fill="#17283e" text-anchor="middle">get_consumer_view()</text>
+<text x="517" y="136" font-size="10.2" fill="#17283e" text-anchor="middle">浅拷贝替换 total_q</text>
+<text x="517" y="154" font-size="10.2" fill="#17283e" text-anchor="middle">替换 cu_seqlens_q</text>
+<text x="517" y="172" font-size="10.2" fill="#17283e" text-anchor="middle">替换 swa_index_pivots</text>
+<rect x="444" y="190" width="146" height="58" rx="5" fill="#fff" stroke="#93c5fd"/>
+<text x="517" y="209" font-size="10" fill="#1e3a8a" text-anchor="middle" font-weight="700">清缓存触发重建</text>
+<text x="517" y="226" font-size="9.5" fill="#4b5e76" text-anchor="middle">kv_swa_full_index=None</text>
+<text x="517" y="241" font-size="9.5" fill="#4b5e76" text-anchor="middle">candidate_mqa 清空</text>
+
+<path d="M 600 169 L 618 169" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="618,169 611,165 611,173" fill="#147167"/>
+
+<!-- Step 4 -->
+<rect x="620" y="76" width="156" height="186" rx="8" fill="#f4fbf9" stroke="#0f766e" stroke-width="1.3"/>
+<text x="698" y="98" font-size="12" fill="#0f766e" text-anchor="middle" font-weight="750">4. TileLang 展开</text>
+<text x="698" y="118" font-size="10.2" fill="#17283e" text-anchor="middle">expand_swa_index_tl</text>
+<text x="698" y="136" font-size="10.2" fill="#17283e" text-anchor="middle">输入 [total_q_c, 4]</text>
+<text x="698" y="154" font-size="10.2" fill="#17283e" text-anchor="middle">4 级 UB 流水 + SIMD</text>
+<text x="698" y="172" font-size="10.2" fill="#17283e" text-anchor="middle">段外可见槽位填 -1</text>
+<rect x="630" y="190" width="136" height="58" rx="5" fill="#0f766e"/>
+<text x="698" y="213" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="750">解码器层无感运行</text>
+<text x="698" y="233" font-size="9.5" fill="#ccfbf1" text-anchor="middle">只算 compact 140 行</text>
+
+<!-- Bottom strip: mask vs compact equivalence -->
+<rect x="24" y="278" width="752" height="72" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="40" y="300" font-size="12" fill="#b45309" font-weight="750">mask 模式与 compact 模式共享同一可见域公式 yoco_swa_visibility()</text>
+<text x="40" y="321" font-size="11" fill="#17283e">• mask 模式不删行（clip_prefix=0），仅把 140 矩形外的 SWA pivots 置空（展开全 -1），计算量不省，但可作逐元素精度对照基线。</text>
+<text x="40" y="339" font-size="11" fill="#4b5e76">• compact 模式物理裁掉矩形外所有行，与 mask 模式在末尾 140 token 上的注意力、logprob 和 DFlash 置信度完全等价。</text>
+</svg>

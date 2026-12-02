@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="378" viewBox="0 0 800 378" role="img" aria-labelledby="t1 d1" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t1">YOCO 20 层解码器 SWA 精确重建与 140-token 有界重放对比</title>
+<desc id="d1">对比精确重建 20 层 128-token 局部滑窗需要倒推 2560 个 token，与 compact 模式把编码器到解码器边界裁到末尾 140 个 token 并截断滑窗到段内的计算量差异。</desc>
+<rect x="0.5" y="0.5" width="799" height="377" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">为什么 20 层解码器精确重建要算 2,560 token，Compact 能压到 140？</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">YOCO 后半段共享编码器末层全局 KV，各解码器层仅需重建 128-token 局部滑窗（SWA）</text>
+
+<!-- Left panel: Exact SWA reconstruction -->
+<rect x="24" y="74" width="366" height="226" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="40" y="96" font-size="12.5" fill="#b45309" font-weight="750">① 精确重建：感受野逐层向左扩张</text>
+<text x="40" y="114" font-size="10.8" fill="#4b5e76">每过 1 层需往前多看 128 token，20 层叠加 = 2,560</text>
+
+<!-- Layer stack trapezoid (exact) -->
+<rect x="44" y="130" width="326" height="22" rx="4" fill="#e7effb" stroke="#235ab4"/>
+<text x="207" y="145" font-size="10.5" fill="#1e3a8a" text-anchor="middle" font-weight="700">编码器末层输出（完整未命中段，例如 2,760 tokens）</text>
+
+<polygon points="84,158 370,158 370,250 286,250" fill="#fde68a" stroke="#d97706" stroke-width="1.3"/>
+<text x="246" y="196" font-size="11" fill="#92400e" text-anchor="middle" font-weight="750">20 层解码器 SWA 阶梯</text>
+<text x="256" y="214" font-size="10.2" fill="#92400e" text-anchor="middle">第 1 层需 2,560 tokens</text>
+<text x="278" y="232" font-size="10.2" fill="#92400e" text-anchor="middle">第 20 层落到末尾 128</text>
+
+<rect x="44" y="262" width="326" height="26" rx="5" fill="#fef3c7" stroke="#d97706"/>
+<text x="207" y="279" font-size="10.5" fill="#92400e" text-anchor="middle" font-weight="700">缺点：未命中长度 ~2.76K 时，后 20 层几乎全段重算</text>
+
+<!-- Right panel: Compact bounded replay -->
+<rect x="410" y="74" width="366" height="226" rx="8" fill="#f4fbf9" stroke="#147167"/>
+<text x="426" y="96" font-size="12.5" fill="#147167" font-weight="750">② Compact 有界重放：在边界直接截断</text>
+<text x="426" y="114" font-size="10.8" fill="#4b5e76">滑窗限定在 [max(s, i-127), i]，不跨过截断起点 s</text>
+
+<rect x="430" y="130" width="326" height="22" rx="4" fill="#e7effb" stroke="#235ab4"/>
+<text x="593" y="145" font-size="10.5" fill="#1e3a8a" text-anchor="middle" font-weight="700">编码器末层输出（产出全局 KV，仅编码器跑全段）</text>
+
+<!-- Dropped prefix + compact rectangle -->
+<rect x="430" y="158" width="236" height="92" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+<text x="548" y="200" font-size="11" fill="#94a3b8" text-anchor="middle" font-weight="650">直接裁掉，不进入后 20 层</text>
+<text x="548" y="218" font-size="10" fill="#94a3b8" text-anchor="middle">全局 KV 已由编码器末层投影</text>
+
+<rect x="672" y="158" width="84" height="92" rx="5" fill="#147167"/>
+<text x="714" y="192" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="750">140</text>
+<text x="714" y="209" font-size="10.5" fill="#ccfbf1" text-anchor="middle">tokens</text>
+<text x="714" y="228" font-size="9.5" fill="#ccfbf1" text-anchor="middle">20 层等宽</text>
+
+<rect x="430" y="262" width="326" height="26" rx="5" fill="#ccfbf1" stroke="#147167"/>
+<text x="593" y="279" font-size="10.5" fill="#115e59" text-anchor="middle" font-weight="700">收益：解码器重算降为常数，总 Prefill 计算量省近一半</text>
+
+<!-- Bottom formula strip -->
+<rect x="24" y="314" width="752" height="48" rx="8" fill="#f8fafc" stroke="#dbe3ee"/>
+<text x="40" y="334" font-size="11.5" fill="#17283e" font-weight="700">为什么默认是 140 而不是 128？（prepare_tensor_input_v4.cpp L382）</text>
+<text x="40" y="353" font-size="10.8" fill="#4b5e76">硬约束 keep_tokens ≥ 128（滑窗）+ 6（投机回退）= 134，确保回退后仍保有完整 128 滑窗；140 额外留 6 token 裕度。</text>
+</svg>

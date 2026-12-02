@@ -1744,5 +1744,20 @@
     "role": "deep",
     "seo_title": "三图共享内存池与 ZOS 异步调度：DeepInfer Ascend 950DT Decode 零主机气泡源码剖析",
     "seo_summary": "源码级拆解 DeepInfer@70081482 在 Ascend 950DT 上如何通过 Main/TargetSampling/DFlash 三图共享内存池、ZOS 四阶段重叠与设备端 seqlens/input_ids 拼接、pinned_mem_register 与 MappedHostMemoryTensor 双向零拷贝及 forbid_cuda_sync 守卫压掉 23 ms Decode 步里的主机气泡。"
+  },
+  "docs/performance/deepinfer-ascend-950dt-yoco-swa-bounded-replay-source-analysis.md": {
+    "summary": "基于 DeepInfer@70081482 与 sglang@c92a64a1，用 6 张图逐层剖析 YOCO SWA 140-token 有界重放如何把 Prefill 计算量减半、StateBlock 低高地址分区与 134 槽位环形缓冲设计、Ascend TileLang 宽环重排核、mask/compact 两级验收及 SGLang 950DT 三道门禁解锁路径。",
+    "category": "性能分析",
+    "tags": [
+      "Ascend 950DT",
+      "DeepInfer",
+      "YOCO",
+      "SWA",
+      "SGLang"
+    ],
+    "topic": "performance",
+    "role": "deep",
+    "seo_title": "Prefill 计算量减半的底层实现：DeepInfer YOCO SWA 140-token 有界重放与 StateBlock 布局剖析",
+    "seo_summary": "源码级拆解 DeepInfer@70081482 的 YOCO SWA 有界重放（2,560 到 140 token）、chunked prefill 单行占位保护、编码器回退 128 重放、StateBlock 1,415,040 B 低高地址分区与 TileLang 宽环重排核，并定位 SGLang c92a64a1 拦截 Ascend 950DT 的三道平台门禁。"
   }
 }

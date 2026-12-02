@@ -28,6 +28,8 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 
 ## 专题文章
 
+- [Prefill 计算量减半的底层实现：DeepInfer YOCO SWA 有界重放（140-token Compact）与 StateBlock 落盘布局](docs/performance/deepinfer-ascend-950dt-yoco-swa-bounded-replay-source-analysis.md)：拆解 `DeepInfer@70081482` 如何把 20 层解码器 SWA 从 2,560 token 压到 140-token 有界重放、用 `StateBlock` 低高地址分区把落盘砍半至 1.35 MB/请求、用 Ascend TileLang 核做宽环重排与 `mask/compact` 两级验收，并标出 `sglang@c92a64a1` 挡住 950DT 的三道平台门禁，附 6 张机制图。
+
 - [三图共享内存池与 ZOS 异步调度：DeepInfer 如何在 Ascend 950DT 压掉 23 ms Decode 里的主机气泡](docs/performance/deepinfer-ascend-950dt-three-graph-zos-source-analysis.md)：源码级拆解 `DeepInfer@70081482` 如何用 Main / TargetSampling / DFlash 三图共享内存池、ZOS 四阶段循环与 `remap` 设备端修补、以及 `pinned_mem_register:True` 下的 `MappedHostMemoryTensor` 双向零拷贝 I/O 消除 aarch64 主机发射与同步空泡，并对照 `sglang@c92a64a1` 梳理迁移缺口，附 6 张机制图。
 
 - [从 HCCL P2P 到 UDMA 单边搬运：DeepInfer 的 Ascend 950DT 动态 EPLB 全链路源码剖析](docs/performance/deepinfer-ascend-950dt-udma-eplb-source-analysis.md)：沿着 `DeepInfer@70081482` 的图内计数核、TileLang 分层规划、单层 2 MiB SHMEM Mirror 双流重叠与 64 行 Ascend C UDMA GET 核，对照 `sglang@c92a64a1` HCCL P2P 路径讲清原理与迁移前提，附 6 张机制图。

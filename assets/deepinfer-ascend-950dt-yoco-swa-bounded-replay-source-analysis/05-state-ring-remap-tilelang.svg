@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="332" viewBox="0 0 800 332" role="img" aria-labelledby="t5 d5" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t5">Prefill Extra-State 宽环到 Inference 窄环的 TileLang 重排内核</title>
+<desc id="d5">展示开启 extra-state 时 Prefill 维护更宽的 kvstore 环形缓冲，并通过 Ascend TileLang 核 select_state_slice_tl 在 8 级 UB 流水线内按双取模公式重排为 134 槽位的 inference 环形布局。</desc>
+<rect x="0.5" y="0.5" width="799" height="331" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">宽环怎么无损切出 128 对齐快照：select_state_slice_tl 重排核</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">对应 asc/state_cache.py L8–L96；因落盘只按 128 整数倍触发，Prefill 需多存 extra + keep_tokens(140) 个历史槽</text>
+
+<!-- Left: Wide kvstore ring -->
+<rect x="24" y="76" width="248" height="162" rx="8" fill="#f8fbff" stroke="#235ab4"/>
+<text x="148" y="98" font-size="12" fill="#1e3a8a" text-anchor="middle" font-weight="750">Prefill 宽环 state_cache</text>
+<text x="148" y="116" font-size="10.2" fill="#4b5e76" text-anchor="middle">尺寸 = block_size_kvstore</text>
+<text x="148" y="133" font-size="10" fill="#235ab4" text-anchor="middle">(134 + extra_size + 140)</text>
+<rect x="40" y="148" width="216" height="36" rx="5" fill="#dbeafe" stroke="#235ab4"/>
+<text x="148" y="164" font-size="10.2" fill="#1e3a8a" text-anchor="middle" font-weight="700">按绝对位置 pos % kvstore 写入</text>
+<text x="148" y="179" font-size="9.5" fill="#3b82f6" text-anchor="middle">可回溯到更早的 128 整倍数锚点</text>
+<text x="148" y="210" font-size="10" fill="#4b5e76" text-anchor="middle">每层按 32B 对齐 stride</text>
+<text x="148" y="226" font-size="10" fill="#4b5e76" text-anchor="middle">含 stored 与 dropped 两组 SWA</text>
+
+<path d="M 272 157 L 296 157" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="296,157 289,153 289,161" fill="#147167"/>
+
+<!-- Middle: TileLang UB pipeline kernel -->
+<rect x="298" y="76" width="236" height="162" rx="8" fill="#e1f2ee" stroke="#147167" stroke-width="1.3"/>
+<text x="416" y="98" font-size="12" fill="#115e59" text-anchor="middle" font-weight="750">Ascend TileLang 重排核</text>
+<text x="416" y="116" font-size="10.2" fill="#17283e" text-anchor="middle">select_state_slice_tl / load_state</text>
+<rect x="312" y="128" width="208" height="58" rx="5" fill="#fff" stroke="#147167"/>
+<text x="416" y="146" font-size="10" fill="#115e59" text-anchor="middle" font-weight="700">双取模坐标映射（L44–L53）</text>
+<text x="416" y="163" font-size="9.5" fill="#17283e" text-anchor="middle">src = (start + t) % kvstore</text>
+<text x="416" y="178" font-size="9.5" fill="#147167" text-anchor="middle">dst = (start + t) % inference</text>
+<text x="416" y="207" font-size="10" fill="#115e59" text-anchor="middle" font-weight="650">240 KB UB 内开 8 级流水拷贝</text>
+<text x="416" y="225" font-size="9.8" fill="#4b5e76" text-anchor="middle">单条 token 记录 528 B 整行搬运</text>
+
+<path d="M 534 157 L 558 157" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="558,157 551,153 551,161" fill="#147167"/>
+
+<!-- Right: Compact inference ring -->
+<rect x="560" y="76" width="216" height="162" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="668" y="98" font-size="12" fill="#b45309" text-anchor="middle" font-weight="750">Inference 窄环 state_tensor</text>
+<text x="668" y="116" font-size="10.2" fill="#4b5e76" text-anchor="middle">尺寸 = 134（128 + 6）</text>
+<rect x="574" y="132" width="188" height="42" rx="5" fill="#fef3c7" stroke="#d97706"/>
+<text x="668" y="150" font-size="10.2" fill="#92400e" text-anchor="middle" font-weight="700">落盘（TO_CE=False）</text>
+<text x="668" y="166" font-size="9.5" fill="#92400e" text-anchor="middle">只重排前 20 层编码器 SWA</text>
+<rect x="574" y="182" width="188" height="44" rx="5" fill="#e7effb" stroke="#235ab4"/>
+<text x="668" y="200" font-size="10.2" fill="#1e3a8a" text-anchor="middle" font-weight="700">PE → CE（TO_CE=True）</text>
+<text x="668" y="216" font-size="9.5" fill="#1e3a8a" text-anchor="middle">重排两组 SWA + 直拷压缩状态</text>
+
+<!-- Bottom strip -->
+<rect x="24" y="254" width="752" height="62" rx="8" fill="#f8fafc" stroke="#dbe3ee"/>
+<text x="40" y="276" font-size="11.5" fill="#17283e" font-weight="700">关闭 extra-state 时的零拷贝快路径（cache_engine.py L734–L743）</text>
+<text x="40" y="298" font-size="11" fill="#4b5e76">若未开启 DEEPINFER_PREFILL_STORE_EXTRA_STATE，宽环与窄环尺寸相同，直接返回切片 state_cache[state_id, :state_size] 无需重排。</text>
+</svg>
