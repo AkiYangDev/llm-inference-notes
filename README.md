@@ -28,7 +28,7 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 
 ## 专题文章
 
-- [DeepInfer 的 Ascend 950DT 源码拆解：对照 SGLang 最新主线与在途 PR，哪些优化还值得迁？](docs/performance/deepinfer-ascend-950dt-to-sglang-porting-analysis.md)：结合 DeepSeek-V4.1-Flash 线上数据与官方 128K Pareto 曲线，逐项核对 `sglang@c92a64a1` 与 `sgl-kernel-npu` 代码及在途 PR，梳理 10 项 950DT 移植优先级与社区踩坑，附 7 张机制图。
+- [DeepInfer 的 Ascend 950DT 源码拆解：对照 SGLang 最新主线与在途 PR，哪些优化还值得迁？](docs/performance/deepinfer-ascend-950dt-to-sglang-porting-analysis.md)：结合 DeepSeek-V4.1-Flash 线上数据与官方 128K Pareto 曲线，逐项核对 `sglang@c92a64a1` 与 `sgl-kernel-npu` 代码及在途 PR，梳理 10 项 950DT 移植优先级与社区踩坑，附 11 张机制图。
 
 - [同样的输入，换个 batch，为什么答案会变？](docs/performance/same-prompt-different-batch-numerics.md)：用可运行舍入算例解释 seed、确定性与 batch 不变性，再沿第一处分叉定位精度问题。
 

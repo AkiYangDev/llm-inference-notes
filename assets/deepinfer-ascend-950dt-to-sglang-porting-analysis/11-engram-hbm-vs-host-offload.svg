@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="350" viewBox="0 0 800 350" role="img" aria-labelledby="t11 d11" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t11">Ascend 950DT Engram 常驻 HBM 对比卸载到主机内存（Host Offload）</title>
+<desc id="d11">对比 DeepInfer 当前在 NPU 上把 Engram 词表常驻 HBM 挤压 KV 空间，与 SGLang 在途的 Mapped Host UVA 和 MemFabric 卸载方案如何腾出 HBM 提升并发上限。</desc>
+<rect x="0.5" y="0.5" width="799" height="349" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">把 Engram 静态大词表搬去主机内存，能给 HBM 腾出什么？</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">Engram 是按 token ID 查表的大容量静态嵌入表；每步只查极少几行，搬到主机内存按需拉取即可释放 HBM</text>
+
+<!-- Top panel: DeepInfer 950DT current -->
+<rect x="24" y="76" width="752" height="114" rx="8" fill="#fffaf3" stroke="#fed7aa"/>
+<text x="40" y="98" font-size="12.5" fill="#9a3412" font-weight="750">DeepInfer 950DT 现状：Engram 强制常驻 NPU HBM（DEEPINFER_ENGRAM_FORCE_GPU_STORAGE=True）</text>
+
+<text x="40" y="140" font-size="11.5" fill="#17283e" font-weight="700">NPU HBM</text>
+<rect x="116" y="114" width="220" height="44" rx="6" fill="#cbd5e1" stroke="#64748b"/>
+<text x="226" y="135" font-size="11.5" fill="#1e293b" text-anchor="middle" font-weight="700">主模型 + 草稿权重</text>
+<text x="226" y="150" font-size="10" fill="#475569" text-anchor="middle">常驻显存</text>
+
+<rect x="336" y="114" width="166" height="44" rx="6" fill="#fca5a5" stroke="#dc2626"/>
+<text x="419" y="135" font-size="11.5" fill="#7f1d1d" text-anchor="middle" font-weight="750">Engram 静态词表</text>
+<text x="419" y="150" font-size="10" fill="#991b1b" text-anchor="middle">长期占据宝贵 HBM</text>
+
+<rect x="502" y="114" width="256" height="44" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+<text x="630" y="135" font-size="11.5" fill="#075985" text-anchor="middle" font-weight="700">剩余 KV Cache 池（被挤压）</text>
+<text x="630" y="150" font-size="10" fill="#0369a1" text-anchor="middle">叠加曲线平台期，稳态并发受限</text>
+
+<text x="116" y="177" font-size="10.5" fill="#64748b">主机 DRAM（大容量内存）：此处未参与承载 Engram 词表</text>
+
+<!-- Bottom panel: SGLang in-flight Host Offload -->
+<rect x="24" y="206" width="752" height="126" rx="8" fill="#f0fdf9" stroke="#99f6e4"/>
+<text x="40" y="228" font-size="12.5" fill="#115e59" font-weight="750">SGLang 950 在途方案：Mapped Host UVA（#1138 + #52582）与 MemFabric（#52723）</text>
+
+<text x="40" y="264" font-size="11.5" fill="#17283e" font-weight="700">NPU HBM</text>
+<rect x="116" y="242" width="220" height="36" rx="6" fill="#cbd5e1" stroke="#64748b"/>
+<text x="226" y="264" font-size="11.5" fill="#1e293b" text-anchor="middle" font-weight="700">主模型 + 草稿权重</text>
+
+<rect x="336" y="242" width="422" height="36" rx="6" fill="#ccfbf1" stroke="#147167" stroke-width="1.5"/>
+<text x="547" y="264" font-size="12" fill="#115e59" text-anchor="middle" font-weight="750">扩容后的 KV Cache 池（释放原 Engram 空间 → 更大并发与上下文余量）</text>
+
+<text x="40" y="311" font-size="11.5" fill="#17283e" font-weight="700">主机 DRAM</text>
+<rect x="116" y="290" width="356" height="32" rx="6" fill="#dbeafe" stroke="#235ab4"/>
+<text x="294" y="310" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700">Engram 词表（E4M3 / INT8 + packed E8M0）</text>
+
+<path d="M472 306 L516 306 L516 282" fill="none" stroke="#235ab4" stroke-width="1.8" marker-end="url(#arr11)"/>
+<text x="528" y="302" font-size="10.5" fill="#235ab4" font-weight="700">mapped_engram_gather / acc_offload</text>
+<text x="528" y="317" font-size="10.5" fill="#4b5e76">每步只按 token ID 拉取极少几行</text>
+
+<defs>
+<marker id="arr11" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+  <path d="M 0 1 L 10 5 L 0 9 z" fill="#235ab4"/>
+</marker>
+</defs>
+</svg>

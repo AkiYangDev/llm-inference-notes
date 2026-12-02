@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360" role="img" aria-labelledby="t9 d9" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t9">单 Token KV Cache 字节布局对比：FP8（544 B）vs mxfp4_bf16（320 B）vs FlashMLA FP4（288 B）</title>
+<desc id="d9">按比例展示单个 512 维 token 在 SGLang V41_SWA_FP8、SGLang V41_CMP_FP4 与 DeepInfer FlashMLA FP4 下的实际数据与缩放系数字节数差异。</desc>
+<rect x="0.5" y="0.5" width="799" height="359" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">1 个 Token（512 维）的 KV 存下来占多少字节？</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">按字节宽度等比例绘制；数据位数（FP8 vs FP4）决定大头，缩放系数（BF16 vs E4M3）决定尾差</text>
+
+<!-- Scale: 1 byte = 0.96 px, start x = 180 -->
+<!-- Row 1: SGLang V41_SWA_FP8 = 512 B data + 32 B BF16 scale = 544 B -->
+<text x="24" y="106" font-size="12.5" fill="#17283e" font-weight="700">SGLang 窗口 / 主 KV</text>
+<text x="24" y="124" font-size="11" fill="#64748b">V41_SWA_FP8 (mxfp8_bf16)</text>
+<rect x="180" y="90" width="491.5" height="42" rx="6" fill="#dbeafe" stroke="#235ab4" stroke-width="1.2"/>
+<text x="425.7" y="110" font-size="12" fill="#1e3a8a" text-anchor="middle" font-weight="700">FP8 数据：512 字节（每维 1 字节）</text>
+<text x="425.7" y="125" font-size="10.5" fill="#3b82f6" text-anchor="middle">kv_compress_epilog_v2 · group 32</text>
+<rect x="671.5" y="90" width="30.7" height="42" rx="4" fill="#fde68a" stroke="#d97706" stroke-width="1.2"/>
+<text x="686.9" y="114" font-size="9.5" fill="#92400e" text-anchor="middle" font-weight="700">32B</text>
+<text x="712" y="115" font-size="12" fill="#17283e" font-weight="750">544 B</text>
+
+<!-- Row 2: SGLang V41_CMP_FP4 = 256 B packed FP4 + 64 B BF16 scale = 320 B -->
+<text x="24" y="182" font-size="12.5" fill="#17283e" font-weight="700">SGLang C1/C2 压缩 KV</text>
+<text x="24" y="200" font-size="11" fill="#64748b">V41_CMP_FP4 (mxfp4_bf16)</text>
+<rect x="180" y="166" width="245.8" height="42" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+<text x="302.9" y="186" font-size="12" fill="#075985" text-anchor="middle" font-weight="700">打包 FP4：256 字节</text>
+<text x="302.9" y="201" font-size="10.5" fill="#0369a1" text-anchor="middle">两数拼 1 字节 · group 16</text>
+<rect x="425.8" y="166" width="61.4" height="42" rx="4" fill="#fde68a" stroke="#d97706" stroke-width="1.2"/>
+<text x="456.5" y="186" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700">BF16</text>
+<text x="456.5" y="200" font-size="9.5" fill="#92400e" text-anchor="middle">64B</text>
+<text x="498" y="191" font-size="12" fill="#0369a1" font-weight="750">320 B（比 FP8 省 41%）</text>
+
+<!-- Row 3: DeepInfer Main KV FP4 = 256 B packed FP4 + 32 B E4M3 scale = 288 B -->
+<text x="24" y="258" font-size="12.5" fill="#147167" font-weight="750">DeepInfer 稀疏主 KV</text>
+<text x="24" y="276" font-size="11" fill="#147167">FlashMLA FP4 (per-16 e4m3)</text>
+<rect x="180" y="242" width="245.8" height="42" rx="6" fill="#ccfbf1" stroke="#147167" stroke-width="1.5"/>
+<text x="302.9" y="262" font-size="12" fill="#115e59" text-anchor="middle" font-weight="750">打包 FP4：256 字节</text>
+<text x="302.9" y="277" font-size="10.5" fill="#0f766e" text-anchor="middle">TileLang kv_quant · FlashMLA 直读</text>
+<rect x="425.8" y="242" width="30.7" height="42" rx="4" fill="#a7f3d0" stroke="#059669" stroke-width="1.5"/>
+<text x="441.2" y="261" font-size="9" fill="#065f46" text-anchor="middle" font-weight="700">E4M3</text>
+<text x="441.2" y="274" font-size="9" fill="#065f46" text-anchor="middle">32B</text>
+<text x="468" y="267" font-size="12" fill="#147167" font-weight="750">288 B（比 FP8 省 47%，比 320 B 再省 10%）</text>
+
+<!-- Bottom takeaway strip -->
+<rect x="24" y="304" width="752" height="40" rx="8" fill="#f8fafc" stroke="#dbe3ee"/>
+<text x="40" y="328" font-size="11.5" fill="#17283e" font-weight="650">核心前提：主 KV 能不能压到 288 B 取决于 Attention 算子支持。DeepInfer 的 FlashMLA 同时支持 FP8 与 FP4，SGLang 需先打通对应 FP4 核。</text>
+</svg>

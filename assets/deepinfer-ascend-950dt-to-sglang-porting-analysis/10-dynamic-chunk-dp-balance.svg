@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360" role="img" aria-labelledby="t10 d10" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t10">固定 Token 上限 Chunk 与二次代价动态 Chunk 在 DP 组内的同步等待对比</title>
+<desc id="d10">展示长短前缀混跑时，固定 4K token chunk 如何让短前缀卡干等长前缀卡，以及按二次耗时模型加 AllReduce MIN 动态分配 chunk 长度后如何对齐各卡完成时间。</desc>
+<rect x="0.5" y="0.5" width="799" height="359" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">同样算 4K 新 Token，为什么快卡会干等慢卡？</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">注意力耗时与已缓存历史前缀 c 成正比；固定切块长度会在 DP 同步点拉出长空闲气泡</text>
+
+<!-- Top half: Fixed Chunk -->
+<rect x="24" y="74" width="752" height="122" rx="8" fill="#fff7ed" stroke="#fed7aa"/>
+<text x="40" y="96" font-size="12.5" fill="#9a3412" font-weight="750">① 固定 Token 上限（每张卡都固定算 4K 新 token）</text>
+
+<text x="40" y="130" font-size="11.5" fill="#17283e" font-weight="650">DP Rank 0（带 100K 前缀）</text>
+<rect x="206" y="112" width="470" height="28" rx="5" fill="#fb923c" stroke="#c2410c"/>
+<text x="441" y="130" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">4K 新 token × 读 100K 历史 KV（耗时很长）</text>
+
+<text x="40" y="170" font-size="11.5" fill="#17283e" font-weight="650">DP Rank 1（带 4K 前缀）</text>
+<rect x="206" y="152" width="165" height="28" rx="5" fill="#38bdf8" stroke="#0284c7"/>
+<text x="288" y="170" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">4K × 读 4K 历史（很快）</text>
+<rect x="371" y="152" width="305" height="28" rx="5" fill="#fee2e2" stroke="#ef4444" stroke-dasharray="5 3"/>
+<text x="523" y="170" font-size="11" fill="#b91c1c" text-anchor="middle" font-weight="700">空闲干等 Rank 0 到达 DP 同步点</text>
+
+<line x1="676" y1="106" x2="676" y2="186" stroke="#b91c1c" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="684" y="150" font-size="10.5" fill="#b91c1c" font-weight="700">DP 同步屏障</text>
+
+<!-- Bottom half: Dynamic Chunk -->
+<rect x="24" y="210" width="752" height="128" rx="8" fill="#f0fdf9" stroke="#99f6e4"/>
+<text x="40" y="232" font-size="12.5" fill="#115e59" font-weight="750">② 二次代价模型 cost(q, c) + DP 组内 AllReduce MIN 时间预算</text>
+
+<text x="40" y="268" font-size="11.5" fill="#17283e" font-weight="650">DP Rank 0（带 100K 前缀）</text>
+<rect x="206" y="250" width="290" height="28" rx="5" fill="#147167" stroke="#0f4c45"/>
+<text x="351" y="268" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">反解较小 q（如 2K 新 token）→ 按时完成</text>
+
+<text x="40" y="308" font-size="11.5" fill="#17283e" font-weight="650">DP Rank 1（带 4K 前缀）</text>
+<rect x="206" y="290" width="290" height="28" rx="5" fill="#0d9488" stroke="#115e59"/>
+<text x="351" y="308" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">反解较大 q（如 8K 新 token）→ 多干活、同时完</text>
+
+<line x1="496" y1="244" x2="496" y2="324" stroke="#147167" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="506" y="280" font-size="11" fill="#147167" font-weight="750">几乎同时到达同步点</text>
+<text x="506" y="296" font-size="10.5" fill="#4b5e76">SGLang 已有 PP 版 DynamicChunkSizer</text>
+<text x="506" y="311" font-size="10.5" fill="#4b5e76">只需把预算对齐扩展到 DP 组</text>
+</svg>
