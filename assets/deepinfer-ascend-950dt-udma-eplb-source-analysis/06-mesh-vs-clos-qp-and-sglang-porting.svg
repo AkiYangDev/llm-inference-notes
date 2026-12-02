@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="390" viewBox="0 0 800 390" role="img" aria-labelledby="t6 d6" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t6">单机 MESH 4 QP vs 跨机 CLOS 1 QP 策略与 SGLang 迁移前置条件</title>
+<desc id="d6">上半部分对比 peer_count 小于等于 8 的 4 QP 双网络层策略和大于 8 的 1 CLOS QP 策略；下半部分列出 SGLang 从现行 HCCL P2P 物理字节视图迁往 UDMA 必须满足的三项工程前提。</desc>
+<rect x="0.5" y="0.5" width="799" height="389" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">从单机 EP8 到超节点 EP64 的 QP 策略，以及 SGLang 迁移的 3 道前提</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">udma_copy.cpp 在初始化时按对端数量自动切换 QP 形态，核函数本身完全不感知单机或跨机</text>
+
+<!-- Top half: 2 topology modes -->
+<rect x="24" y="74" width="368" height="132" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.3"/>
+<text x="40" y="96" font-size="12.5" fill="#1e3a8a" font-weight="750">模式 A：单机内（peer_count ≤ 8，如 Prefill EP8）</text>
+<text x="40" y="117" font-size="10.5" fill="#1e3a8a">• 配置 4 个 Direct MESH QP（configured_qp_num = 4）</text>
+<text x="40" y="135" font-size="10.5" fill="#334155">• 网络平面分流：qp 0 → NET_LAYER_0，qp 1/2/3 → NET_LAYER_1</text>
+<text x="40" y="153" font-size="10.5" fill="#334155">• 原因：机内对端少，靠单对端多 QP 并行把全互联带宽打满</text>
+<text x="40" y="171" font-size="10.5" fill="#1d4ed8" font-weight="650">• 少活保护：描述符不足 14 条的对端只启用 1 个 QP，避免空跑</text>
+<text x="40" y="191" font-size="9.8" fill="#64748b">（源码位置：csrc/eplb/asc/udma_copy.cpp L52-L71）</text>
+
+<rect x="408" y="74" width="368" height="132" rx="8" fill="#f0fdf9" stroke="#147167" stroke-width="1.3"/>
+<text x="424" y="96" font-size="12.5" fill="#115e59" font-weight="750">模式 B：超节点跨机（peer_count &gt; 8，如 Decode EP64）</text>
+<text x="424" y="117" font-size="10.5" fill="#115e59">• 配置 1 个 CLOS QP（configured_qp_num = 1）</text>
+<text x="424" y="135" font-size="10.5" fill="#334155">• 原因：EP64 一次重排同时向几十个对端拉取，靠 peer 数扩并行</text>
+<text x="424" y="153" font-size="10.5" fill="#334155">• 若每个对端仍开 4 QP，QP 资源开销翻倍且易加剧交换机拥塞</text>
+<text x="424" y="171" font-size="10.5" fill="#0f766e" font-weight="650">• 统一入口：is_within_nvl_domain() 在 NPU 上始终为 True</text>
+<text x="424" y="191" font-size="9.8" fill="#64748b">（超节点全组走 UDMA，无需回退 HCCL batch_isend_irecv）</text>
+
+<!-- Bottom half: 3 prerequisites for porting to SGLang -->
+<rect x="24" y="222" width="752" height="150" rx="9" fill="#fffaf0" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="40" y="245" font-size="13" fill="#92400e" font-weight="750">要把这套 UDMA 搬运迁进 SGLang Ascend 主线，先对齐哪 3 个前置条件？</text>
+
+<rect x="40" y="260" width="230" height="96" rx="7" fill="#fff" stroke="#fcd34d"/>
+<text x="52" y="280" font-size="11.2" fill="#92400e" font-weight="750">① 连续无 Padding 的张量契约</text>
+<text x="52" y="298" font-size="10" fill="#4b5e76">UDMA 快路径要求专家第 0 维</text>
+<text x="52" y="313" font-size="10" fill="#4b5e76">连续且无跨槽 padding；SGLang</text>
+<text x="52" y="328" font-size="10" fill="#4b5e76">已完成的物理字节视图重构</text>
+<text x="52" y="343" font-size="10" fill="#92400e" font-weight="650">（PR #49701）正好铺平了地基。</text>
+
+<rect x="285" y="260" width="230" height="96" rx="7" fill="#fff" stroke="#fcd34d"/>
+<text x="297" y="280" font-size="11.2" fill="#92400e" font-weight="750">② 单层 SHMEM Mirror 预算</text>
+<text x="297" y="298" font-size="10" fill="#4b5e76">按 2 MiB 对齐预留单层专家容</text>
+<text x="297" y="313" font-size="10" fill="#4b5e76">量（且必须在 ACLSHMEM 初始化</text>
+<text x="297" y="328" font-size="10" fill="#4b5e76">前一次算准多组容量上限），</text>
+<text x="297" y="343" font-size="10" fill="#92400e" font-weight="650">与 KV 显存池提前扣除避免 OOM。</text>
+
+<rect x="530" y="260" width="230" height="96" rx="7" fill="#fff" stroke="#fcd34d"/>
+<text x="542" y="280" font-size="11.2" fill="#92400e" font-weight="750">③ ACLSHMEM 与现网通信共存</text>
+<text x="542" y="298" font-size="10" fill="#4b5e76">通过 rank 0 广播 uniqueid 启动，</text>
+<text x="542" y="313" font-size="10" fill="#4b5e76">动态加载 bootstrap 插件，</text>
+<text x="542" y="328" font-size="10" fill="#4b5e76">并保留 HCCL P2P 作为跨超节点</text>
+<text x="542" y="343" font-size="10" fill="#92400e" font-weight="650">或 910C 平台的通用回退路径。</text>
+</svg>

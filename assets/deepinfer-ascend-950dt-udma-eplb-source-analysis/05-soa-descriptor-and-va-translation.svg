@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="430" viewBox="0 0 800 430" role="img" aria-labelledby="t5 d5" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t5">UDMA 核内部机制：SoA 描述符表、按字节降序分片与跨卡 VA 重定位</title>
+<desc id="d5">左侧展示 udma_copy.cpp 如何按对端分组、按字节降序排、以 14 条为一片计算活跃 QP 数并压缩成 SoA 表上传；右侧展示 udma_copy.asc 如何按 block 映射到 (peer, qp) 并把本地 heap 地址翻译为对端注册 VA。</desc>
+<rect x="0.5" y="0.5" width="799" height="429" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">钻进 udma_copy.cpp 与 .asc：一次单边拉取如何切分 QP 与换算地址？</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">主机侧把零碎张量压成一张连续 int64 SoA 表；设备侧每个 AI Vector 核独占一条 (peer, qp) 通道</text>
+
+<!-- Left panel: Host descriptor packing -->
+<rect x="24" y="74" width="368" height="336" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="40" y="98" font-size="13" fill="#17283e" font-weight="750">一、主机侧建表（prepare_dynamic_table）</text>
+
+<rect x="40" y="112" width="336" height="54" rx="6" fill="#fff" stroke="#94a3b8"/>
+<text x="52" y="131" font-size="11" fill="#17283e" font-weight="700">1. 连续无 padding 校验 + 按对端 src_rank 分组</text>
+<text x="52" y="148" font-size="10" fill="#4b5e76">核验 stride(0) × elem_size == slot_bytes；把该专家关联的</text>
+<text x="52" y="160" font-size="10" fill="#4b5e76">主权重、Scale 等所有张量展开为 (dst, src, bytes) 行</text>
+
+<rect x="40" y="176" width="336" height="58" rx="6" fill="#fffbeb" stroke="#f59e0b"/>
+<text x="52" y="195" font-size="11" fill="#92400e" font-weight="700">2. 同对端内按 bytes 降序排 + 动态决定活跃 QP 数</text>
+<text x="52" y="212" font-size="10" fill="#78350f">大权重排前面、小 Scale 填尾巴（LPT 负载均衡）；</text>
+<text x="52" y="226" font-size="10" fill="#78350f">slice_count = min(qp_num, ceil(count / 14))，少活不开空 QP</text>
+
+<!-- SoA table layout diagram -->
+<rect x="40" y="246" width="336" height="148" rx="6" fill="#eff6ff" stroke="#3b82f6"/>
+<text x="52" y="266" font-size="11" fill="#1e3a8a" font-weight="700">3. 紧凑 SoA 表（Pinned 内存异步 H2D，上限 8,192 int64）</text>
+
+<rect x="52" y="278" width="40" height="32" rx="4" fill="#235ab4"/>
+<text x="72" y="298" font-size="9.5" fill="#fff" text-anchor="middle" font-weight="700">N</text>
+<rect x="96" y="278" width="84" height="32" rx="4" fill="#dbeafe" stroke="#235ab4"/>
+<text x="138" y="298" font-size="9.5" fill="#1e3a8a" text-anchor="middle" font-weight="700">dst_table[N]</text>
+<rect x="184" y="278" width="84" height="32" rx="4" fill="#dbeafe" stroke="#235ab4"/>
+<text x="226" y="298" font-size="9.5" fill="#1e3a8a" text-anchor="middle" font-weight="700">src_table[N]</text>
+<rect x="272" y="278" width="92" height="32" rx="4" fill="#dbeafe" stroke="#235ab4"/>
+<text x="318" y="298" font-size="9.5" fill="#1e3a8a" text-anchor="middle" font-weight="700">size_table[N]</text>
+
+<rect x="52" y="318" width="98" height="32" rx="4" fill="#ccfbf1" stroke="#147167"/>
+<text x="101" y="338" font-size="9.5" fill="#115e59" text-anchor="middle" font-weight="700">peer_table[P]</text>
+<rect x="154" y="318" width="108" height="32" rx="4" fill="#ccfbf1" stroke="#147167"/>
+<text x="208" y="338" font-size="9.5" fill="#115e59" text-anchor="middle" font-weight="700">offset_table[P+1]</text>
+<rect x="266" y="318" width="98" height="32" rx="4" fill="#ccfbf1" stroke="#147167"/>
+<text x="315" y="338" font-size="9.5" fill="#115e59" text-anchor="middle" font-weight="700">slice_table[P]</text>
+
+<text x="52" y="372" font-size="9.8" fill="#1d4ed8">说明：N 为总描述符条数，P 为对端数；SoA 连续存放</text>
+<text x="52" y="385" font-size="9.8" fill="#1d4ed8">让核函数一次加载整段元数据，不传零碎小参数。</text>
+
+<!-- Right panel: Device Ascend C kernel -->
+<rect x="408" y="74" width="368" height="336" rx="9" fill="#f0fdf9" stroke="#147167" stroke-width="1.3"/>
+<text x="424" y="98" font-size="13" fill="#115e59" font-weight="750">二、设备侧 Ascend C 核（udma_copy.asc）</text>
+
+<rect x="424" y="112" width="336" height="58" rx="6" fill="#fff" stroke="#0d9488"/>
+<text x="436" y="131" font-size="11" fill="#115e59" font-weight="700">1. 一个 AI Vector Block 独占一条 (peer, qp)</text>
+<text x="436" y="148" font-size="10" fill="#134e4a">block_dim = peer_count × qp_count；核内直接算：</text>
+<text x="436" y="162" font-size="10" fill="#0f766e" font-weight="650">peer_idx = block / qp_count，qp_idx = block % qp_count</text>
+
+<!-- VA translation highlight box -->
+<rect x="424" y="182" width="336" height="106" rx="6" fill="#fef2f2" stroke="#ef4444" stroke-width="1.3"/>
+<text x="436" y="202" font-size="11.2" fill="#991b1b" font-weight="750">2. 关键坑点：跨卡 SHMEM 虚拟地址（VA）重定位</text>
+<text x="436" y="220" font-size="10" fill="#7f1d1d">各卡 aclshmem 堆基址不同，绝不能直接把本进程映射地址塞给 UDMA！</text>
+<rect x="436" y="230" width="312" height="24" rx="4" fill="#fff" stroke="#fca5a5"/>
+<text x="592" y="246" font-size="10.2" fill="#991b1b" text-anchor="middle" font-weight="700">offset = src_table[i] − local_heap_base</text>
+<rect x="436" y="259" width="312" height="24" rx="4" fill="#fff" stroke="#fca5a5"/>
+<text x="592" y="275" font-size="10.2" fill="#115e59" text-anchor="middle" font-weight="700">remote_src = remote_mem(peer, qp_idx)->addr + offset</text>
+
+<rect x="424" y="300" width="336" height="94" rx="6" fill="#ccfbf1" stroke="#0d9488"/>
+<text x="436" y="320" font-size="11" fill="#115e59" font-weight="700">3. 步长交错提交 + 单次 QP Quiet 收尾</text>
+<text x="436" y="338" font-size="10" fill="#134e4a">for (i = start + qp_idx; i &lt; end; i += slice_count):</text>
+<text x="436" y="354" font-size="10" fill="#115e59" font-weight="700">  aclshmemi_udma_read(dst, remote_src, peer, qp_idx, bytes)</text>
+<text x="436" y="370" font-size="10" fill="#134e4a">循环结束后只调用 1 次 aclshmemx_udma_qp_quiet(peer, qp_idx)</text>
+<text x="436" y="385" font-size="9.6" fill="#0f766e">→ 大块与小块均匀交错落到各 QP，最后一次性确认落盘完成</text>
+</svg>

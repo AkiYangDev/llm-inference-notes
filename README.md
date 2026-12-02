@@ -28,6 +28,8 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 
 ## 专题文章
 
+- [从 HCCL P2P 到 UDMA 单边搬运：DeepInfer 的 Ascend 950DT 动态 EPLB 全链路源码剖析](docs/performance/deepinfer-ascend-950dt-udma-eplb-source-analysis.md)：沿着 `DeepInfer@70081482` 的图内计数核、TileLang 分层规划、单层 2 MiB SHMEM Mirror 双流重叠与 64 行 Ascend C UDMA GET 核，对照 `sglang@c92a64a1` HCCL P2P 路径讲清原理与迁移前提，附 6 张机制图。
+
 - [读懂 DeepSeek 线上推理部署 Q&A：155 万亿 token/天背后的架构、存储与调度账本](docs/performance/deepseek-production-inference-deployment-qa-explained.md)：基于 `DeepInfer@70081482` 官方部署 Q&A、Wide-EP Pareto 曲线与拓扑源码，用 7 张机制图拆解 E/P/D 分离、EP64 vs EP8、四套负载均衡、100 PiB 3FS 10+2 纠删码缓存、SWA 128-token 有界重放、ZOS、DSpark 变长验证与大 EP 容灾。
 
 - [DeepInfer 的 Ascend 950DT 源码拆解：对照 SGLang 最新主线与在途 PR，哪些优化还值得迁？](docs/performance/deepinfer-ascend-950dt-to-sglang-porting-analysis.md)：结合 DeepSeek-V4.1-Flash 线上数据与官方 128K Pareto 曲线，逐项核对 `sglang@c92a64a1` 与 `sgl-kernel-npu` 代码及在途 PR，梳理 10 项 950DT 移植优先级与社区踩坑，附 11 张机制图。

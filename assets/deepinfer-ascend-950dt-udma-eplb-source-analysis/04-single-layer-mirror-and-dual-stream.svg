@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="410" viewBox="0 0 800 410" role="img" aria-labelledby="t4 d4" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t4">单层 SHMEM Mirror 的四步接力、双流重叠与两道流级栅栏</title>
+<desc id="d4">展示 _shuffle_layer_intranode 在单层权重搬运中的双流执行时间线：拷入 Mirror、第一道 barrier_all、remote_stream UDMA GET 与主流行 intra_copies 并行重叠、wait 同步、local_fills 与第二道 barrier_all。</desc>
+<rect x="0.5" y="0.5" width="799" height="409" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">一层权重怎么安全换防？单层 Mirror + 双流重叠 + 两道流级栅栏</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">显存里只申请 1 层大小的 2 MiB 对齐 SHMEM Mirror（逐层复用）；两条 NPU 流错开跑，全程不阻塞 CPU</text>
+
+<!-- Timeline container -->
+<rect x="24" y="74" width="752" height="196" rx="9" fill="#fafcff" stroke="#cbd5e1"/>
+<text x="40" y="96" font-size="12" fill="#17283e" font-weight="750">第 L 层执行时间线（_shuffle_layer_intranode，shuffle.py L139-L165）</text>
+
+<!-- Stream labels -->
+<text x="40" y="142" font-size="11.5" fill="#1e3a8a" font-weight="700">主计算流</text>
+<text x="40" y="157" font-size="9.5" fill="#64748b">current_stream</text>
+
+<text x="40" y="218" font-size="11.5" fill="#115e59" font-weight="700">远端读取流</text>
+<text x="40" y="233" font-size="9.5" fill="#64748b">_remote_stream</text>
+
+<!-- Step 1: m.copy_(weight) -->
+<rect x="122" y="122" width="112" height="44" rx="6" fill="#dbeafe" stroke="#235ab4"/>
+<text x="178" y="141" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700">① 拷入 Mirror</text>
+<text x="178" y="156" font-size="9.5" fill="#1d4ed8" text-anchor="middle">m.copy_(weight)</text>
+
+<!-- Barrier 1 -->
+<line x1="248" y1="108" x2="248" y2="254" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4 3"/>
+<rect x="239" y="114" width="18" height="60" rx="4" fill="#fee2e2" stroke="#dc2626"/>
+<text x="248" y="148" font-size="9.5" fill="#991b1b" text-anchor="middle" font-weight="750">B1</text>
+
+<!-- Overlap zone -->
+<rect x="268" y="122" width="218" height="44" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+<text x="377" y="141" font-size="11" fill="#075985" text-anchor="middle" font-weight="700">②-A 卡内搬运（intra_copies）</text>
+<text x="377" y="156" font-size="9.5" fill="#0369a1" text-anchor="middle">weight[dst].copy_(mirror[src])</text>
+
+<rect x="268" y="198" width="242" height="44" rx="6" fill="#ccfbf1" stroke="#147167" stroke-width="1.5"/>
+<text x="389" y="217" font-size="11" fill="#115e59" text-anchor="middle" font-weight="750">②-B 远端 UDMA GET（submit_read）</text>
+<text x="389" y="232" font-size="9.5" fill="#0f766e" text-anchor="middle">对端 Mirror → 直写本卡 weight[dst]</text>
+
+<!-- Event wait arrows -->
+<path d="M248 166 L268 206" fill="none" stroke="#147167" stroke-width="1.4" stroke-dasharray="3 2"/>
+<text x="262" y="186" font-size="9" fill="#0f766e" font-weight="700">wait_stream(current)</text>
+
+<path d="M510 220 L526 166" fill="none" stroke="#147167" stroke-width="1.5"/>
+<text x="488" y="186" font-size="9" fill="#115e59" font-weight="700">wait()</text>
+
+<!-- Step 3: local_fills -->
+<rect x="528" y="122" width="144" height="44" rx="6" fill="#fef3c7" stroke="#d97706"/>
+<text x="600" y="141" font-size="11" fill="#92400e" text-anchor="middle" font-weight="700">③ 补齐重复槽</text>
+<text x="600" y="156" font-size="9.5" fill="#b45309" text-anchor="middle">local_fills 本地复制</text>
+
+<!-- Barrier 2 -->
+<line x1="688" y1="108" x2="688" y2="254" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4 3"/>
+<rect x="679" y="114" width="18" height="60" rx="4" fill="#fee2e2" stroke="#dc2626"/>
+<text x="688" y="148" font-size="9.5" fill="#991b1b" text-anchor="middle" font-weight="750">B2</text>
+
+<rect x="706" y="122" width="58" height="44" rx="6" fill="#f1f5f9" stroke="#94a3b8"/>
+<text x="735" y="141" font-size="10" fill="#334155" text-anchor="middle" font-weight="700">进入</text>
+<text x="735" y="156" font-size="10" fill="#334155" text-anchor="middle" font-weight="700">第 L+1 层</text>
+
+<!-- Bottom: 3 safety invariants -->
+<rect x="24" y="284" width="240" height="108" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+<text x="38" y="306" font-size="11.5" fill="#991b1b" font-weight="750">为什么必须有两道流级栅栏？</text>
+<text x="38" y="325" font-size="10" fill="#7f1d1d">• B1（aclshmemx_barrier_all）：</text>
+<text x="38" y="340" font-size="10" fill="#7f1d1d">  确保所有卡都把第 L 层拷进 Mirror，</text>
+<text x="38" y="355" font-size="10" fill="#7f1d1d">  否则远端 GET 会读到上一层旧数据。</text>
+<text x="38" y="372" font-size="10" fill="#7f1d1d">• B2：确保全组拉完再进入 L+1 覆写。</text>
+
+<rect x="280" y="284" width="240" height="108" rx="8" fill="#fffaf0" stroke="#fed7aa"/>
+<text x="294" y="306" font-size="11.5" fill="#9a3412" font-weight="750">为什么要闭包兜住 table 张量？</text>
+<text x="294" y="325" font-size="10" fill="#4b5e76">• submit_read 异步上传描述符表</text>
+<text x="294" y="340" font-size="10" fill="#4b5e76">  table 并立刻返回 Python 层。</text>
+<text x="294" y="355" font-size="10" fill="#4b5e76">• wait() 闭包显式持有 _ = table，</text>
+<text x="294" y="372" font-size="10" fill="#9a3412" font-weight="650">  防止核还没读完就被 GC 回收复写。</text>
+
+<rect x="536" y="284" width="240" height="108" rx="8" fill="#f0fdf9" stroke="#99f6e4"/>
+<text x="550" y="306" font-size="11.5" fill="#115e59" font-weight="750">同一专家多槽只拉一次</text>
+<text x="550" y="325" font-size="10" fill="#134e4a">• 若本卡新布局里要放 2 份专家 #7，</text>
+<text x="550" y="340" font-size="10" fill="#134e4a">  只给首个槽位建一条 UDMA 路由。</text>
+<text x="550" y="355" font-size="10" fill="#134e4a">• 远端拉完后由 local_fills 在本卡</text>
+<text x="550" y="372" font-size="10" fill="#115e59" font-weight="650">  HBM 内部复制，省一半跨卡流量。</text>
+</svg>

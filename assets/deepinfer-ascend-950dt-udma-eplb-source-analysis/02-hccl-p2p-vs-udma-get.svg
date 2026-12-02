@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400" role="img" aria-labelledby="t2 d2" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t2">HCCL 双边批量 P2P 与 Ascend 950DT UDMA 单边拉取核心对比</title>
+<desc id="d2">上下两栏直观对比传统 HCCL batch_isend_irecv 的双边配对、接收缓冲中转与分批防挂死，以及 DeepInfer 950DT 的 SHMEM 单层镜像、UDMA 单边直写目标权重槽与双流重叠。</desc>
+<defs>
+<marker id="arrOrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+  <path d="M 0 1 L 10 5 L 0 9 z" fill="#c2410c"/>
+</marker>
+<marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+  <path d="M 0 1 L 10 5 L 0 9 z" fill="#147167"/>
+</marker>
+</defs>
+
+<rect x="0.5" y="0.5" width="799" height="399" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">为什么要从 HCCL 双边 P2P 换成 UDMA 单边拉取？</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">本质区别在“谁来指挥搬运”和“数据要不要在接收端多落一次临时缓冲”</text>
+
+<!-- Top: HCCL P2P -->
+<rect x="24" y="74" width="752" height="142" rx="9" fill="#fff7ed" stroke="#fdba74" stroke-width="1.3"/>
+<text x="40" y="96" font-size="13" fill="#9a3412" font-weight="750">① 常规路径：HCCL / NCCL 双边批量 P2P（batch_isend_irecv）</text>
+
+<rect x="40" y="110" width="150" height="58" rx="6" fill="#fff" stroke="#fb923c"/>
+<text x="115" y="131" font-size="11.5" fill="#17283e" text-anchor="middle" font-weight="700">发送方 Rank A</text>
+<text x="115" y="148" font-size="10" fill="#9a3412" text-anchor="middle">必须构造严格对称 isend</text>
+<text x="115" y="161" font-size="9.5" fill="#64748b" text-anchor="middle">还要按桶/chunk 分批防挂死</text>
+
+<path d="M190 139 L268 139" stroke="#c2410c" stroke-width="2" marker-end="url(#arrOrg)"/>
+<text x="229" y="131" font-size="10" fill="#9a3412" text-anchor="middle" font-weight="700">双边握手</text>
+<text x="229" y="154" font-size="9.5" fill="#9a3412" text-anchor="middle">收发严格对齐</text>
+
+<rect x="270" y="110" width="196" height="58" rx="6" fill="#ffedd5" stroke="#ea580c"/>
+<text x="368" y="131" font-size="11.5" fill="#9a3412" text-anchor="middle" font-weight="700">接收方临时 recv_buffers</text>
+<text x="368" y="148" font-size="10" fill="#7c2d12" text-anchor="middle">不敢直写原权重（防覆盖别人要读的旧槽）</text>
+<text x="368" y="161" font-size="9.5" fill="#9a3412" text-anchor="middle">整层通信完，先全收进中转缓冲</text>
+
+<path d="M466 139 L534 139" stroke="#c2410c" stroke-width="2" marker-end="url(#arrOrg)"/>
+<text x="500" y="131" font-size="10" fill="#9a3412" text-anchor="middle" font-weight="700">二次拷贝</text>
+<text x="500" y="154" font-size="9.5" fill="#9a3412" text-anchor="middle">buf → weight</text>
+
+<rect x="536" y="110" width="224" height="58" rx="6" fill="#fff" stroke="#fb923c"/>
+<text x="648" y="131" font-size="11.5" fill="#17283e" text-anchor="middle" font-weight="700">接收方 Rank B 权重槽位</text>
+<text x="648" y="148" font-size="10" fill="#4b5e76" text-anchor="middle">卡内拷贝也要先过 recv_buffers 中转</text>
+<text x="648" y="161" font-size="9.5" fill="#9a3412" text-anchor="middle">多一轮显存读写 + 每桶 req.wait() 串行</text>
+
+<text x="40" y="198" font-size="10.5" fill="#7c2d12">痛点：发送与接收两端步调强耦合；SGLang 需设 P2P_BATCH_CHUNK_SIZE 防大重排挂死，DeepInfer 回退路径也要按差值分桶串行提交。</text>
+
+<!-- Bottom: UDMA One-Sided GET -->
+<rect x="24" y="232" width="752" height="150" rx="9" fill="#f0fdf9" stroke="#147167" stroke-width="1.5"/>
+<text x="40" y="254" font-size="13" fill="#115e59" font-weight="750">② Ascend 950DT 路径：单层 SHMEM Mirror + UDMA 单边 GET（udma_copy.asc）</text>
+
+<rect x="40" y="268" width="184" height="62" rx="6" fill="#fff" stroke="#0d9488"/>
+<text x="132" y="289" font-size="11.5" fill="#115e59" text-anchor="middle" font-weight="700">发送方单层 SHMEM Mirror</text>
+<text x="132" y="306" font-size="10" fill="#0f766e" text-anchor="middle">本层开搬前原权重先拷入 Mirror</text>
+<text x="132" y="320" font-size="9.5" fill="#4b5e76" text-anchor="middle">发完流级 barrier 后发送方零参与</text>
+
+<path d="M224 299 L340 299" stroke="#147167" stroke-width="2.4" marker-end="url(#arrTeal)"/>
+<text x="282" y="289" font-size="10.5" fill="#115e59" text-anchor="middle" font-weight="750">单边 UDMA READ</text>
+<text x="282" y="314" font-size="9.5" fill="#0f766e" text-anchor="middle">接收方独立流自主拉取</text>
+
+<rect x="342" y="268" width="214" height="62" rx="6" fill="#ccfbf1" stroke="#147167" stroke-width="1.4"/>
+<text x="449" y="289" font-size="11.5" fill="#115e59" text-anchor="middle" font-weight="750">直写接收方目标权重槽（零中转）</text>
+<text x="449" y="306" font-size="10" fill="#134e4a" text-anchor="middle">旧权重已被镜像保护，新槽可直接覆盖</text>
+<text x="449" y="320" font-size="9.5" fill="#0f766e" text-anchor="middle">同专家多槽只拉 1 次，其余本地复制</text>
+
+<rect x="572" y="268" width="188" height="62" rx="6" fill="#fff" stroke="#0d9488"/>
+<text x="666" y="289" font-size="11.5" fill="#17283e" text-anchor="middle" font-weight="700">主流行同步做卡内拷贝</text>
+<text x="666" y="306" font-size="10" fill="#0f766e" text-anchor="middle">_remote_stream 跑 UDMA GET</text>
+<text x="666" y="320" font-size="10" fill="#0f766e" text-anchor="middle">主流行并发跑 intra_copies</text>
+
+<text x="40" y="362" font-size="10.5" fill="#134e4a">收益：发送方无需构造 isend；接收方省掉 recv_buffers 二次写回；单边拉取与卡内搬运双流重叠；两次同步全是 NPU 流级 barrier。</text>
+</svg>

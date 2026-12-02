@@ -2,7 +2,7 @@
 
 MoE 大模型推理里有一个绕不开的木桶效应：同一层的专家计算很少均匀摊开，几张分到热点专家的卡跑得冒烟，其余卡却只能在集合通信的栅栏前干等。EPLB（Expert Parallelism Load Balancer，专家负载均衡）的思路很直接，通过给热点专家增配物理副本、动态调整各卡上的专家摆放位置来拉平负载；但收益背后也跟着一整串真实代价，包括热度统计偏差、规划决策滞后、跨卡搬运权重、静态图地址约束以及显存与 KV Cache 的拉锯。
 
-这套专题一共收录 **35 篇文章**，基于 SGLang 与 Ascend 的固定代码提交和实测数据，把动态 EPLB 从零基础直觉一路拆到物理存储字节、通信显存、端到端服务收益与生产自适应设计。每篇文章都标明了对应的源码提交与实验边界，教学算例、源码事实和上板实测严格分开。
+这套专题一共收录 **36 篇文章**，基于 SGLang、DeepInfer 与 Ascend 的固定代码提交和实测数据，把动态 EPLB 从零基础直觉一路拆到物理存储字节、UDMA 单边搬运、通信显存、端到端服务收益与生产自适应设计。每篇文章都标明了对应的源码提交与实验边界，教学算例、源码事实和上板实测严格分开。
 
 ```mermaid
 flowchart LR
@@ -88,6 +88,7 @@ flowchart LR
 | :--- | :--- |
 | GPU 和 NPU 到底共用了哪些搬运逻辑，差异收口在哪一层 | [SGLang 的 GPU / NPU 动态 EPLB 实现对照](sglang-eplb-gpu-npu-implementation.md) |
 | 当前 Ascend 物理字节视图迁移怎么去掉 NZ→ND 整层中转 | [搬专家权重，还需要 NZ→ND 吗](../performance/ascend-eplb-physical-storage-migration.md) |
+| 在 Ascend 950DT 上如何把 HCCL 双边 P2P 换成 SHMEM UDMA 单边拉取 | [从 HCCL P2P 到 UDMA 单边搬运：DeepInfer 950DT 动态 EPLB 源码剖析](../performance/deepinfer-ascend-950dt-udma-eplb-source-analysis.md) |
 | 合法的 int32 打包权重为什么曾被拒绝（1088 字节专家块排查） | [合法 int32 view 为什么曾被拒绝](../performance/eplb-packed-nd-byte-boundaries.md) |
 | FP4 packed NZ 格式为什么应补全格式检查而非放宽 stride | [FP4 格式补全为何不用放宽 stride](../performance/eplb-fp4-nz-format-validation.md) |
 | 图捕获以后，为什么能原位改内容却不能随便换张量对象 | [图捕获以后，为什么不能随便换张量](../performance/graph-capture-tensor-storage.md) |
