@@ -2,11 +2,11 @@
 
 11 月 28 日，DeepSeek 在 DeepInfer 仓库里合入了一轮面向 Ascend 950DT 的优化，涵盖 1GB 大页 KV Cache、UDMA 专家权重重排、融合注意力、Mega-MHC 和采样校验入图。三天后（12 月 1 日），官方公开了 DeepSeek-V4.1-Flash 在 `950DT-PC16 UBL128` 与 NVIDIA SM100 上的线上运行数据（[推理部署 Q&A](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/doc/inference_deployment_qa.md#L17) 中“某竞品”即 SM100，单集群日吞吐 155 万亿 token）。
 
-把 DeepInfer 这批 950DT 实现和 SGLang 主线、在途 PR 逐项核对后，当前 SGLang 完全空白且尚无在途 PR 的只剩两块：NPU HBM 的 1GB 独占大页 KV Cache，以及 EPLB 走 ACLSHMEM + UDMA 的单边异步搬运。YOCO SWA 有界重放和二次代价动态 Chunk 主线已有骨架，950DT 主要是被 `deepseek_v4_hook.py` 的平台门禁挡住了；MegaMoE 零拷贝、DSpark 采样入图和 TileLang-Ascend 也各有在途 PR，适合跟上游协作推进后补齐剩余部分。
+把 DeepInfer 这批 950DT 实现和 SGLang 主线、在途 PR 逐项核对后，当前 SGLang 尚无在途方案的主要是 EPLB 走 ACLSHMEM + UDMA 的单边异步搬运；NPU HBM 1GB 大页 KV Cache 已有开发推进；YOCO SWA 有界重放和二次代价动态 Chunk 主线已有骨架，950DT 主要是被 `deepseek_v4_hook.py` 的平台门禁挡住了；MegaMoE 零拷贝、DSpark 采样入图、FlashMLA FP4/FP8 主 KV 对齐和 TileLang-Ascend 也各有上游工作在推进，更适合协作合入后补齐剩余部分。
 
 下文源码与 PR 核对固定在 2026-12-02 的三个提交：`deepseek-ai/DeepInfer@700814822b63fd04b73146b7deb346380cd90351`、`sgl-project/sglang@c92a64a1e0ae0b5ccdff58ca5a16f182794d3047` 和 `sgl-project/sgl-kernel-npu@2308203e716b151cdee449ddca4aef9f56851fd5`。
 
-## 一、把线上数据放回官方 Pareto 曲线：950DT 的四个约束
+## 一、950DT 线上数据与官方 Pareto 曲线对照
 
 `950DT-PC16 UBL128` 指单机 16 张 Ascend 950DT，多台机器通过 Unified Bus（灵衢高速总线）组成 128 卡互联域，用于超节点内跑大专家并行（Wide-EP64/128）。下面是 2026-12-01 16:00–18:00 观测窗口的线上数据原图。
 
@@ -30,7 +30,7 @@
 
 *图 2　以 SM100 为 100% 基准的 950DT 相对比例，以及闲时单卡创收的交叉验算。*
 
-### 1.24:1 配比和闲时收入账
+### P:D 1.24:1 配比与闲时收入核算
 
 950DT 的 Prefill 吞吐是 SM100 的 33.48%，Decode 吞吐是 41.53%，两数相除正好是 1.24:1：
 
@@ -56,7 +56,7 @@
 
 再叠加 DeepSeek-V4.1-Flash 的 YOCO 解码器有界重放只算末尾 140 个 token，纯计算时间被压到百毫秒级。计算部分变短后，TTFT 里剩下的非计算开销就更显眼，主要是近 100K 历史 KV 随机跳读带来的 HBM 页表 TLB miss，以及 DP 组内长短前缀混跑引起的同步尾延迟。
 
-### 对照 DeepInfer 官方离线 Pareto 曲线看 53.7 并发的成因
+### 结合官方 128K Pareto 曲线看 53.7 并发上限
 
 把 DeepInfer 仓库 `doc/images/` 里公开的四张 128K 上下文离线 Pareto 基准图（[prefill_pareto_ascend.png](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/doc/images/prefill_pareto_ascend.png)、[decode_pareto_ascend.png](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/doc/images/decode_pareto_ascend.png) 及对应的 SM100 曲线）和线上数据放在一起看，53.7 并发为什么停在这里就很清楚了。
 
@@ -75,7 +75,7 @@ SM100 从 8 并发拉到 64 并发，单用户速度只掉了 20%（352 → 282 
 
 再看 Decode 步长。单用户 137.9 tps 折合每 token 7.25 ms；在 DSpark 平均每步接受约 3.2 个 token 的工作点下，一整步（主模型验证前向 + 采样与拒绝判定 + DFlash 草稿生成）总时间只有约 **23 ms**。Ascend 950DT 搭配的是 aarch64 主机，单核主频和发射能力弱于高端 x86。输出层的采样、结构化输出掩码或草稿模型如果留在 Eager 模式，几十个小算子的主机下发和同步很容易吃掉几毫秒，直接拉低单用户速度。
 
-## 二、开源边界、社区动向与 SGLang 上游现状
+## 二、DeepInfer 开源范围、社区动态与 SGLang 现状
 
 [![DeepInfer Ascend 950DT 四层架构全景与开源边界](../../assets/deepinfer-ascend-950dt-to-sglang-porting-analysis/02-deepinfer-950dt-stack.svg)](../../assets/deepinfer-ascend-950dt-to-sglang-porting-analysis/02-deepinfer-950dt-stack.svg)
 
@@ -85,7 +85,7 @@ DeepInfer 开源的是离线 / 单实例推理引擎本体（Apache-2.0，环境
 
 开源版与 DeepSeek 内部版的差异在 [Q&A L287-L292](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/doc/inference_deployment_qa.md#L287-L292) 有说明：开源 `FlashMLA` 少了一处手写 SASS 优化，Decode 内核慢 5%–10%，端到端差距在 5% 以内；草稿模型内部版略新，性能差别不大。未开源的是 3FS 分布式缓存、E/P/D 线上编排以及集群级 DP 均衡器。
 
-### DeepInfer 社区在补什么，能说明什么问题
+### DeepInfer 社区 PR 与实测参考
 
 DeepInfer 仓库目前有 2.7 万多 Star、300 多个 PR（关闭了 Issues，技术讨论都在 Discussions）。翻看活跃 PR 可以发现，外部开发者正在集中给它补在线服务、PD 传输和老卡兼容：例如 OpenAI 兼容服务 [`DeepInfer #147`](https://github.com/deepseek-ai/DeepInfer/pull/147)、基于 Mooncake Transfer Engine 的 PD 分离传输 [`DeepInfer #214`](https://github.com/deepseek-ai/DeepInfer/pull/214)、HBM 前缀缓存 [`DeepInfer #155`](https://github.com/deepseek-ai/DeepInfer/pull/155)、重排时保留本地常驻专家以减少搬运的 [`DeepInfer #355`](https://github.com/deepseek-ai/DeepInfer/pull/355)（`DEEPINFER_EPLB_MINIMIZE_SHUFFLE=1`），以及社区自行维护的 Ascend 910C（[`#46`](https://github.com/deepseek-ai/DeepInfer/pull/46)、[`#267`](https://github.com/deepseek-ai/DeepInfer/pull/267)）和 910B（[`#152`](https://github.com/deepseek-ai/DeepInfer/pull/152)、[`#288`](https://github.com/deepseek-ai/DeepInfer/pull/288)）实验性适配。这些能力 SGLang 原本就有，而且 SGLang 从 910B、910C 到 950 共用同一套后端架构。
 
@@ -93,22 +93,22 @@ DeepInfer 仓库目前有 2.7 万多 Star、300 多个 PR（关闭了 Issues，�
 
 所以没必要拿 DeepInfer 的离线引擎替换 SGLang，合理的做法是把 DeepInfer 在 950DT 上验证过的底层实现按模块抽进 SGLang。
 
-### 对照 `sglang@c92a64a1` 与待合入 PR 后的现状分类
+### 对照 SGLang 主线与在途 PR 的现状分类
 
 把 `sgl-project/sglang@c92a64a1`、`sgl-project/sgl-kernel-npu@2308203e` 的主线代码和所有活跃 PR 逐项核对后，11 个候选点分成四类：
 
-| SGLang 上游现状 | 对应项目与关键提交 / PR | 后续处理方式 |
+| SGLang 现状 | 对应项目与关键提交 / PR | 后续处理方式 |
 | :--- | :--- | :--- |
-| 全仓空白，尚无在途 PR | NPU HBM 1GB 独占大页 KV Cache（`ACL_MEM_MALLOC_HUGE1G_ONLY`）、EPLB 传输层 ACLSHMEM + UDMA 单边异步 GET | 无上游冲突，可直接开发 |
+| 尚无在途方案 | EPLB 传输层 ACLSHMEM + UDMA 单边异步 GET | 无上游冲突，可直接开发 |
 | 主线已有 GPU / 通用骨架，950DT 未打通或被门禁挡住 | MegaMoE 零拷贝 `mHC / Gate → sym_buffer` 契约、YOCO Decoder 与 Encoder SWA 有界重放、DSpark 变长验证解禁 PD 分离、`DynamicChunkSizer` 从 PP 扩到 DP 组 | 复用主线骨架，补 NPU 适配并解开平台门禁 |
-| 已有密集在途 PR 推进，但留有缺口 | DSpark accept 与采样入图（`#53224`、`#53002`、`#53709`、`#53778`、`#53401`）、TileLang-Ascend `arch35` 后端（`sgl-kernel-npu #1134`）、Ascend Engram Host UVA 卸载（`sgl-kernel-npu #1138`、`sglang #52582`） | 先协同推合在途 PR，再补剩余部分 |
+| 已有开发或在途 PR 推进 | NPU HBM 1GB 大页 KV Cache、DSpark accept 与采样入图（`#53224`、`#53002`、`#53709`、`#53778`、`#53401`）、TileLang-Ascend `arch35` 后端（`sgl-kernel-npu #1134`）、Ascend Engram Host Offload（`sgl-kernel-npu #1138`、`sglang #52582`、`#52723`） | 协同推进合入，再补齐剩余细节 |
 | 主线已基本齐平，仅剩局部收尾 | NPU 进程级绑核（`#53731` 已合入）、HiCache Host 侧 `aclrtHostRegister(MAPPED)` 与 hugetlb（`#50676` 已合入）、NPU 批不变算子库（`npu_batch_invariant_ops.py` 已在主线，`#50295` / `#54335` 补测试与边界） | 做 2–3 天局部加固即可，不重复实现 |
 
-## 三、Decode 23 ms 步长里的三笔账
+## 三、Decode 阶段：MegaMoE 零拷贝、全链路入图与变长验证
 
-按线上 54 并发、DSpark `nextn=5`（每条请求送进主模型验证最多 6 个位置）来算，主模型一轮大约消化 200–324 行输入，整步耗时紧卡在 23 ms 左右。沿着这一步穿过 MoE 专家层、采样校验层和下轮验证规划，SGLang 最新主线与 DeepInfer 的真实差距落在三个具体位置。
+按线上 54 并发、DSpark `nextn=5`（每条请求送进主模型验证最多 6 个位置）算，主模型一轮大约消化 200–324 行输入，单步预算约 23 ms。这一步穿过专家层、输出采样层和下轮验证规划，SGLang 与 DeepInfer 的差距主要在以下三处。
 
-### 3.1 MegaMoE 零拷贝契约：GPU 侧在推 `#46163 / #46056`，950DT 还在付 0.89 ms 整理费
+### 3.1 MegaMoE 零拷贝：消除 950DT 上 0.89 ms 的输入整理开销
 
 在本站此前的 [八卡 Ascend 950DT MegaMoE 实测](deepseek-v41-flash-megamoe-decode.md) 中，只把主模型 Decode 的专家后端从分段 MC2 换成 CANN `arch35` 的 MegaMoE（PR #50691），满载（C304，单卡 38 请求 / 190 行）下整批输出吞吐涨了 **6.02%**。但把时间线拉到上游算子结束位置后能看到一笔刺眼的开销：40 层专家本体省了 **2.65 ms**，进入 MegaMoE 前的输入整理却多花了 **0.89 ms**；并发降到每卡 1 条请求时，这笔固定整理费甚至让 MegaMoE 比分段 MC2 还慢。
 
@@ -149,7 +149,7 @@ self.mega_moe_func(
 
 对 SGLang 950DT 来说，最稳妥的分步做法是先把 GPU 侧 `#46163 / #46056` 的 `sym_buffer` 零拷贝契约平移到 Ascend 950（配合 `#48923` 与 `#53385`），直接拿回实测那 **0.89 ms/步** 并消除低并发倒挂；第二步再接 `fused_norm_rope_attn_rope_cast` 和 `fp8_einsum` 直出 FP8。写算子接口时有一个 950DT 专属排布别搞错：**Ascend 上 UE8M0 scale 按 `torch.int16` 打包每 2 个 scale，而 CUDA 按 `torch.int32` 打包每 4 个 scale**（见 [platform.py L158](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/platform.py#L158) 与 [hc.py L259-L260](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/model_executor/models/v4_modules/hc.py#L259-L260)）。
 
-### 3.2 采样、校验与草稿全入图：SGLang 在途 PR 已铺开，缺口收窄到 top-k/top-p 与 SO 掩码
+### 3.2 TargetSampling、结构化输出与草稿模型入图
 
 翻看 SGLang 最新主线 [`speculative/dspark_components/dspark_worker_v2.py` L498-L563](https://github.com/sgl-project/sglang/blob/c92a64a1e0ae0b5ccdff58ca5a16f182794d3047/python/sglang/srt/speculative/dspark_components/dspark_worker_v2.py#L498-L563)，NPU 的 Decode 后半段入图目前卡在两处限制上。
 
@@ -171,7 +171,7 @@ DeepInfer 把全采样和 SO 约束装进 ACLGraph 的实现要点有三处。[c
 
 移植到 950DT 时还有两处平台差异需要提前绕开：ACLGraph 当前不支持 `keep_graph=True`（见 [cuda_graph_runner.py L125-L126](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/worker/cuda_graph_runner.py#L125-L126)），而且图内插桩计时器 [graph_timer_asc.cpp](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/csrc/graph_timer/graph_timer_asc.cpp#L7-L19) 在 NPU 上还是空桩。
 
-### 3.3 变长置信度投机验证：SGLang 已有 `compact` 规划器，卡在 PD `STATIC` 门禁
+### 3.3 变长投机验证：解开 PD 模式的 `STATIC` 限制
 
 DSpark 草稿模型会给每个草稿 token 打一个置信度分。定长验证（每次固定验 5 个草稿）的问题在于，低置信度草稿大概率会被拒绝，把主模型的验证算力耗在了无效位置上。DeepInfer 在 [Q&A L309-L316](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/doc/inference_deployment_qa.md#L309-L316) 公开了 Open-PerfectBlend（EP64/DP64）的实测对照，变长把每步平均验证草稿数压低约 30%，平均接受长度几乎不变，并发上去后净收益很明显：
 
@@ -194,17 +194,30 @@ DSpark 草稿模型会给每个草稿 token 打一个置信度分。定长验证
 - 离线标定的 SPS 表在上下文长度变化后会失准，DeepInfer 用 `ForwardRuntimeEstimator` 在线维护 `(forward_ms - baseline_ms) / graph_size` 的双堆动态中位数，实时校准每档图耗时的斜率漂移。
 - DP 组内选图提供 `simple`（取上中位数并钳位到最大请求数）和 `complex`（在候选区间 `[min_q, max_q]` 上对预期产出做 `AllReduce SUM`、对耗时做 `AllReduce MAX`，挑全局吞吐最大档）两种模式。
 
-## 四、给 1.24:1 的 Prefill 减负：1GB HBM 大页、解锁 YOCO 骨架与 DP 动态 Chunk
+## 四、Prefill 阶段：KV 存储格式与大页、YOCO SWA 重放与动态 Chunk
 
-线上 Prefill 平均输入 98.44K、非命中后缀约 2.76K。按改动成本和收益拆开看，SGLang 950DT 在 Prefill 上有三项直接可落地的优化：1GB HBM 大页 KV（全仓空白）、解锁主线已有的 YOCO SWA 有界重放骨架，以及把 PP 版的 `DynamicChunkSizer` 扩到 DP 组。
+线上 Prefill 平均输入 98.44K、非命中后缀约 2.76K。这部分重点看三块：主 KV 的 FP4/FP8 格式差异与 1GB HBM 大页、解锁主线已有的 YOCO SWA 有界重放骨架，以及把 PP 版的 `DynamicChunkSizer` 扩到 DP 组。
 
-### 4.1 NPU HBM 1GB 独占大页 KV Cache：全仓空白且改动最小的 P0 项
+### 4.1 KV Cache：主 KV 的 FP4 / FP8 格式差异与 1GB HBM 大页
 
-检索 `sglang@c92a64a1` 和全部在途 PR 可以确认，SGLang 通过 `#50676` 和 [`mem_cache/pool_host/npu_host_memory.py` L14-L73](https://github.com/sgl-project/sglang/blob/c92a64a1e0ae0b5ccdff58ca5a16f182794d3047/python/sglang/srt/mem_cache/pool_host/npu_host_memory.py#L14-L73) 只把 `2MB / 1GB hugetlb` 用在了 **Host 侧 HiCache 内存池**；**NPU 设备侧 HBM 的 KV Cache 池仍然默认走 `torch.empty`（`NPUCachingAllocator`），全仓没有 `ACL_MEM_MALLOC_HUGE1G_ONLY` 或 `aclrtGetMemInfo(ACL_HBM_MEM_HUGE1G)` 调用，也没有在途 PR**。
+在 KV Cache 存储上，DeepInfer 和 SGLang 在 950DT 上有两处值得对比的细节：一处是**主 KV 的量化格式**（依赖底层注意力算子支持），另一处是 **HBM 1GB 大页分配与全 rank 对齐**。
+
+先看量化格式。DeepInfer 在 [Q&A L269-L275](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/doc/inference_deployment_qa.md#L269-L275) 与 [cache_engine.py L152, L275](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/worker/cache_engine.py#L152) 里，**主稀疏块 KV 默认存 FP4**（per-16 `e4m3` scale，类似不带全局 scale 的 NVFP4），单个 token 只占 **288 字节**（256 B 数据 + 32 B scale），这是因为 `FlashMLA` 原生同时支持 FP8 和 FP4 KV，并配套了 TileLang 量化核 [asc/kv_quant.py](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/model_executor/layers/tilelang_ops/asc/kv_quant.py#L69-L168)。核对 SGLang `c92a64a1` 的 [`dsv4_kv_layout.py` L25-L125](https://github.com/sgl-project/sglang/blob/c92a64a1e0ae0b5ccdff58ca5a16f182794d3047/python/sglang/srt/hardware_backend/npu/dsv4/dsv4_kv_layout.py#L25-L125) 和 [`dsv4_memory_pool.py` L132-L138, L467-L490](https://github.com/sgl-project/sglang/blob/c92a64a1e0ae0b5ccdff58ca5a16f182794d3047/python/sglang/srt/hardware_backend/npu/dsv4/dsv4_memory_pool.py#L132-L138)，A5（950）的对比如下：
+
+| KV 池类型 | DeepInfer 950DT（`FlashMLA`） | SGLang `c92a64a1` A5（`kv_compress_epilog_v2`） | 差异原因 |
+| :--- | :--- | :--- | :--- |
+| 窗口 / 非压缩主 KV | 稀疏主 KV 默认 per-16 `e4m3` **FP4（288 B/tok）** | 窗口 / 主池默认 `V41_SWA_FP8`（`mxfp8_bf16`，**544 B/tok**） | 主 KV 切到 FP4 需要对应注意力算子支持（`FlashMLA` 同时支持 FP8/FP4） |
+| V4.1 C1 / C2 压缩 KV | 同上（per-16 `e4m3` FP4，**288 B/tok**） | `V41_CMP_FP4`（`mxfp4_bf16` group 16，**320 B/tok**） | SGLang 已用打包 FP4，但 scale 存 BF16（2 B）而非 E4M3（1 B） |
+| SWA 状态 KV | MXFP8（per-32 `ue8m0`，**528 B/tok**） | `V41_SWA_FP8`（`mxfp8_bf16`，**544 B/tok**） | 同样差在 scale 存储格式（`ue8m0` vs `bf16`） |
+| Indexer K | MXFP4（per-32 `ue8m0`） | A5 已对齐为打包 FP4 + `uint8` `e8m0` | 两边在 A5 上格式基本一致 |
+
+在长上下文场景下，主 KV 是否能从 FP8 压到 FP4 直接影响 HBM 占用和 Attention 读带宽，前提是底层算子链（如 `FlashMLA` FP4 路径或对应的 CANN 核）先打通。
+
+再看 1GB 大页。SGLang 通过 `#50676` 和 [`mem_cache/pool_host/npu_host_memory.py` L14-L73](https://github.com/sgl-project/sglang/blob/c92a64a1e0ae0b5ccdff58ca5a16f182794d3047/python/sglang/srt/mem_cache/pool_host/npu_host_memory.py#L14-L73) 已把 `2MB / 1GB hugetlb` 用在 **Host 侧 HiCache 内存池**；而 **NPU 设备侧 HBM 1GB 大页 KV 池**在 `sglang@c92a64a1` 主线里仍默认走 `torch.empty`（`NPUCachingAllocator`），目前处于开发推进中。
 
 在接近 100K 的长上下文稀疏 MLA 访问下，一块 64 GB 的 HBM KV 池按 2MB 页切分会产生 **32,768 条**页表项，稀疏注意力随机跳读历史块时极易反复触发 TLB miss；换成 **1GB 独占大页**后，整个 64 GB 池只需要 **64 条**页表项，单条 TLB 覆盖面放大 512 倍。
 
-DeepInfer 的整套实现不到百行，分成三步：
+DeepInfer 的大页分配不到百行，分成三步：
 
 1. [asc_utils.cpp 的 `alloc_tensor()`](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/csrc/asc_utils.cpp#L83-L103) 在 `is_kvcache=true` 时按 1 GiB 向上对齐，显式传入 `ACL_MEM_MALLOC_HUGE1G_ONLY`：
 
@@ -220,9 +233,9 @@ const aclError ret = aclrtMalloc(&ptr, request, policy);
 2. [platform.py 的 `get_free_1g_bytes()`](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/platform.py#L176-L238) 用 `ctypes` 直接调 `libascendcl.so` 的 `aclrtGetMemInfo(ACL_HBM_MEM_HUGE1G=10)`，探测每张卡真实的 1G 剩余大页池。
 3. [base.py L261-L289](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/worker/base.py#L261-L289) 对各 rank 的 1G 可用块数做 `all_reduce(MIN)`，防止单卡碎片引发 OOM。
 
-移植时要避开 [`DeepInfer PR #331`](https://github.com/deepseek-ai/DeepInfer/pull/331) 暴露出的一个 Bug：`base.py` 计算普通 KV 块数时虽然 docstring 写着取所有 worker 的最小值，代码实际却写了 `all_reduce(SUM)` 取均值，某张卡碎片偏多或激活峰值偏高时就会 OOM，只有 1G 大页分支才是对的 `MIN`。往 SGLang 移植时，在 `sgl-kernel-npu` 暴露一个 `alloc_huge1g_tensor`，在 SGLang NPU `TokenToKVPool` 初始化阶段全链路严格按 `all_reduce(MIN)` 对齐 1 GiB 池，1–2 天就能在 64K–128K 长上下文上跑出干净对照，且与在途 PR 无冲突。
+参考实现时要避开 [`DeepInfer PR #331`](https://github.com/deepseek-ai/DeepInfer/pull/331) 暴露出的一个 Bug：`base.py` 计算普通 KV 块数时虽然 docstring 写着取所有 worker 的最小值，代码实际却写了 `all_reduce(SUM)` 取均值，某张卡碎片偏多或激活峰值偏高时就会 OOM，只有 1G 大页分支才是对的 `MIN`。在 SGLang 的实现与验收中，全链路应严格按 `all_reduce(MIN)` 对齐 1 GiB 池，再在 64K–128K 长上下文上跑对照。
 
-### 4.2 YOCO SWA 有界重放：SGLang 主线已有骨架，但两道门禁挡住了 Ascend 950
+### 4.2 YOCO SWA 有界重放：解开 Ascend 950 平台门禁
 
 DeepSeek-V4.1-Flash 采用 YOCO（You Only Cache Once）因果编码器-解码器架构。前半部分编码器产出全局块 KV，后半部分 20 层解码器的全局块 KV 直接由编码器末层隐藏态投影得到，每层只需维护 128-token 的 SWA 局部滑动窗口。
 
@@ -246,7 +259,7 @@ Ascend 950 当前用不上这套代码，主要卡在两处平台门禁。在 [`
 
 DeepInfer 里每条请求的落盘区大小 `state_size_to_disk = 20 × 134 × 528 B = 1,415,040 B`（约 1.35 MB），每层多留的 6 个环形缓冲槽（`134 = 128 + 6`）刚好吸收投机解码跨越 128 边界时最多 5 个 token 的越界。因为 SGLang 主线骨架已经齐备，950DT 解锁 YOCO SWA 重放的剩余工作量远小于从零实现，优先级应直接提上 **P0**。
 
-### 4.3 二次代价动态 Chunk 与为什么 DeepSeek 线上暂不开 CP
+### 4.3 二次代价动态 Chunk 与 CP 开关取舍
 
 常规 Chunked Prefill 固定一个 token 上限（如 16K 或 32K），但在长短前缀混跑的 DP 组里，同样算 4K 新 token，带着 100K 历史前缀的卡和带着 4K 前缀的卡耗时差得很远（参见本站 [Prefill chunk 选型分析](deepseek-v4-prefill-chunk-size-selection.md)）。
 
@@ -254,9 +267,9 @@ DeepInfer 里每条请求的落盘区大小 `state_size_to_disk = 20 × 134 × 5
 
 核对 SGLang 主线 [`managers/scheduler_components/dynamic_chunk_sizer.py` L38-L90](https://github.com/sgl-project/sglang/blob/c92a64a1e0ae0b5ccdff58ca5a16f182794d3047/python/sglang/srt/managers/scheduler_components/dynamic_chunk_sizer.py#L38-L90) 与 [`managers/scheduler.py` L4805-L4810](https://github.com/sgl-project/sglang/blob/c92a64a1e0ae0b5ccdff58ca5a16f182794d3047/python/sglang/srt/managers/scheduler.py#L4805-L4810)，SGLang **已经内置了基于二次延迟拟合的 `DynamicChunkSizer`**，只是目前仅用于 **PP（Pipeline Parallel）** 流水线均衡。复用这套现成拟合器，把时间预算反解最大 `q` 扩展到 **DP 组内做一次 `AllReduce MIN` 对齐**，再参考 [worker.py L89-L197](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/worker/worker.py#L89-L197) 补齐 Prefill 末块到 Decode 首步的设备端直连，3–5 天就能落地。
 
-## 五、超节点通信、aarch64 主机加固与 950DT 踩坑记录
+## 五、通信、主机配置与 950DT 常见坑点
 
-### 5.1 动态 EPLB 搬运换底：SGLang 仍在走 `batch_isend_irecv`，UDMA GET 是另一处空白
+### 5.1 动态 EPLB 传输层：从 HCCL P2P 换成 ACLSHMEM UDMA GET
 
 DeepSeek 在 [Q&A L123-L132](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/doc/inference_deployment_qa.md#L123-L132) 披露了线上宽专家并行的稳态均衡度 `moe_lb`（最慢卡 / 平均耗时）：Prefill（每卡 4 个冗余专家、100 步统计窗、每 1,000 步重排）跑出 **1.045–1.074**；Decode EP64（每卡 1 个冗余专家取整到 7 专家/卡、1,000 步统计窗、每 10,000 步重排）跑出 **1.090**。
 
@@ -289,7 +302,7 @@ aclshmemx_udma_qp_quiet(peer, qp_idx);
 
 Python 侧 [NpuUdmaShuffleOps.remote_read()](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/model_executor/eplb/shuffle_ops.py#L191-L220) 把远端 GET 丢进独立的 `_remote_stream`，与本卡本地拷贝和下层规划并行重叠。把这套传输后端嵌进 SGLang `hardware_backend/npu/eplb.py`，和 `#53290`（控制迁移频率）、`#45282`（非阻塞框架）以及我们之前做的 [物理存储直接搬运重构](ascend-eplb-physical-storage-migration.md) 叠加，就能同时解决搬运频率和底层传输带宽。前置依赖是按 [build_shmem.sh](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/scripts/build_shmem.sh#L23-L25) 编译带 `ACLSHMEM_UDMA_SUPPORT=ON` 和多链路支持的 `cann_shmem`，并保证待重排专家权重连续存储且 2MB 镜像对齐。
 
-### 5.2 aarch64 主机加固：承接 `#53731` 与 `npu_host_memory.py` 补齐三处细节
+### 5.2 aarch64 主机配置补齐（Pinned、UB NUMA 与 ACL IPC）
 
 主机侧的基础能力 SGLang 已有两块：2026-11-28 合入的 [`#53731`](https://github.com/sgl-project/sglang/pull/53731) 实现了基于 `npu-smi info -t topo` 的进程级 P-core 绑核（`SGLANG_NPU_AFFINITY_PCORES_PER_PROC`）；[`mem_cache/pool_host/npu_host_memory.py`](https://github.com/sgl-project/sglang/blob/c92a64a1e0ae0b5ccdff58ca5a16f182794d3047/python/sglang/srt/mem_cache/pool_host/npu_host_memory.py#L14-L62) 和 [`ple.py`](https://github.com/sgl-project/sglang/blob/c92a64a1e0ae0b5ccdff58ca5a16f182794d3047/python/sglang/srt/hardware_backend/npu/ple.py#L82) 也已经用上了 `aclrtHostRegister(ACL_HOST_REGISTER_MAPPED)`。
 
@@ -299,7 +312,7 @@ Python 侧 [NpuUdmaShuffleOps.remote_read()](https://github.com/deepseek-ai/Deep
 2. 在 950DT 拓扑解析上参考 [deep_cluster/hardware/ascend.py](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deep_cluster/hardware/ascend.py#L65-L176) 补齐 `/sys/class/ubcore/udma*` 直读和 `MPOL_BIND` 内存绑定策略；同时吸取 [`DeepInfer PR #129`](https://github.com/deepseek-ai/DeepInfer/pull/129) 的容器踩坑经验，当 `npu-smi info -t topo` 和 `ubcore` 同时缺失时，退回经 `npu-smi info -m` 加 `info -t board` 读取 PCI sysfs `numa_node`，避免容器内直接抛 `RuntimeError`。
 3. 多进程共享显存时补全 [asc_utils.cpp L32-L72](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/csrc/asc_utils.cpp#L32-L72) 的 2MB 地址与长度对齐校验，以及 `DISABLE_PID_VALIDATION` / `ENABLE_PEER_ACCESS` 标志，避开经典的 `507899` 报错。
 
-### 5.3 TileLang-Ascend、批不变性与 950DT 踩坑记录
+### 5.3 TileLang-Ascend、批不变性与 950DT 实操坑点
 
 `sgl-kernel-npu` 也开始引入 TileLang-Ascend。2026-11-30 开启的 [`sgl-kernel-npu #1134`](https://github.com/sgl-project/sgl-kernel-npu/pull/1134) 引入了 **TileLang-Ascend `arch35` 后端**用于 Hyper-Connection、QSA 和 RMSNorm，[`#1032`](https://github.com/sgl-project/sgl-kernel-npu/pull/1032) 在搭 A5 TileLang CI runner，[`#1094–#1107`](https://github.com/sgl-project/sgl-kernel-npu/pull/1107) 在补齐 Ascend 950 C8 CopySFA、Quant Lightning Indexer 和稀疏 KV offload 核。后续可以沿 `#1134` 把 DeepInfer [asc/kv_quant.py L34-L105](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/model_executor/layers/tilelang_ops/asc/kv_quant.py#L34-L105) 里的免除法 8 项寄存器 LUT 量化技巧迁过来。
 
@@ -312,51 +325,41 @@ Python 侧 [NpuUdmaShuffleOps.remote_read()](https://github.com/deepseek-ai/Deep
 3. **Profiler 残留降速与 LB 刷盘抖动。** [examples/README.md L79-L86](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/examples/README.md#L79-L86) 记录了两个极易污染压测口径的现象。一是 `PROFILE=1` 退出后，设备仍残留 **7%–11% 的性能下降**（`bsz=1` 实测），而 trace 内部的单步耗时更会虚高近 **50%**，所以必须先跑完纯吞吐窗口再在进程末尾挂 Profiler；二是 MoE LB 统计刷盘（`EP all_gather`）会带来十几毫秒抖动，测稳态 SPS 时要把撞上 flush 的采样间隔踢出窗口。
 4. **不要把 Ascend 950 的 BF16 Cube 峰值写死成 432 TFLOP/s。** [`DeepInfer PR #170`](https://github.com/deepseek-ai/DeepInfer/pull/170) 查了 CANN 的 `data/platform_config` 指出，同属 950 系列的不同子型号 Cube 核数和频率差异很大：`Ascend950PR_9589 / 958b` 与 `Ascend950DT_9581..9588` 是 32 核 @ 1650 MHz（432 TFLOP/s），`Ascend950DT_9571` 只有 28 核 @ 1650 MHz（**378 TFLOP/s**，硬编码高估 14%），`Ascend950PR_9599` 有 36 核 @ 1800 MHz（**530 TFLOP/s**，硬编码低估 18%）。在 SGLang 里写 Roofline 或代价模型时务必从 CANN 动态读取。
 
-## 六、校准后的移植优先级总表与落地排期
+## 六、SGLang 950DT 移植优先级总表与取舍
 
-扣除 `sglang@c92a64a1` 已合入代码与在途 PR 覆盖的部分后，10 项移植点的剩余工作量和排期重新排列如下：YOCO SWA 有界重放因为可以复用主线骨架直接升入 P0，主机绑核与批不变性降为 2–3 天的局部收尾。
+扣除 `sglang@c92a64a1` 已合入代码与在途推进项后，10 项移植点的剩余工作量和优先级汇总如下。
 
 [![结合 SGLang 最新代码与待合入 PR 的 DeepInfer 950DT 移植矩阵](../../assets/deepinfer-ascend-950dt-to-sglang-porting-analysis/06-porting-roi-matrix.svg)](../../assets/deepinfer-ascend-950dt-to-sglang-porting-analysis/06-porting-roi-matrix.svg)
 
-*图 8　扣除 SGLang 主线已合入与在途 PR 覆盖部分后，10 项移植点与 SGLang 已在途的 Engram Host Offload 分布。*
+*图 8　扣除 SGLang 主线已合入与在途进展后，10 项移植点及在途 Engram Host Offload 方案的四象限分布。*
 
-| 排名 | 梯队 | 移植点 | SGLang `c92a64a1` 与待合入 PR 现状 | 950DT 剩余工作量与收益依据 |
+| 排名 | 梯队 | 移植点 | SGLang `c92a64a1` 与在途状态 | 950DT 剩余工作量与收益依据 |
 | :---: | :---: | :--- | :--- | :--- |
-| 1 | P0 | NPU HBM 1GB 独占大页 KV + 全 rank `MIN` 对齐 | **全仓空白、无在途 PR**（`#50676` 仅覆盖 Host HiCache 池） | 极低（1–2 天）；64 GB 池页表项 32,768 → 64，直接缓解 100K 长上下文 TLB miss（避开 DeepInfer `#331` 的均值坑） |
-| 2 | P0 | MegaMoE 零拷贝契约 + 950 融合大核 | 主线已合 `#53057 / #49341`；GPU 有 `#46163 / #46056 [open]`；950 侧有 `#48923 / #53385 [open]`，但 `mega_moe.py` 仍走 `_prepare_inputs()` | 中（1–3 周，分步做）；直接回收实测 **0.89 ms/步** 整理费并消除注意力 BF16 往返 |
-| 3 | P0 | 950DT 解锁 YOCO Decoder & Encoder SWA 有界重放 | 主线**已有** `deepseek_v4_replay_tail.py`，但 `deepseek_v4_hook.py` 拦截了 NPU；`#54431 / #43009 / #51749 / #46920 [open]` 在途 | 中（1–2 周，复用骨架）；DeepSeek 实测总 Prefill 算力省近半，直接缓解 1.24:1 失衡 |
-| 4 | P0/P1 | EPLB 搬运换底：ACLSHMEM + UDMA 单边异步 GET | `npu/eplb.py` 仍走 `batch_isend_irecv`，**无 UDMA PR**；控制面有 `#53290 / #45282 [open]`，LPLB 已合 `#50975` | 中（1–2 周）；直接替换实测耗时 **1,557.84 ms** 的 480 次 HCCL P2P，稳住 `moe_lb` 1.05–1.09 |
+| 1 | P0 | MegaMoE 零拷贝契约 + 950 融合大核 | 主线已合 `#53057 / #49341`；GPU 有 `#46163 / #46056 [open]`；950 侧有 `#48923 / #53385 [open]`，但 `mega_moe.py` 仍走 `_prepare_inputs()` | 中（1–3 周，分步做）；直接回收实测 **0.89 ms/步** 整理费，并对接 `FlashMLA` FP4/FP8 注意力融合 |
+| 2 | P0 | 950DT 解锁 YOCO Decoder & Encoder SWA 有界重放 | 主线**已有** `deepseek_v4_replay_tail.py`，但 `deepseek_v4_hook.py` 拦截了 NPU；`#54431 / #43009 / #51749 / #46920 [open]` 在途 | 中（1–2 周，复用骨架）；DeepSeek 实测总 Prefill 算力省近半，直接缓解 1.24:1 失衡 |
+| 3 | P0/P1 | EPLB 搬运换底：ACLSHMEM + UDMA 单边异步 GET | `npu/eplb.py` 仍走 `batch_isend_irecv`，**尚无 UDMA PR**；控制面有 `#53290 / #45282 [open]`，LPLB 已合 `#50975` | 中（1–2 周）；直接替换实测耗时 **1,557.84 ms** 的 480 次 HCCL P2P，稳住 `moe_lb` 1.05–1.09 |
+| 4 | P0 | NPU HBM 1GB 大页 KV + 全 rank `MIN` 对齐 | **开发中**（Host 侧 HiCache 大页已由 `#50676` 合入） | 推进合入并做好全 rank `MIN` 对齐；64 GB 池页表项 32,768 → 64，避开 DeepInfer `#331` 的均值坑 |
 | 5 | P1 | TargetSampling + SO Bitmask + DFlash 全入共享池 ACLGraph | `DsparkSamplingAcceptGraph` 硬编码 `is_cuda()` 且不接 top-k/top-p/SO；已有 `#53224 / #53002 / #53709 / #53778 / #53401 [open]` | 中（推合 PR + 1–2 周补齐采样入图）；压掉 23 ms 步长里 aarch64 的后半段发射与掩码拷贝气泡 |
-| 6 | P1 | aarch64 主机加固（`pinned_mem_register`、`ubcore`、`ACL IPC`） | 已合 `#53731`（`npu-smi` 绑核），HiCache 已有 `aclrtHostRegister(MAPPED)` | 极低（2–3 天）；补 `pinned_mem_register:True` 校验、`MPOL_BIND` / PCI 兜底与 IPC 2MB 对齐 |
+| 6 | P1 | aarch64 主机配置补齐（`pinned_mem_register`、`ubcore`、`ACL IPC`） | 已合 `#53731`（`npu-smi` 绑核），HiCache 已有 `aclrtHostRegister(MAPPED)` | 极低（2–3 天）；补 `pinned_mem_register:True` 校验、`MPOL_BIND` / PCI 兜底与 IPC 2MB 对齐 |
 | 7 | P1 | `DynamicChunkSizer` 从 PP 扩到 DP 组 + Prefill 末块直连 | 主线已有面向 PP 的二次模型 `DynamicChunkSizer`，缺 DP 组 `AllReduce MIN` | 低（3–5 天）；缓解混合前缀长度下 DP 组快卡等慢卡的同步尾延迟 |
 | 8 | P2 | 解禁 PD 变长投机校验 + 在线斜率与 ZOS 设备重算 | 主线已有 `dspark_planner.py` `compact` 骨架，但 `deepseek_v4_hook.py` L412 锁死 PD 为 `STATIC` | 中（1–2 周）；DeepSeek Open-PerfectBlend 实测并发 60 **+5.4%**、96 **+11.0%** |
 | 9 | P2 | TileLang-Ascend 950 算子链 + 寄存器 LUT 量化 | **`sgl-kernel-npu #1134 [open]`** 与 `#1032` 已开局引入 TileLang-Ascend `arch35` | 中（含 AOT/JIT 缓存）；降低非 GEMM 维护成本，必须提前防 20+ 分钟首次冷编译 |
 | 10 | P2 | 950DT 批不变与确定性采样收尾 | 主线**已有** `npu_batch_invariant_ops.py`，`#50295 / #54335 [open]` 补测试与边界 | 极低（2–3 天）；仅补采样侧固定分块归约与无状态确定性 PRNG 对齐 |
 
-### SGLang 进度领先的一块：950DT Engram Host UVA Offload
+### SGLang 已有在途方案：950DT Engram Host Offload
 
 DeepInfer 在 Ascend 950DT 上至今把 Engram 写死为全驻 HBM（[environ.py L155](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/environ.py#L155)），还没做 NPU 侧的 CPU Offload。
 
-检查 SGLang 主线 [`layers/engram.py` L738-L782](https://github.com/sgl-project/sglang/blob/c92a64a1e0ae0b5ccdff58ca5a16f182794d3047/python/sglang/srt/layers/engram.py#L738-L782)，当前 `_HostTable` 也还停在 `cudaHostRegister`（CUDA 专用）。不过 SGLang 社区已经针对 Ascend 950 开了几个配套 PR：
+检查 SGLang 主线 [`layers/engram.py` L738-L782](https://github.com/sgl-project/sglang/blob/c92a64a1e0ae0b5ccdff58ca5a16f182794d3047/python/sglang/srt/layers/engram.py#L738-L782)，当前 `_HostTable` 也还停在 `cudaHostRegister`（CUDA 专用）。不过 SGLang 社区已经针对 Ascend 950 开了两条并行在途方案：
 
-- 2026-12-01 开启的 [`sgl-kernel-npu #1138`](https://github.com/sgl-project/sgl-kernel-npu/pull/1138) 新增了 `mapped_engram_gather`，支持直接通过 `int64` mapped-host 基址查表，同时覆盖 `E4M3FN` 和 `INT8` 载荷加 packed E8M0 scale。
-- 配套的 [`sglang #52582`](https://github.com/sgl-project/sglang/pull/52582)（draft）正在新增 `hardware_backend/npu/dsv4/engram_host_uva.py`。
-- 外加 [`#53837`](https://github.com/sgl-project/sglang/pull/53837)（950 融合 Engram gate）和 [`#53702`](https://github.com/sgl-project/sglang/pull/53702)（消除 E8M0 `int64` LeftShift，原理见本站 [Engram 乘法替代左移拆解](engram-e8m0-int64-leftshift-ascend-950.md)）。
+- Mapped Host UVA 路线：2026-12-01 开启的 [`sgl-kernel-npu #1138`](https://github.com/sgl-project/sgl-kernel-npu/pull/1138) 新增了 `mapped_engram_gather`，支持直接通过 `int64` mapped-host 基址查表，同时覆盖 `E4M3FN` 和 `INT8` 载荷加 packed E8M0 scale；配套的 [`sglang #52582`](https://github.com/sgl-project/sglang/pull/52582)（draft）新增 `hardware_backend/npu/dsv4/engram_host_uva.py`。
+- MemFabric Offload 路线：[`sglang #52723`](https://github.com/sgl-project/sglang/pull/52723) 用 MemFabric `acc_offload` 池卸载 DSV4.1 Engram 词表（覆盖 A3 / A5）。
+- 算子配套：[`#53837`](https://github.com/sgl-project/sglang/pull/53837)（950 融合 Engram gate）和 [`#53702`](https://github.com/sgl-project/sglang/pull/53702)（消除 E8M0 `int64` LeftShift，原理见本站 [Engram 乘法替代左移拆解](engram-e8m0-int64-leftshift-ascend-950.md)）。
 
-把 `#1138 + #52582` 推合，再把 `_HostTable` 的 FP8 / MXFP4 路径切到 `aclrtHostRegister(ACL_HOST_REGISTER_MAPPED)`，SGLang 就能比 DeepInfer 更早在 950DT 上释放这批常驻 HBM，直接拓宽单卡 KV 与并发余量。
+这类方案落地后，SGLang 可以比 DeepInfer 更早在 950DT 上释放这批常驻 HBM，拓宽单卡 KV 与并发余量。
 
-### 两块不要从 DeepInfer 照搬的代码
+### 不建议从 DeepInfer 照搬的两部分代码
 
 **离线 `LLMEngine` 与 C++ `Scheduler` 外壳不要搬。** DeepInfer 开源版剥离了在线 API、前缀树缓存和完整 PD 编排，而且如 [`DeepInfer Discussion #224`](https://github.com/deepseek-ai/DeepInfer/discussions/224) 实测所示，纯 EP 架构在低并发下存在 7 ms/步地板。SGLang 的 RadixAttention、Overlap Scheduler、PD 分离、TP/EP 灵活组合、HiCache / Mooncake 以及 `#53290` / `#45282` 的动态 EPLB 控制面已经远比它完整，只抽取 950DT 底层原语嵌进 SGLang 即可。
 
 **[patch_imports.py](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/npu_ops/patch_imports.py#L96-L142) 的 `builtins.__import__` 全局劫持与 `transfer_to_npu` 重定向也不要搬。** 单模型家族引擎用 import hook 把 `torch.cuda` 伪装成 `torch.npu` 能省早期迁移代码，但放进承接数十种模型与多后端的 SGLang 会制造极高的排障成本。所有 950DT 逻辑都应继续走 SGLang 显式的 `hardware_backend/npu`、`AttentionBackend`、`FusedMoE` 和 `EPLB` 分发入口。
-
-### 按周拆分的可执行排期
-
-按当下 `sglang@c92a64a1` 与在途 PR 的进度，分成三批推进比较稳妥。
-
-第 1 周先做无上游冲突的底层补丁，同时跟进在途 PR。独立开发并验证 `#1 HBM 1GB 大页 KV`（严格按 `MIN` 对齐，在 128K 场景测 TLB 与 TTFT 变化）和 `#6 aarch64 主机三项加固`，同步推动 `#53224 / #53002 / #53709 / #53778` 以及 Engram Offload 相关的 `sgl-kernel-npu #1138 + sglang #52582` 合入。
-
-第 2 至 3 周并行推进三块核心改动：解锁 `#3 950DT YOCO SWA 有界重放`（复用 `deepseek_v4_replay_tail.py` 并跑通 L1/L2 logprob 对齐验收），落地 `#2 MegaMoE 零拷贝契约`（把 `#46056` 的 `sym_buffer` 直写平移到 950，直接验证 0.89 ms/步整理费归零），并开发 `#4 ACLSHMEM UDMA EPLB 传输后端`（验证 480 次搬运从秒级压到毫秒级，与 `#53290` 联调）。
-
-第 4 周起推进其余优化与工具链补齐：把带 top-p / top-k 与 SO bitmask 的完整 `TargetSampling` 装进共享池 ACLGraph（`#5`），把 `DynamicChunkSizer` 扩到 DP 组（`#7`），解禁 PD 分离下的 DSpark 变长验证并接入在线斜率校准（`#8`），最后在 `sgl-kernel-npu #1134` 的 TileLang-Ascend 流水线里补齐镜像级 AOT / JIT 缓存（`#9`）。

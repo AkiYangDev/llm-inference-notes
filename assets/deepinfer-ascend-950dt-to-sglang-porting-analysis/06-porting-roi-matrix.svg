@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="462" viewBox="0 0 800 462" role="img" aria-labelledby="t6 d6" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
 <title id="t6">结合 SGLang 最新代码与待合入 PR 的 DeepInfer 950DT 移植矩阵</title>
-<desc id="d6">基于 sglang c92a64a1 与待合入 PR，以横轴表示剩余迁移难度、纵轴表示 Ascend 950DT 净收益，标出十项移植点及正在推进的 Engram Host Offload 抢跑线。</desc>
+<desc id="d6">基于 sglang c92a64a1 与在途进展，以横轴表示剩余迁移难度、纵轴表示 Ascend 950DT 净收益，标出十项移植点及在途 Engram Host Offload 方案。</desc>
 <rect x="0.5" y="0.5" width="799" height="461" rx="12" fill="#fff" stroke="#dbe3ee"/>
 <text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">结合 SGLang 最新主线与在途 PR 的 950DT 移植四象限地图</text>
-<text x="24" y="56" font-size="12.5" fill="#4b5e76">扣除 main 已合入与待合入 PR 覆盖部分，按剩余真实工作量与 950DT 净收益排序</text>
+<text x="24" y="56" font-size="12.5" fill="#4b5e76">扣除 main 已合入与在途进展覆盖部分，按剩余工作量与 950DT 净收益排序</text>
 
 <!-- Plot area: x in [72, 768], y in [78, 392] -->
 <rect x="72" y="78" width="348" height="157" fill="#f4fbf9"/>
@@ -15,37 +15,37 @@
 <line x1="420" y1="78" x2="420" y2="392" stroke="#94a3b8" stroke-dasharray="5 4"/>
 <line x1="72" y1="235" x2="768" y2="235" stroke="#94a3b8" stroke-dasharray="5 4"/>
 
-<text x="84" y="98" font-size="11.5" fill="#147167" font-weight="700">高收益 · 低/中难度（优先快赢与解锁）</text>
-<text x="756" y="98" font-size="11.5" fill="#235ab4" text-anchor="end" font-weight="700">极高收益 · 中/高难度（攻坚与协同在途 PR）</text>
+<text x="84" y="98" font-size="11.5" fill="#147167" font-weight="700">高收益 · 低/中难度（优先解锁与收口）</text>
+<text x="756" y="98" font-size="11.5" fill="#235ab4" text-anchor="end" font-weight="700">高收益 · 中/高难度（核心攻坚与协同 PR）</text>
 <text x="84" y="382" font-size="11.5" fill="#64748b" font-weight="650">收尾补齐 · 低难度（主线已有地基）</text>
-<text x="756" y="382" font-size="11.5" fill="#b45309" text-anchor="end" font-weight="650">进阶演进 · 中高难度（后期排期）</text>
+<text x="756" y="382" font-size="11.5" fill="#b45309" text-anchor="end" font-weight="650">进阶演进 · 中高难度（按需跟进）</text>
 
 <text x="420" y="418" font-size="12.5" fill="#17283e" text-anchor="middle" font-weight="700">相对 SGLang c92a64a1 的剩余迁移难度（低 → 高）</text>
 <text x="26" y="235" font-size="12.5" fill="#17283e" text-anchor="middle" font-weight="700" transform="rotate(-90 26 235)">Ascend 950DT 净收益（低 → 高）</text>
 
-<!-- #1 1G HugePage HBM KV (P0, blank in main/PRs) -->
+<!-- #4 1G HugePage HBM KV (P0, in development) -->
 <circle cx="118" cy="176" r="13" fill="#147167"/>
-<text x="118" y="180" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">1</text>
+<text x="118" y="180" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">4</text>
 <text x="136" y="173" font-size="11.5" fill="#17283e" font-weight="700">HBM 1GB 大页 KV Cache</text>
-<text x="136" y="188" font-size="10" fill="#147167">全仓空白无 PR · 1–2 天独立落地</text>
+<text x="136" y="188" font-size="10" fill="#147167">开发中 · 全 rank MIN 对齐防 OOM</text>
 
-<!-- #2 MegaMoE zero-copy + Vendor kernels (P0) -->
+<!-- #1 MegaMoE zero-copy + Vendor kernels (P0) -->
 <circle cx="526" cy="114" r="14" fill="#147167" stroke="#0f4c45" stroke-width="1.5"/>
-<text x="526" y="118" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">2</text>
+<text x="526" y="118" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">1</text>
 <text x="546" y="111" font-size="11.5" fill="#17283e" font-weight="750">MegaMoE 零拷贝 + 融合大核</text>
 <text x="546" y="126" font-size="10" fill="#147167">对齐 #46056 到 950，消 0.89ms 费</text>
 
-<!-- #3 YOCO SWA bounded replay unlock on NPU (P0!) -->
+<!-- #2 YOCO SWA bounded replay unlock on NPU (P0!) -->
 <circle cx="386" cy="126" r="13" fill="#147167"/>
-<text x="386" y="130" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">3</text>
+<text x="386" y="130" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">2</text>
 <text x="368" y="123" font-size="11.5" fill="#17283e" text-anchor="end" font-weight="700">950 解锁 YOCO SWA 重放</text>
 <text x="368" y="138" font-size="10" fill="#147167" text-anchor="end">复用主线骨架 + #54431，Prefill 省近半</text>
 
-<!-- #4 UDMA EPLB (P0/P1, blank in main/PRs) -->
+<!-- #3 UDMA EPLB (P0/P1, no PR yet) -->
 <circle cx="458" cy="166" r="13" fill="#235ab4"/>
-<text x="458" y="170" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">4</text>
+<text x="458" y="170" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">3</text>
 <text x="476" y="163" font-size="11.5" fill="#17283e" font-weight="700">ACLSHMEM UDMA EPLB</text>
-<text x="476" y="178" font-size="10" fill="#4b5e76">纯空白 · 破 1.56s P2P，配 #53290/#45282</text>
+<text x="476" y="178" font-size="10" fill="#4b5e76">尚无 PR · 破 1.56s P2P，配 #53290/#45282</text>
 
 <!-- #5 Full ACLGraph Sampling/SO/DFlash (P1, active PRs) -->
 <circle cx="348" cy="196" r="13" fill="#235ab4"/>
@@ -83,14 +83,14 @@
 <text x="170" y="345" font-size="11.5" fill="#17283e" font-weight="700">950 批不变收尾（#50295/#54335）</text>
 <text x="170" y="360" font-size="10" fill="#4b5e76">主线已有 npu_batch_invariant_ops</text>
 
-<!-- In-flight leapfrog: Engram Host UVA Offload -->
+<!-- In-flight: Engram Host Offload -->
 <rect x="454" y="324" width="296" height="44" rx="6" fill="#fff" stroke="#147167" stroke-dasharray="4 3" stroke-width="1.3"/>
-<text x="602" y="342" font-size="11.5" fill="#147167" text-anchor="middle" font-weight="750">★ 已抢跑：950 Engram Host UVA Offload</text>
-<text x="602" y="359" font-size="10" fill="#4b5e76" text-anchor="middle">sgl-kernel-npu #1138 + sglang #52582 领先 DeepInfer</text>
+<text x="602" y="342" font-size="11.5" fill="#147167" text-anchor="middle" font-weight="750">★ 已有在途方案：950 Engram Host Offload</text>
+<text x="602" y="359" font-size="10" fill="#4b5e76" text-anchor="middle">kernel #1138 + sglang #52582 / #52723 推进中</text>
 
 <!-- Legend -->
 <circle cx="88" cy="442" r="6" fill="#147167"/>
-<text x="100" y="446" font-size="11" fill="#17283e">P0（空白快赢 / 门禁解锁 / 上限攻坚）</text>
+<text x="100" y="446" font-size="11" fill="#17283e">P0（核心收益 / 门禁解锁 / 开发收口）</text>
 <circle cx="316" cy="442" r="6" fill="#235ab4"/>
 <text x="328" y="446" font-size="11" fill="#17283e">P1（传输换底 / 推合在途 PR）</text>
 <circle cx="512" cy="442" r="6" fill="#d97706"/>

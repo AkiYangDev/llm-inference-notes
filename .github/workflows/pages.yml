@@ -43,7 +43,10 @@ jobs:
           if [ "${{ steps.playwright-cache.outputs.cache-hit }}" != "true" ]; then
             pnpm exec playwright install --only-shell chromium
           fi
-          pnpm exec playwright install-deps chromium
+          SHELL_BIN=$(find ~/.cache/ms-playwright -maxdepth 4 -type f -name 'chrome-headless-shell' 2>/dev/null | head -n 1 || true)
+          if [ -z "$SHELL_BIN" ] || ldd "$SHELL_BIN" | grep -q "not found"; then
+            pnpm exec playwright install-deps chromium
+          fi
       - name: Cache Noto Sans CJK font
         uses: actions/cache@v4
         with:

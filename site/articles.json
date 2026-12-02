@@ -1686,7 +1686,7 @@
     "seo_summary": "详述 Ascend PD 分离动态 EPLB 下一阶段设计：t-H 冻结留出评分与单层热点否决、ceil(T/E) 改善上界、C16 稀疏覆盖实证、设备否决与双套 Canary 交界、rank 0 单调时钟租约及 M0-M3 证伪条件。"
   },
   "docs/performance/deepinfer-ascend-950dt-to-sglang-porting-analysis.md": {
-    "summary": "基于 DeepSeek-V4.1-Flash 线上数据，逐项核对 DeepInfer@70081482、sglang@c92a64a1、sgl-kernel-npu@2308203e 与待合入 PR，扣除已合入与在途进展后重排 10 项 Ascend 950DT 移植优先级，并梳理 Engram Host UVA 反超路线。",
+    "summary": "结合 DeepSeek-V4.1-Flash 线上数据与官方 128K Pareto 曲线，逐项核对 DeepInfer@70081482、sglang@c92a64a1、sgl-kernel-npu@2308203e 与在途 PR，梳理 10 项 Ascend 950DT 移植优先级与社区坑点。",
     "category": "性能分析",
     "tags": [
       "Ascend 950DT",
@@ -1697,7 +1697,7 @@
     ],
     "topic": "performance",
     "role": "advanced",
-    "seo_title": "DeepInfer Ascend 950DT 源码拆解：对照 SGLang 最新主线与在途 PR 的移植排期",
-    "seo_summary": "结合 DeepSeek-V4.1-Flash 线上 950DT/SM100 数据、DeepInfer 源码与 sglang@c92a64a1 / sgl-kernel-npu 在途 PR，逐项校准 HBM 1GB 大页、MegaMoE 零拷贝、YOCO SWA 解锁、UDMA EPLB、全入图采样与 Engram Host UVA 的真实缺口和优先级。"
+    "seo_title": "DeepInfer Ascend 950DT 源码拆解：对照 SGLang 主线与在途 PR 的移植优先级",
+    "seo_summary": "结合 DeepSeek-V4.1-Flash 线上 950DT/SM100 数据、官方 128K Pareto 曲线、DeepInfer 源码及 sglang@c92a64a1 / sgl-kernel-npu 在途 PR，梳理 MegaMoE 零拷贝、YOCO SWA 解锁、UDMA EPLB、1GB 大页 KV、采样入图与 Engram Host Offload 的现状与优先级。"
   }
 }
