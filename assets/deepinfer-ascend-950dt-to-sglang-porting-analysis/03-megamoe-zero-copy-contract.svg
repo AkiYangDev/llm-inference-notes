@@ -2,7 +2,7 @@
 <title id="t3">SGLang 现行 MegaMoE 输入整理路径与 DeepInfer 零拷贝契约对比</title>
 <desc id="d3">对比 SGLang 现行 MegaMoE 需要额外约 0.89 ms 的输入整理与重打包步骤，以及 DeepInfer 如何让 mega_mhc 和 bf16_mega_gate 带 valid_token_mask 直接写入 sym_buffer，消除额外搬运。</desc>
 <rect x="0.5" y="0.5" width="759" height="331" rx="12" fill="#fff" stroke="#dbe3ee"/>
-<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">为什么同样叫 MegaMoE，DeepInfer 没有那 0.89 ms 的“进门整理费”？</text>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">SGLang 现行 MegaMoE 与 DeepInfer 零拷贝输入契约对比</text>
 <text x="24" y="56" font-size="12.5" fill="#4b5e76">对比 40 层专家层的上游生产契约：省掉的不是专家本体，而是进入算子前的数据整理与二次拷贝</text>
 
 <!-- Top Track: SGLang current -->
@@ -24,7 +24,7 @@
 <polygon points="328,136 321,132 321,140" fill="#d97706"/>
 
 <rect x="330" y="108" width="212" height="56" rx="6" fill="#fdf2e6" stroke="#d97706" stroke-width="1.5"/>
-<text x="436" y="130" font-size="12" fill="#b45309" text-anchor="middle" font-weight="750">输入整理 Adapter（额外开销）</text>
+<text x="436" y="130" font-size="12" fill="#b45309" text-anchor="middle" font-weight="750">_prepare_inputs()（+0.89 ms）</text>
 <text x="436" y="149" font-size="10.5" fill="#92400e" text-anchor="middle">过滤图填充行 + 重打包 id / weight / x</text>
 
 <path d="M 542 136 L 564 136" stroke="#d97706" stroke-width="2" fill="none"/>
@@ -32,7 +32,7 @@
 
 <rect x="566" y="108" width="154" height="56" rx="6" fill="#e7effb" stroke="#235ab4"/>
 <text x="643" y="132" font-size="12" fill="#235ab4" text-anchor="middle" font-weight="750">MegaMoE 算子</text>
-<text x="643" y="150" font-size="10.5" fill="#235ab4" text-anchor="middle">低并发易被整理费抵消</text>
+<text x="643" y="150" font-size="10.5" fill="#235ab4" text-anchor="middle">低并发易被整理开销抵消</text>
 
 <!-- Bottom Track: DeepInfer zero-copy contract -->
 <rect x="24" y="194" width="712" height="118" rx="8" fill="#f4fbf9" stroke="#147167"/>

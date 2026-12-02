@@ -2,7 +2,7 @@
 <title id="t5">Decode 全链路三图共享内存池捕获与 ZOS 异步重叠时间线</title>
 <desc id="d5">展示 DeepInfer 如何把主模型、TargetSampling（含直读 pinned CPU 结构化输出掩码与融合采样校验）以及 DFlash 草稿全部捕获进共享内存池的设备图，并与 CPU 侧上一步后处理完全重叠。</desc>
 <rect x="0.5" y="0.5" width="759" height="367" rx="12" fill="#fff" stroke="#dbe3ee"/>
-<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">Decode 全链路入图 + ZOS 异步重叠：怎样压掉 aarch64 的发射气泡？</text>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">Decode 三图共享内存池捕获与 ZOS 异步重叠时间线</text>
 <text x="24" y="56" font-size="12.5" fill="#4b5e76">950DT 线上每步约 23 ms（7.25 ms/token × ~3.2 接受长度），采样、掩码与草稿必须全部留在设备图内</text>
 
 <!-- CPU Track -->

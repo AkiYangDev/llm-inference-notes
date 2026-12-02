@@ -2,7 +2,7 @@
 <title id="t4">EPLB 专家权重搬运：常规 HCCL 批量 P2P 对比 950DT ACLSHMEM UDMA 单边异步 GET</title>
 <desc id="d4">对比 SGLang 既有 480 次 HCCL 批量收发导致 1.56 秒卡顿的路径，与 DeepInfer 通过紧凑 SoA 描述符表、多 QP 分片和专用 remote_stream 单核发射 UDMA GET 实现异步重叠的路径。</desc>
 <rect x="0.5" y="0.5" width="759" height="355" rx="12" fill="#fff" stroke="#dbe3ee"/>
-<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">动态 EPLB 搬权重：为什么 480 次 HCCL P2P 会卡 1.56 秒，UDMA GET 怎么破局？</text>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">动态 EPLB 权重搬运对比：HCCL 批量 P2P 与 950DT UDMA 单边 GET</text>
 <text x="24" y="56" font-size="12.5" fill="#4b5e76">把“搬运控制面（SGLang PR #53290）”与“搬运传输面（DeepInfer udma_copy.asc）”分开看</text>
 
 <!-- Top: HCCL batch P2P -->
@@ -46,5 +46,5 @@
 
 <!-- Topology note strip -->
 <rect x="38" y="296" width="684" height="30" rx="5" fill="#e1f2ee"/>
-<text x="380" y="315" font-size="11" fill="#147167" text-anchor="middle" font-weight="650">自适应 QP 策略：单机 ≤8 卡走 4 个 direct MESH QP（分摊 NET_LAYER 0/1）；跨机超节点 &gt;8 卡走 1 个 CLOS QP 按 peer 并行</text>
+<text x="380" y="315" font-size="11" fill="#147167" text-anchor="middle" font-weight="650">自适应 QP 策略：EP ≤8 卡走 4 个 direct MESH QP（分落 NET_LAYER 0/1）；EP &gt;8 卡走 1 个 CLOS QP 按 peer 并行</text>
 </svg>

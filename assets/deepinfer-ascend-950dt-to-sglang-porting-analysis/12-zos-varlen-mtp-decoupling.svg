@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="248" viewBox="0 0 760 248" role="img" aria-labelledby="t12 d12" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t12">异步调度（ZOS）下的变长投机验证时序解耦</title>
+<desc id="d12">展示异步调度下 CPU 使用第 N-2 步置信度定全组统一总图档，NPU 单核读取显存中最新的第 N-1 步置信度按请求分配验证长度，并同步写回设备与 pinned CPU 双视图。</desc>
+<rect x="0.5" y="0.5" width="759" height="247" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="17.5" fill="#17283e" font-weight="750">Decode：异步调度（ZOS）下的变长投机验证时序解耦</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">CPU 用 N-2 步置信度定全组统一图档 total_q，NPU 单核用最新 N-1 步置信度现场分配各请求验证长度</text>
+
+<rect x="24" y="74" width="712" height="154" rx="8" fill="#f8fbff" stroke="#235ab4"/>
+
+<rect x="38" y="92" width="210" height="82" rx="6" fill="#fff" stroke="#235ab4"/>
+<text x="143" y="114" font-size="11.5" fill="#235ab4" text-anchor="middle" font-weight="750">1. CPU 调度 Step N</text>
+<text x="143" y="135" font-size="10.5" fill="#17283e" text-anchor="middle">读 Step N-2 置信度 + 在线斜率</text>
+<text x="143" y="154" font-size="10.5" fill="#4b5e76" text-anchor="middle">DP 同步选出统一总图档 total_q</text>
+
+<path d="M 248 133 L 274 133" stroke="#235ab4" stroke-width="2" fill="none"/>
+<polygon points="274,133 267,129 267,137" fill="#235ab4"/>
+
+<rect x="276" y="92" width="232" height="82" rx="6" fill="#e7effb" stroke="#235ab4"/>
+<text x="392" y="114" font-size="11.5" fill="#235ab4" text-anchor="middle" font-weight="750">2. NPU 单核 schedule_mtp_varlen</text>
+<text x="392" y="135" font-size="10.5" fill="#17283e" text-anchor="middle">直读显存中最新 Step N-1 置信度</text>
+<text x="392" y="154" font-size="10.5" fill="#147167" text-anchor="middle" font-weight="650">累乘 → 全局 Top-K 分配每条请求长度</text>
+
+<path d="M 508 133 L 534 133" stroke="#235ab4" stroke-width="2" fill="none"/>
+<polygon points="534,133 527,129 527,137" fill="#235ab4"/>
+
+<rect x="536" y="92" width="186" height="82" rx="6" fill="#fff" stroke="#147167"/>
+<text x="629" y="114" font-size="11.5" fill="#147167" text-anchor="middle" font-weight="750">3. 同步写回双视图</text>
+<text x="629" y="135" font-size="10.5" fill="#17283e" text-anchor="middle">设备端 cu_seqlens_q 供前向</text>
+<text x="629" y="154" font-size="10.5" fill="#4b5e76" text-anchor="middle">pinned CPU 视图供采样修正</text>
+
+<text x="38" y="206" font-size="11" fill="#4b5e76">Open-PerfectBlend 实测（EP64/DP64）：并发 60 时验证草稿减约 30%、吞吐 +5.4%；并发 96 时吞吐 +11.0%。</text>
+</svg>
