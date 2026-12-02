@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="364" viewBox="0 0 800 364" role="img" aria-labelledby="t3 d3" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t3">Ascend 950DT Vector Core 上 TileLang 的 Persistent + UB 流水与 SimdVF/SimtVF 双模结构</title>
+<desc id="d3">展示 Ascend 950DT TileLang 算子的标准骨架：Persistent 按 Vector Core 数静态派发，Pipelined 多版本 UB 双缓冲搬运，核内按计算规律性切分 SimdVF 64 路向量与 SimtVF 线程并行。</desc>
+<rect x="0.5" y="0.5" width="799" height="363" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">950DT TileLang 算子通用骨架：Persistent + 多级 UB + SimdVF / SimtVF</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">几乎全部 33 个核都遵循同一套硬件映射模板：GM 异步流进 UB，规则计算走 SimdVF，不规则索引走 SimtVF</text>
+
+<!-- Left: GM -> Multi-stage UB -->
+<rect x="24" y="76" width="224" height="206" rx="8" fill="#f8fafc" stroke="#64748b"/>
+<text x="136" y="98" font-size="12" fill="#17283e" text-anchor="middle" font-weight="750">1. 外层调度与片上 UB</text>
+<rect x="38" y="110" width="196" height="46" rx="5" fill="#e7effb" stroke="#235ab4"/>
+<text x="136" y="129" font-size="10.5" fill="#1e3a8a" text-anchor="middle" font-weight="700">T.Kernel(get_num_vec_cores())</text>
+<text x="136" y="146" font-size="9.8" fill="#3b82f6" text-anchor="middle">T.Persistent 静态瓜分全部任务</text>
+
+<rect x="38" y="166" width="196" height="102" rx="5" fill="#fff" stroke="#94a3b8"/>
+<text x="136" y="185" font-size="10.5" fill="#17283e" text-anchor="middle" font-weight="700">T.Pipelined + 多版本 UB</text>
+<text x="136" y="203" font-size="9.8" fill="#4b5e76" text-anchor="middle">annotate_buffer_versions(N)</text>
+<text x="136" y="220" font-size="9.8" fill="#147167" text-anchor="middle">3–8 级流水掩盖 GM↔UB 搬运</text>
+<text x="136" y="238" font-size="9.8" fill="#b45309" text-anchor="middle">UB 行宽强制 32B 对齐</text>
+<text x="136" y="255" font-size="9.5" fill="#64748b" text-anchor="middle">（8 个 int32 / fp32 元素）</text>
+
+<path d="M 248 179 L 274 179" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="274,179 267,175 267,183" fill="#147167"/>
+
+<!-- Right top: SimdVF -->
+<rect x="276" y="76" width="500" height="98" rx="8" fill="#f4fbf9" stroke="#147167" stroke-width="1.3"/>
+<text x="292" y="98" font-size="12.5" fill="#115e59" font-weight="750">2A. T.SimdVF()：64 路规则向量算力主干（VL = 64，256 B 宽向量寄存器）</text>
+<text x="292" y="120" font-size="10.8" fill="#17283e">• 直接调用底层向量原语：vld / vsts / vmul / vcvt / vcgmax / vcadd / vselr / vintlv / vdintlv</text>
+<text x="292" y="140" font-size="10.4" fill="#17283e">• 场景：kv_quant 量化、bitmask 掩码、四分搜索、Kogge-Stone 前缀和</text>
+<text x="292" y="160" font-size="10.5" fill="#147167" font-weight="650">• 吞吐最高，不额外挤占 UB 预算（get_max_ub_per_vector_core(use_simt=False)）</text>
+
+<!-- Right bottom: SimtVF -->
+<rect x="276" y="186" width="500" height="96" rx="8" fill="#fffaf3" stroke="#d97706" stroke-width="1.3"/>
+<text x="292" y="208" font-size="12.5" fill="#b45309" font-weight="750">2B. T.SimtVF(threads=...)：不规则索引、动态 Scatter 与边界判定</text>
+<text x="292" y="230" font-size="10.4" fill="#17283e">• 变长与间接寻址：gather_input_ids_zos、seqlens_k_zos、locate() 定位</text>
+<text x="292" y="250" font-size="10.8" fill="#17283e">• 常与 SimdVF 混排在同一核内（如 fused_sample 先 SIMD 算前缀和，再 SimtVF 定位命中槽位）</text>
+<text x="292" y="270" font-size="10.5" fill="#b45309" font-weight="650">• 代价：开启 SimtVF 会扣减可用 UB，代码须显式按 use_simt=True 动态反算 NUM_STAGES</text>
+
+<!-- Bottom takeaway -->
+<rect x="24" y="296" width="752" height="52" rx="8" fill="#f8fbff" stroke="#235ab4"/>
+<text x="40" y="317" font-size="11.5" fill="#1e3a8a" font-weight="700">硬件约束实证（store_kv_cache.py L79 &amp; L108）：</text>
+<text x="40" y="336" font-size="11" fill="#4b5e76">FP4/e4m3 主缓存每步只能跑 rows_per_step=2（4 行会爆 VF 栈预算），而 FP8 主缓存可以跑到 rows_per_step=4。</text>
+</svg>

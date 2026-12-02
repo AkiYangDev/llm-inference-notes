@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="358" viewBox="0 0 800 358" role="img" aria-labelledby="t6 d6" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t6">fused_sample.py 零排序 16 轮四分搜索与固定词表分块批不变设计</title>
+<desc id="d6">展示 fused_sample_tl 如何用固定 LSE_BD 词表分块保证不同 batch 下归约顺序一致，并用 16 轮并行 3 分位点四分搜索替代全词表排序过滤 top_p 和 top_k。</desc>
+<rect x="0.5" y="0.5" width="799" height="357" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">不排序怎么算 top_p / top_k：16 轮四分搜索 + 固定词表分块</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">对应 asc/fused_sample.py L22–L135；传统双排序在 248K 词表上耗时数十毫秒，四分搜索全在 SIMD 流水内完成</text>
+
+<!-- Left: Fixed LSE_BD batch invariance -->
+<rect x="24" y="74" width="256" height="202" rx="8" fill="#f8fbff" stroke="#235ab4"/>
+<text x="40" y="96" font-size="12" fill="#1e3a8a" font-weight="750">① 固定词表分块（批不变起点）</text>
+<text x="40" y="117" font-size="10.2" fill="#17283e">_get_lse_block_size(vocab_size)</text>
+<text x="40" y="136" font-size="10" fill="#4b5e76">• 仅依赖 vocab_size 与 UB 上限</text>
+<text x="40" y="153" font-size="10" fill="#4b5e76">• 找能整除词表的最大 64 对齐块</text>
+<text x="40" y="170" font-size="10" fill="#235ab4" font-weight="700">• 完全独立于 batch_size (total_q)</text>
+
+<rect x="40" y="186" width="224" height="74" rx="5" fill="#e7effb" stroke="#93c5fd"/>
+<text x="152" y="206" font-size="10.5" fill="#1e3a8a" text-anchor="middle" font-weight="700">无论 bsz=1 还是 bsz=324</text>
+<text x="152" y="224" font-size="9.8" fill="#17283e" text-anchor="middle">每条 token 行都按完全相同的</text>
+<text x="152" y="240" font-size="9.8" fill="#17283e" text-anchor="middle">LSE_BD 块顺序算 max 与 exp 和</text>
+<text x="152" y="255" font-size="9.5" fill="#235ab4" text-anchor="middle">→ Softmax 浮点结果逐位一致</text>
+
+<!-- Right: 16-round quaternary search -->
+<rect x="296" y="74" width="480" height="202" rx="8" fill="#f4fbf9" stroke="#147167"/>
+<text x="312" y="96" font-size="12" fill="#115e59" font-weight="750">② 16 轮四分搜索（accumulate_search_chunk，零全词表排序）</text>
+<text x="312" y="116" font-size="10.5" fill="#4b5e76">每轮在 [lo, hi] 内同时取 3 个分位点 q0, q1, q2，一次 SIMD 扫描同时累加 3 组概率和与计数</text>
+
+<!-- Interval bar with 3 quartiles -->
+<rect x="316" y="132" width="440" height="26" rx="5" fill="#e2e8f0" stroke="#94a3b8"/>
+<rect x="426" y="132" width="110" height="26" fill="#ccfbf1" stroke="#147167" stroke-width="1.4"/>
+<line x1="426" y1="126" x2="426" y2="164" stroke="#147167" stroke-width="2"/>
+<line x1="536" y1="126" x2="536" y2="164" stroke="#147167" stroke-width="2"/>
+<line x1="646" y1="126" x2="646" y2="164" stroke="#147167" stroke-width="2"/>
+<text x="316" y="176" font-size="9.5" fill="#64748b">lo</text>
+<text x="426" y="176" font-size="10" fill="#115e59" text-anchor="middle" font-weight="700">q0</text>
+<text x="536" y="176" font-size="10" fill="#115e59" text-anchor="middle" font-weight="700">q1</text>
+<text x="646" y="176" font-size="10" fill="#115e59" text-anchor="middle" font-weight="700">q2</text>
+<text x="756" y="176" font-size="9.5" fill="#64748b" text-anchor="end">hi</text>
+<text x="481" y="149" font-size="9.8" fill="#115e59" text-anchor="middle" font-weight="750">缩至 1/4</text>
+
+<rect x="316" y="188" width="212" height="72" rx="5" fill="#fff" stroke="#147167"/>
+<text x="422" y="207" font-size="10.2" fill="#115e59" text-anchor="middle" font-weight="700">SIMD 谓词累加（L68–L74）</text>
+<text x="422" y="224" font-size="9.5" fill="#17283e" text-anchor="middle">pred[j] = vcmp(p, q[j], &quot;ge&quot;)</text>
+<text x="422" y="239" font-size="9.5" fill="#17283e" text-anchor="middle">vadd(acc, p, pred, MODE_MERGING)</text>
+<text x="422" y="254" font-size="9.5" fill="#4b5e76" text-anchor="middle">双累加器 acc_groups=2 掩盖延迟</text>
+
+<rect x="544" y="188" width="212" height="72" rx="5" fill="#fff" stroke="#147167"/>
+<text x="650" y="207" font-size="10.2" fill="#115e59" text-anchor="middle" font-weight="700">收敛精度与同值配额</text>
+<text x="650" y="224" font-size="9.5" fill="#17283e" text-anchor="middle">16 轮四分 → 4^16 = 2^32 精度</text>
+<text x="650" y="239" font-size="9.5" fill="#17283e" text-anchor="middle">覆盖完整 FP32 阈值区间</text>
+<text x="650" y="254" font-size="9.5" fill="#147167" text-anchor="middle">counts_ub[7] 精确处理同值截断</text>
+
+<!-- Bottom strip: sum_smaller_probs -->
+<rect x="24" y="290" width="752" height="54" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="40" y="311" font-size="11.5" fill="#b45309" font-weight="700">配套并列精确归约（asc/sum_smaller_probs.py，6 级 UB 流水）：</text>
+<text x="40" y="331" font-size="10.8" fill="#4b5e76">按 sample_vec = sample_result // 64 拆成三段：前半段 &lt;= pivot、后半段 &lt; pivot、命中向量内按 lane &lt;= sample%64 判同值，零热循环分支。</text>
+</svg>

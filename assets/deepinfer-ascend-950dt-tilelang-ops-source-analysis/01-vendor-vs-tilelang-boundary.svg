@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360" role="img" aria-labelledby="t1 d1" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t1">DeepInfer Ascend 950DT 算子分工：Vendor 底层库与 TileLang-Ascend 边界</title>
+<desc id="d1">展示 DeepInfer 在 Ascend 950DT 上如何把重 Cube 计算与高速互联交给 Vendor 算子库，把 33 个非 GEMM 向量量化、采样与调度胶水核统一交由 TileLang-Ascend 编写。</desc>
+<rect x="0.5" y="0.5" width="799" height="359" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">DeepInfer 950DT 算子分工：哪些交给 Vendor，哪些用 TileLang 写？</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">Cube 算力密集核与通信底盘留给闭源/手调库；33 个 Vector 胶水与量化采样核由 Python DSL 统一维护</text>
+
+<!-- Top: Unified Python wrapper layer -->
+<rect x="24" y="74" width="752" height="54" rx="8" fill="#e7effb" stroke="#235ab4" stroke-width="1.3"/>
+<text x="400" y="96" font-size="12.5" fill="#1e3a8a" text-anchor="middle" font-weight="750">统一 Python 算子入口层（model_executor/layers/tilelang_ops/*.py 与 attention/mlp 封装）</text>
+<text x="400" y="116" font-size="10.8" fill="#3b82f6" text-anchor="middle">按 PLATFORM.tilelang_ops_backend 自动路由到 cuda/（35 个文件）或 asc/（34 个文件，33 个算子模块）</text>
+
+<!-- Split arrows -->
+<path d="M 210 128 L 210 150" stroke="#235ab4" stroke-width="2" fill="none"/>
+<polygon points="210,150 206,143 214,143" fill="#235ab4"/>
+<path d="M 590 128 L 590 150" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="590,150 586,143 594,143" fill="#147167"/>
+
+<!-- Left: Vendor C++ / Ascend C -->
+<rect x="24" y="152" width="366" height="190" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.3"/>
+<text x="40" y="175" font-size="13" fill="#17283e" font-weight="750">Vendor 底层库（Cube 矩阵 / 超节点通信）</text>
+<text x="40" y="197" font-size="11" fill="#17283e">• <tspan font-weight="700">DeepGEMM-Ascend</tspan>：FP8/FP4 矩阵乘、Mega-MHC</text>
+<text x="40" y="218" font-size="11" fill="#17283e">• <tspan font-weight="700">FlashMLA</tspan>：FP4/FP8 稀疏注意力与融合 RoPE</text>
+<text x="40" y="239" font-size="11" fill="#17283e">• <tspan font-weight="700">DeepEP-Ascend</tspan>：Wide-EP 专家 Dispatch / Combine</text>
+<text x="40" y="260" font-size="11" fill="#17283e">• <tspan font-weight="700">DeepSelect</tspan>：稀疏索引 Top-K 选块</text>
+<text x="40" y="281" font-size="11" fill="#17283e">• <tspan font-weight="700">cann_shmem + udma_copy.asc</tspan>：EPLB 单边搬运</text>
+<rect x="40" y="298" width="334" height="32" rx="5" fill="#e2e8f0"/>
+<text x="207" y="318" font-size="10.5" fill="#334155" text-anchor="middle" font-weight="650">特点：核心性能占 85%+，贴近硬件指令与互联协议</text>
+
+<!-- Right: TileLang-Ascend -->
+<rect x="410" y="152" width="366" height="190" rx="8" fill="#f4fbf9" stroke="#147167" stroke-width="1.3"/>
+<text x="426" y="175" font-size="13" fill="#115e59" font-weight="750">TileLang-Ascend（33 个非 GEMM Vector 核）</text>
+<text x="426" y="197" font-size="11" fill="#17283e">• <tspan font-weight="700">KV 量化与搬运</tspan>：FP4/FP8 LUT 量化、SWA 环重排</text>
+<text x="426" y="218" font-size="11" fill="#17283e">• <tspan font-weight="700">采样与结构化输出</tspan>：四分查找、无状态定点采样</text>
+<text x="426" y="239" font-size="11" fill="#17283e">• <tspan font-weight="700">ZOS / 变长投机</tspan>：设备端长度/token 修补、DFlash</text>
+<text x="426" y="260" font-size="11" fill="#17283e">• <tspan font-weight="700">索引 / CP / EPLB</tspan>：元数据展开、CP 镜像、图内计数</text>
+<text x="426" y="281" font-size="11" fill="#17283e">• <tspan font-weight="700">Mapped Host 直访</tspan>：5 个 Cython 核零拷贝读写 CPU</text>
+<rect x="426" y="298" width="334" height="32" rx="5" fill="#ccfbf1"/>
+<text x="593" y="318" font-size="10.5" fill="#115e59" text-anchor="middle" font-weight="650">特点：长尾形态变化快，用 Python DSL 与 CUDA 同频迭代</text>
+</svg>

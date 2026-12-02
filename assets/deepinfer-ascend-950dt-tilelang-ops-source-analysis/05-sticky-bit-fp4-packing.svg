@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="352" viewBox="0 0 800 352" role="img" aria-labelledby="t5 d5" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t5">FP32 到 FP4 E2M1 的粘滞位打包如何消灭二次舍入误差</title>
+<desc id="d5">对比直接 FP32 转 BF16 再转 FP4 引发的二次舍入翻边，与 kv_quant.py 通过 vdintlv 拆分高低 16 位、幅值钳位 0x40C0 并合成 sticky 低位保留精确舍入边界的做法。</desc>
+<rect x="0.5" y="0.5" width="799" height="351" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">避开二次舍入：为什么 FP32 → FP4 要先拼 1 个“粘滞位”？</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">对应 asc/kv_quant.py L243–L255；硬件 vcvt(..., float4_e2m1fn) 吃 BF16 输入，直接两次舍入会在中点翻边</text>
+
+<!-- Top: Naive double rounding -->
+<rect x="24" y="74" width="752" height="92" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="40" y="96" font-size="12" fill="#b45309" font-weight="750">① 朴素做法：FP32 → BF16（第一次舍入）→ FP4（第二次舍入）会翻错边界</text>
+
+<rect x="40" y="110" width="218" height="42" rx="5" fill="#fff" stroke="#fdba74"/>
+<text x="149" y="128" font-size="10.5" fill="#17283e" text-anchor="middle" font-weight="700">例：FP32 = 1.24999...</text>
+<text x="149" y="144" font-size="9.8" fill="#4b5e76" text-anchor="middle">略小于 FP4 中点 1.25（应在 1.0 与 1.5 间）</text>
+
+<path d="M 258 131 L 284 131" stroke="#d97706" stroke-width="2" fill="none"/>
+<polygon points="284,131 277,127 277,135" fill="#d97706"/>
+
+<rect x="286" y="110" width="212" height="42" rx="5" fill="#fef3c7" stroke="#d97706"/>
+<text x="392" y="128" font-size="10.5" fill="#92400e" text-anchor="middle" font-weight="700">先舍入到 BF16 → 变成精确 1.25</text>
+<text x="392" y="144" font-size="9.8" fill="#92400e" text-anchor="middle">丢失“原数严格小于 1.25”的尾差信息</text>
+
+<path d="M 498 131 L 524 131" stroke="#d97706" stroke-width="2" fill="none"/>
+<polygon points="524,131 517,127 517,135" fill="#d97706"/>
+
+<rect x="526" y="110" width="234" height="42" rx="5" fill="#fee2e2" stroke="#dc2626"/>
+<text x="643" y="128" font-size="10.5" fill="#b91c1c" text-anchor="middle" font-weight="750">再 RNE 到 FP4 → 错进成 1.5！</text>
+<text x="643" y="144" font-size="9.8" fill="#b91c1c" text-anchor="middle">正确单次舍入结果应是 1.0</text>
+
+<!-- Bottom: DeepInfer sticky-bit path -->
+<rect x="24" y="180" width="752" height="156" rx="8" fill="#f4fbf9" stroke="#147167"/>
+<text x="40" y="202" font-size="12" fill="#115e59" font-weight="750">② DeepInfer 粘滞位做法（L245–L255）：截断高 16 位 + 把低 16 位非零信息压进 LSB</text>
+
+<rect x="40" y="216" width="166" height="68" rx="6" fill="#fff" stroke="#147167"/>
+<text x="123" y="236" font-size="10.8" fill="#115e59" text-anchor="middle" font-weight="750">1. vdintlv 拆高低 16b</text>
+<text x="123" y="254" font-size="9.8" fill="#17283e" text-anchor="middle">high = FP32 高 16 位</text>
+<text x="123" y="271" font-size="9.8" fill="#4b5e76" text-anchor="middle">low  = FP32 低 16 位</text>
+
+<path d="M 206 250 L 228 250" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="228,250 221,246 221,254" fill="#147167"/>
+
+<rect x="230" y="216" width="184" height="68" rx="6" fill="#fff" stroke="#147167"/>
+<text x="322" y="236" font-size="10.8" fill="#115e59" text-anchor="middle" font-weight="750">2. 保符号饱和钳位</text>
+<text x="322" y="254" font-size="9.8" fill="#17283e" text-anchor="middle">mag = min(high&amp;0x7FFF, 0x40C0)</text>
+<text x="322" y="271" font-size="9.5" fill="#4b5e76" text-anchor="middle">0x40C0=6.0，防硬件把 NaN 归零</text>
+
+<path d="M 414 250 L 436 250" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="436,250 429,246 429,254" fill="#147167"/>
+
+<rect x="438" y="216" width="172" height="68" rx="6" fill="#ccfbf1" stroke="#147167"/>
+<text x="524" y="236" font-size="10.8" fill="#115e59" text-anchor="middle" font-weight="750">3. 合成粘滞位</text>
+<text x="524" y="254" font-size="10" fill="#17283e" text-anchor="middle" font-weight="700">sticky = high | min(low, 1)</text>
+<text x="524" y="271" font-size="9.5" fill="#115e59" text-anchor="middle">低 16 位非零时置 BF16 末位 1</text>
+
+<path d="M 610 250 L 632 250" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="632,250 625,246 625,254" fill="#147167"/>
+
+<rect x="634" y="216" width="126" height="68" rx="6" fill="#147167"/>
+<text x="697" y="242" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">4. 硬件 vcvt</text>
+<text x="697" y="261" font-size="9.8" fill="#ccfbf1" text-anchor="middle">单次精确 RNE</text>
+<text x="697" y="276" font-size="9.5" fill="#ccfbf1" text-anchor="middle">直出打包 FP4</text>
+
+<text x="40" y="315" font-size="10.8" fill="#115e59">效果：BF16 仍有 7 位尾数（FP4 只需 1 位尾数 + 舍入/粘滞位），把低 16 位非零压缩到第 7 位后，硬件转换与单次 FP32→FP4 RNE 完全等价。</text>
+</svg>

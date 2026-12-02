@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="378" viewBox="0 0 800 378" role="img" aria-labelledby="t7 d7" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t7">random_sampling.py 无状态两级定点采样与 6 级 SIMD 前缀和流程</title>
+<desc id="d7">展示 random_sampling_tl 如何把概率转为 2^31 缩放的 uint32 定点数折叠到 4096 槽位，经 6 级 64 路 SIMD Kogge-Stone 前缀和，再用无状态硬件 PRNG 和两级 SimtVF locate 选出确定性 token。</desc>
+<rect x="0.5" y="0.5" width="799" height="377" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">无状态确定性采样：2^31 定点折叠 + SIMD 前缀和 + 两级定位</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">对应 asc/random_sampling.py L36–L237；整数加法严格满足结合律，彻底消除浮点累加顺序漂移</text>
+
+<!-- Step 1: Fixed point folding -->
+<rect x="24" y="76" width="178" height="196" rx="8" fill="#f4fbf9" stroke="#147167"/>
+<text x="113" y="98" font-size="11.5" fill="#115e59" text-anchor="middle" font-weight="750">1. 定点化 + 模折叠</text>
+<text x="113" y="118" font-size="10" fill="#17283e" text-anchor="middle">floor(p × 2^31) → uint32</text>
+<text x="113" y="135" font-size="9.8" fill="#4b5e76" text-anchor="middle">ROUND_Z 饱和转整数</text>
+<rect x="36" y="148" width="154" height="58" rx="5" fill="#ccfbf1" stroke="#147167"/>
+<text x="113" y="166" font-size="10" fill="#115e59" text-anchor="middle" font-weight="700">折叠进 4096 槽位</text>
+<text x="113" y="182" font-size="9.5" fill="#17283e" text-anchor="middle">col % 4096 累加入同槽</text>
+<text x="113" y="197" font-size="9.5" fill="#147167" text-anchor="middle">BD=8192 每次双倍折叠</text>
+<text x="113" y="226" font-size="9.8" fill="#115e59" text-anchor="middle" font-weight="650">整数加法满足结合律</text>
+<text x="113" y="244" font-size="9.5" fill="#4b5e76" text-anchor="middle">UB 仅需 4096×4B=16KB</text>
+
+<path d="M 202 174 L 220 174" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="220,174 213,170 213,178" fill="#147167"/>
+
+<!-- Step 2: 6-stage SIMD Kogge-Stone scan -->
+<rect x="222" y="76" width="184" height="196" rx="8" fill="#e7effb" stroke="#235ab4"/>
+<text x="314" y="98" font-size="11.5" fill="#1e3a8a" text-anchor="middle" font-weight="750">2. SIMD 前缀和</text>
+<text x="314" y="118" font-size="10" fill="#17283e" text-anchor="middle">inclusive_scan（64 路）</text>
+<text x="314" y="135" font-size="9.8" fill="#4b5e76" text-anchor="middle">每段 64 元素 6 步归约</text>
+<rect x="234" y="148" width="160" height="58" rx="5" fill="#fff" stroke="#93c5fd"/>
+<text x="314" y="166" font-size="10" fill="#1e3a8a" text-anchor="middle" font-weight="700">Kogge-Stone d=1..32</text>
+<text x="314" y="182" font-size="9.5" fill="#17283e" text-anchor="middle">vselr + vsel + vadd</text>
+<text x="314" y="197" font-size="9.5" fill="#235ab4" text-anchor="middle">跨段 carry: POS_HIGHEST</text>
+<text x="314" y="226" font-size="9.8" fill="#1e3a8a" text-anchor="middle" font-weight="650">产出 4096 槽位 CDF</text>
+<text x="314" y="244" font-size="9.5" fill="#4b5e76" text-anchor="middle">末槽 acc[4095] = total</text>
+
+<path d="M 406 174 L 424 174" stroke="#235ab4" stroke-width="2" fill="none"/>
+<polygon points="424,174 417,170 417,178" fill="#235ab4"/>
+
+<!-- Step 3: Stateless hardware PRNG -->
+<rect x="426" y="76" width="174" height="196" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="513" y="98" font-size="11.5" fill="#b45309" text-anchor="middle" font-weight="750">3. 无状态 PRNG</text>
+<text x="513" y="118" font-size="10" fill="#17283e" text-anchor="middle">draw_random（L217）</text>
+<rect x="438" y="132" width="150" height="62" rx="5" fill="#fef3c7" stroke="#d97706"/>
+<text x="513" y="150" font-size="9.8" fill="#92400e" text-anchor="middle" font-weight="700">seq = pos * 3 + case</text>
+<text x="513" y="166" font-size="9.8" fill="#17283e" text-anchor="middle">T.rng_init(seed, seq)</text>
+<text x="513" y="182" font-size="9.5" fill="#92400e" text-anchor="middle">不依赖全局状态与批序</text>
+<text x="513" y="214" font-size="9.8" fill="#b45309" text-anchor="middle" font-weight="700">拒绝采样去模偏</text>
+<text x="513" y="232" font-size="9.5" fill="#4b5e76" text-anchor="middle">丢弃 &gt;= (~0//total)*total</text>
+<text x="513" y="249" font-size="9.5" fill="#4b5e76" text-anchor="middle">得无偏目标 target</text>
+
+<path d="M 600 174 L 618 174" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="618,174 611,170 611,178" fill="#147167"/>
+
+<!-- Step 4: Two-level SimtVF locate -->
+<rect x="620" y="76" width="156" height="196" rx="8" fill="#f4fbf9" stroke="#0f766e"/>
+<text x="698" y="98" font-size="11.5" fill="#0f766e" text-anchor="middle" font-weight="750">4. 两级定位输出</text>
+<rect x="632" y="114" width="132" height="58" rx="5" fill="#fff" stroke="#0f766e"/>
+<text x="698" y="132" font-size="9.8" fill="#0f766e" text-anchor="middle" font-weight="700">一级 SimtVF locate</text>
+<text x="698" y="148" font-size="9.5" fill="#17283e" text-anchor="middle">prev &lt;= target &lt; cdf</text>
+<text x="698" y="163" font-size="9.5" fill="#147167" text-anchor="middle">锁定槽位 k0</text>
+<rect x="632" y="182" width="132" height="72" rx="5" fill="#0f766e"/>
+<text x="698" y="201" font-size="9.8" fill="#fff" text-anchor="middle" font-weight="700">二级定位精确词</text>
+<text x="698" y="218" font-size="9.5" fill="#ccfbf1" text-anchor="middle">扫 k0 + m × 4096</text>
+<text x="698" y="233" font-size="9.5" fill="#ccfbf1" text-anchor="middle">（仅 ~32–61 项）</text>
+<text x="698" y="248" font-size="9.5" fill="#fff" text-anchor="middle" font-weight="700">→ 确定性 token ID</text>
+
+<!-- Bottom invariant strip -->
+<rect x="24" y="288" width="752" height="74" rx="8" fill="#f8fafc" stroke="#dbe3ee"/>
+<text x="40" y="310" font-size="11.5" fill="#17283e" font-weight="700">为什么拆成“4096 槽位 + 槽内 ~32–61 项”两级，而不是直接扫全词表 CDF？</text>
+<text x="40" y="331" font-size="10.8" fill="#4b5e76">248K 词表的完整 uint32 CDF 要占近 1 MB，根本放不进 240 KB 片上 UB；按 col % 4096 折叠后，一级 CDF 只占 16 KB，</text>
+<text x="40" y="350" font-size="10.8" fill="#4b5e76">选中 k0 后再跨步读取 ~61 个候选构成二级 CDF（不到 1 KB），全程零额外显存工作区且对任意 batch 严格逐位复现。</text>
+</svg>

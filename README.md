@@ -28,6 +28,8 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 
 ## 专题文章
 
+- [DeepInfer 的 34 个 Ascend 950DT TileLang 算子剖析：从免除法 LUT 量化到无状态批不变采样](docs/performance/deepinfer-ascend-950dt-tilelang-ops-source-analysis.md)：盘点 `DeepInfer@70081482` 的 `tilelang_ops/asc/` 33 个生产算子模块与 `SimdVF / SimtVF` 通用骨架，拆解免除法 8 项寄存器 LUT、粘滞位 FP4 防二次舍入打包、16 轮四分搜索与两级 `2^31` 无状态批不变采样，并梳理 `sgl-kernel-npu #1134` 的工程踩坑与优先复用清单，附 8 张机制图。
+
 - [Prefill 计算量减半的底层实现：DeepInfer YOCO SWA 有界重放（140-token Compact）与 StateBlock 落盘布局](docs/performance/deepinfer-ascend-950dt-yoco-swa-bounded-replay-source-analysis.md)：拆解 `DeepInfer@70081482` 如何把 20 层解码器 SWA 从 2,560 token 压到 140-token 有界重放、用 `StateBlock` 低高地址分区把落盘砍半至 1.35 MB/请求、用 Ascend TileLang 核做宽环重排与 `mask/compact` 两级验收，并标出 `sglang@c92a64a1` 挡住 950DT 的三道平台门禁，附 6 张机制图。
 
 - [三图共享内存池与 ZOS 异步调度：DeepInfer 如何在 Ascend 950DT 压掉 23 ms Decode 里的主机气泡](docs/performance/deepinfer-ascend-950dt-three-graph-zos-source-analysis.md)：源码级拆解 `DeepInfer@70081482` 如何用 Main / TargetSampling / DFlash 三图共享内存池、ZOS 四阶段循环与 `remap` 设备端修补、以及 `pinned_mem_register:True` 下的 `MappedHostMemoryTensor` 双向零拷贝 I/O 消除 aarch64 主机发射与同步空泡，并对照 `sglang@c92a64a1` 梳理迁移缺口，附 6 张机制图。

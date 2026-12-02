@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="352" viewBox="0 0 800 352" role="img" aria-labelledby="t8 d8" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t8">Ascend 950DT 与 CUDA TileLang 工程差异及 SGLang 复用优先级</title>
+<desc id="d8">对比 Ascend 950DT 与 CUDA 在 TileLang 目标选择、UE8M0 scale 打包、冷编译耗时与 VF 栈预算上的四个工程差异，并列出 sgl-kernel-npu 1134 优先复用的五类算子。</desc>
+<rect x="0.5" y="0.5" width="799" height="351" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">Ascend 950DT 写 TileLang 的四个工程差异，以及 SGLang 优先复用清单</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">对应 platform.py L145–L158、examples/README.md L28 与 sgl-kernel-npu #1134 / #1032</text>
+
+<!-- Left: 4 Ascend vs CUDA pitfalls -->
+<rect x="24" y="76" width="376" height="258" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="40" y="98" font-size="12.5" fill="#b45309" font-weight="750">950DT 落地必须避开的四个坑</text>
+
+<rect x="38" y="110" width="348" height="48" rx="5" fill="#fff" stroke="#fdba74"/>
+<text x="48" y="128" font-size="10.5" fill="#9a3412" font-weight="700">1. transfer_to_npu 误导目标探测（platform.py L150）</text>
+<text x="48" y="146" font-size="9.8" fill="#4b5e76">torch.cuda.is_available() 返回 True，须设 TILELANG_DEFAULT_TARGET=ascend</text>
+
+<rect x="38" y="165" width="348" height="48" rx="5" fill="#fff" stroke="#fdba74"/>
+<text x="48" y="183" font-size="10.5" fill="#9a3412" font-weight="700">2. UE8M0 scale 打包宽度不同（platform.py L158）</text>
+<text x="48" y="201" font-size="9.8" fill="#4b5e76">Ascend 按 torch.int16 打包 2 个 scale，CUDA 按 torch.int32 打包 4 个</text>
+
+<rect x="38" y="220" width="348" height="48" rx="5" fill="#fff" stroke="#fdba74"/>
+<text x="48" y="238" font-size="10.5" fill="#9a3412" font-weight="700">3. 首次 JIT 冷编译超过 20 分钟（examples/README L28）</text>
+<text x="48" y="256" font-size="9.8" fill="#4b5e76">回归超时设到 60 分钟（CUDA 为 10 分钟），生产镜像须打入 AOT/持久化缓存</text>
+
+<rect x="38" y="275" width="348" height="48" rx="5" fill="#fff" stroke="#fdba74"/>
+<text x="48" y="293" font-size="10.5" fill="#9a3412" font-weight="700">4. UB 与 VF 栈硬上限（store_kv_cache.py L79）</text>
+<text x="48" y="311" font-size="9.8" fill="#4b5e76">SimtVF 扣减 UB；FP4/e4m3 主存 rows_per_step=4 会爆 VF 栈，限为 2</text>
+
+<!-- Right: SGLang reuse roadmap -->
+<rect x="416" y="76" width="360" height="258" rx="8" fill="#f4fbf9" stroke="#147167"/>
+<text x="432" y="98" font-size="12.5" fill="#115e59" font-weight="750">顺着 sgl-kernel-npu #1134 最值得先迁的五类核</text>
+
+<rect x="430" y="112" width="332" height="36" rx="5" fill="#e1f2ee" stroke="#147167"/>
+<text x="442" y="128" font-size="10.5" fill="#115e59" font-weight="700">① kv_quant（8 项 LUT + 粘滞位 FP4）</text>
+<text x="442" y="142" font-size="9.6" fill="#4b5e76">直接服务 A5 主 KV 切 FP4（288 B/tok）</text>
+
+<rect x="430" y="155" width="332" height="36" rx="5" fill="#e1f2ee" stroke="#147167"/>
+<text x="442" y="171" font-size="10.5" fill="#115e59" font-weight="700">② structure_output + prepare_verification_input</text>
+<text x="442" y="185" font-size="9.6" fill="#4b5e76">打通带 top_p/top_k/JSON 的 ACLGraph 采样</text>
+
+<rect x="430" y="198" width="332" height="36" rx="5" fill="#fff" stroke="#147167"/>
+<text x="442" y="214" font-size="10.5" fill="#17283e" font-weight="700">③ fused_sample + random_sampling</text>
+<text x="442" y="228" font-size="9.6" fill="#4b5e76">补齐 npu_batch_invariant_ops 的确定性采样尾环</text>
+
+<rect x="430" y="241" width="332" height="36" rx="5" fill="#fff" stroke="#147167"/>
+<text x="442" y="257" font-size="10.5" fill="#17283e" font-weight="700">④ state_cache + swa_index</text>
+<text x="442" y="271" font-size="9.6" fill="#4b5e76">支撑 950DT 解锁 YOCO SWA 有界重放与环重排</text>
+
+<rect x="430" y="284" width="332" height="36" rx="5" fill="#fff" stroke="#147167"/>
+<text x="442" y="300" font-size="10.5" fill="#17283e" font-weight="700">⑤ eplb_schedule + update_eplb_step</text>
+<text x="442" y="314" font-size="9.6" fill="#4b5e76">配套 UDMA 单边搬运实现图内计数与零主机规划</text>
+</svg>

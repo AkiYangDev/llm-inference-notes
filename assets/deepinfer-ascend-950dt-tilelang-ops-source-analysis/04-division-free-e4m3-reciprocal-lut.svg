@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="372" viewBox="0 0 800 372" role="img" aria-labelledby="t4 d4" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t4">kv_quant.py 免除法 8 项寄存器查表（LUT）精确倒数算法</title>
+<desc id="d4">展示如何利用 FP8 E4M3 仅有 3 位尾数 m=0..7 的特性，在一个向量寄存器里预建 8 个精确倒数 8/(8+m)，通过一次 vselr 查表加指数位减法替代高延迟的浮点除法 vdiv。</desc>
+<rect x="0.5" y="0.5" width="799" height="371" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">免除法 8 项寄存器 LUT：如何用零次浮点除法算出精确 1 / sf？</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">对应 asc/kv_quant.py L30–L94；每个正有限 FP8 E4M3（含非规格化数）转 FP32 后都是 (1 + m/8) × 2^e</text>
+
+<!-- Step 1: Prebuilt 8-entry table in 1 register -->
+<rect x="24" y="76" width="752" height="78" rx="8" fill="#f4fbf9" stroke="#147167"/>
+<text x="40" y="98" font-size="12" fill="#115e59" font-weight="750">① VF 开头一次建表：build_reciprocal_table() 把 8 个 RNE(8 / (8+m)) 塞进 1 个向量寄存器</text>
+<rect x="40" y="108" width="86" height="34" rx="4" fill="#ccfbf1" stroke="#147167"/>
+<text x="83" y="123" font-size="9.5" fill="#115e59" text-anchor="middle" font-weight="700">m = 0</text>
+<text x="83" y="136" font-size="9.2" fill="#17283e" text-anchor="middle">8/8 = 1.000</text>
+<rect x="131" y="108" width="86" height="34" rx="4" fill="#ccfbf1" stroke="#147167"/>
+<text x="174" y="123" font-size="9.5" fill="#115e59" text-anchor="middle" font-weight="700">m = 1</text>
+<text x="174" y="136" font-size="9.2" fill="#17283e" text-anchor="middle">8/9 ≈ 0.889</text>
+<rect x="222" y="108" width="86" height="34" rx="4" fill="#ccfbf1" stroke="#147167"/>
+<text x="265" y="123" font-size="9.5" fill="#115e59" text-anchor="middle" font-weight="700">m = 2</text>
+<text x="265" y="136" font-size="9.2" fill="#17283e" text-anchor="middle">8/10 = 0.800</text>
+<rect x="313" y="108" width="86" height="34" rx="4" fill="#ccfbf1" stroke="#147167"/>
+<text x="356" y="123" font-size="9.5" fill="#115e59" text-anchor="middle" font-weight="700">m = 3</text>
+<text x="356" y="136" font-size="9.2" fill="#17283e" text-anchor="middle">8/11 ≈ 0.727</text>
+<rect x="404" y="108" width="86" height="34" rx="4" fill="#ccfbf1" stroke="#147167"/>
+<text x="447" y="123" font-size="9.5" fill="#115e59" text-anchor="middle" font-weight="700">m = 4</text>
+<text x="447" y="136" font-size="9.2" fill="#17283e" text-anchor="middle">8/12 ≈ 0.667</text>
+<rect x="495" y="108" width="86" height="34" rx="4" fill="#ccfbf1" stroke="#147167"/>
+<text x="538" y="123" font-size="9.5" fill="#115e59" text-anchor="middle" font-weight="700">m = 5</text>
+<text x="538" y="136" font-size="9.2" fill="#17283e" text-anchor="middle">8/13 ≈ 0.615</text>
+<rect x="586" y="108" width="86" height="34" rx="4" fill="#ccfbf1" stroke="#147167"/>
+<text x="629" y="123" font-size="9.5" fill="#115e59" text-anchor="middle" font-weight="700">m = 6</text>
+<text x="629" y="136" font-size="9.2" fill="#17283e" text-anchor="middle">8/14 ≈ 0.571</text>
+<rect x="677" y="108" width="86" height="34" rx="4" fill="#ccfbf1" stroke="#147167"/>
+<text x="720" y="123" font-size="9.5" fill="#115e59" text-anchor="middle" font-weight="700">m = 7</text>
+<text x="720" y="136" font-size="9.2" fill="#17283e" text-anchor="middle">8/15 ≈ 0.533</text>
+
+<!-- Step 2: Bit extraction & parallel paths -->
+<rect x="24" y="170" width="182" height="122" rx="8" fill="#e7effb" stroke="#235ab4"/>
+<text x="115" y="192" font-size="11.5" fill="#1e3a8a" text-anchor="middle" font-weight="750">② 解码后的 sf32 位布局</text>
+<text x="115" y="213" font-size="10.2" fill="#17283e" text-anchor="middle">先量化 sf8 = vcvt(sf, e4m3)</text>
+<text x="115" y="231" font-size="10.2" fill="#17283e" text-anchor="middle">再还原 sf32 = vcvt(sf8, f32)</text>
+<rect x="36" y="244" width="158" height="36" rx="4" fill="#fff" stroke="#93c5fd"/>
+<text x="115" y="260" font-size="9.8" fill="#235ab4" text-anchor="middle" font-weight="700">[30:23] exp (8b)</text>
+<text x="115" y="274" font-size="9.8" fill="#147167" text-anchor="middle" font-weight="700">[22:20] mantissa m (3b)</text>
+
+<path d="M 206 231 L 232 231" stroke="#235ab4" stroke-width="2" fill="none"/>
+<polygon points="232,231 225,227 225,235" fill="#235ab4"/>
+
+<rect x="234" y="170" width="276" height="122" rx="8" fill="#f8fbff" stroke="#235ab4"/>
+<text x="372" y="192" font-size="11.5" fill="#1e3a8a" text-anchor="middle" font-weight="750">③ 纯整数/寄存器指令算倒数（0 次 vdiv）</text>
+<rect x="248" y="204" width="248" height="34" rx="4" fill="#e1f2ee" stroke="#147167"/>
+<text x="372" y="220" font-size="10" fill="#115e59" text-anchor="middle" font-weight="700">尾数查表：m = (bits &gt;&gt; 20) &amp; 7</text>
+<text x="372" y="233" font-size="9.6" fill="#17283e" text-anchor="middle">norm = S.vselr(table, m)（1 条寄存器重排）</text>
+<rect x="248" y="246" width="248" height="34" rx="4" fill="#dbeafe" stroke="#235ab4"/>
+<text x="372" y="262" font-size="10" fill="#1e3a8a" text-anchor="middle" font-weight="700">指数翻转：exp = (bits &gt;&gt; 23) &amp; 255</text>
+<text x="372" y="275" font-size="9.6" fill="#17283e" text-anchor="middle">inv_bits = norm + ((127 - exp) &lt;&lt; 23)</text>
+
+<path d="M 510 231 L 536 231" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="536,231 529,227 529,235" fill="#147167"/>
+
+<rect x="538" y="170" width="238" height="122" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="657" y="192" font-size="11.5" fill="#b45309" text-anchor="middle" font-weight="750">④ NaN 透传与位精确输出</text>
+<text x="657" y="216" font-size="10.2" fill="#17283e" text-anchor="middle">vsel(bits, inv_bits, exp == 255)</text>
+<text x="657" y="236" font-size="10.2" fill="#4b5e76" text-anchor="middle">乘以 2^(-e) 不丢尾数、不改偶舍入</text>
+<rect x="554" y="248" width="206" height="32" rx="5" fill="#147167"/>
+<text x="657" y="268" font-size="10.8" fill="#fff" text-anchor="middle" font-weight="750">与 IEEE-754 RNE(1/sf) 逐位一致</text>
+
+<!-- Bottom strip: UE8M0 shortcut -->
+<rect x="24" y="306" width="752" height="50" rx="8" fill="#f8fafc" stroke="#dbe3ee"/>
+<text x="40" y="327" font-size="11.5" fill="#17283e" font-weight="700">顺带对比 UE8M0（2 的幂次 scale，L122–L125）：</text>
+<text x="40" y="346" font-size="11" fill="#4b5e76">连 8 项表都不需要：exp = ((bits - 1) &gt;&gt; 23) + 1，inverse = (254 - exp) &lt;&lt; 23，三条整数移位加减直接出倒数。</text>
+</svg>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="424" viewBox="0 0 800 424" role="img" aria-labelledby="t2 d2" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t2">DeepInfer tilelang_ops/asc 33 个生产算子模块六大分类全景</title>
+<desc id="d2">将 DeepInfer Ascend 950DT 的 33 个 TileLang 算子模块按 KV 量化存储、采样与结构化输出、ZOS 与变长投机、索引与元数据、CP 与前缀、EPLB 与多模态六大类完整呈现。</desc>
+<rect x="0.5" y="0.5" width="799" height="423" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">tilelang_ops/asc/ 全景地图：33 个算子模块的六大功能阵营</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">目录共 34 个 .py 文件（含空 __init__.py）；标注 [C] 的 5 个核使用 execution_backend=&quot;cython&quot; 直访 pinned Host</text>
+
+<!-- Row 1: 3 cards -->
+<rect x="24" y="74" width="240" height="154" rx="8" fill="#f4fbf9" stroke="#147167"/>
+<text x="38" y="96" font-size="12" fill="#115e59" font-weight="750">① KV 量化、压缩与状态（7 个）</text>
+<text x="38" y="116" font-size="10.5" fill="#17283e">• kv_quant（8 项 LUT + 粘滞 FP4）</text>
+<text x="38" y="133" font-size="10.5" fill="#17283e">• store_kv_cache（交错/页式写回）</text>
+<text x="38" y="150" font-size="10.5" fill="#17283e">• load_paged_kv_cache</text>
+<text x="38" y="167" font-size="10.5" fill="#17283e">• fused_transform（组 64/128 量化）</text>
+<text x="38" y="184" font-size="10.5" fill="#17283e">• compress（V4.1 压缩状态）</text>
+<text x="38" y="201" font-size="10.5" fill="#17283e">• state_cache（SWA 宽窄环重排）</text>
+<text x="38" y="218" font-size="10.5" fill="#17283e">• swa_index（4 级 UB 展开 pivot）</text>
+
+<rect x="280" y="74" width="240" height="154" rx="8" fill="#f8fbff" stroke="#235ab4"/>
+<text x="294" y="96" font-size="12" fill="#1e3a8a" font-weight="750">② 采样与结构化输出（6 个）</text>
+<text x="294" y="116" font-size="10.5" fill="#17283e">• fused_sample（四分查找 + 拒采）</text>
+<text x="294" y="133" font-size="10.5" fill="#17283e">• random_sampling（2^31 定点）</text>
+<text x="294" y="150" font-size="10.5" fill="#17283e">• sampler [C]（双写 CPU/GPU）</text>
+<text x="294" y="167" font-size="10.5" fill="#17283e">• sum_smaller_probs（精确并列）</text>
+<text x="294" y="184" font-size="10.5" fill="#17283e">• structure_output [C]（7 级掩码）</text>
+<text x="294" y="201" font-size="10.5" fill="#17283e">• prepare_verification_input [C]</text>
+<text x="294" y="218" font-size="10" fill="#235ab4">核心亮点：全词表零排序、批不变</text>
+
+<rect x="536" y="74" width="240" height="154" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="550" y="96" font-size="12" fill="#b45309" font-weight="750">③ ZOS 与变长投机（7 个）</text>
+<text x="550" y="116" font-size="10.5" fill="#17283e">• compute_seqlens_k_zos</text>
+<text x="550" y="133" font-size="10.5" fill="#17283e">• gather_input_ids_zos</text>
+<text x="550" y="150" font-size="10.5" fill="#17283e">• gather_engram_tokens_zos</text>
+<text x="550" y="167" font-size="10.5" fill="#17283e">• schedule_mtp_varlen [C]</text>
+<text x="550" y="184" font-size="10.5" fill="#17283e">• store_mtp_info [C]</text>
+<text x="550" y="201" font-size="10.5" fill="#17283e">• dflash / dflash_copy</text>
+<text x="550" y="218" font-size="10" fill="#b45309">核心亮点：零 D2H 同步修补状态</text>
+
+<!-- Row 2: 3 cards -->
+<rect x="24" y="242" width="240" height="122" rx="8" fill="#f8fafc" stroke="#64748b"/>
+<text x="38" y="264" font-size="12" fill="#334155" font-weight="750">④ 索引与 Decode 元数据（5 个）</text>
+<text x="38" y="284" font-size="10.5" fill="#17283e">• candidate_blocks（稀疏候选块）</text>
+<text x="38" y="301" font-size="10.5" fill="#17283e">• get_kv_index / kv_index_cat</text>
+<text x="38" y="318" font-size="10.5" fill="#17283e">• flash_mla_utils</text>
+<text x="38" y="335" font-size="10.5" fill="#17283e">• prepare_v4_decode_metadata</text>
+<text x="38" y="352" font-size="10" fill="#64748b">把散碎元数据组装收进单核</text>
+
+<rect x="280" y="242" width="240" height="122" rx="8" fill="#f8fafc" stroke="#64748b"/>
+<text x="294" y="264" font-size="12" fill="#334155" font-weight="750">⑤ CP 切分与前缀准备（4 个）</text>
+<text x="294" y="284" font-size="10.5" fill="#17283e">• prepare_cp_mirror（Zigzag 镜像）</text>
+<text x="294" y="301" font-size="10.5" fill="#17283e">• prepare_cp_prefill_metadata</text>
+<text x="294" y="318" font-size="10.5" fill="#17283e">• cp_compress_plan</text>
+<text x="294" y="335" font-size="10.5" fill="#17283e">• prepare_prefill_ngram（Engram）</text>
+<text x="294" y="352" font-size="10" fill="#64748b">支撑长上下文 CP 与 YOCO 边界</text>
+
+<rect x="536" y="242" width="240" height="122" rx="8" fill="#f8fafc" stroke="#64748b"/>
+<text x="550" y="264" font-size="12" fill="#334155" font-weight="750">⑥ EPLB、Gather 与多模态（4 个）</text>
+<text x="550" y="284" font-size="10.5" fill="#17283e">• eplb_schedule（片上峰值规划）</text>
+<text x="550" y="301" font-size="10.5" fill="#17283e">• update_eplb_step（图内计数）</text>
+<text x="550" y="318" font-size="10.5" fill="#17283e">• gather（通用行提取）</text>
+<text x="550" y="335" font-size="10.5" fill="#17283e">• image_embed_ops（视觉嵌入）</text>
+<text x="550" y="352" font-size="10" fill="#64748b">零主机同步嵌入 ACLGraph</text>
+
+<!-- Bottom strip -->
+<rect x="24" y="376" width="752" height="34" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="400" y="397" font-size="11" fill="#334155" text-anchor="middle" font-weight="650">高频编译选项：TIR_DISABLE_VECTORIZE=True + TL_DISABLE_DATA_RACE_CHECK=True（显式手管 SIMD 与多版本 UB）</text>
+</svg>

@@ -1759,5 +1759,20 @@
     "role": "deep",
     "seo_title": "Prefill 计算量减半的底层实现：DeepInfer YOCO SWA 140-token 有界重放与 StateBlock 布局剖析",
     "seo_summary": "源码级拆解 DeepInfer@70081482 的 YOCO SWA 有界重放（2,560 到 140 token）、chunked prefill 单行占位保护、编码器回退 128 重放、StateBlock 1,415,040 B 低高地址分区与 TileLang 宽环重排核，并定位 SGLang c92a64a1 拦截 Ascend 950DT 的三道平台门禁。"
+  },
+  "docs/performance/deepinfer-ascend-950dt-tilelang-ops-source-analysis.md": {
+    "summary": "基于 DeepInfer@70081482 与 sgl-kernel-npu #1134，用 8 张图系统剖析 Ascend 950DT 的 33 个 TileLang 生产算子模块：SimdVF/SimtVF 与多级 UB 流水骨架、免除法 8 项寄存器 LUT 与粘滞位 FP4 打包、零排序 16 轮四分搜索与 2^31 两级定点无状态批不变采样。",
+    "category": "性能分析",
+    "tags": [
+      "Ascend 950DT",
+      "DeepInfer",
+      "TileLang",
+      "FP4 量化",
+      "批不变采样"
+    ],
+    "topic": "performance",
+    "role": "deep",
+    "seo_title": "DeepInfer 34 个 Ascend 950DT TileLang 算子剖析：免除法 LUT 量化与无状态批不变采样",
+    "seo_summary": "源码级拆解 DeepInfer@70081482 tilelang_ops/asc/ 全部 33 个 Ascend 950DT 生产算子：Vendor 与 TileLang 分工、SimdVF/SimtVF 与 UB 流水骨架、FP8 E4M3 8 项寄存器 LUT 免除法倒数、粘滞位 FP4 防二次舍入、16 轮四分搜索 top_p/top_k 与 2^31 两级定点无状态采样，以及 SGLang 迁移踩坑。"
   }
 }
