@@ -28,11 +28,13 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 
 ## 专题文章
 
+- [三图共享内存池与 ZOS 异步调度：DeepInfer 如何在 Ascend 950DT 压掉 23 ms Decode 里的主机气泡](docs/performance/deepinfer-ascend-950dt-three-graph-zos-source-analysis.md)：源码级拆解 `DeepInfer@70081482` 如何用 Main / TargetSampling / DFlash 三图共享内存池、ZOS 四阶段循环与 `remap` 设备端修补、以及 `pinned_mem_register:True` 下的 `MappedHostMemoryTensor` 双向零拷贝 I/O 消除 aarch64 主机发射与同步空泡，并对照 `sglang@c92a64a1` 梳理迁移缺口，附 6 张机制图。
+
 - [从 HCCL P2P 到 UDMA 单边搬运：DeepInfer 的 Ascend 950DT 动态 EPLB 全链路源码剖析](docs/performance/deepinfer-ascend-950dt-udma-eplb-source-analysis.md)：沿着 `DeepInfer@70081482` 的图内计数核、TileLang 分层规划、单层 2 MiB SHMEM Mirror 双流重叠与 64 行 Ascend C UDMA GET 核，对照 `sglang@c92a64a1` HCCL P2P 路径讲清原理与迁移前提，附 6 张机制图。
 
 - [DeepSeek-V4.1-Flash 线上部署 Q&A 拆解：E/P/D 架构、3FS 缓存与集群调度](docs/performance/deepseek-production-inference-deployment-qa-explained.md)：基于 `DeepInfer@70081482` 官方部署 Q&A、Wide-EP Pareto 曲线与拓扑源码，用 7 张机制图拆解 E/P/D 分离、EP64 vs EP8、四套负载均衡、100 PiB 3FS 10+2 纠删码缓存、SWA 128-token 有界重放、ZOS、DSpark 变长验证与大 EP 容灾。
 
-- [DeepInfer 的 Ascend 950DT 源码拆解：对照 SGLang 最新主线与在途 PR，哪些优化还值得迁？](docs/performance/deepinfer-ascend-950dt-to-sglang-porting-analysis.md)：结合 DeepSeek-V4.1-Flash 线上数据与官方 128K Pareto 曲线，逐项核对 `sglang@c92a64a1` 与 `sgl-kernel-npu` 代码及在途 PR，梳理 10 项 950DT 移植优先级与社区踩坑，附 11 张机制图。
+- [DeepInfer 的 Ascend 950DT 源码拆解：对照 SGLang 最新主线与在途 PR，哪些优化还值得迁？](docs/performance/deepinfer-ascend-950dt-to-sglang-porting-analysis.md)：结合 DeepSeek-V4.1-Flash 线上数据与官方 128K Pareto 曲线，逐项核对 `sglang@c92a64a1` 与 `sgl-kernel-npu` 代码及在途 PR，梳理 10 项 950DT 移植优先级与社区踩坑，附 12 张机制图。
 
 - [同样的输入，换个 batch，为什么答案会变？](docs/performance/same-prompt-different-batch-numerics.md)：用可运行舍入算例解释 seed、确定性与 batch 不变性，再沿第一处分叉定位精度问题。
 

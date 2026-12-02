@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360" role="img" aria-labelledby="t4 d4" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t4">ZOS 设备端状态修补：remap 索引与 input_ids / seqlens_k 现场拼接</title>
+<desc id="d4">展示 CPU 调度第 N 步拿不到第 N-1 步采样结果时，如何通过 remap 区分重叠请求与新进请求，在 NPU 上由 compute_seqlens_k_zos 和 gather_input_ids_zos 现场补齐。</desc>
+<rect x="0.5" y="0.5" width="799" height="359" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">CPU 还不知道上一步吐了什么字，NPU 怎样把第 N 步输入拼对？</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">核心索引 remap[i]：若当前第 i 条请求上一步在槽位 j，则 remap[i] = j（走设备拼接）；新请求为 -1（读 CPU fresh）</text>
+
+<!-- Left: CPU prepare_zos_inputs -->
+<rect x="24" y="76" width="234" height="202" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="141" y="98" font-size="12.5" fill="#17283e" text-anchor="middle" font-weight="750">1. CPU 侧（csrc/engine/zos.cpp）</text>
+<rect x="38" y="110" width="206" height="62" rx="6" fill="#fff" stroke="#94a3b8"/>
+<text x="141" y="130" font-size="11" fill="#17283e" text-anchor="middle" font-weight="700">prepare_zos_inputs()</text>
+<text x="141" y="148" font-size="10" fill="#4b5e76" text-anchor="middle">生成 pinned remap[i] 与基线 seqlens_k</text>
+<text x="141" y="164" font-size="9.8" fill="#235ab4" text-anchor="middle">顺序不变走 O(n) 快路径，免建哈希表</text>
+
+<rect x="38" y="184" width="206" height="80" rx="6" fill="#fff" stroke="#94a3b8"/>
+<text x="141" y="204" font-size="11" fill="#17283e" text-anchor="middle" font-weight="700">prepare_token_inputs()</text>
+<text x="141" y="222" font-size="10" fill="#147167" text-anchor="middle">remap[i] &gt;= 0（老请求）：CPU 跳过</text>
+<text x="141" y="239" font-size="10" fill="#b45309" text-anchor="middle">remap[i] == -1（新请求）：填 fresh_ids</text>
+<text x="141" y="256" font-size="9.8" fill="#64748b" text-anchor="middle">随后 h2d_batch() 异步拷入 NPU</text>
+
+<path d="M 258 177 L 284 177" stroke="#235ab4" stroke-width="2" fill="none"/>
+<polygon points="284,177 277,173 277,181" fill="#235ab4"/>
+
+<!-- Middle: NPU TileLang patching -->
+<rect x="286" y="76" width="276" height="202" rx="8" fill="#f4fbf9" stroke="#147167"/>
+<text x="424" y="98" font-size="12.5" fill="#147167" text-anchor="middle" font-weight="750">2. NPU 设备端修补（TileLang 核）</text>
+
+<rect x="300" y="110" width="248" height="72" rx="6" fill="#e1f2ee" stroke="#147167"/>
+<text x="424" y="130" font-size="11" fill="#115e59" text-anchor="middle" font-weight="750">compute_seqlens_k_zos_tl</text>
+<text x="424" y="149" font-size="10.2" fill="#17283e" text-anchor="middle">sk = base_sk + sq</text>
+<text x="424" y="168" font-size="10.2" fill="#147167" text-anchor="middle" font-weight="700">若 prev != -1：sk += accepted[prev] - nextn</text>
+
+<rect x="300" y="192" width="248" height="74" rx="6" fill="#e7effb" stroke="#235ab4"/>
+<text x="424" y="212" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="750">gather_input_ids_zos_tl</text>
+<text x="424" y="231" font-size="10.2" fill="#17283e" text-anchor="middle">prev &gt;= 0 且 jj==0：取 prev_sampled[prev]</text>
+<text x="424" y="248" font-size="10.2" fill="#235ab4" text-anchor="middle">prev &gt;= 0 且 jj&gt;0：取 prev_predict[prev, jj-1]</text>
+<text x="424" y="262" font-size="9.8" fill="#64748b" text-anchor="middle">prev == -1：取 fresh_tokens[seq_idx, jj]</text>
+
+<path d="M 562 177 L 588 177" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="588,177 581,173 581,181" fill="#147167"/>
+
+<!-- Right: Main Graph direct execution -->
+<rect x="590" y="76" width="186" height="202" rx="8" fill="#e7effb" stroke="#235ab4" stroke-width="1.3"/>
+<text x="683" y="98" font-size="12.5" fill="#1e3a8a" text-anchor="middle" font-weight="750">3. 直接喂给图 1</text>
+<text x="683" y="128" font-size="11" fill="#17283e" text-anchor="middle" font-weight="700">input_metadata_device</text>
+<text x="683" y="150" font-size="10.5" fill="#4b5e76" text-anchor="middle">• 准确 input_ids</text>
+<text x="683" y="170" font-size="10.5" fill="#4b5e76" text-anchor="middle">• 准确 seqlens_k</text>
+<text x="683" y="190" font-size="10.5" fill="#4b5e76" text-anchor="middle">• 准确 seqlens_q</text>
+<text x="683" y="210" font-size="10.5" fill="#4b5e76" text-anchor="middle">• 准确 Engram ngram</text>
+<rect x="606" y="228" width="154" height="34" rx="5" fill="#235ab4"/>
+<text x="683" y="249" font-size="11" fill="#fff" text-anchor="middle" font-weight="750">全程零 D2H 同步等待</text>
+
+<!-- Bottom note -->
+<rect x="24" y="294" width="752" height="50" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="38" y="315" font-size="11.2" fill="#92400e" font-weight="700">块表预留边界（zos.cpp L220–L225）：</text>
+<text x="38" y="334" font-size="11" fill="#4b5e76">因 GPU 变长修正可能把某条请求的验证长度扩到 max_seqlen_q，CPU 提前按 max_k = seqlen_k - seqlen_q + max_seqlen_q 备齐块表。</text>
+</svg>

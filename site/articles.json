@@ -1729,5 +1729,20 @@
     "role": "deep",
     "seo_title": "从 HCCL P2P 到 UDMA 单边搬运：DeepInfer Ascend 950DT 动态 EPLB 全链路源码剖析",
     "seo_summary": "逐行拆解 DeepInfer@70081482 在 Ascend 950DT 上的动态 EPLB 全链路：图内 TileLang 计数与预热快照、按层分片归约与逐 step 峰值规划、单层 SHMEM Mirror 双流重叠与两道流级栅栏、udma_copy.asc 跨卡 VA 重定位及 MESH/CLOS QP 自适应，并对照 SGLang HCCL P2P 给出迁移前提。"
+  },
+  "docs/performance/deepinfer-ascend-950dt-three-graph-zos-source-analysis.md": {
+    "summary": "基于 DeepInfer@70081482 与 sglang@c92a64a1，用 6 张图逐层剖析 Ascend 950DT 23 ms Decode 步中的三图共享 graph_memory_pool、ZOS 四阶段异步循环与 remap 设备端拼接、MappedHostMemoryTensor 双向零拷贝 I/O 及图外 replay_done 同步状态机。",
+    "category": "性能分析",
+    "tags": [
+      "Ascend 950DT",
+      "DeepInfer",
+      "ACLGraph",
+      "ZOS",
+      "SGLang"
+    ],
+    "topic": "performance",
+    "role": "deep",
+    "seo_title": "三图共享内存池与 ZOS 异步调度：DeepInfer Ascend 950DT Decode 零主机气泡源码剖析",
+    "seo_summary": "源码级拆解 DeepInfer@70081482 在 Ascend 950DT 上如何通过 Main/TargetSampling/DFlash 三图共享内存池、ZOS 四阶段重叠与设备端 seqlens/input_ids 拼接、pinned_mem_register 与 MappedHostMemoryTensor 双向零拷贝及 forbid_cuda_sync 守卫压掉 23 ms Decode 步里的主机气泡。"
   }
 }

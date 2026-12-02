@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="388" viewBox="0 0 800 388" role="img" aria-labelledby="t5 d5" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t5">MappedHostMemoryTensor 双向零拷贝 I/O 与图外同步状态机</title>
+<desc id="d5">展示 950DT 启用 pinned_mem_register 后，NPU 图内如何经 MappedHostMemoryTensor 直接读取主机 xgrammar bitmask 并把采样与草稿结果直接写回主机内存，以及 replay_done 放在图外的同步保障。</desc>
+<rect x="0.5" y="0.5" width="799" height="387" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">双向零拷贝粘合层：Pinned 锁页同址映射与图外事件同步</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">前提：import torch_npu 前注入 pinned_mem_register:True（禁止 pin_memory_expandable_segments:True）</text>
+
+<!-- Left: Pinned Host RAM -->
+<rect x="24" y="76" width="236" height="214" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.3"/>
+<text x="142" y="98" font-size="12.5" fill="#17283e" text-anchor="middle" font-weight="750">aarch64 主机 Pinned RAM</text>
+
+<rect x="38" y="110" width="208" height="72" rx="6" fill="#fffaf3" stroke="#d97706"/>
+<text x="142" y="130" font-size="11" fill="#b45309" text-anchor="middle" font-weight="750">SoMaskBuffer（Host → NPU）</text>
+<text x="142" y="148" font-size="10" fill="#17283e" text-anchor="middle">bitmask: [cap, vocab/32] int32</text>
+<text x="142" y="166" font-size="10" fill="#4b5e76" text-anchor="middle">row_mask: [cap] bool</text>
+
+<rect x="38" y="194" width="208" height="84" rx="6" fill="#e1f2ee" stroke="#147167"/>
+<text x="142" y="214" font-size="11" fill="#115e59" text-anchor="middle" font-weight="750">CPU 输出槽（NPU → Host）</text>
+<text x="142" y="232" font-size="10" fill="#17283e" text-anchor="middle">sampled / verified token_ids, logprobs</text>
+<text x="142" y="249" font-size="10" fill="#17283e" text-anchor="middle">draft token_ids_cpu / confidence_cpu</text>
+<text x="142" y="266" font-size="10" fill="#147167" text-anchor="middle">varlen seqlens_q_cpu</text>
+
+<!-- Center bridge: MappedHostMemoryTensor -->
+<rect x="292" y="106" width="184" height="154" rx="8" fill="#e7effb" stroke="#235ab4" stroke-width="1.3"/>
+<text x="384" y="130" font-size="12" fill="#1e3a8a" text-anchor="middle" font-weight="750">MappedHostMemoryTensor</text>
+<text x="384" y="150" font-size="10.2" fill="#17283e" text-anchor="middle">仅覆写 tensor.device 属性</text>
+<text x="384" y="168" font-size="10.2" fill="#235ab4" text-anchor="middle" font-weight="650">透传同一 data_ptr() 地址</text>
+<text x="384" y="192" font-size="10" fill="#b45309" text-anchor="middle" font-weight="700">Host → NPU 跨总线直读 ➔</text>
+<text x="384" y="214" font-size="10" fill="#147167" text-anchor="middle" font-weight="700">⬅ NPU → Host 核内直写</text>
+<text x="384" y="242" font-size="9.8" fill="#4b5e76" text-anchor="middle">零显式 H2D / D2H copy_()</text>
+
+<path d="M 260 146 L 290 146" stroke="#d97706" stroke-width="2" fill="none"/>
+<polygon points="290,146 283,142 283,150" fill="#d97706"/>
+<path d="M 476 146 L 506 146" stroke="#d97706" stroke-width="2" fill="none"/>
+<polygon points="506,146 499,142 499,150" fill="#d97706"/>
+
+<path d="M 506 232 L 476 232" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="476,232 483,228 483,236" fill="#147167"/>
+<path d="M 290 232 L 260 232" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="260,232 267,228 267,236" fill="#147167"/>
+
+<!-- Right: NPU 950DT Kernels -->
+<rect x="508" y="76" width="268" height="214" rx="8" fill="#f4fbf9" stroke="#147167" stroke-width="1.3"/>
+<text x="642" y="98" font-size="12.5" fill="#147167" text-anchor="middle" font-weight="750">Ascend 950DT 图内 TileLang 核</text>
+
+<rect x="522" y="110" width="240" height="72" rx="6" fill="#fff" stroke="#d97706"/>
+<text x="642" y="130" font-size="11" fill="#b45309" text-anchor="middle" font-weight="750">apply_token_bitmask_tl（7 级流水）</text>
+<text x="642" y="148" font-size="10" fill="#17283e" text-anchor="middle">每块 8192 维拷入 UB + 64 路 SIMD</text>
+<text x="642" y="166" font-size="10" fill="#4b5e76" text-anchor="middle">按 bitmask 原地把非法 token 置 -inf</text>
+
+<rect x="522" y="194" width="240" height="84" rx="6" fill="#fff" stroke="#147167"/>
+<text x="642" y="214" font-size="11" fill="#115e59" text-anchor="middle" font-weight="750">finalize_sampling / store_mtp_info</text>
+<text x="642" y="232" font-size="10" fill="#17283e" text-anchor="middle">一份写 pinned CPU：供下步后处理</text>
+<text x="642" y="249" font-size="10" fill="#17283e" text-anchor="middle">一份留 NPU HBM：供 DFlash 与下步 ZOS</text>
+<text x="642" y="266" font-size="10" fill="#235ab4" text-anchor="middle">一核双写，兼顾延迟与连续回放</text>
+
+<!-- Bottom: Race protection -->
+<rect x="24" y="306" width="752" height="66" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="38" y="328" font-size="11.5" fill="#b45309" font-weight="750">为什么 replay_done 必须放在图外 record？（target_sampling_cuda_graph_runner.py L102–L131）</text>
+<text x="38" y="350" font-size="11" fill="#17283e">图外 record 把完成事件挂在真实执行流上；下步 prepare_so_masks() 先查 pending_read.query()，ZOS 稳态下零阻塞且杜绝覆写竞态。</text>
+</svg>

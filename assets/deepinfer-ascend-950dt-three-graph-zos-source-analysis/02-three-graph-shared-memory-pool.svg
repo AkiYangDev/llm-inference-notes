@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="392" viewBox="0 0 800 392" role="img" aria-labelledby="t2 d2" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t2">三图共享内存池与池外持久 I/O 边界</title>
+<desc id="d2">展示 Main、TargetSampling 与 DFlash 三套设备图如何按逆序捕获并共享同一 graph_memory_pool 复用中间激活与大词表 logits，同时把输入输出与掩码留在池外持久缓冲。</desc>
+<rect x="0.5" y="0.5" width="799" height="391" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">三图共享内存池设计：哪些张量在池内复用，哪些必须留在池外？</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">按 batch_sizes 逆序捕获，先由最大档位分配峰值临时显存，三套图在同一 graph_stream 上顺序回放</text>
+
+<!-- Top: 3 graphs chain -->
+<rect x="24" y="74" width="234" height="104" rx="8" fill="#e7effb" stroke="#235ab4" stroke-width="1.3"/>
+<text x="141" y="96" font-size="12.5" fill="#1e3a8a" text-anchor="middle" font-weight="750">图 1：CudaGraphRunner</text>
+<text x="141" y="116" font-size="11" fill="#17283e" text-anchor="middle">按 total_q 分档（步长 8）</text>
+<text x="141" y="134" font-size="10.5" fill="#4b5e76" text-anchor="middle">首次捕获创建 graph_memory_pool</text>
+<text x="141" y="152" font-size="10.5" fill="#235ab4" text-anchor="middle" font-weight="650">ZOS 开启时 input_on_device=True</text>
+<text x="141" y="169" font-size="10" fill="#64748b" text-anchor="middle">产出：output.hidden_states</text>
+
+<path d="M 258 126 L 280 126" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="280,126 273,122 273,130" fill="#147167"/>
+
+<rect x="282" y="74" width="256" height="104" rx="8" fill="#e1f2ee" stroke="#147167" stroke-width="1.3"/>
+<text x="410" y="96" font-size="12.5" fill="#115e59" text-anchor="middle" font-weight="750">图 2：TargetSamplingGraph</text>
+<text x="410" y="116" font-size="11" fill="#17283e" text-anchor="middle">按 total_q 分档（与图 1 同轴）</text>
+<text x="410" y="134" font-size="10.5" fill="#4b5e76" text-anchor="middle">复用图 1 的 pool 与 graph_stream</text>
+<text x="410" y="152" font-size="10.5" fill="#147167" text-anchor="middle" font-weight="650">Norm + LMHead + SO 掩码 + 拒绝采样</text>
+<text x="410" y="169" font-size="10" fill="#64748b" text-anchor="middle">图外 record replay_done 防覆写</text>
+
+<path d="M 538 126 L 560 126" stroke="#147167" stroke-width="2" fill="none"/>
+<polygon points="560,126 553,122 553,130" fill="#147167"/>
+
+<rect x="562" y="74" width="214" height="104" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.3"/>
+<text x="669" y="96" font-size="12.5" fill="#0f766e" text-anchor="middle" font-weight="750">图 3：DFlashGraph</text>
+<text x="669" y="116" font-size="11" fill="#17283e" text-anchor="middle">按 req_cnt 分档（请求数轴）</text>
+<text x="669" y="134" font-size="10.5" fill="#4b5e76" text-anchor="middle">继续复用同一 graph_memory_pool</text>
+<text x="669" y="152" font-size="10.5" fill="#0f766e" text-anchor="middle" font-weight="650">生成下轮 nextn 草稿 + 置信度</text>
+<text x="669" y="169" font-size="10" fill="#64748b" text-anchor="middle">narrow(req_cnt) 切掉图填充</text>
+
+<!-- Middle: Shared Graph Memory Pool -->
+<rect x="24" y="196" width="752" height="84" rx="8" fill="#f8fbff" stroke="#235ab4" stroke-dasharray="5 3"/>
+<text x="38" y="218" font-size="12.5" fill="#235ab4" font-weight="750">共享 graph_memory_pool（同流严格串行，物理显存分时复用）</text>
+<rect x="38" y="228" width="224" height="40" rx="5" fill="#dbeafe" stroke="#235ab4"/>
+<text x="150" y="246" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700">主模型层间临时激活</text>
+<text x="150" y="261" font-size="9.8" fill="#3b82f6" text-anchor="middle">图 1 回放期间占用，结束即释放</text>
+<text x="276" y="253" font-size="14" fill="#64748b" text-anchor="middle" font-weight="700">⇄</text>
+<rect x="290" y="228" width="256" height="40" rx="5" fill="#ccfbf1" stroke="#147167"/>
+<text x="418" y="246" font-size="11" fill="#115e59" text-anchor="middle" font-weight="700">大词表 FP32 logits（数百 MB）</text>
+<text x="418" y="261" font-size="9.8" fill="#0f766e" text-anchor="middle">图 2 直接复用图 1 峰值池，零额外开销</text>
+<text x="560" y="253" font-size="14" fill="#64748b" text-anchor="middle" font-weight="700">⇄</text>
+<rect x="574" y="228" width="188" height="40" rx="5" fill="#e0f2fe" stroke="#0284c7"/>
+<text x="668" y="246" font-size="11" fill="#075985" text-anchor="middle" font-weight="700">DFlash 草稿层间临时激活</text>
+<text x="668" y="261" font-size="9.8" fill="#0369a1" text-anchor="middle">图 3 复用同一池，增量显存极低</text>
+
+<!-- Bottom: External persistent buffers -->
+<rect x="24" y="294" width="752" height="82" rx="8" fill="#fffaf3" stroke="#d97706"/>
+<text x="38" y="316" font-size="12.5" fill="#b45309" font-weight="750">必须留在池外的持久 I/O 缓冲（跨图传递或需保留到下一步 Post-Process）</text>
+<text x="38" y="338" font-size="11.2" fill="#17283e">• <tspan font-weight="700">图间交接（NPU HBM）</tspan>：fixed hidden_states（gather 原地写）、TargetSamplingInputs、sampled_token_ids_gpu、MTPDecodeInput</text>
+<text x="38" y="360" font-size="11.2" fill="#17283e">• <tspan font-weight="700">跨总线共享（Pinned CPU）</tspan>：SoMaskBuffer（xgrammar bitmask + row_mask）、TargetSamplingOutput CPU 结果视图</text>
+</svg>

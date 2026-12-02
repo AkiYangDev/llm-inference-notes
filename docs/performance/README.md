@@ -11,6 +11,7 @@
 
 ## 调优实践
 
+- [三图共享内存池与 ZOS 异步调度：DeepInfer 如何在 Ascend 950DT 压掉 23 ms Decode 里的主机气泡](deepinfer-ascend-950dt-three-graph-zos-source-analysis.md)：逐层拆解 `DeepInfer@70081482` 的 Main / TargetSampling / DFlash 三图共享 `graph_memory_pool`、ZOS 四阶段异步循环与设备端 `remap` 拼接、`MappedHostMemoryTensor` 双向零拷贝 I/O 及图外 `replay_done` 与 `forbid_cuda_sync()` 防线，并对照 `sglang@c92a64a1` 标明采样与结构化输出入图缺口，附 6 张机制图。
 - [从 HCCL P2P 到 UDMA 单边搬运：DeepInfer 的 Ascend 950DT 动态 EPLB 全链路源码剖析](deepinfer-ascend-950dt-udma-eplb-source-analysis.md)：逐行拆解 `DeepInfer@70081482` 的图内计数核、TileLang 按层分片规划、单层 SHMEM Mirror 双流重叠、SoA 描述符与 64 行 Ascend C UDMA GET 核，并对照 `sglang@c92a64a1` HCCL P2P 梳理迁移前提，附 6 张机制图。
 - [DeepSeek-V4.1-Flash 线上部署 Q&A 拆解：E/P/D 架构、3FS 缓存与集群调度](deepseek-production-inference-deployment-qa-explained.md)：拆解 `DeepInfer@70081482` 官方线上 Q&A，用 7 张图讲清 E/P/D 与 Wide-EP、Prefill 拉取 vs Decode 全局派发、100 PiB 3FS 10+2 纠删码与 SWA 128-token 有界重放、ZOS/DSpark 变长验证、大 EP 缩容容灾与 DeepSeek Recipe。
 - [DeepInfer 的 Ascend 950DT 源码拆解：对照 SGLang 最新主线与在途 PR，哪些优化还值得迁？](deepinfer-ascend-950dt-to-sglang-porting-analysis.md)：结合 DeepSeek-V4.1-Flash 线上数据与官方 128K Pareto 曲线，逐项核对 `sglang@c92a64a1` 与 `sgl-kernel-npu` 主线及在途 PR，梳理 10 项 950DT 移植优先级与社区坑点。

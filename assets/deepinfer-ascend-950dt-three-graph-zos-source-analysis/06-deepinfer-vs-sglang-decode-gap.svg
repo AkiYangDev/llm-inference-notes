@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="354" viewBox="0 0 800 354" role="img" aria-labelledby="t6 d6" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t6">DeepInfer 950DT 与 SGLang c92a64a1 Decode 后半段对照</title>
+<desc id="d6">逐阶段对比 DeepInfer 950DT 与 SGLang c92a64a1 在输入准备、主模型入图、采样与结构化输出入图、草稿图复用以及零同步守卫五个维度的现状与补齐重点。</desc>
+<rect x="0.5" y="0.5" width="799" height="353" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">对照 SGLang c92a64a1：950DT Decode 链路已齐平什么，还缺什么？</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">把 SGLang 在途 PR 与剩余缺口按执行阶段对齐，便于按模块协作补齐</text>
+
+<!-- Header -->
+<rect x="24" y="74" width="156" height="32" rx="5" fill="#17283e"/>
+<text x="102" y="95" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">Decode 环节</text>
+<rect x="186" y="74" width="286" height="32" rx="5" fill="#147167"/>
+<text x="329" y="95" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">DeepInfer 950DT 实现</text>
+<rect x="478" y="74" width="298" height="32" rx="5" fill="#235ab4"/>
+<text x="627" y="95" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">SGLang c92a64a1 现状与缺口</text>
+
+<!-- Row 1 -->
+<rect x="24" y="112" width="156" height="42" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="102" y="137" font-size="11.2" fill="#17283e" text-anchor="middle" font-weight="700">1. 主模型图 + ZOS</text>
+<rect x="186" y="112" width="286" height="42" rx="5" fill="#f4fbf9" stroke="#99f6e4"/>
+<text x="198" y="130" font-size="10.5" fill="#17283e">input_on_device + 设备端 remap 拼接</text>
+<text x="198" y="146" font-size="10" fill="#147167">Forward(N) 与 Post-Process(N-1) 全重叠</text>
+<rect x="478" y="112" width="298" height="42" rx="5" fill="#f8fbff" stroke="#bfdbfe"/>
+<text x="490" y="130" font-size="10.5" fill="#17283e">已有 Overlap Scheduler 与 ACLGraph</text>
+<text x="490" y="146" font-size="10" fill="#235ab4">#53401（2-slot 乒乓）与 #53709 推进中</text>
+
+<!-- Row 2 -->
+<rect x="24" y="160" width="156" height="42" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="102" y="185" font-size="11.2" fill="#17283e" text-anchor="middle" font-weight="700">2. 非贪心采样入图</text>
+<rect x="186" y="160" width="286" height="42" rx="5" fill="#f4fbf9" stroke="#99f6e4"/>
+<text x="198" y="178" font-size="10.5" fill="#17283e">单核 prepare_verification_input 打包参数</text>
+<text x="198" y="194" font-size="10" fill="#147167">含 top_p / top_k / 拒绝采样全入图 2</text>
+<rect x="478" y="160" width="298" height="42" rx="5" fill="#fffaf3" stroke="#fdba74"/>
+<text x="490" y="178" font-size="10.5" fill="#9a3412" font-weight="700">dspark_worker_v2 L550 写死 is_cuda()</text>
+<text x="490" y="194" font-size="10" fill="#b45309">缺口：#53224/#53002 合入后仍需接 top_p/k</text>
+
+<!-- Row 3 -->
+<rect x="24" y="208" width="156" height="42" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="102" y="233" font-size="11.2" fill="#17283e" text-anchor="middle" font-weight="700">3. 结构化输出掩码</text>
+<rect x="186" y="208" width="286" height="42" rx="5" fill="#f4fbf9" stroke="#99f6e4"/>
+<text x="198" y="226" font-size="10.5" fill="#17283e">图内直读 pinned CPU xgrammar bitmask</text>
+<text x="198" y="242" font-size="10" fill="#147167">图外 record replay_done 防止 CPU 竞态</text>
+<rect x="478" y="208" width="298" height="42" rx="5" fill="#fffaf3" stroke="#fdba74"/>
+<text x="490" y="226" font-size="10.5" fill="#9a3412" font-weight="700">带 grammar 直接退回 Eager（含 CUDA）</text>
+<text x="490" y="242" font-size="10" fill="#b45309">缺口：补 pinned_mem_register 与图内掩码核</text>
+
+<!-- Row 4 -->
+<rect x="24" y="256" width="156" height="42" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="102" y="281" font-size="11.2" fill="#17283e" text-anchor="middle" font-weight="700">4. 三图共享内存池</text>
+<rect x="186" y="256" width="286" height="42" rx="5" fill="#f4fbf9" stroke="#99f6e4"/>
+<text x="198" y="274" font-size="10.5" fill="#17283e">Main / Sampling / DFlash 共享同一 pool</text>
+<text x="198" y="290" font-size="10" fill="#147167">大词表 FP32 logits 与激活分时复用 HBM</text>
+<rect x="478" y="256" width="298" height="42" rx="5" fill="#f8fbff" stroke="#bfdbfe"/>
+<text x="490" y="274" font-size="10.5" fill="#17283e">#53778 在补 950 MXFP8 草稿与融合</text>
+<text x="490" y="290" font-size="10" fill="#235ab4">建议统一三图内存池避免 logits 额外占 HBM</text>
+
+<!-- Row 5 -->
+<rect x="24" y="304" width="156" height="36" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="102" y="326" font-size="11.2" fill="#17283e" text-anchor="middle" font-weight="700">5. 零同步回归防线</text>
+<rect x="186" y="304" width="286" height="36" rx="5" fill="#f4fbf9" stroke="#99f6e4"/>
+<text x="198" y="326" font-size="10.5" fill="#147167">forbid_cuda_sync() 框住前向与采样发射</text>
+<rect x="478" y="304" width="298" height="36" rx="5" fill="#f8fbff" stroke="#bfdbfe"/>
+<text x="490" y="326" font-size="10.5" fill="#235ab4">适合迁入 CI 回归，拦截隐式阻塞拷贝</text>
+</svg>

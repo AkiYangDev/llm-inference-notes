@@ -174,7 +174,7 @@ SGLang 的 [`speculative/dspark_components/dspark_worker_v2.py` L498-L563](https
 
 *图 6　DeepInfer 让主模型、TargetSampling 与 DFlash 三套设备图共用一个 `graph_memory_pool` 顺序回放，并在图内直接读取 pinned CPU 上的结构化输出掩码。*
 
-DeepInfer 把整条 Decode 后半段完整收进设备图，核心由三步配合完成：
+DeepInfer 把整条 Decode 后半段完整收进设备图，核心由三步配合完成（完整源码与 ZOS 异步流水线逐行拆解见同目录 [三图共享内存池与 ZOS 异步调度全链路剖析](deepinfer-ascend-950dt-three-graph-zos-source-analysis.md)）：
 
 1. [cuda_graph_runner.py](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/worker/cuda_graph_runner.py#L140-L142)、[target_sampling_cuda_graph_runner.py](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/worker/target_sampling_cuda_graph_runner.py#L36-L106) 和 [dflash_cuda_graph_runner.py](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/worker/dflash_cuda_graph_runner.py#L44-L75) 同流顺序回放并共用同一个 `graph_memory_pool`，避免大词表 `logits` 在图间重复占 HBM。
 2. 回放前由单个 TileLang 核 [asc/prepare_verification_input.py](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/model_executor/layers/tilelang_ops/asc/prepare_verification_input.py#L17-L111) 一次写入行级采样参数和 padding；图内的 [asc/structure_output.py](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/model_executor/layers/tilelang_ops/asc/structure_output.py#L17-L78) 通过 [MappedHostMemoryTensor](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/deepinfer/model_executor/layers/tilelang_ops/mapped_host_memory.py#L12-L50) 跨总线直接读取 pinned CPU 上的 xgrammar bitmask，省去每步 H2D 拷贝和同步。

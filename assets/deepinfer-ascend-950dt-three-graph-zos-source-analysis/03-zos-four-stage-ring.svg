@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="364" viewBox="0 0 800 364" role="img" aria-labelledby="t3 d3" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="t3">Worker.execute_model_step 四阶段异步执行环</title>
+<desc id="d3">展示 Worker.execute_model_step 如何按 Forward(N)、Post-Process(N-1)、Sample(N)、延迟保存状态四步驱动 ZOS，标出 forbid_cuda_sync 范围与两个事件同步点。</desc>
+<rect x="0.5" y="0.5" width="799" height="363" rx="12" fill="#fff" stroke="#dbe3ee"/>
+<text x="24" y="34" font-size="18" fill="#17283e" font-weight="750">Worker.execute_model_step()：四步循环怎样把后处理藏进前向</text>
+<text x="24" y="56" font-size="12" fill="#4b5e76">对应 deepinfer/worker/worker.py L89–L197；第 1 步与第 3 步全程受 forbid_cuda_sync() 守卫</text>
+
+<!-- 4 step boxes -->
+<rect x="24" y="76" width="174" height="162" rx="8" fill="#e7effb" stroke="#235ab4" stroke-width="1.3"/>
+<text x="111" y="98" font-size="12" fill="#1e3a8a" text-anchor="middle" font-weight="750">① Forward(N)</text>
+<text x="111" y="118" font-size="10.5" fill="#17283e" text-anchor="middle">_correct_seqlens_qk()</text>
+<text x="111" y="135" font-size="10.5" fill="#17283e" text-anchor="middle">异步拷贝 remap/seqlens</text>
+<text x="111" y="152" font-size="10.5" fill="#17283e" text-anchor="middle">设备修正 q/k 长度</text>
+<rect x="36" y="164" width="150" height="24" rx="4" fill="#235ab4"/>
+<text x="111" y="180" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="700">replay 图 1（Main）</text>
+<text x="111" y="206" font-size="10" fill="#147167" text-anchor="middle" font-weight="700">forbid_cuda_sync()</text>
+<text x="111" y="224" font-size="9.8" fill="#4b5e76" text-anchor="middle">NPU 立刻开跑 40+ 层</text>
+
+<path d="M 198 157 L 216 157" stroke="#64748b" stroke-width="2" fill="none"/>
+<polygon points="216,157 209,153 209,161" fill="#64748b"/>
+
+<rect x="218" y="76" width="178" height="162" rx="8" fill="#e1f2ee" stroke="#147167" stroke-width="1.3"/>
+<text x="307" y="98" font-size="12" fill="#115e59" text-anchor="middle" font-weight="750">② Post-Process(N-1)</text>
+<text x="307" y="118" font-size="10.5" fill="#17283e" text-anchor="middle">等 prev.sample_end_evt</text>
+<text x="307" y="135" font-size="10.5" fill="#17283e" text-anchor="middle">消费 pinned CPU 采样输出</text>
+<text x="307" y="152" font-size="10.5" fill="#17283e" text-anchor="middle">更新序列历史与返回客户端</text>
+<rect x="230" y="164" width="154" height="24" rx="4" fill="#147167"/>
+<text x="307" y="180" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="700">完全与图 1 前向并行</text>
+<text x="307" y="206" font-size="10" fill="#115e59" text-anchor="middle" font-weight="700">同步点 1（通常已就绪）</text>
+<text x="307" y="224" font-size="9.8" fill="#4b5e76" text-anchor="middle">无额外 NPU 空等</text>
+
+<path d="M 396 157 L 414 157" stroke="#64748b" stroke-width="2" fill="none"/>
+<polygon points="414,157 407,153 407,161" fill="#64748b"/>
+
+<rect x="416" y="76" width="184" height="162" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.3"/>
+<text x="508" y="98" font-size="12" fill="#0f766e" text-anchor="middle" font-weight="750">③ Sample(N) + DFlash</text>
+<text x="508" y="118" font-size="10.5" fill="#17283e" text-anchor="middle">varlen 等 ready_evt 修正 CPU</text>
+<text x="508" y="135" font-size="10.5" fill="#17283e" text-anchor="middle">填 xgrammar pinned bitmask</text>
+<text x="508" y="152" font-size="10.5" fill="#17283e" text-anchor="middle">单核 prepare_verification_input</text>
+<rect x="428" y="164" width="160" height="24" rx="4" fill="#0f766e"/>
+<text x="508" y="180" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="700">replay 图 2 + 图 3</text>
+<text x="508" y="206" font-size="10" fill="#147167" text-anchor="middle" font-weight="700">forbid_cuda_sync()</text>
+<text x="508" y="224" font-size="9.8" fill="#4b5e76" text-anchor="middle">图外 record replay_done</text>
+
+<path d="M 600 157 L 618 157" stroke="#64748b" stroke-width="2" fill="none"/>
+<polygon points="618,157 611,153 611,161" fill="#64748b"/>
+
+<rect x="620" y="76" width="156" height="162" rx="8" fill="#fffaf3" stroke="#d97706" stroke-width="1.3"/>
+<text x="698" y="98" font-size="12" fill="#b45309" text-anchor="middle" font-weight="750">④ Defer &amp; 返回</text>
+<text x="698" y="118" font-size="10.5" fill="#17283e" text-anchor="middle">record sample_end_evt</text>
+<text x="698" y="135" font-size="10.5" fill="#17283e" text-anchor="middle">del model_output 释引用</text>
+<text x="698" y="152" font-size="10.5" fill="#17283e" text-anchor="middle">存进 prev_step_state</text>
+<rect x="632" y="164" width="132" height="24" rx="4" fill="#d97706"/>
+<text x="698" y="180" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="700">不调用 synchronize()</text>
+<text x="698" y="206" font-size="10" fill="#b45309" text-anchor="middle" font-weight="700">立刻返回引擎调度 N+1</text>
+<text x="698" y="224" font-size="9.8" fill="#4b5e76" text-anchor="middle">推迟到下步 ② 再结算</text>
+
+<!-- Bottom invariant strip -->
+<rect x="24" y="256" width="752" height="90" rx="8" fill="#f8fafc" stroke="#dbe3ee"/>
+<text x="38" y="278" font-size="12" fill="#17283e" font-weight="750">两条必须守住的生命周期契约</text>
+<text x="38" y="301" font-size="11.2" fill="#4b5e76">1. <tspan font-weight="700" fill="#17283e">prev_step_state 持有上一步 SequenceMetadata</tspan>：直到下步 ② 完成 post_process 才归还对象池，确保设备端读取安全。</text>
+<text x="38" y="324" font-size="11.2" fill="#4b5e76">2. <tspan font-weight="700" fill="#17283e">关闭 ZOS 走同一入口</tspan>：仅在第 ④ 步立刻同步 sample_end_evt 并就地结算，主干代码无需分叉两套执行路径。</text>
+</svg>
