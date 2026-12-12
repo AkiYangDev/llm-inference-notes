@@ -16,6 +16,7 @@
   "guides": [
     {
       "id": "start",
+      "short_title": "推理基础入门",
       "title": "刚接触大模型推理",
       "description": "先建起 Prefill / Decode、KV Cache、连续批处理、多卡并行、量化与 PD 分离的直觉。",
       "items": [
@@ -29,6 +30,7 @@
     },
     {
       "id": "hardware-and-kernels",
+      "short_title": "GPU / NPU 与算子优化",
       "title": "想搞懂 GPU / NPU 硬件与算子优化",
       "description": "对照 NVIDIA GPU 与昇腾 NPU 底座，串起 Roofline、算子融合、手写 Kernel 与图捕获。",
       "items": [
@@ -41,6 +43,7 @@
     },
     {
       "id": "memory-and-long-context",
+      "short_title": "显存与长上下文",
       "title": "显存 OOM 与长上下文怎么破局",
       "description": "手算显存六笔账，从 FlashAttention、混合线性架构、RoPE/MLA 到多级 KV 卸载。",
       "items": [
@@ -53,6 +56,7 @@
     },
     {
       "id": "source",
+      "short_title": "SGLang 源码导读",
       "title": "想读懂 SGLang 源码",
       "description": "从一枚 Token 的执行视图，走到请求全链、调度、模型执行与 Attention。",
       "items": [
@@ -65,6 +69,7 @@
     },
     {
       "id": "distributed-and-eplb",
+      "short_title": "多卡通信与 EPLB",
       "title": "多卡集合通信与动态 EPLB 落地",
       "description": "从四大集合通信原语与 Ring/Tree 算法，一路走到 SGLang 通信组与动态 EPLB 实战调参。",
       "items": [
@@ -77,6 +82,7 @@
     },
     {
       "id": "performance",
+      "short_title": "服务性能调优",
       "title": "服务能跑，速度却不理想",
       "description": "先把指标和压测口径对齐，再结合 Trace 看图、128K 配置和 NPU 时间线定位瓶颈。",
       "items": [
@@ -90,6 +96,7 @@
     },
     {
       "id": "accuracy-and-sampling",
+      "short_title": "精度与采样排查",
       "title": "模型“变傻”或输出不稳定怎么排查",
       "description": "分清正常浮点漂移与真 Bug，用 64 层二分定位和 GSM8K 全量配对排查线上精度事故。",
       "items": [
@@ -101,6 +108,7 @@
     },
     {
       "id": "speculative",
+      "short_title": "投机解码",
       "title": "正在研究投机解码",
       "description": "先用零基础图解看懂原理与回本账，再深入源码状态机、KV 提交与 DSpark 配档。",
       "items": [

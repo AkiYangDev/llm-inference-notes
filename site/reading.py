@@ -25,4 +25,4 @@ def source_status(source):
 def mobile_directory(toc):
     if not toc:
         return ''
-    return f'''<button class="toc-fab" aria-controls="toc-dialog" aria-haspopup="dialog" hidden>本页目录</button><dialog id="toc-dialog" aria-labelledby="toc-dialog-title"><div class="dialog-top"><h2 id="toc-dialog-title">本页目录</h2><button class="close-toc icon-button" aria-label="关闭目录">×</button></div>{toc}</dialog>'''
+    return f'''<button class="toc-fab" aria-controls="toc-dialog" aria-haspopup="dialog" aria-label="本页目录" hidden>目录</button><dialog id="toc-dialog" aria-labelledby="toc-dialog-title"><div class="dialog-top"><h2 id="toc-dialog-title">本页目录</h2><button class="close-toc icon-button" aria-label="关闭目录">×</button></div>{toc}</dialog>'''

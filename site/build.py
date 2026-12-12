@@ -82,7 +82,7 @@ def esc(value):
 
 
 def title_html(title, *, keep=(), article_heading=False):
-    terms = ('Chat Completion', 'DeepSeek-V4', 'Ascend NPU', 'KV Cache', '热前缀压测')
+    terms = ('Chat Completion', 'DeepSeek-V4', 'Ascend NPU', 'KV Cache', '热前缀压测', 'Draft / Verify')
     if article_heading:
         terms += ('为什么性能不同', '从计算形状', '执行开销')
     pattern = '|'.join(re.escape(term) for term in sorted((*terms, *keep), key=len, reverse=True))
@@ -116,10 +116,10 @@ def shell(title, body, kind='home', route='', description=DESCRIPTION, dates=Non
 <script type="module" src="{BASE}assets/app.{version}.js"></script></head><body class="{kind}" id="top">
 <a class="skip" href="#main">跳至正文</a><header class="header"><div class="header-inner">
 <a class="brand" href="{BASE}" aria-label="AkiYang 首页"><img class="brand-icon" src="{BASE}assets/favicon.svg?v={version}" width="32" height="32" alt=""><span>AkiYang</span></a>
-<nav aria-label="主导航"><a class="nav-home" href="{BASE}"{' aria-current="page"' if kind == 'home' else ''}>首页</a><a class="nav-articles" href="{BASE}articles/"{' aria-current="page"' if kind == 'archive-page' else (' aria-current="location"' if kind == 'article-page' else '')}>文章</a><a class="nav-series" href="{BASE}series/"{' aria-current="page"' if kind == 'series-index-page' else ''}>阅读地图</a><a class="nav-skills" href="{BASE}skills/"{' aria-current="page"' if 'skill' in kind else ''}>Skills</a><a class="nav-github" href="{REPO}" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg class="nav-github-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a><button class="search-trigger" type="button" aria-label="搜索文章与 Skills"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜索</span><kbd>/</kbd></button><button class="theme-toggle icon-button" aria-label="切换深色模式" title="切换深色模式"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button class="menu-toggle" aria-label="打开导航菜单" aria-controls="menu-dialog" hidden>菜单</button></nav></div></header>
+<nav aria-label="主导航"><a class="nav-home" href="{BASE}"{' aria-current="page"' if kind == 'home' else ''}>首页</a><a class="nav-articles" href="{BASE}articles/"{' aria-current="page"' if kind == 'archive-page' else (' aria-current="location"' if kind == 'article-page' else '')}>文章</a><a class="nav-series" href="{BASE}series/"{' aria-current="page"' if kind == 'series-index-page' else ''}>阅读地图</a><a class="nav-guides" href="{BASE}guides/"{' aria-current="page"' if kind == 'guides-page' else ''}>问题选读</a><a class="nav-skills" href="{BASE}skills/"{' aria-current="page"' if 'skill' in kind else ''}>Skills</a><button class="search-trigger" type="button" aria-label="搜索文章与 Skills"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜索</span><kbd>/</kbd></button><a class="nav-github" href="{REPO}" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg class="nav-github-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg></a><button class="theme-toggle icon-button" aria-label="切换深色模式" title="切换深色模式"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button class="menu-toggle" aria-label="打开导航菜单" aria-controls="menu-dialog" hidden>菜单</button></nav></div></header>
 {body}
 <footer class="footer wrap"><a href="{BASE}" class="footer-brand">AkiYang<span>{SITE_NAME}</span></a><div><a href="{BASE}articles/?saved=1">稍后阅读</a><a href="{BASE}feed.xml">RSS 订阅</a><a href="{BASE}sitemap.xml">站点地图</a><a href="{BASE}credits/">插画来源</a><a href="{REPO}">源代码 ↗</a><span>独立个人站 · 非 DeepSeek 官方</span></div></footer>
-<dialog id="menu-dialog" aria-labelledby="menu-title"><div class="dialog-top"><h2 id="menu-title">网站导航</h2><button class="close-menu icon-button" aria-label="关闭导航菜单">×</button></div><nav aria-label="移动端导航"><a href="{BASE}">首页</a><a href="{BASE}articles/">全部文章</a><a href="{BASE}series/">阅读地图</a><a href="{BASE}articles/?saved=1">稍后阅读</a><a href="{BASE}skills/">Skills</a><a href="{BASE}feed.xml">RSS 订阅</a><a href="{REPO}" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav></dialog>
+<dialog id="menu-dialog" aria-labelledby="menu-title"><div class="dialog-top"><h2 id="menu-title">网站导航</h2><button class="close-menu icon-button" aria-label="关闭导航菜单">×</button></div><nav aria-label="移动端导航"><a href="{BASE}">首页</a><a href="{BASE}articles/">全部文章</a><a href="{BASE}series/">阅读地图</a><a href="{BASE}guides/">问题选读</a><a href="{BASE}articles/?saved=1">稍后阅读</a><a href="{BASE}skills/">Skills</a><a href="{BASE}feed.xml">RSS 订阅</a><a href="{REPO}" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav></dialog>
 <dialog id="search-dialog" aria-labelledby="search-title"><div class="dialog-top"><h2 id="search-title"><span class="mascot mascot-search" aria-hidden="true"></span>搜索文章与 Skills</h2><button class="close-search icon-button" aria-label="关闭搜索">×</button></div><label for="search-input" class="sr-only">搜索标题、章节或正文</label><input id="search-input" type="search" placeholder="搜索标题、章节或正文…" autocomplete="off"><div class="search-suggestions" aria-label="常用搜索"><button data-search-query="SGLang">SGLang</button><button data-search-query="KV Cache">KV Cache</button><button data-search-query="EPLB">EPLB</button><button data-search-query="Roofline">Roofline</button><button data-search-query="MegaMoE">MegaMoE</button><button data-search-query="压测">压测</button><button data-search-query="Ascend 910C">Ascend 910C</button></div><div id="search-results" aria-live="polite"></div><p class="dialog-hint">↑ ↓ 选择 · Enter 打开 · Esc 关闭 · Ctrl / ⌘ K 搜索</p></dialog>
 <dialog id="diagram-dialog" aria-labelledby="diagram-title"><div class="dialog-top"><h2 id="diagram-title">工程图</h2><div class="diagram-controls"><button class="zoom-out icon-button" aria-label="缩小工程图">−</button><button class="zoom-reset" aria-label="工程图适应窗口">适应窗口</button><button class="zoom-in icon-button" aria-label="放大工程图">+</button><button class="close-diagram icon-button" aria-label="关闭工程图">×</button></div></div><div id="diagram-view" tabindex="0" aria-label="工程图，可滚动查看"></div></dialog>
 <div class="toast" role="status" aria-live="polite"></div></body></html>'''
@@ -168,6 +168,22 @@ def tag_links(tags):
     return ''.join(f'<a class="content-tag" href="{BASE}tags/{tag_slug(tag)}/">{esc(tag)}</a>' for tag in tags)
 
 
+def icon(path):
+    return f'<svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{path}"/></svg>'
+
+
+GUIDE_ICONS = {
+    'start': 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+    'hardware-and-kernels': 'M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+    'memory-and-long-context': 'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0',
+    'source': 'M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
+    'distributed-and-eplb': 'M9 3h6v6H9zM2 16h6v5H2zM16 16h6v5h-6zM12 9v3M5 16v-4h14v4',
+    'performance': 'M4 19a10 10 0 1 1 16 0zM12 15l5-6M5 12h1m6-6v1',
+    'accuracy-and-sampling': 'M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l6-6m0 0V3m0 3h3',
+    'speculative': 'M13 2L4 14h7l-1 8 10-12h-8z',
+}
+
+
 def article_row(article, *, recent=False, home=False):
     search_text = ' '.join([article['title'], article['excerpt'], article['topic'], *article['tags']])
     summary = article.get('home_summary') if home else None
@@ -176,9 +192,10 @@ def article_row(article, *, recent=False, home=False):
     date_label = '发布日期' if recent else '最近更新'
     stamp = f'<time class="card-date" datetime="{esc(date)}" title="{date_label}">{date[:10]}</time>' if date else ''
     url = article['url']
+    clock_icon = icon('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2')
     return f"""<article class="article-card" data-url="{url}" data-search="{esc(search_text)}" data-minutes="{article['minutes']}" data-published="{esc(article.get('published', ''))}" data-modified="{esc(article.get('modified', ''))}">
 <a class="card-main" href="{url}"><h3>{title}</h3><p>{esc(summary or article['excerpt'])}</p></a>
-{stamp}<div class="card-meta"><span>{esc(article['category'])}</span><span>{article['minutes']} 分钟</span><span class="read-badge" hidden>已读</span></div>
+<div class="card-meta"><span class="card-topic">{esc(article['category'])}</span>{stamp}<span class="card-time">{clock_icon}{article['minutes']} 分钟</span><span class="read-badge" hidden>已读</span></div>
 {bookmark_button(url, article['title'])}</article>"""
 
 
@@ -575,8 +592,9 @@ def build():
         if path not in by_path:
             raise ValueError('Discovery links to an unpublished article: ' + path)
     guide_links = ''.join(
-        f'<a href="{BASE}guides/#{g["id"]}"><strong>{esc(g["title"])}</strong><span>{esc(g["description"])}</span><span class="entry-arrow" aria-hidden="true">›</span></a>'
-        for g in discovery['guides'][:5]
+        f'<a href="{BASE}guides/#{g["id"]}">{icon(GUIDE_ICONS.get(g["id"], GUIDE_ICONS["start"]))}'
+        f'<span>{esc(g.get("short_title", g["title"]))}</span><small>{len(g["items"])} 篇</small></a>'
+        for g in discovery['guides']
     )
     guide_sections = []
     for guide in discovery['guides']:
@@ -609,7 +627,7 @@ def build():
     )
     skills_section = f"""<section class="home-skills wrap" aria-labelledby="home-skills-title">
 <div class="section-heading"><h2 id="home-skills-title">工程方法</h2><a class="text-link" href="{BASE}skills/">全部 Skills</a></div>
-<div class="skills-grid">{''.join(skill_card(skill) for skill in skills)}</div>
+<div class="skills-grid">{''.join(skill_card(skill) for skill in skills[:2])}</div>
 </section>""" if skills else ''
     body = f"""<main id="main">
 <section class="hero" aria-labelledby="hero-title">
@@ -618,11 +636,18 @@ def build():
 <h1 id="hero-title">{SITE_NAME}</h1>
 <p class="hero-tagline">沿着一次请求读源码，用实测解释性能差异。</p>
 <div class="hero-actions">
-<a class="hero-link" href="{BASE}series/#ai-infra-foundation">从推理基础读起 <span aria-hidden="true">→</span></a>
-<a class="hero-link hero-link-secondary" href="{BASE}articles/">浏览全部文章</a>
+<a class="hero-link" href="{BASE}series/#ai-infra-foundation">{icon(GUIDE_ICONS['start'])} 从推理基础读起</a>
+<a class="hero-link hero-link-secondary" href="{BASE}articles/">浏览全部文章 <span aria-hidden="true">→</span></a>
 </div>
 </div>
+<div class="hero-illustration">
+<svg class="ripples" viewBox="0 0 600 240" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round">
+<path d="M1 183Q88 147 212 191T477 184Q538 164 599 172M38 190Q113 163 218 201T477 196Q534 175 577 182"/>
+<path d="M86 192Q123 182 173 197M472 208Q508 194 552 192"/>
+<g fill="currentColor" stroke="none"><path d="M137 76q10-2 17 6 4-10 16-12-12 5-15 17-6-8-18-11M198 50q7-1 10 3 5-6 12-6-7 2-12 10-3-5-10-7"/></g>
+</svg>
 <img class="hero-art" src="{BASE}assets/whale-note-home.webp" alt="" width="352" height="440" fetchpriority="high" decoding="async">
+</div>
 </div>
 </section>
 <div class="home-columns wrap">
@@ -639,9 +664,8 @@ def build():
 <aside class="home-sidebar" aria-label="阅读入口">
 <a class="last-reading" data-last-reading hidden><span>继续上次阅读</span><strong></strong></a>
 <section aria-labelledby="problem-title">
-<h2 id="problem-title">按问题选读</h2>
+<div class="section-heading"><h2 id="problem-title">按问题选读</h2><a class="text-link" href="{BASE}guides/">全部路线 <span aria-hidden="true">→</span></a></div>
 <nav class="problem-entries" aria-labelledby="problem-title">{guide_links}</nav>
-<div class="sidebar-links"><a class="text-link" href="{BASE}guides/">全部 {len(discovery['guides'])} 条问题路线 <span aria-hidden="true">→</span></a><a class="text-link" href="{BASE}series/">查看阅读地图 <span aria-hidden="true">→</span></a></div>
 </section>
 <section class="home-topics" aria-labelledby="topics-title">
 <h2 id="topics-title">按标签找文章</h2>
@@ -685,7 +709,7 @@ def build():
   </div>
 </a>'''
         )
-    series_intro = f'共 {len(map_series)} 个专题、覆盖 {mapped_count} 篇文章（约 {total_hours} 小时系统读完）。从零基础概念与硬件底座出发，循序进入 SGLang 源码、分布式并行、投机解码、EPLB 与 Ascend 性能调优。'
+    series_intro = f'{len(map_series)} 个专题，{mapped_count} 篇文章，读完约需 {total_hours} 小时。'
     series_page = f"""<main id="main" class="archive wrap series-atlas-page">
 <section class="series-intro" aria-label="阅读地图概览">
   <div class="series-intro-main">
@@ -697,12 +721,12 @@ def build():
   </div>
   <div class="series-global-progress">
     <div class="series-global-head">
-      <span class="series-global-label">全局阅读进度</span>
+      <span class="series-global-label">阅读进度</span>
       <strong data-global-reading-count>已读 0 / {mapped_count} 篇</strong>
     </div>
     <div class="map-progress map-progress-global" role="progressbar" aria-label="全站阅读进度" aria-valuemin="0" aria-valuemax="{mapped_count}" aria-valuenow="0"><div class="map-progress-fill" data-global-progress-fill></div></div>
     <div class="series-global-foot">
-      <span data-global-reading-pct>已完成 0% · 进度保存在当前浏览器</span>
+      <span data-global-reading-pct>0% · 进度保存在本机</span>
       <a class="series-global-cta" data-global-continue href="{first_series_url}">开始第一篇 →</a>
     </div>
   </div>

@@ -97,14 +97,44 @@ search.addEventListener('keydown', async event => {
 });
 document.addEventListener('keydown', event => { if (event.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !document.activeElement.isContentEditable && !document.querySelector('dialog[open]')) { event.preventDefault(); openSearch(); } });
 for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('click', event => { if (event.target === dialog) { const r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close(); } });
-async function copyText(text, button, success) { try { await navigator.clipboard.writeText(text); toast(success); if (button) { const previous = button.textContent; button.textContent = '已复制'; setTimeout(() => button.textContent = previous, 2000); } } catch { toast('复制未完成，请手动选择内容复制。'); } }
+const copyFeedback = new WeakMap();
+async function copyText(text, button, success) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(success);
+    if (!button) return;
+    const previous = copyFeedback.get(button);
+    const label = previous?.label ?? button.textContent;
+    clearTimeout(previous?.timer);
+    button.textContent = '已复制';
+    const timer = setTimeout(() => {
+      button.textContent = label;
+      copyFeedback.delete(button);
+    }, 2000);
+    copyFeedback.set(button, {label, timer});
+  } catch { toast('复制未完成，请手动选择内容复制。'); }
+}
 $('.copy-link')?.addEventListener('click', event => copyText(location.href, event.currentTarget, '页面链接已复制'));
 for (const code of document.querySelectorAll('.prose pre > code')) { const button = document.createElement('button'); button.className = 'copy-code'; button.textContent = '复制代码'; button.setAttribute('aria-label', '复制代码'); button.addEventListener('click', () => copyText(code.textContent, button, '代码已复制')); code.parentElement.append(button); }
 for (const link of document.querySelectorAll('.mobile-toc a')) link.addEventListener('click', () => { const panel = link.closest('details'); panel.open = false; });
+// Keep the active section visible without moving the document itself.
+function followSection(panel) {
+  const link = panel?.querySelector('a.current');
+  if (!link || !panel.clientHeight) return;
+  const bounds = panel.getBoundingClientRect();
+  const row = link.getBoundingClientRect();
+  if (row.top < bounds.top || row.bottom > bounds.bottom) {
+    panel.scrollTop += row.top - bounds.top - (panel.clientHeight - row.height) / 2;
+  }
+}
 const tocDialog = $('#toc-dialog'), tocButton = $('.toc-fab');
 if (tocDialog && tocButton) {
+  $('.menu-toggle').before(tocButton);
   tocButton.hidden = false;
-  tocButton.addEventListener('click', () => tocDialog.showModal());
+  tocButton.addEventListener('click', () => {
+    tocDialog.showModal();
+    followSection(tocDialog.querySelector('.toc'));
+  });
   $('.close-toc').addEventListener('click', () => tocDialog.close());
   tocDialog.addEventListener('close', () => tocButton.focus({preventScroll:true}));
   for (const link of tocDialog.querySelectorAll('a')) link.addEventListener('click', () => tocDialog.close());
@@ -119,12 +149,15 @@ function updateTableHints() {
 updateTableHints();
 window.addEventListener('resize', updateTableHints);
 // A directory or search link may point into an optional implementation section.
-function revealFragment(hash = location.hash) {
-  const target = document.getElementById(safeFragment(hash));
-  if (!target) return;
+function openAncestors(target) {
   for (let node = target.parentElement; node; node = node.parentElement) {
     if (node.tagName === 'DETAILS') node.open = true;
   }
+}
+function revealFragment(hash = location.hash) {
+  const target = document.getElementById(safeFragment(hash));
+  if (!target) return;
+  openAncestors(target);
   requestAnimationFrame(() => target.scrollIntoView({block:'start', behavior:'instant'}));
 }
 window.addEventListener('hashchange', () => revealFragment());
@@ -137,7 +170,7 @@ document.addEventListener('click', event => {
 if (location.hash) revealFragment();
 if ($('.prose')) {
   const progress = $('.reading-progress'), headings = [...document.querySelectorAll('.prose h2, .prose h3')], links = [...document.querySelectorAll('.toc a')];
-  let scheduled = false;
+  let scheduled = false, lastSection;
   const update = () => {
     const doc = document.documentElement;
     progress.style.width = (doc.scrollTop / Math.max(1, doc.scrollHeight - doc.clientHeight) * 100) + '%';
@@ -155,9 +188,16 @@ if ($('.prose')) {
       if (selected) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     }
+    if (current !== lastSection) {
+      followSection($('.toc-panel'));
+      lastSection = current;
+    }
     scheduled = false;
   };
-  window.addEventListener('scroll', () => { if (!scheduled) { scheduled = true; requestAnimationFrame(update); } }, {passive:true}); window.addEventListener('resize', update); update();
+  window.addEventListener('scroll', () => { if (!scheduled) { scheduled = true; requestAnimationFrame(update); } }, {passive:true});
+  window.addEventListener('resize', () => { update(); followSection($('.toc-panel')); });
+  $('.prose').addEventListener('toggle', update, true);
+  update();
 }
 let zoom = 1;
 let diagramOpener;
@@ -253,7 +293,7 @@ function refreshReading() {
     const pct = Math.round((totalRead / totalItems) * 100);
     globalCount.textContent = `已读 ${totalRead} / ${totalItems} 篇`;
     const globalPct = document.querySelector('[data-global-reading-pct]');
-    if (globalPct) globalPct.textContent = `已完成 ${pct}% · 进度保存在当前浏览器`;
+    if (globalPct) globalPct.textContent = `${pct}% · 进度保存在本机`;
     const globalMeter = document.querySelector('.map-progress-global');
     if (globalMeter) globalMeter.setAttribute('aria-valuenow', String(totalRead));
     const globalFill = document.querySelector('[data-global-progress-fill]');
@@ -345,8 +385,9 @@ if (document.body.classList.contains('article-page') && !document.body.classList
     forget.hidden = false;
     resume.addEventListener('click', () => {
       const heading = document.getElementById(previous.anchor);
+      openAncestors(heading);
       resume.hidden = true;
-      window.scrollTo({top:Math.max(0, window.scrollY + heading.getBoundingClientRect().top + Math.min(Math.max(previous.offset,0),3000)),behavior:'instant'});
+      window.scrollTo({top:Math.max(0, window.scrollY + heading.getBoundingClientRect().top + Math.min(Math.max(previous.offset,-100),Math.max(0,document.documentElement.scrollHeight))),behavior:'instant'});
     });
   }
   let timer, allowSave=true;
@@ -363,9 +404,15 @@ if (document.body.classList.contains('article-page') && !document.body.classList
   });
   function savePosition() {
     if (!allowSave || window.scrollY < 250) return;
-    const headings=[...document.querySelectorAll('.prose h2,.prose h3')];
-    const heading=headings.filter(h=>h.getBoundingClientRect().top<=100).at(-1);
-    if (heading) try {localStorage.setItem(lastReadingKey, JSON.stringify({url:location.pathname,title:$('.article-header h1').textContent})); localStorage.setItem(positionKey,JSON.stringify({anchor:heading.id,offset:Math.max(0,-heading.getBoundingClientRect().top)}));}catch {}
+    const headings = [...document.querySelectorAll('.prose h2[id],.prose h3[id]')];
+    const heading = headings.findLast(h => !h.closest('details:not([open])') &&
+      h.getClientRects().length && h.getBoundingClientRect().top <= 100);
+    if (!heading) return;
+    try {
+      const position = {anchor:heading.id, offset:-heading.getBoundingClientRect().top};
+      localStorage.setItem(positionKey, JSON.stringify(position));
+      localStorage.setItem(lastReadingKey, JSON.stringify({url:location.pathname,title:$('.article-header h1').textContent}));
+    } catch {}
   }
   window.addEventListener('scroll',()=>{clearTimeout(timer);timer=setTimeout(savePosition,450);},{passive:true});
   window.addEventListener('pagehide',savePosition);
@@ -583,7 +630,14 @@ if (seriesToolbar) {
   const emptyNotice = document.querySelector('[data-series-empty]');
   let activeStage = 'all';
   let unreadOnly = false;
-  let allExpanded = false;
+  const foldable = groups.filter(group => group.dataset.foldLimit);
+  const allExpanded = () => foldable.every(group => group.dataset.userExpanded === 'true');
+  function syncExpandButton() {
+    const expanded = allExpanded();
+    expandAllButton.setAttribute('aria-pressed', String(expanded));
+    expandAllButton.textContent = expanded ? '收起长专题' : '展开全部';
+  }
+  seriesToolbar.closest('.series-atlas-page').classList.add('interactive');
 
   const setGroupFold = (group, expanded) => {
     const limit = Number(group.dataset.foldLimit || 0);
@@ -599,7 +653,8 @@ if (seriesToolbar) {
 
   const applySeriesFilters = () => {
     const q = (filterInput?.value || '').trim().toLowerCase();
-    const forceExpand = Boolean(q || unreadOnly || allExpanded);
+    const forceExpand = Boolean(q || unreadOnly);
+    expandAllButton.disabled = forceExpand;
     let visibleGroups = 0;
 
     groups.forEach(group => {
@@ -625,8 +680,8 @@ if (seriesToolbar) {
       if (limit) {
         const btnWrap = group.querySelector('.map-expand-wrap');
         if (forceExpand) {
-          group.classList.remove('is-folded');
-          if (btnWrap) btnWrap.hidden = Boolean(q || unreadOnly);
+          setGroupFold(group, true);
+          if (btnWrap) btnWrap.hidden = true;
         } else {
           if (btnWrap) btnWrap.hidden = false;
           setGroupFold(group, group.dataset.userExpanded === 'true');
@@ -658,15 +713,9 @@ if (seriesToolbar) {
   });
 
   expandAllButton?.addEventListener('click', () => {
-    allExpanded = !allExpanded;
-    expandAllButton.setAttribute('aria-pressed', String(allExpanded));
-    expandAllButton.textContent = allExpanded ? '收起长专题' : '展开全部';
-    groups.forEach(g => {
-      if (g.dataset.foldLimit) {
-        g.dataset.userExpanded = String(allExpanded);
-        setGroupFold(g, allExpanded);
-      }
-    });
+    const expanded = !allExpanded();
+    for (const group of foldable) group.dataset.userExpanded = String(expanded);
+    syncExpandButton();
     applySeriesFilters();
   });
 
@@ -676,6 +725,7 @@ if (seriesToolbar) {
       const next = group.classList.contains('is-folded');
       group.dataset.userExpanded = String(next);
       setGroupFold(group, next);
+      syncExpandButton();
     });
   });
 
@@ -685,6 +735,7 @@ if (seriesToolbar) {
     if (target && target.matches('[data-reading-group]') && target.dataset.foldLimit) {
       target.dataset.userExpanded = 'true';
       setGroupFold(target, true);
+      syncExpandButton();
     }
   };
 
