@@ -89,7 +89,7 @@ SM100 从 8 并发拉到 64 并发，单用户速度只掉 20%（352 → 282 tps
 
 *图 4　DeepInfer 950DT 四层结构与开源边界。虚线框为 DeepSeek 内部未开源的线上集群层，实线框为仓库内已开源的单实例与超节点引擎。*
 
-DeepInfer 开源了离线 / 单实例推理引擎本体（Apache-2.0，要求 Python 3.12 + torch-npu 2.13 + CANN 9.3）。底层算子与通信库由 [build_vendor.sh](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/scripts/build_vendor.sh#L13-L17) 和 [build_shmem.sh](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/scripts/build_shmem.sh#L18-L25) 构建，Ascend 侧接入 `DeepSelect`、`FlashMLA`、`DeepEP-Ascend`、`DeepGEMM-Ascend`，以及开启 `ACLSHMEM_UDMA_SUPPORT=ON` 和多链路支持的 `cann_shmem`。框架层在 `tilelang_ops/asc/` 下维护了 34 个 950DT TileLang 算子，配套 UDMA 专家重排、`pinned_mem_register:True` 映射和三图共享池捕获。
+DeepInfer 开源了离线 / 单实例推理引擎本体（Apache-2.0，要求 Python 3.12 + torch-npu 2.13 + CANN 9.3）。底层算子与通信库由 [build_vendor.sh](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/scripts/build_vendor.sh#L13-L17) 和 [build_shmem.sh](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/scripts/build_shmem.sh#L18-L25) 构建，Ascend 侧接入 `DeepSelect`、`FlashMLA`、`DeepEP-Ascend`、`DeepGEMM-Ascend`，以及开启 `ACLSHMEM_UDMA_SUPPORT=ON` 和多链路支持的 `cann_shmem`。框架层在 `tilelang_ops/asc/` 下维护了 33 个 950DT TileLang 生产算子模块，配套 UDMA 专家重排、`pinned_mem_register:True` 映射和三图共享池捕获。
 
 开源版与内部版的差异在 [Q&A L287-L292](https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/doc/inference_deployment_qa.md#L287-L292) 有明确说明：开源 `FlashMLA` 少了一处手调 SASS 优化，Decode 核慢 5%–10%，端到端差距不超过 5%；草稿模型内部版略新，性能接近。未开源的是 3FS 分布式缓存、E/P/D 线上编排和集群级 DP 负载均衡器。
 

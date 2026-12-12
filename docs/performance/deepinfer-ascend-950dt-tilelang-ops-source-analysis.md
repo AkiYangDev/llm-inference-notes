@@ -1,4 +1,4 @@
-# DeepInfer 的 34 个 Ascend 950DT TileLang 算子剖析：从免除法 LUT 量化到无状态批不变采样
+# DeepInfer 在 Ascend 950DT 上的 33 个 TileLang 算子模块：从免除法 LUT 量化到无状态批不变采样
 
 在 Ascend NPU 上适配前沿大模型推理，团队最常陷入的泥潭往往不是 GEMM 或 FlashAttention，而是围绕在它们四周的几十个“非 GEMM 胶水算子”：FP4/FP8 交错 KV 量化、YOCO 滑窗索引展开、ZOS 设备端长度修补、结构化输出 bitmask、以及不依赖全词表排序的批不变采样。这些算子在模型结构每次迭代时都会跟着变；全部手写 Ascend C 维护成本太高，直接拼几十个 PyTorch 小算子又会在 aarch64 主机上拉出几毫秒发射空泡、还破坏 ACLGraph 捕获。
 

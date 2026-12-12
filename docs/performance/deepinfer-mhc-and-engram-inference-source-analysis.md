@@ -193,4 +193,4 @@ SGLang 主线的 [`layers/engram.py`](https://github.com/sgl-project/sglang/blob
 - `mega_mhc` 下游衔接的八卡 950DT 实测数据见 [八卡 Ascend 950DT MegaMoE Decode 实测](deepseek-v41-flash-megamoe-decode.md)。
 - Decode 端三图共享内存池与 ZOS 异步调度见 [三图共享内存池与 ZOS 异步调度源码剖析](deepinfer-ascend-950dt-three-graph-zos-source-analysis.md)。
 - Prefill 端 YOCO 140-token 截断（以及为何 Engram 限定为 producer-only）见 [YOCO SWA 有界重放与 StateBlock 落盘布局](deepinfer-ascend-950dt-yoco-swa-bounded-replay-source-analysis.md)。
-- 950DT 上 33 个 TileLang 生产算子（含 `gather_engram_tokens_zos` 与 LUT 量化）见 [DeepInfer 的 34 个 Ascend 950DT TileLang 算子剖析](deepinfer-ascend-950dt-tilelang-ops-source-analysis.md)。
+- 950DT 上 33 个 TileLang 生产算子（含 `gather_engram_tokens_zos` 与 LUT 量化）见 [DeepInfer 在 Ascend 950DT 上的 33 个 TileLang 算子模块](deepinfer-ascend-950dt-tilelang-ops-source-analysis.md)。
