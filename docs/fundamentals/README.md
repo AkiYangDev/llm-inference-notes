@@ -8,6 +8,7 @@
 - [什么是 KV Cache？从显存爆炸、PagedAttention、RadixCache 到 MLA 压缩](what-is-kv-cache.md)：零基础全景入门，用 6 张图讲清为何只存 K/V 不存 Q、MHA 显存爆炸算账、PagedAttention 分页、RadixCache 前缀复用、GQA / DeepSeek MLA 压缩与线上并发排障。
 - [什么是 Continuous Batching 与 Chunked Prefill？大模型推理调度器到底在调度什么](what-is-continuous-batching-and-chunked-prefill.md)：零基础全景入门，用 7 张图讲清静态批处理为何空转、迭代级调度与 Selective Batching、Chunked Prefill 混批原理、调度器四笔账以及与 PD 分离的边界。
 - [什么是 CUDA Graph / ACL Graph？为什么 Decode 开图能变快，图档又为什么要手算？](what-is-cuda-graph-and-acl-graph.md)：零基础全景入门，用 7 张图讲清 Decode 发射开销、Capture / Replay 原理、静态显存地址铁律、图档 Padding 手算与昇腾 ACL Graph 差异。
+- [什么是零开销调度（Zero-Overhead Scheduling）与异步 Overlap？CPU 调度是怎么拖慢 GPU / NPU 的](zero-overhead-scheduling-and-async-overlap-primer.md)：零基础全景入门，用 7 张图拆清步间 CPU 5 项临界开销、占位符先发车与设备端微核修补、1 步延迟停止，对照 SGLang、vLLM V1 与 DeepInfer ZOS，并梳理 4 条异步工程红线。
 - [大模型推理性能指标入门：TTFT、TPOT、ITL、E2E、吞吐与稳态一次讲清](llm-inference-metrics-primer.md)：零基础全景入门，用 7 张图讲清流式请求时间线、TPOT 与 ITL 的差别、吞吐四种口径、Goodput 以及稳态与全段窗口差异。
 - [什么是 MoE 模型推理？从稠密 MLP 到路由、All-to-All 通信与 GroupedMatmul](what-is-moe-inference.md)：零基础全景入门，用 7 张图讲清共享与路由专家、MoE 显存与带宽账、EP 两趟 All-to-All 通信、GroupedMatmul 小 \(M_e\) 瓶颈与热点木桶效应。
 - [什么是 FlashAttention 与长上下文瓶颈？从 O(N²) 显存墙、分块计算到 Context Parallelism](what-is-flashattention-and-long-context.md)：零基础全景入门，用 7 张图讲清 128K 显存墙、片上分块 Tiling、Online Softmax、FlashDecoding 与 Ring / Ulysses 上下文并行。

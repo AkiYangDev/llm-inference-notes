@@ -66,6 +66,11 @@
         "description": "讲清 Decode 发射开销、捕图重放与静态地址铁律、图档为什么需要手算，以及昇腾 ACL Graph 差异。"
       },
       {
+        "path": "docs/fundamentals/zero-overhead-scheduling-and-async-overlap-primer.md",
+        "label": "零开销调度与异步 Overlap",
+        "description": "拆清步间 CPU 调度气泡、设备端微核修补与 1 步延迟停止，对照 SGLang、vLLM V1 与 DeepInfer ZOS。"
+      },
+      {
         "path": "docs/distributed/why-large-models-need-multi-card-tp-dp-ep.md",
         "label": "为什么需要多卡：TP / DP / EP",
         "description": "从大模型单卡放不下的内存账出发，区分 TP、DP Attention 与 EP 各自拆分什么。"

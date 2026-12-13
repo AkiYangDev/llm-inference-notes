@@ -1,4 +1,17 @@
 {
+  "docs/fundamentals/zero-overhead-scheduling-and-async-overlap-primer.md": {
+    "summary": "零基础全景入门，用 7 张图拆清步间 CPU 5 项临界开销、设备端微核修补与 1 步延迟停止，对照 SGLang、vLLM V1 与 DeepInfer ZOS，并梳理 4 条异步工程红线与收益区间。",
+    "category": "基础原理",
+    "tags": [
+      "调度",
+      "SGLang",
+      "Graph",
+      "Profiling",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/distributed/dynamic-eplb-practical-config-guide.md": {
     "summary": "对照 SGLang Ascend NPU 后端，核对动态 EPLB 的拓扑要求、检查间隔与统计窗口，给出 P/D 固定间隔配置和迁移验收方法。",
     "category": "分布式推理",
