@@ -162,6 +162,11 @@
         "description": "先用 4 卡图解搞懂 AllReduce、ReduceScatter、AllGather、AllToAll 与 Ring/Tree 算法。"
       },
       {
+        "path": "docs/distributed/rdma-roce-udma-high-speed-network-primer.md",
+        "label": "跨机高速网络：RDMA / RoCEv2 / UDMA",
+        "description": "讲清内核旁路与 GPUDirect RDMA、IB vs RoCEv2 无损流控，以及单边 READ / UDMA GET 生产落地。"
+      },
+      {
         "path": "docs/distributed/sglang-rank-group-deepseek-v4.md",
         "label": "Rank 与通信组",
         "description": "先建立进程编号、并行坐标系与通信组划分直觉。"

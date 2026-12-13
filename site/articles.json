@@ -1,4 +1,17 @@
 {
+  "docs/distributed/rdma-roce-udma-high-speed-network-primer.md": {
+    "summary": "零基础高速网络入门，用 7 张图讲清 TCP/IP 拷贝瓶颈、MR/QP/Doorbell 与 GPUDirect RDMA、IB vs RoCEv2 无损流控、双边 Send/Recv 与单边 RDMA READ / 昇腾 UDMA GET 差异及 4 条实战带宽铁律。",
+    "category": "分布式推理",
+    "tags": [
+      "集合通信",
+      "分布式推理",
+      "PD 分离",
+      "EPLB",
+      "入门"
+    ],
+    "topic": "distributed",
+    "role": "entry"
+  },
   "docs/fundamentals/zero-overhead-scheduling-and-async-overlap-primer.md": {
     "summary": "零基础全景入门，用 7 张图拆清步间 CPU 5 项临界开销、设备端微核修补与 1 步延迟停止，对照 SGLang、vLLM V1 与 DeepInfer ZOS，并梳理 4 条异步工程红线与收益区间。",
     "category": "基础原理",
