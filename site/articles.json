@@ -91,6 +91,18 @@
     "topic": "fundamentals",
     "role": "entry"
   },
+  "docs/fundamentals/tilelang-gpu-npu-dsl-primer.md": {
+    "summary": "从 25 行 TileLang 矩阵乘法与 TVM TIR 编译管线讲起，用 7 张图拆清显式片上内存、自动布局推演、NVIDIA GPU 与昇腾 NPU 硬件映射，以及 DeepInfer 950DT 上“一套写法通吃”的真实边界。",
+    "category": "基础原理",
+    "tags": [
+      "TileLang",
+      "算子与 Kernel",
+      "Ascend 950DT",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/distributed/collective-communication-primer.md": {
     "summary": "零基础全景入门，用 7 张图与 4 卡手算推演讲清 AllReduce、ReduceScatter、AllGather、AllToAll 四大原语、Ring vs Tree 带宽与延迟账单，以及通信掩盖与慢节点排查。",
     "category": "分布式推理",

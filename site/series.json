@@ -36,6 +36,11 @@
         "description": "算清 HBM 搬运与发射开销两笔账，看懂从 Eager、torch.compile、Triton 到 CUDA/Ascend C 的选型。"
       },
       {
+        "path": "docs/fundamentals/tilelang-gpu-npu-dsl-primer.md",
+        "label": "TileLang 跨 GPU / NPU 入门",
+        "description": "用 25 行矩阵乘法与 7 张图拆清 TileLang 的显式片上内存、Layout Inference、昇腾 Cube/Vector 映射与真实共享边界。"
+      },
+      {
         "path": "docs/fundamentals/what-is-kv-cache.md",
         "label": "什么是 KV Cache",
         "description": "讲清为何只存 K/V 不存 Q、MHA 显存爆炸、PagedAttention 分页、RadixCache 复用与 MLA 压缩。"

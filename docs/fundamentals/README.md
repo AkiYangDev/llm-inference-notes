@@ -18,6 +18,7 @@
 - [NVIDIA GPU 架构完全入门：SM、Warp、Tensor Core、HBM/SRAM 与 NVLink 到底怎么协同工作？](nvidia-gpu-architecture-primer.md)：零基础硬件底座入门，以 H100 / Blackwell 为例用 7 张图讲清 SM 内部解剖、Warp 零开销切换藏延迟、合并访存与 Bank Conflict、TMA / NVLink，并与昇腾 Ascend NPU 横向对照。
 - [Roofline 模型与算术强度入门：一张图算清你的算子是卡算力还是卡显存带宽](roofline-and-arithmetic-intensity-primer.md)：零基础全景入门，用 6 张图和矩阵乘法手算账，讲清算术强度、H100 BF16 / FP8 屋脊点、五大推理优化在 Roofline 上的落点以及四道现实天花板。
 - [算子融合与手写 Kernel 入门：从 PyTorch Eager 到 torch.compile、Triton 与 Ascend C](operator-fusion-and-custom-kernel-primer.md)：零基础全景入门，用 7 张图与 `Add + RMSNorm` 访存手算账讲清算子融合省下的三笔账、四道硬件红线，以及从 Eager、`torch.compile`、Triton 到 CUDA C++ / Ascend C 的工程选型路径。
+- [TileLang 入门：为什么新一代算子 DSL 能在 NVIDIA GPU 和昇腾 NPU 上一套写法通吃？](tilelang-gpu-npu-dsl-primer.md)：从 25 行 TileLang 矩阵乘法和 TVM TIR 编译管线讲起，用 7 张图拆清显式三级片上内存、自动布局推演、NVIDIA SM 与昇腾 Cube/Vector 映射差异，以及 DeepInfer 950DT 上 33 个生产核的真实共享与分离边界。
 - [大模型采样与解码入门：从 Logits、Temperature、Top-K/P 到 Greedy 漂移与结构化输出](llm-sampling-and-structured-output-primer.md)：零基础全景入门，用 6 张图和 5 词手算例子，讲清采样流水线、Temperature/Top-K/Top-P、Greedy 跨 Batch 浮点漂移以及 XGrammar / Jump-Forward 结构化输出。
 - [大模型精度评测与“变傻”排障入门：PPL、GSM8K 怎么看，推理引擎改完代码模型胡言乱语怎么二分定位？](llm-accuracy-eval-and-debugging-primer.md)：零基础精度校验与排障指南，用 7 张图讲清 Logits 对齐、PPL 与 GSM8K 小样本标准误，区分正常浮点抖动与真 Bug，并给出外围开关隔离、64 层二分定位与 6 类底层误差指纹速查表。
 - [GPU / NPU Profiling Trace 怎么看：从时间线定位 5 类常见性能瓶颈](how-to-read-gpu-npu-profiling-trace.md)：零基础看图指南，用 7 张图讲清四条核心轨道、发射空泡 / 同步断崖 / 串行楼梯 / AI CPU 回退与慢卡 / Wait-Anchor 假热点五类经典波形，以及多流并集口径。
