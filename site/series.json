@@ -31,6 +31,11 @@
         "description": "拆清 NUMA、CPU 绑核、PCIe 拓扑、Pinned Memory 与大页内存如何卡死千亿模型，附 10 分钟体检表。"
       },
       {
+        "path": "docs/fundamentals/gemm-mnk-ai-inference-primer.md",
+        "label": "矩阵乘法 GEMM 完全入门",
+        "description": "拆清 M/N/K、三级分块复用、Prefill/Decode/MoE 三形态，以及 Tile/Wave 量化与 Split-K / Stream-K。"
+      },
+      {
         "path": "docs/fundamentals/roofline-and-arithmetic-intensity-primer.md",
         "label": "Roofline 与算术强度入门",
         "description": "用厨师与传菜员直觉和矩阵乘法手算，一眼判断算子卡在显存带宽还是峰值算力。"

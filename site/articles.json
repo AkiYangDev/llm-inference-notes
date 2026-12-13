@@ -245,6 +245,18 @@
     "topic": "fundamentals",
     "role": "entry"
   },
+  "docs/fundamentals/gemm-mnk-ai-inference-primer.md": {
+    "summary": "从 Profiling Trace 里占掉 80%–90% 时间的矩阵乘法出发，用 7 张图讲清 M/N/K 对应关系、三级分块 64 倍复用原理、Prefill/Decode/MoE 三形态，以及 Tile/Wave 量化与 Split-K / Stream-K 排障。",
+    "category": "基础原理",
+    "tags": [
+      "算子与 Kernel",
+      "硬件架构",
+      "性能调优",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/fundamentals/roofline-and-arithmetic-intensity-primer.md": {
     "summary": "零基础全景入门，用 6 张图与矩阵乘法手算讲清 Roofline 模型、算术强度、H100 BF16 / FP8 屋脊点、五大推理优化的物理落点以及四道现实瓶颈墙。",
     "category": "基础原理",

@@ -19,6 +19,7 @@
 - [大模型是怎么加载起来的？从 config.json、Safetensors 到多卡权重分片](how-llm-weights-load-primer.md)：从 671B 权重目录切入，用 7 张图讲清 Safetensors 三段式二进制头、多卡空壳初始化与 `weight_loader` 边切边拼 QKV、后处理重排峰值、`mmap` 读放大解法以及预分片与跨机热克隆。
 - [NVIDIA GPU 架构完全入门：SM、Warp、Tensor Core、HBM/SRAM 与 NVLink 到底怎么协同工作？](nvidia-gpu-architecture-primer.md)：零基础硬件底座入门，以 H100 / Blackwell 为例用 7 张图讲清 SM 内部解剖、Warp 零开销切换藏延迟、合并访存与 Bank Conflict、TMA / NVLink，并与昇腾 Ascend NPU 横向对照。
 - [AI 推理的宿主机瓶颈入门：CPU 绑核、NUMA、PCIe 拓扑、Pinned Memory 与大页内存为什么能卡死千亿模型](host-cpu-numa-pcie-bottleneck-primer.md)：沿宿主机到加速卡的物理链路，用 7 张图与 10 分钟上架体检表讲清 NUMA 跨节点绕路、CPU 绑核与 cgroup/IRQ 干扰、PCIe `PIX` vs `SYS` 与 ACS 陷阱、Pinned Memory 一跳直通及 2 MB / 1 GB 大页与 THP `defrag` 尖刺。
+- [矩阵乘法 GEMM 完全入门：为什么整个 AI 推理都绕不开 M、N、K？](gemm-mnk-ai-inference-primer.md)：从 Profiling Trace 里占比 80%–90% 的矩阵乘法出发，用 7 张图讲清 `M/N/K` 在大模型各层的对应关系、三级分块 64 倍复用原理、Prefill / Decode / MoE 三种几何形态，以及 Tile/Wave 量化、Split-K/Stream-K 与对齐排障。
 - [Roofline 模型与算术强度入门：一张图算清你的算子是卡算力还是卡显存带宽](roofline-and-arithmetic-intensity-primer.md)：零基础全景入门，用 6 张图和矩阵乘法手算账，讲清算术强度、H100 BF16 / FP8 屋脊点、五大推理优化在 Roofline 上的落点以及四道现实天花板。
 - [PyTorch Tensor 内存布局入门：Shape、Stride、View、Reshape 与 Contiguous](pytorch-tensor-memory-layout-primer.md)：从 HBM 一维扁平字节数组和 `Storage` / `Stride` 寻址公式讲起，用 7 张图拆清零拷贝转置与 `expand`、`contiguous` 判据、`view` 与 `reshape` 的真实子空间边界，以及 Attention、KV 切片防泄漏与 mHC 免拷贝视图实战。
 - [算子融合与手写 Kernel 入门：从 PyTorch Eager 到 torch.compile、Triton 与 Ascend C](operator-fusion-and-custom-kernel-primer.md)：零基础全景入门，用 7 张图与 `Add + RMSNorm` 访存手算账讲清算子融合省下的三笔账、四道硬件红线，以及从 Eager、`torch.compile`、Triton 到 CUDA C++ / Ascend C 的工程选型路径。
