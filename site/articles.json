@@ -270,6 +270,19 @@
     "topic": "fundamentals",
     "role": "entry"
   },
+  "docs/fundamentals/how-llm-weights-load-primer.md": {
+    "summary": "从 671B 权重目录切入，用 7 张图讲清 Safetensors 三段式二进制头、多卡空壳初始化与 weight_loader 边切边拼 QKV、后处理重排峰值、mmap 读放大解法以及离线预分片与跨机热克隆。",
+    "category": "基础原理",
+    "tags": [
+      "显存",
+      "分布式推理",
+      "性能调优",
+      "SGLang",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/ascend/ascend-npu-architecture-primer.md": {
     "summary": "从 CUDA 视角零基础入门华为昇腾 NPU 推理架构，用 7 张图讲清 AI Core（Cube/Vector/MTE）、L1/UB 与 Tiling、FRACTAL_NZ 分形格式、AI CPU 回退、CANN 软件栈及 HCCL / MC2 通算融合。",
     "category": "硬件与部署",

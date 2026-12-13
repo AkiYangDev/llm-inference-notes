@@ -96,6 +96,11 @@
         "description": "从大模型单卡放不下的内存账出发，区分 TP、DP Attention 与 EP 各自拆分什么。"
       },
       {
+        "path": "docs/fundamentals/how-llm-weights-load-primer.md",
+        "label": "大模型是怎么加载起来的",
+        "description": "讲清 config.json、Safetensors 字节头、多卡空壳与 weight_loader 分片拼装、后处理重排峰值及秒级加载方案。"
+      },
+      {
         "path": "docs/fundamentals/what-is-moe-inference.md",
         "label": "什么是 MoE 模型推理",
         "description": "从稠密 MLP 到路由、EP 两趟 All-to-All 通信、GroupedMatmul 小 Me 瓶颈与热点木桶效应。"

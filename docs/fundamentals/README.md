@@ -16,6 +16,7 @@
 - [线性注意力与混合架构推理入门：SWA、Mamba、Gated DeltaNet 的 O(1) 显存与引擎难题](linear-attention-and-hybrid-architecture-primer.md)：零基础全景入门，用 7 张图讲清 SWA、Mamba 与 Gated DeltaNet 如何把状态压成 O(1)、3:1 混合架构为何兼顾省显存与精确回忆，以及 Prefix Cache 快照、投机解码回滚与异构双内存池三大引擎难题。
 - [稀疏注意力与长上下文新范式入门：NSA、DSA、Lightning Indexer 与 YOCO 怎么打破 128K 带宽墙](sparse-attention-nsa-dsa-yoco-primer.md)：从 128K MLA 的 280 GB 单步带宽账切入，用 7 张图讲清 NSA 三路硬件对齐稀疏、DSA FP8 Lightning Indexer 与 IndexCache 跨层复用、YOCO 共享全局 KV 与 140-token 有界重放，以及分布式前缀缓存 SWA 恢复机制。
 - [大模型推理显存手算指南：权重、KV Cache、激活值、Graph 池与 OOM 排查](llm-inference-memory-budget-guide.md)：零基础全景入门，用 7 张图和 64 GB 单卡手算账，讲清静动态显存切分、`allocated` 与 `reserved` 碎片、四大隐形显存刺客以及不同阶段 OOM 的排障路径。
+- [大模型是怎么加载起来的？从 config.json、Safetensors 到多卡权重分片](how-llm-weights-load-primer.md)：从 671B 权重目录切入，用 7 张图讲清 Safetensors 三段式二进制头、多卡空壳初始化与 `weight_loader` 边切边拼 QKV、后处理重排峰值、`mmap` 读放大解法以及预分片与跨机热克隆。
 - [NVIDIA GPU 架构完全入门：SM、Warp、Tensor Core、HBM/SRAM 与 NVLink 到底怎么协同工作？](nvidia-gpu-architecture-primer.md)：零基础硬件底座入门，以 H100 / Blackwell 为例用 7 张图讲清 SM 内部解剖、Warp 零开销切换藏延迟、合并访存与 Bank Conflict、TMA / NVLink，并与昇腾 Ascend NPU 横向对照。
 - [AI 推理的宿主机瓶颈入门：CPU 绑核、NUMA、PCIe 拓扑、Pinned Memory 与大页内存为什么能卡死千亿模型](host-cpu-numa-pcie-bottleneck-primer.md)：沿宿主机到加速卡的物理链路，用 7 张图与 10 分钟上架体检表讲清 NUMA 跨节点绕路、CPU 绑核与 cgroup/IRQ 干扰、PCIe `PIX` vs `SYS` 与 ACS 陷阱、Pinned Memory 一跳直通及 2 MB / 1 GB 大页与 THP `defrag` 尖刺。
 - [Roofline 模型与算术强度入门：一张图算清你的算子是卡算力还是卡显存带宽](roofline-and-arithmetic-intensity-primer.md)：零基础全景入门，用 6 张图和矩阵乘法手算账，讲清算术强度、H100 BF16 / FP8 屋脊点、五大推理优化在 Roofline 上的落点以及四道现实天花板。
