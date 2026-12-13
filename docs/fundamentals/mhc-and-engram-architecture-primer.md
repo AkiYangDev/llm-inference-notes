@@ -80,7 +80,7 @@ flowchart LR
     SUB --> SCAT["广播加权 H_post · x<br/>shape: [n, 4, H]"]
     POST --> SCAT
 
-    MIX2 --> ADD(("+"))
+    MIX2 --> ADD(("逐元素相加"))
     SCAT --> ADD
     ADD --> ROUT["4 路输出残差 R_new<br/>shape: [n, 4, H]"]
 ```
@@ -135,7 +135,7 @@ H_{\text{res}} =
 flowchart TD
     subgraph HC["无约束 HC：自由 4x4 矩阵连乘"]
         direction LR
-        H1["层 1: 增益 ~1.15"] --> H2["层 20: 增益 ~16"] --> H3["层 60: 峰值冲上 ~3000<br/>Loss 尖峰 / 训练发散"]
+        H1["层 1: 增益约 1.15"] --> H2["层 20: 增益约 16"] --> H3["层 60: 峰值冲上约 3000<br/>Loss 尖峰 / 训练发散"]
     end
 
     subgraph MHC["mHC：Sinkhorn-Knopp 投影到 Birkhoff 多胞体"]
@@ -176,7 +176,7 @@ flowchart LR
     subgraph ALLOC["固定总参数与 FLOPs 预算下的 U 型规律"]
         direction TB
         P1["100% MoE / 0% Engram<br/>浅层浪费矩阵算力硬背词典 → Loss 偏高"]
-        P2["约 75%~80% MoE + 20%~25% Engram<br/>动态计算与静态查表分工互补 → Loss 最低"]
+        P2["约 75% 到 80% MoE + 20% 到 25% Engram<br/>动态计算与静态查表分工互补 → Loss 最低"]
         P3["过度压缩 MoE / 堆满 Engram<br/>动态组合与逻辑推理不足 → Loss 反弹"]
         P1 --> P2 --> P3
     end
@@ -223,10 +223,10 @@ Engram 用四步流水线把这三个坑逐个填平。
 ```mermaid
 flowchart LR
     T["离散输入 Token 序列<br/>如: ' Apple', ' Inc', '.'"]
-    COMP["1. 词表归一压缩 old2new<br/>小写 + 去重音 + 空白折叠<br/>图像 token 标为 -1 跳过"]
-    HASH["2. 多头素数 N-gram 哈希<br/>2-gram / 3-gram x 多 Head<br/>全局唯一素数表长, O(1) 取下标"]
-    LUT["3. FP8 超大静态表查行<br/>每 token 只取极少几行"]
-    PROJ["4. 融合投影<br/>1 路 Key + 4 路 Value"]
+    COMP["第 1 步：词表归一压缩 old2new<br/>小写 + 去重音 + 空白折叠<br/>图像 token 标为 -1 跳过"]
+    HASH["第 2 步：多头素数 N-gram 哈希<br/>2-gram / 3-gram x 多 Head<br/>全局唯一素数表长, O(1) 取下标"]
+    LUT["第 3 步：FP8 超大静态表查行<br/>每 token 只取极少几行"]
+    PROJ["第 4 步：融合投影<br/>1 路 Key + 4 路 Value"]
     H["当前层隐藏态 h_t"]
     GATE["上下文门控 alpha = sigmoid(norm(h)·norm(k)/sqrt(H))<br/>压制多义词错配与哈希碰撞噪音"]
     TRUNK["原地写回 4 路 mHC 残差干线<br/>[n, 4, H]"]
@@ -265,7 +265,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    subgraph SLOW["未融合写法：每子层边界 4~5 趟 HBM 往返"]
+    subgraph SLOW["未融合写法：每子层边界 4 到 5 趟 HBM 往返"]
         direction LR
         S1["hc_post<br/>读写 [n,4,H]"] --> HBM1[("HBM")]
         HBM1 --> S2["hc_pre + Sinkhorn<br/>读 [n,4,H]"] --> HBM2[("HBM")]
