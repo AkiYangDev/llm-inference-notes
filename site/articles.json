@@ -106,6 +106,17 @@
     "topic": "performance",
     "role": "entry"
   },
+  "docs/fundamentals/pytorch-tensor-memory-layout-primer.md": {
+    "summary": "从 HBM 一维字节数组与 Storage / Stride 寻址公式讲起，用 7 张图拆清零拷贝转置与 expand、contiguous 判据、view 与 reshape 的子空间边界，以及 Attention、KV 切片防泄漏与 mHC 免拷贝视图实战。",
+    "category": "基础原理",
+    "tags": [
+      "显存",
+      "算子与 Kernel",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/fundamentals/operator-fusion-and-custom-kernel-primer.md": {
     "summary": "零基础全景入门，用 7 张图与 Add + RMSNorm 访存手算账讲清算子融合省下的三笔账、四道硬件红线，以及从 PyTorch Eager、torch.compile、Triton 到 CUDA C++ / Ascend C 的工程选型路径。",
     "category": "基础原理",
