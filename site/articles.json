@@ -260,6 +260,19 @@
     "topic": "fundamentals",
     "role": "entry"
   },
+  "docs/fundamentals/mhc-and-engram-architecture-primer.md": {
+    "summary": "从只靠加宽 MoE 撞上的单路残差与静态词典两堵墙切入，用 7 张图讲清 mHC 四路残差与 Sinkhorn 双随机矩阵约束、Engram 词表归一与多头素数哈希、Lazy Post 五合一融合以及 Host RDMA 异步预取。",
+    "category": "基础原理",
+    "tags": [
+      "mHC",
+      "Engram",
+      "MoE",
+      "算子与 Kernel",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/fundamentals/llm-inference-metrics-primer.md": {
     "summary": "零基础全景入门，用 7 张图讲清 TTFT、TPOT、ITL、E2E 延迟、吞吐四种口径、Goodput，以及为什么稳态窗口和全段压测结果会差一大截。",
     "category": "基础原理",
