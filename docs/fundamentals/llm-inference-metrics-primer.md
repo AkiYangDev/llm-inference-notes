@@ -4,11 +4,9 @@
 
 其实两边都没造假，只是他们盯着的是两套完全不同的指标。A 团队把并发拉到极限，看的是不设延迟门槛的**系统总输出吞吐**；B 团队站在真实用户屏幕前，盯的是**首字延迟（TTFT）**和**吐字卡顿毛刺（P99 ITL）**。
 
-传统 Web 接口压测通常只要看“QPS + 平均/P99 响应时间”就够了，但大模型推理不一样。一条大模型请求往往要持续输出几秒甚至几十秒，中间横跨计算密集的 **Prefill** 和带宽受限的 **Decode** 两个阶段（两阶段物理差异见 [Prefill 与 Decode 为什么性能不同](prefill-vs-decode-performance.md)）。如果只拿一个“总耗时”或“总吞吐”去衡量，几乎一定会被数字误导。
+传统 Web 接口压测通常只看“QPS + 平均/P99 响应时间”就够了，但大模型推理横跨计算密集的 **Prefill** 和带宽受限的 **Decode** 两个阶段（两阶段物理差异见 [Prefill 与 Decode 为什么性能不同](prefill-vs-decode-performance.md)），一条请求会持续吐字几秒甚至几十秒，只拿一个“总耗时”或“总吞吐”去衡量几乎一定会被数字误导。
 
-这篇文章面向零基础读者，用 7 张图和具体算例，把 **TTFT、TPOT、ITL、E2E、吞吐、Goodput 和稳态（Steady State）** 一次拆干净，顺便把压测报告里最容易藏猫腻的口径坑也指出来。
-
-## 一条流式请求的完整时间线：四个核心延迟指标
+## 一条流式请求时间线上的四个核心延迟指标
 
 先把镜头拉近到**单条流式请求**。假设用户发了一条 Prompt，模型一共生成 5 个输出 Token。我们在客户端记下发出请求和收到每一个 Token 的时刻：
 
@@ -32,19 +30,19 @@ flowchart LR
 
 对着这条轴，四个定义一眼就能分清：
 
-1. **TTFT（Time to First Token，首字延迟）**：从请求发出到客户端收到第 1 个输出 Token 的时间（上例为 `400 ms`）。它包含请求在队列里等待的时间、网络传输时间以及 Prefill 计算时间。TTFT 决定了用户发完消息后要盯着空白屏幕干等多久。
-2. **E2E Latency（End-to-End Latency，端到端总延迟）**：从请求发出到收到最后一个 Token、连接关闭的总耗时（上例为 `1,400 ms`）。对于非流式调用、离线摘要或必须等整段 JSON 返回才能继续下一步的 Agent 工具调用，E2E 才是最直接的等待时间。
-3. **TPOT（Time Per Output Token，单输出 Token 平均耗时）**：吐出第 1 个 Token 之后，平均每生成一个后续 Token 花了多少时间：
+1. **TTFT（Time to First Token，首字延迟）**是从请求发出到客户端收到第 1 个输出 Token 的时间（上例 `400 ms`），包含排队、网络传输和 Prefill 计算，决定用户发完消息后要盯着空白屏幕等多久。
+2. **E2E Latency（End-to-End Latency，端到端总延迟）**是从请求发出到收到最后一个 Token、连接关闭的总耗时（上例 `1,400 ms`）。非流式调用、离线摘要或必须等整段 JSON 返回才进下一步的 Agent 工具调用，盯的就是 E2E。
+3. **TPOT（Time Per Output Token，单输出 Token 平均耗时）**是吐出第 1 个 Token 之后，平均每生成一个后续 Token 花的时间：
    \[\text{TPOT} = \frac{\text{E2E} - \text{TTFT}}{N_{\text{out}} - 1}\]
-   新手常问：**为什么分母是 \(N_{\text{out}} - 1\) 而不是 \(N_{\text{out}}\)？**因为第 1 个 Token 的耗时已经算进 TTFT 里了，后面剩下的 4 个 Token 一共只有 4 段间隔（上例 `(1400 - 400) / (5 - 1) = 250 ms/tok`）。如果某条请求只输出了 1 个 Token（\(N_{\text{out}} = 1\)），其实根本没有 Decode 间隔，统计时不能随便拿 E2E 除以 1 凑数。
-4. **ITL（Inter-Token Latency，相邻 Token 间隔）**：每两个连续到达的 Token 之间的真实时间差 \(t_i - t_{i-1}\)（上例共有 4 个采样点：`30 ms`、`30 ms`、`910 ms`、`30 ms`）。
+   分母是 \(N_{\text{out}} - 1\) 而不是 \(N_{\text{out}}\)，因为第 1 个 Token 的耗时已经算进 TTFT 里，后面剩下的 4 个 Token 只有 4 段间隔（上例 `(1400 - 400) / (5 - 1) = 250 ms/tok`）。如果某条请求只输出 1 个 Token（\(N_{\text{out}} = 1\)），就没有 Decode 间隔，统计时不能拿 E2E 除以 1 凑数。
+4. **ITL（Inter-Token Latency，相邻 Token 间隔）**是每两个连续到达的 Token 之间的真实时间差 \(t_i - t_{i-1}\)（上例 4 个采样点分别是 `30 ms`、`30 ms`、`910 ms`、`30 ms`）。
 
 ## 为什么有了 TPOT，还要盯紧 ITL？
 
 很多压测报告只放一个 TPOT，其实非常容易掩盖真实的卡顿体验。再看一个更接近线上长度的例子：一条请求一共生成 **101 个 Token**，TTFT = 400 ms。
 
-- **情况 A（丝滑稳定）**：后面 100 个间隔每个都是均匀的 `30 ms`。算下来 `E2E = 3,400 ms`，**TPOT = 30 ms/tok**，**P99 ITL = 30 ms**。用户每秒稳定看到 33 个字，体感非常舒服。
-- **情况 B（中途卡死 1 秒）**：其中 99 个间隔飞快，只要 `20 ms`，但中间有 1 次因为同卡插进了一条长 Prefill，硬生生卡了 `1,020 ms`。算一下总生成时间：`99 × 20 + 1,020 = 3,000 ms`，**TPOT 依然是 30 ms/tok**！可把 ITL 拉出来一看，**Max / P99 ITL 直接飙到 1,020 ms**。
+- 情况 A（丝滑稳定）里，后面 100 个间隔每个都是均匀的 `30 ms`。算下来 `E2E = 3,400 ms`，**TPOT = 30 ms/tok**，**P99 ITL = 30 ms**，用户每秒稳定看到 33 个字。
+- 情况 B（中途卡死 1 秒）里，99 个间隔飞快只要 `20 ms`，但中间有 1 次因为同卡插进了一条长 Prefill 卡了 `1,020 ms`。总生成时间 `99 × 20 + 1,020 = 3,000 ms`，**TPOT 依然是 30 ms/tok**，可把 ITL 拉出来一看，**Max / P99 ITL 直接飙到 1,020 ms**。
 
 ```mermaid
 flowchart LR
@@ -61,7 +59,7 @@ flowchart LR
 
 另外还有一个在真实工程里极易踩坑的细节：**服务端并不是永远“每生成 1 个 Token 就发 1 个网络包”**。比如开了 `stream_interval = 8`（攒 8 个 Token 合并发一个 SSE 事件），或者开了投机解码（一次 Verify 同时吐出 4 个 Token），客户端收到的其实是一个“打包事件”的时间戳。如果压测脚本把“事件间隔”直接当成“单 Token 间隔”，或者没把每个包里的 Token 数除开，算出来的 ITL 和 TPOT 就会和真实生成节奏对不上（AISBench 里的 whole / native 与流式分包口径拆解见 [读懂 whole 与 native 指标](../performance/aisbench-whole-native-tpot-itl.md) 和 [每攒 8 个 token 再发，吞吐会更高吗？](../performance/sglang-stream-interval-throughput.md)）。
 
-## 吞吐（Throughput）的四种口径：别把用户速度和集群产能混着比
+## 吞吐（Throughput）的四种口径，别把用户速度和集群产能混着比
 
 聊完单条请求的延迟，再看系统侧的**吞吐（Throughput）**。日常讨论里大家嘴上都说“吞吐”，但指的可能是四种完全不同的东西：
 
@@ -118,14 +116,14 @@ flowchart LR
 
 两种口径算出来的吞吐立刻分叉：
 
-- **稳态吞吐（Steady-State Throughput）**：`120,000 / 60 = 2,000 tok/s`，反映的是机器在持续高负载下的真实满载产能；
-- **全段吞吐（Whole Throughput）**：`(120,000 + 16,000) / (60 + 20) = 1,700 tok/s`，凭空被收尾排空拉低了 **15%**。如果你的测试请求数太少、整轮只跑了二三十秒，全段吞吐的失真甚至能超过 30%。
+- **稳态吞吐（Steady-State Throughput）**为 `120,000 / 60 = 2,000 tok/s`，反映机器在持续高负载下的真实满载产能。
+- **全段吞吐（Whole Throughput）**为 `(120,000 + 16,000) / (60 + 20) = 1,700 tok/s`，被收尾排空拉低了 **15%**。测试请求数太少、整轮只跑二三十秒时，全段吞吐失真能超过 30%。
 
-那是不是以后只看稳态、不看全段就行了？也不是。工程上更稳妥的做法是**两个一起留档，分开使用**：
+两者都该留档，按用途分开看：
 
-- **评估引擎算力上限、对比两个算子或图档改动**：重点看**稳态窗口**，避免被随机长尾巴的排空时间干扰判断；
-- **评估整批离线任务真实耗时、排查预热或排队异常**：必须看**全段口径**，否则爬坡期里的冷启动卡顿、缓存未命中或尾批调度问题会被稳态窗口直接裁掉；
-- **铁律**：绝对不能拿方案 A 的稳态吞吐，去对比方案 B 的全段吞吐。
+- 评估引擎算力上限、对比算子或图档改动时看**稳态窗口**，避免被随机长尾巴的排空时间干扰。
+- 评估整批离线任务真实耗时、排查预热或排队异常时看**全段口径**，避免把爬坡期的冷启动卡顿、缓存未命中或尾批调度问题裁掉。
+- 无论哪种场景，都不能拿方案 A 的稳态吞吐去对比方案 B 的全段吞吐。
 
 ## 不同业务该盯哪几个指标？附一份压测报告体检清单
 
@@ -152,19 +150,17 @@ flowchart TD
 
 最后再避开四个新手最常踩的统计坑：
 
-1. **把非流式请求的 E2E 直接当成 TTFT**：如果压测时忘了开 `stream=true`，客户端只有在整条回答全部生成完的那一刻才收到响应，脚本记录的 `TTFT` 会直接等于 `E2E`，`TPOT` 变成 0。
-2. **把多张卡或多轮实验的 P99 直接求平均**：分位数不具备线性可加性，8 个 Worker 各自的 P99 求平均，并不能还原全体的真实 P99，必须合并原始样本或直方图后再算分位数。
-3. **不看输入输出长度和 Prefix Cache 命中率就跨报告对比**：1K 输入和 128K 输入、0% 缓存命中和 90% 缓存命中，跑出来的 TTFT 和吞吐完全不在同一个世界里。
-4. **把客户端并发数等同于卡内真实 Batch Size**：压测工具里开了 1,024 并发，受显存和调度器限制，卡内真正在解码的可能每卡只有 90 多条，剩下全在排队拉高 TTFT（真实日志案例见 [压测开了 1,024 并发，为什么每卡只有 90 多条请求在解码？](../performance/sglang-concurrency-vs-decode-batch.md)）。
+1. **把非流式请求的 E2E 直接当成 TTFT**。压测忘了开 `stream=true` 时，客户端在整条回答生成完的那一刻才收到响应，脚本记下的 `TTFT` 会直接等于 `E2E`，`TPOT` 变成 0。
+2. **把多张卡或多轮实验的 P99 直接求平均**。分位数不具备线性可加性，8 个 Worker 各自的 P99 求平均不能还原全体的真实 P99，必须合并原始样本或直方图后再算分位数。
+3. **不看输入输出长度和 Prefix Cache 命中率就跨报告对比**。1K 输入和 128K 输入、0% 缓存命中和 90% 缓存命中，跑出来的 TTFT 和吞吐完全不在同一个坐标系里。
+4. **把客户端并发数等同于卡内真实 Batch Size**。压测工具里开了 1,024 并发，受显存和调度器限制，卡内真正在解码的可能每卡只有 90 多条，剩下全在排队拉高 TTFT（真实日志案例见 [压测开了 1,024 并发，为什么每卡只有 90 多条请求在解码？](../performance/sglang-concurrency-vs-decode-batch.md)）。
 
-## 下一步怎么接着读
+## 站内延伸阅读
 
-掌握了这套指标语言之后，你可以顺着博客里的压测实战系列直接动手落地：
-
-- **看三种常见压测形态的真实区别**：读 [纯 P、纯 D、端到端压测，一条请求到底在测什么？](../performance/sglang-pure-p-pure-d-e2e-benchmark.md)。
-- **看 AISBench 里的完整指标拆解**：读 [从第一条请求到压测报告](../performance/aisbench-sglang-first-request-to-report.md) 和 [读懂 whole 与 native 指标](../performance/aisbench-whole-native-tpot-itl.md)。
-- **看前缀缓存压测怎么防止口径跑偏**：读 [把 128K 前缀缓存场景跑准](../performance/128k-prefix-cache-benchmark-calibration.md)。
-- **需要系统核查已有压测报告或计量代码**：可以直接参考本站开源的 [Inference Benchmark Validation Skill](../../skills/inference-benchmark-validation/README.md)。
+- 看三种常见压测形态的真实区别，读 [纯 P、纯 D、端到端压测，一条请求到底在测什么？](../performance/sglang-pure-p-pure-d-e2e-benchmark.md)。
+- 看 AISBench 里的完整指标拆解，读 [从第一条请求到压测报告](../performance/aisbench-sglang-first-request-to-report.md) 和 [读懂 whole 与 native 指标](../performance/aisbench-whole-native-tpot-itl.md)。
+- 看前缀缓存压测怎么防止口径跑偏，读 [把 128K 前缀缓存场景跑准](../performance/128k-prefix-cache-benchmark-calibration.md)。
+- 需要系统核查已有压测报告或计量代码，参考本站开源的 [Inference Benchmark Validation Skill](../../skills/inference-benchmark-validation/README.md)。
 
 ## 参考资料
 

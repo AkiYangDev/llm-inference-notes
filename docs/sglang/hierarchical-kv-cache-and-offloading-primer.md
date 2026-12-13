@@ -6,15 +6,15 @@
 
 可你低头看看同一台服务器：**就在那 640 GB 寸土寸金的 HBM 显存旁边，还插着 1 TB 到 2 TB 平时空置的宿主机内存（Host DRAM），以及几十 TB 的 NVMe SSD 硬盘！**
 
-把这些便宜、海量的内存和 SSD 利用起来，搭建类似 CPU L1 / L2 / L3 的**多级 KV Cache（Hierarchical KV Cache）**并按需做 **KV Offloading（卸载与换回）**，就是 **SGLang HiCache**、**Mooncake** 和 **LMCache** 共同解决的核心问题。这篇文章用 6 张示意图和两笔具体的带宽算账，带你从零看清这套“以存储换算力”的架构是怎么跑通的。
+把这些便宜、海量的内存和 SSD 利用起来，搭建类似 CPU L1 / L2 / L3 的**多级 KV Cache（Hierarchical KV Cache）**并按需做 **KV Offloading（卸载与换回）**，就是 **SGLang HiCache**、**Mooncake** 和 **LMCache** 共同解决的核心问题。
 
-## 为什么单靠 HBM 显存永远不够？三级存储金字塔全景
+## 为什么单靠 HBM 显存不够，三级存储金字塔怎么分工
 
-在现代推理基础设施里，KV Cache 不再只是显存里的临时副产品，而是被拆成三个明确层级统一管理：
+在现代推理基础设施里，KV Cache 不再只是显存里的临时副产品，而是拆成三个层级统一管理：
 
-- **L1 缓存（GPU / NPU HBM 显存）**：容量最小（单机几十到几百 GB）、带宽最高（数 TB/s）、单机单卡私有，只存放当前正在计算的最热上下文。
-- **L2 缓存（宿主机内存 Host DRAM）**：容量比 HBM 大一个数量级（单机 1–2 TB）、通过 PCIe Gen4/Gen5 总线连接（有效带宽约 25–50 GB/s）、单机私有，专门接住刚被 L1 驱逐出来的“温”前缀。
-- **L3 缓存（本地 NVMe SSD / 分布式共享缓存池）**：容量可达几十到数百 TB，经本地 NVMe 通道或跨机 RDMA 网络访问，**可以被全集群所有推理实例共享**，专门承接热点系统提示词、企业知识库和跨轮次长对话。
+- **L1 缓存（GPU / NPU HBM 显存）**容量最小（单机几十到几百 GB）、带宽最高（数 TB/s）、单机单卡私有，只存放当前正在计算的最热上下文。
+- **L2 缓存（宿主机内存 Host DRAM）**容量比 HBM 大一个数量级（单机 1–2 TB）、通过 PCIe Gen4/Gen5 总线连接（有效带宽约 25–50 GB/s）、单机私有，接住刚被 L1 驱逐出来的“温”前缀。
+- **L3 缓存（本地 NVMe SSD / 分布式共享缓存池）**容量可达几十到数百 TB，经本地 NVMe 通道或跨机 RDMA 网络访问，**可被全集群所有推理实例共享**，承接热点系统提示词、企业知识库和跨轮次长对话。
 
 ```mermaid
 flowchart TD
@@ -28,7 +28,7 @@ flowchart TD
     L2 -- "命中温前缀时经 PCIe 拉回 L1" --> L1
 ```
 
-## 核心算账：“从内存/SSD 拉 KV”和“重算一遍 Prefill”，谁更划算？
+## 从内存或 SSD 拉 KV 和重算一遍 Prefill，谁更划算
 
 Offloading 并不是无脑开启就一定变快。判断要不要从 L2 / L3 拉缓存，只需要算一笔极简单的**时间回本账**：
 
@@ -57,13 +57,10 @@ flowchart LR
 
 知道了“划算”，工程上要把三级缓存跑得不卡顿，还要解决四个很实际的问题。以 **SGLang HiCache** 为例，看看它是怎么设计的：
 
-1. **HiRadixTree 跨层目录**：在原本只管显存的 RadixCache 之上扩展出 `HiRadixTree`，树的每个节点不仅记录一段前缀，还记录这份 KV 此刻究竟住在 L1、L2 还是 L3，统一协调命中、晋升和驱逐。
-2. **三种写策略（`--hicache-write-policy`）**：
-   - `Write-Through（直写）`：L1 刚算完就异步写一份到 L2 / L3，最不容易丢缓存，但会消耗较多写入带宽；
-   - `Write-Through-Selective（选择性直写）`：结合命中计数过滤，只把确实被多次访问的热点前缀写到下层，避免一次性请求把内存和 SSD 带宽打爆；
-   - `Write-Back（回写）`：平时不写，只有当 L1 显存满了准备驱逐时才把数据落到下层。
-3. **异步预取与计算重叠（Prefetch Overlap）**：请求还在排队或正在算前几层时，后台通道提前把命中的 L2 / L3 数据流式搬回 L1，避免 GPU / NPU 干等 I/O。
-4. **主机内存 `page-first` 布局**：GPU 计算偏好按层存放（`layer-first`），但如果把几十层零碎的小页直接走 PCIe 搬运，大量碎包会把 DMA 带宽拖垮；HiCache 在 Host DRAM 侧改用连续大块的 **`page-first`** 布局配合零拷贝传输，尽量榨干 PCIe 带宽。
+1. **HiRadixTree 跨层目录**在原本只管显存的 RadixCache 之上扩展出 `HiRadixTree`，树的每个节点不仅记录一段前缀，还记录这份 KV 此刻住在 L1、L2 还是 L3，统一协调命中、晋升和驱逐。
+2. **三种写策略（`--hicache-write-policy`）**分别对应不同的带宽取舍：`Write-Through（直写）`在 L1 刚算完就异步写一份到 L2 / L3，最不容易丢缓存但写入带宽高；`Write-Through-Selective（选择性直写）`结合命中计数过滤，只把确实被多次访问的热点前缀写到下层，避免一次性请求把内存和 SSD 带宽打爆；`Write-Back（回写）`平时不写，只在 L1 显存满准备驱逐时把数据落到下层。
+3. **异步预取与计算重叠（Prefetch Overlap）**在请求排队或算前几层时，由后台通道提前把命中的 L2 / L3 数据流式搬回 L1，避免 GPU / NPU 干等 I/O。
+4. **主机内存 `page-first` 布局**把 GPU 偏好的 `layer-first` 改成主机侧连续大块的 **`page-first`** 布局配合零拷贝 DMA，避免几十层零碎小页拖垮 PCIe 带宽。
 
 ```mermaid
 flowchart TD
@@ -74,7 +71,7 @@ flowchart TD
     RUN --> WP["新增前缀按 Write-Through-Selective<br/>异步备份至 L2 / L3"]
 ```
 
-## Mooncake 与 LMCache：把多级缓存做成“全集群共享底座”
+## Mooncake 与 LMCache 怎么把多级缓存做成全集群共享底座
 
 新手在看开源社区时，经常把 **HiCache、Mooncake、LMCache** 三个名字搞混，以为它们是三个互斥的推理引擎。其实它们处于不同层级，经常搭配使用：
 
@@ -100,7 +97,7 @@ flowchart LR
     POOL --> WIN["免去冷 Prefill，兼得低排队延迟与高缓存命中！"]
 ```
 
-## 选型速查与新手 4 大误区
+## 多级缓存选型与四个常见判断偏差
 
 并不是所有集群都需要一开始就拉起一整套分布式 L3 缓存池，按业务阶段逐步演进最稳妥：
 
@@ -112,20 +109,18 @@ flowchart TD
     B --> T3["多机高并发 Agent / 百万上下文 / PD 分离<br/>接入全局 L3 共享池（Mooncake Store / LMCache + RDMA）"]
 ```
 
-最后避开四个最常见的理解误区：
+落地 Offloading 时，下面四件事最容易判错：
 
-1. **以为“开了 Offloading 就一定比不开快”**：如果请求很短、或者几乎没有重复前缀，把 KV 搬去内存和 SSD 只会平白消耗 PCIe 带宽和 CPU，必须结合复用率开启选择性直写。
-2. **以为“Decode 阶段也能把 KV 放内存里边算边读”**：Decode 每生成一个 Token 都要扫一遍全部历史 KV，PCIe 带宽只有 HBM 的几十分之一，活跃 Decode 绝不能直接读内存里的 KV；Offloading 存的是**暂时挂起的历史前缀**，要算之前必须先拉回 HBM。
-3. **以为“随便插一块普通 SSD 就能扛住全集群 L3”**：单块 NVMe 的有效读带宽往往只有 5–7 GB/s，如果模型 KV 体积很大（如传统 MHA/GQA），单盘很容易跑输重算；生产 L3 通常优先池化集群闲置 DRAM，或用多盘 NVMe 阵列配高速 RDMA。
-4. **以为“HiCache、Mooncake 和 LMCache 是三选一的竞争推理引擎”**：HiCache 是 SGLang 引擎内的分层调度机制，而 Mooncake Store / LMCache 往往作为它底层的 L3 共享存储与传输后端协同工作。
+1. **开了 Offloading 不一定比不开快**。请求很短或者几乎没有重复前缀时，把 KV 搬去内存和 SSD 只会白耗 PCIe 带宽和 CPU，必须结合复用率开启选择性直写。
+2. **Decode 阶段不能把活跃 KV 放内存里边算边读**。Decode 每生成一个 Token 都要扫一遍历史 KV，PCIe 带宽只有 HBM 的几十分之一，Offloading 存的是**暂时挂起的历史前缀**，要算之前必须先拉回 HBM。
+3. **单块普通 SSD 扛不住全集群 L3**。单块 NVMe 有效读带宽只有 5–7 GB/s，遇到传统 MHA/GQA 大 KV 模型很容易跑输重算；生产 L3 优先池化集群闲置 DRAM，或用多盘 NVMe 阵列配高速 RDMA。
+4. **HiCache、Mooncake 和 LMCache 不是三选一的竞争引擎**。HiCache 是 SGLang 引擎内的分层调度机制，Mooncake Store / LMCache 往往作为底层的 L3 共享存储与传输后端协同工作。
 
-## 下一步怎么接着读
+## 站内延伸阅读
 
-如果你已经打通了从单卡 HBM、多级 Offloading 到集群路由的完整架构，推荐接着读这几篇实战与原理文章：
-
-- **回看集群侧前缀感知路由**：读 [大模型推理集群路由入门：为什么不能用普通 Nginx 轮询？](llm-cluster-cache-aware-routing-primer.md)。
-- **回看单机 KV 压缩与显存账**：读 [什么是 KV Cache？从显存爆炸、PagedAttention、RadixCache 到 MLA 压缩](../fundamentals/what-is-kv-cache.md) 和 [大模型推理显存到底被谁吃光了？](../fundamentals/llm-inference-memory-budget-guide.md)。
-- **看 PD 分离与跨机 KV 交接实战**：读 [什么是 PD 分离？为什么大模型推理要把 Prefill 和 Decode 拆到不同机器](what-is-pd-disaggregation.md)。
+- 回看集群侧前缀感知路由，读 [大模型推理集群路由入门：为什么不能用普通 Nginx 轮询？](llm-cluster-cache-aware-routing-primer.md)。
+- 回看单机 KV 压缩与显存账，读 [什么是 KV Cache？从显存爆炸、PagedAttention、RadixCache 到 MLA 压缩](../fundamentals/what-is-kv-cache.md) 和 [大模型推理显存到底被谁吃光了？](../fundamentals/llm-inference-memory-budget-guide.md)。
+- 看 PD 分离与跨机 KV 交接实战，读 [什么是 PD 分离？为什么大模型推理要把 Prefill 和 Decode 拆到不同机器](what-is-pd-disaggregation.md)。
 
 ## 参考资料
 

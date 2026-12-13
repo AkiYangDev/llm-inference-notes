@@ -10,12 +10,7 @@
 
 现代 AI 集群的解法把中间所有障碍一刀切掉：**用 RDMA + GPUDirect RDMA（以及昇腾超节点上的 SHMEM + 硬件 UDMA）实现内核旁路和显存直通，让字节流直接从源卡 HBM 飞进目标卡 HBM，双端操作系统内核、宿主机内存和远程 CPU 全程零参与。**
 
-这篇文章用 7 张图把跨机高速网络的底层逻辑讲透：
-
-1. RDMA 凭什么绕过内核和 CPU：MR 锁页注册、QP 队列对、Doorbell 按门铃与 GPUDirect RDMA。
-2. InfiniBand（IB）和 RoCEv2 到底差在哪，为什么 RoCEv2 必须靠 ECN + PFC 硬撑无损以太网。
-3. 双边 Send/Recv 和单边 RDMA READ / 昇腾 UDMA GET 差在哪，为什么 PD 分离 KV 传输和动态 EPLB 都在转向单边拉取。
-4. 哪怕开了 RDMA，线上为什么还是跑不满 400G：PCIe 亲和、动态 MR 注册、QP 爆炸和 Incast 拥塞四条实战铁律。
+下面顺着网卡硬件的底层机制展开：先拆清 MR、QP、Doorbell 与 GPUDirect RDMA 如何绕过内核，再对比 InfiniBand 与 RoCEv2 的无损流控、双边 Send/Recv 与单边 READ / 昇腾 UDMA GET 的语义差异，最后落到线上跑不满 400G 时最常见的四条硬件与系统铁律。
 
 ```mermaid
 flowchart LR
@@ -29,7 +24,7 @@ flowchart LR
     end
 ```
 
-## 一、RDMA 怎么做到“绕过内核、零拷贝”？把 MR、QP 和 Doorbell 讲透
+## RDMA 靠 MR、QP 与 Doorbell 绕过内核和 CPU
 
 翻开 Mooncake Transfer Engine、NIXL 或 NCCL 源码，满屏都是 `MR`、`lkey`、`rkey`、`QP`、`SQ`、`CQ`、`WQE`、`Doorbell` 这些缩写。其实它们对应的是网卡硬件干活的四件基本工具，串起来非常直观。
 
@@ -61,7 +56,7 @@ flowchart TD
     DMA --> CQE["5. 网卡向完成队列 CQ 写入 CQE<br/>程序轮询或等事件确认搬运完成"]
 ```
 
-## 二、InfiniBand 与 RoCEv2 差在哪？为什么 RoCEv2 离不开 ECN 和 PFC？
+## InfiniBand 与 RoCEv2 的差异和无损流控
 
 RDMA 定义的是上面这套零拷贝、内核旁路的传输机制，它跑在不同的物理网络底座上，就分成了工业界最常见的两条路线：**InfiniBand（IB）** 和 **RoCEv2**。
 
@@ -100,7 +95,7 @@ flowchart LR
 | **InfiniBand（NDR / XDR）** | 跨机专有 RDMA 网络 | 50–100 GB/s（400G/800G 单向） | 原生 Credit 信用流控 | 跨机 EP AllToAll、大规模 PD 分离 KV 传输 |
 | **RoCEv2（200G / 400G 以太网）** | 跨机 UDP/IP 封装以太网 | 25–50 GB/s（单向） | ECN/DCQCN 软控速 + PFC 硬刹车 | 通用数据中心跨机 PD 分离、Mooncake / 3FS 存储网 |
 
-## 三、双边 Send/Recv 与单边 READ / 昇腾 UDMA GET：为什么大模型偏爱“单边拉取”？
+## 为什么大模型偏爱单边 READ 与昇腾 UDMA GET
 
 有了 RDMA 或超节点硬件 DMA 底座之后，上层通信语义还分成截然不同的两派：**双边通信（Two-Sided）** 和 **单边通信（One-Sided）**。分清它们，就能彻底看懂为什么 PD 分离 KV 传输和 DeepInfer 动态 EPLB 都要抛弃传统双边 P2P。
 
@@ -159,7 +154,7 @@ flowchart LR
 | **单边 `RDMA WRITE`（Push）** | 否（接收端零介入） | 不需要（直写目标地址） | P 推 D（Decode 预分配好固定接收槽后由 P 主动推送） | 需防多台 P 同时猛推一台 D 引发 Incast |
 | **单边 `RDMA READ` / `UDMA GET`（Pull）** | 否（发送端零介入） | 不需要（搭配只读 KV / Mirror 直写目标槽） | PD 分离 D 端按需拉 KV、DeepInfer 950DT 动态 EPLB | 接收端天然掌握自身显存节奏，易控速防爆仓 |
 
-## 四、开了 RDMA 还是跑不满 400G？4 条踩过血坑的实战铁律
+## 开了 RDMA 还是跑不满 400G 的四条实战铁律
 
 很多集群明明插着顶配 400G IB / RoCE 网卡、也打开了 GPUDirect RDMA，一跑实测带宽却只有标称值的一半甚至三分之一。根因几乎都藏在下面 4 条硬件与系统铁律里。
 
@@ -207,7 +202,7 @@ flowchart LR
     K4["4. 多对一 Incast 拥塞<br/>-> 源副本均摊 + Pull 接收端限流"]
 ```
 
-## 五、延伸阅读与站内实战入口
+## 延伸阅读
 
 把跨机 RDMA / RoCEv2 / UDMA 的底层搬运机制吃透之后，可以顺着下面几篇站内文章直接把网络底座接到真实大模型推理架构与源码里：
 

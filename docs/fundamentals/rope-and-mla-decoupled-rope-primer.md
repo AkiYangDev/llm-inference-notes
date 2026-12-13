@@ -1,14 +1,12 @@
 # RoPE 旋转位置编码与长上下文外推入门：大模型怎么感知词序，为什么 DeepSeek MLA 要把 RoPE 单独拆出来？
 
-先看两件看起来毫不相干、其实同源的事。
+“猫追狗”和“狗追猫”由完全相同的三个字组成，查出来的 Embedding 向量一模一样。直接送进原始 Self-Attention，点积运算天生没有先后顺序，模型根本分不清谁在追谁。
 
-第一件是：“猫追狗”和“狗追猫”由完全相同的三个字组成，查出来的 Embedding 向量一模一样。如果你把它们直接送进最原始的 Self-Attention，模型根本分不清谁在追谁，因为点积运算天生没有先后顺序。
+另一边，读 DeepSeek-V2 / V3 的 MLA（Multi-Head Latent Attention）结构时，又会看到一个奇怪的设计：好不容易把庞大的 K 和 V 压缩成一个只有 512 维的潜向量 \(c_{\text{KV}}\)，却偏偏在外面多挂一个不压缩的 64 维向量 \(k^R\)，专门存位置编码（Decoupled RoPE）。为什么不能一起压进那 512 维里？
 
-第二件是：当你读到 DeepSeek-V2 / V3 的 MLA（Multi-Head Latent Attention）结构时，会看到一个很怪的设计。它好不容易把庞大的 K 和 V 压缩成了一个只有 512 维的潜向量 \(c_{\text{KV}}\)，却偏偏在外面多挂了一个不压缩的 64 维向量 \(k^R\)，专门用来存位置编码（Decoupled RoPE）。为什么不能把位置编码一起压进那 512 维里？
+这两件事串在同一个机制上，就是当今开源大模型几乎清一色采用的 **RoPE（Rotary Position Embedding，旋转位置编码）**。
 
-这两件事背后的主角，正是当今开源大模型几乎清一色采用的 **RoPE（Rotary Position Embedding，旋转位置编码）**。这篇文章不堆复数推导，用 6 张示意图和“多速时钟”的几何直觉，带你从零看懂大模型怎么感知词序、为什么超长文本会“失忆”，以及 DeepSeek MLA 为什么非得把 RoPE 单独拆出来。
-
-## 为什么 Attention 天生没有“词序感”？
+## 为什么 Attention 天生没有词序感
 
 在 Self-Attention 里，每个 Token 都要和句中所有其他 Token 做一次点积 \(q_m \cdot k_n\) 来算相关性。点积只关心两个向量长什么样，完全不在乎谁排在第 1 位、谁排在第 3 位。把句子的词序全部打乱，Attention 算出来的集合结果是完全一样的（数学上叫做**排列不变性**）。
 
@@ -22,7 +20,7 @@ flowchart LR
     S2 --> S3["旋转位置编码 RoPE（乘性旋转）<br/>按绝对位置旋转，点积自动只看相对距离 m - n"]
 ```
 
-## RoPE 的几何直觉：给每个词的向量转一个角度
+## RoPE 怎么靠旋转向量编码相对距离
 
 2021 年苏剑林提出的 **RoPE** 用了一个极其巧妙的几何办法：**不再给向量“加”一个位置偏置，而是把 Query 和 Key 向量按各自所在的位置“转”一个角度。**
 
@@ -44,8 +42,8 @@ flowchart LR
 
 那真实的 128 维 Attention Head 怎么转呢？非常简单：把 128 个数两两配对，拆成 **64 个独立的二维平面**，给每对平面分配不同的旋转角速度 \(\theta_i\)（从快到慢呈几何级数衰减），就像一块拥有 **64 根不同转速指针的超级时钟**：
 
-- **高频快针（前几维）**：每走一个 Token 就转很大一个角度，对“紧挨着的前后 1~5 个词”极其敏感，专门抓局部语法和词组搭配；
-- **低频慢针（后几维）**：走几千上万个 Token 才转过一点点角度，专门用来分辨“5 万字以前”和“10 万字以前”的宏观远距离关系。
+- 高频快针（前几维）每走一个 Token 就转很大一个角度，对紧挨着的前后 1~5 个词极其敏感，专门抓局部语法和词组搭配。
+- 低频慢针（后几维）走几千上万个 Token 才转过一点点角度，专门分辨 5 万字以前和 10 万字以前的远距离关系。
 
 ```mermaid
 flowchart TD
@@ -63,9 +61,9 @@ flowchart TD
 
 为了把短上下文模型平滑扩展到 128K 甚至更长，业界演进出了三代经典外推方法：
 
-1. **线性位置插值（PI，Position Interpolation）**：把所有 64 根指针的转速**统一放慢 \(s\) 倍**（比如扩 4 倍长度，就把位置 \(m\) 压缩成 \(m / 4\)），强行把新长度塞回训练见过的角度区间内。代价是高频快针也被放慢了，相邻两个词的角度差变小，局部精细理解容易变糊。
-2. **NTK-Aware Scaling（调大基频 `rope_theta`）**：不均匀地拉慢转速，例如 Llama-3 把基准频率 `rope_theta` 从 `10,000` 一口气调大到 `500,000`。效果相当于**重点放慢低频慢针，尽量少干扰高频快针**，无需或只需极少微调就能明显拓宽上下文。
-3. **YaRN（分频段精细调控，DeepSeek / Qwen 广泛采用）**：更进一步，按波长把 64 根指针明确切成三段，**高频快针完全不动**（保住局部精准度）、**低频慢针大幅线性插值**（安全撑开超长距离）、**中频平滑过渡**，再配一个温和的注意力缩放系数。配合少量长文本继续训练，就能高质量稳定外推到 128K。
+1. **线性位置插值（PI，Position Interpolation）**把所有 64 根指针的转速统一放慢 \(s\) 倍（比如扩 4 倍长度，就把位置 \(m\) 压缩成 \(m / 4\)），强行把新长度塞回训练见过的角度区间内。代价是高频快针也被放慢，相邻两个词的角度差变小，局部精细理解变糊。
+2. **NTK-Aware Scaling（调大基频 `rope_theta`）**不均匀地拉慢转速，例如 Llama-3 把基准频率 `rope_theta` 从 `10,000` 调大到 `500,000`，重点放慢低频慢针、尽量少干扰高频快针，无需或只需极少微调就能拓宽上下文。
+3. **YaRN（分频段精细调控，DeepSeek / Qwen 广泛采用）**按波长把 64 根指针明确切成三段：高频快针完全不动（保住局部精准度）、低频慢针大幅线性插值（安全撑开超长距离）、中频平滑过渡，再配一个温和的注意力缩放系数，配合少量长文本继续训练即可稳定外推到 128K。
 
 ```mermaid
 flowchart LR
@@ -91,9 +89,9 @@ flowchart LR
 
 DeepSeek-V2 团队给出的 **Decoupled RoPE（解耦旋转位置编码）** 解法非常干脆：既然合在一起互相打架，那就**把“内容”和“位置”拆成两路独立算，最后把分数加起来**：
 
-1. **内容路（NoPE，不加位置编码）**：继续走完整的 MLA 低秩压缩与矩阵吸收，KV Cache 里每 Token 只存 **512 维** \(c_{\text{KV}}\)；
-2. **位置路（共享 RoPE）**：额外分出极窄的 **64 维**专门用来施加 RoPE，而且**所有注意力头共享同一份 64 维的 Key 位置向量 \(k^R\)**，不参与压缩也不参与吸收；
-3. **最终 Attention 分数** = `内容路得分（512 维吸收直算） + 位置路得分（64 维 RoPE 直算）`。
+1. **内容路（NoPE，不加位置编码）**继续走完整的 MLA 低秩压缩与矩阵吸收，KV Cache 里每 Token 只存 **512 维** \(c_{\text{KV}}\)。
+2. **位置路（共享 RoPE）**额外分出极窄的 **64 维**专门施加 RoPE，而且**所有注意力头共享同一份 64 维的 Key 位置向量 \(k^R\)**，不参与压缩也不参与吸收。
+3. **最终 Attention 分数**等于 `内容路得分（512 维吸收直算） + 位置路得分（64 维 RoPE 直算）`。
 
 ```mermaid
 flowchart TD
@@ -109,7 +107,7 @@ flowchart TD
 
 用区区多出 64 维的极小代价，同时保住了 RoPE 强大的相对位置外推能力和 MLA 极致的矩阵吸收速度。
 
-## 推理引擎里的 3 个 RoPE 实战细节与 4 大误区
+## 推理引擎里的三个 RoPE 工程细节与四个常见错觉
 
 在 SGLang 和 vLLM 的真实推理代码里，RoPE 还有三个和性能、缓存息息相关的工程细节：
 
@@ -119,24 +117,22 @@ flowchart LR
     APPLY --> CACHE["KV Cache 存的是已旋转后的 K<br/>换了上下文位置就无法直接复用"]
 ```
 
-1. **启动期预计算 `cos/sin` 查找表**：三角函数在硬件上很慢，引擎启动时会一次性把 `[max_seq_len, head_dim]` 的 `cos` 和 `sin` 表算好常驻显存，运行期只需按 `position_ids` 查表做融合向量乘加。
-2. **KV Cache 里存的是“转过之后”的 K**：历史 Token 的 Key 在写进 KV Cache 之前就已经按当时位置 \(n\) 转好了 \(n\theta\)。因此，如果一段历史文本被搬到了新位置（前面插入了新字导致位置偏移改变），旧 KV Cache 就不能直接拼接复用，这也是 Prefix Cache 要求严格前缀一致的底层数学原因之一。
-3. **Context Parallelism 下的 `position_ids` 对齐**：在多卡 CP 做 Zigzag 头尾配对切分时（见 [什么是 FlashAttention 与长上下文瓶颈](what-is-flashattention-and-long-context.md)），虽然物理上把第 1 段和第 8 段拼在了同一张卡上，但喂给 RoPE 算子的 `position_ids` 必须是它们在原句中的真实逻辑下标，绝不能用卡内局部下标 `0, 1, 2...`。
+1. **启动期预计算 `cos/sin` 查找表**。三角函数在硬件上很慢，引擎启动时会一次性把 `[max_seq_len, head_dim]` 的 `cos` 和 `sin` 表算好常驻显存，运行期只需按 `position_ids` 查表做融合向量乘加。
+2. **KV Cache 里存的是转过之后的 K**。历史 Token 的 Key 在写进 KV Cache 之前就已经按当时位置 \(n\) 转好了 \(n\theta\)。一段历史文本被搬到新位置（前面插入了新字导致位置偏移改变）时，旧 KV Cache 不能直接拼接复用，这也是 Prefix Cache 要求严格前缀一致的底层数学原因之一。
+3. **Context Parallelism 下的 `position_ids` 对齐**。在多卡 CP 做 Zigzag 头尾配对切分时（见 [什么是 FlashAttention 与长上下文瓶颈](what-is-flashattention-and-long-context.md)），虽然物理上把第 1 段和第 8 段拼在同一张卡上，喂给 RoPE 算子的 `position_ids` 必须是它们在原句中的真实逻辑下标，不能用卡内局部下标 `0, 1, 2...`。
 
-最后收拢四个新手最容易混淆的误区：
+落地长上下文配置时，下面四个错觉最常见：
 
-1. **以为“RoPE 是直接加在词嵌入 Embedding 上的”**：RoPE 只作用在每一层 Attention 的 **Query 和 Key** 上，既不加到 Embedding 上，也不作用在 Value（\(V\)）上。
-2. **以为“改大配置文件里的 `max_position_embeddings` 就能直接跑 128K”**：不搭配 YaRN / NTK 频率缩放及对应的长文本微调，超出原训练长度后未见过的低频旋转角会让输出迅速崩坏。
-3. **以为“DeepSeek MLA 存的 576 维全是压缩后的内容潜向量”**：其中 512 维是无位置编码的压缩内容 \(c_{\text{KV}}\)，另外 64 维是所有头共享的解耦 RoPE 位置向量 \(k^R\)。
-4. **以为“任意两段缓存好的 KV Cache 可以像乐高一样自由拼接”**：由于 KV Cache 里的 Key 已经烤进了各自当时的绝对位置旋转角，直接拼接错位片段会导致相对距离 \((m-n)\theta\) 全部错乱。
+1. **RoPE 不加在词嵌入 Embedding 上**。它只作用在每一层 Attention 的 **Query 和 Key** 上，既不加到 Embedding 上，也不作用在 Value（\(V\)）上。
+2. **改大配置文件里的 `max_position_embeddings` 不能直接跑 128K**。不搭配 YaRN / NTK 频率缩放及对应的长文本微调，超出原训练长度后未见过的低频旋转角会让输出迅速崩坏。
+3. **DeepSeek MLA 存的 576 维不全是压缩内容潜向量**。其中 512 维是无位置编码的压缩内容 \(c_{\text{KV}}\)，另外 64 维是所有头共享的解耦 RoPE 位置向量 \(k^R\)。
+4. **任意两段缓存好的 KV Cache 不能直接拼接**。由于 KV Cache 里的 Key 已经烤进了各自当时的绝对位置旋转角，直接拼接错位片段会导致相对距离 \((m-n)\theta\) 全部错乱。
 
-## 下一步怎么接着读
+## 站内延伸阅读
 
-把 RoPE 和 Decoupled RoPE 弄明白之后，再回头看本站的 KV Cache 与 Attention 源码文章会非常通透：
-
-- **看 MLA 压缩与显存账全景**：读 [什么是 KV Cache？从显存爆炸、PagedAttention、RadixCache 到 MLA 压缩](what-is-kv-cache.md)。
-- **看 DeepSeek-V4 Attention 在 SGLang 里的真实代码实现**：读 [DeepSeek-V4 Attention 与 KV Cache 源码解析](../sglang/deepseek-v4-attention-source-analysis.md)。
-- **看 128K 长上下文里 SWA 尾部预算与上下文上限怎么配**：读 [128K 输入、1K 输出，SGLang 的上下文上限和 SWA 尾部预算怎么配？](../performance/sglang-swa-prefix-tails-and-context-length.md)。
+- 看 MLA 压缩与显存账全景，读 [什么是 KV Cache？从显存爆炸、PagedAttention、RadixCache 到 MLA 压缩](what-is-kv-cache.md)。
+- 看 DeepSeek-V4 Attention 在 SGLang 里的真实代码实现，读 [DeepSeek-V4 Attention 与 KV Cache 源码解析](../sglang/deepseek-v4-attention-source-analysis.md)。
+- 看 128K 长上下文里 SWA 尾部预算与上下文上限怎么配，读 [128K 输入、1K 输出，SGLang 的上下文上限和 SWA 尾部预算怎么配？](../performance/sglang-swa-prefix-tails-and-context-length.md)。
 
 ## 参考资料
 

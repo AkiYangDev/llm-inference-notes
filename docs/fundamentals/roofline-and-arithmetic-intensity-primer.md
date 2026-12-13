@@ -4,14 +4,11 @@
 
 可到了自己分析问题时，很多人还是会犯难：手头有一块标称 **989 TFLOPS** 的 H100，为什么跑单用户 Decode 时算力利用率连 **0.5%** 都不到？为什么把权重从 BF16 量化成 FP8，单用户 Decode 立刻提速接近一倍，可有时候在低并发下把激活也量化了，速度却纹丝不动？为什么 Prefill 和 Decode 跑的是同一个模型，优化手法却截然相反？
 
-回答这一连串问题，其实只需要一把通用的工程尺子：**Roofline 模型（屋顶线模型）** 和 **算术强度（Arithmetic Intensity）**。这篇文章不堆复杂公式，用 6 张示意图和两笔手算账，带你把这把尺子彻底用起来。
+回答这一连串问题只需要一把通用的尺子：**Roofline 模型（屋顶线模型）**和**算术强度（Arithmetic Intensity）**。下面从最直观的物理类比出发，结合 H100 的真实规格和矩阵乘法手算，把这把尺子落到具体算子上。
 
-## 厨师与传菜员：三句话建立 Roofline 物理直觉
+## 从厨师与传菜员建立 Roofline 直觉
 
-把一张 GPU 或昇腾 NPU 想象成一间只有两个岗位的后厨：
-
-- **计算核心（Tensor Core / Ascend Cube）** 是手速极快的厨师，每秒最多能炒出 \(\pi\) 盘菜（**峰值算力，单位 TFLOPS**）；
-- **显存总线（HBM）** 是从冷库往灶台搬菜的传菜员，每秒最多搬运 \(\beta\) 斤食材（**显存带宽，单位 TB/s**）。
+把一张 GPU 或昇腾 NPU 想象成一间只有两个岗位的后厨。计算核心（Tensor Core / Ascend Cube）是手速极快的厨师，每秒最多炒出 \(\pi\) 盘菜（峰值算力，单位 TFLOPS）；显存总线（HBM）是从冷库往灶台搬菜的传菜员，每秒最多搬运 \(\beta\) 斤食材（显存带宽，单位 TB/s）。
 
 任何一道算子（比如一次矩阵乘法或一次 Softmax），既有固定的“炒菜量”（总浮点计算量 **FLOPs**），也有固定的“搬菜量”（从 HBM 读入和写出的总字节数 **Bytes**）。这道菜最少需要多久做完，永远取决于**较慢的那一方**：
 
@@ -35,12 +32,9 @@ flowchart LR
     R --> H["右半区：AI ≥ 屋脊点 I*<br/>屋顶平顶（峰值算力受限）<br/>食材管够，厨师满负荷狂炒<br/>实际算力触及峰值 π"]
 ```
 
-只要把你的算子算术强度 **AI** 和硬件屋脊点 **\(I^*\)** 比一下大小，瓶颈瞬间水落石出：
+把算子的算术强度 **AI** 和硬件屋脊点 **\(I^*\)** 比一下大小，瓶颈马上水落石出。当 \(\text{AI} < I^*\) 时，算子落在**斜坡区（显存带宽受限）**，此时把算力翻 10 倍也没用，只能通过减少 HBM 搬运字节数或提高数据复用率把 AI 往右推。当 \(\text{AI} \ge I^*\) 时，算子落在**平顶区（算力受限）**，显存带宽已经够用，优化重心要转向提高计算核心利用率、改用更低比特的原生矩阵算力或削减总 FLOPs。
 
-- **\(\text{AI} < I^*\)**：落在**斜坡区（显存带宽受限）**。此时哪怕把算力翻 10 倍也没用，唯一的出路是**减少 HBM 搬运字节数**，或者**提高数据复用率把 AI 往右推**。
-- **\(\text{AI} \ge I^*\)**：落在**平顶区（算力受限）**。此时显存带宽已经够用了，优化重点要转向**提高计算核心效率、使用更低比特原生矩阵算力或减少总 FLOPs**。
-
-## 动手算第一个真实数字：H100 的屋脊点为什么这么高？
+## H100 的屋脊点为什么这么高
 
 以公开规格最常见的 **NVIDIA H100 SXM**（HBM3 显存带宽 \(\beta = 3.35\text{ TB/s}\)）为例，算一下它在两种常用精度下的屋脊点：
 
@@ -58,23 +52,17 @@ flowchart LR
 
 也就是说，硬件算力跑得越快，就越容易“饿肚子”。如果你的算子没能提供超过几百 FLOP/Byte 的数据复用率，再强的低比特算力单元也只能干坐着等显存。
 
-## 手算一次矩阵乘法：为什么 BF16 下算术强度约等于 `M`？
+## 为什么 BF16 矩阵乘法的算术强度约等于 `M`
 
-在大模型推理里，占大头的是线性层矩阵乘法：`输入 X [M, K]` × `权重 W [K, N]` → `输出 Y [M, N]`。其中 `M` 是当前这一步一起算的 Token 总数（比如 Decode 时的批量大小，或 Prefill 时的输入序列长度）。
+在大模型推理里，占大头的是线性层矩阵乘法：`输入 X [M, K]` × `权重 W [K, N]` → `输出 Y [M, N]`。其中 `M` 是当前这一步一起算的 Token 总数（Decode 时的批量大小，或 Prefill 时的输入序列长度）。
 
-用 **BF16（每个数占 2 字节）** 手算一次它的 FLOPs 和 Bytes：
-
-- **总计算量 FLOPs**：输出矩阵有 \(M \times N\) 个元素，每个元素要做 \(K\) 次乘加（\(2K\) 次浮点运算），合计 \(2 M K N\)；
-- **总 HBM 访存 Bytes**：读入 \(X\)（\(2MK\) 字节）+ 读入 \(W\)（\(2KN\) 字节）+ 写出 \(Y\)（\(2MN\) 字节），合计 \(2(MK + KN + MN)\) 字节。
+用 **BF16（每个数占 2 字节）** 手算一次它的 FLOPs 和 Bytes。输出矩阵有 \(M \times N\) 个元素，每个元素要做 \(K\) 次乘加（\(2K\) 次浮点运算），总计算量 FLOPs 是 \(2 M K N\)；HBM 访存包括读入 \(X\)（\(2MK\) 字节）、读入 \(W\)（\(2KN\) 字节）和写出 \(Y\)（\(2MN\) 字节），合计 \(2(MK + KN + MN)\) 字节。
 
 把两式相除：
 
 \[\text{AI}_{\text{BF16}} = \frac{2 M K N}{2(MK + KN + MN)} = \frac{M K N}{MK + KN + MN}\]
 
-当处于 Decode 阶段，\(M\) 很小（比如 `M = 1` 到 `64`），而隐藏维度 \(K, N\) 很大（比如 `8192`）时，分母里 \(KN\) 这一项占绝对主导（\(MK\) 和 \(MN\) 小到可以忽略），公式瞬间化简成一个极其好记的经验法则：
-
-- **BF16 矩阵乘法的算术强度 \(\approx M\)（FLOP/Byte）**；
-- **FP8 / INT8 矩阵乘法**（每个权重占 1 字节，分母减半）的算术强度 **\(\approx 2M\)（FLOP/Byte）**。
+当处于 Decode 阶段，\(M\) 很小（比如 `M = 1` 到 `64`），而隐藏维度 \(K, N\) 很大（比如 `8192`）时，分母里 \(KN\) 这一项占绝对主导（\(MK\) 和 \(MN\) 小到可以忽略），公式化简成一个好记的经验法则：BF16 矩阵乘法的算术强度约等于 \(M\)（FLOP/Byte）；换成 **FP8 / INT8** 后每个权重只占 1 字节、分母减半，算术强度约等于 \(2M\)（FLOP/Byte）。
 
 把不同场景的 `M` 往 H100 的屋脊点（BF16 约 295）上一套，整个大模型推理的性能密码立刻解开：
 
@@ -99,15 +87,15 @@ flowchart TD
     RF --> R3["3. 在平顶区抬高算力屋顶 π<br/>原生 FP8 / INT8 / FP4 矩阵单元（Prefill 与超大并发收益最大）"]
 ```
 
-对照五个具体技术，你会发现全串起来了：
+把五项主流推理技术摆到 Roofline 坐标上，各自的作用点一清二楚：
 
-1. **Continuous Batching（增批）**：把 `M` 从 1 拉到 64、128，读一次权重摊给更多请求，直接沿着斜坡向右爬，系统吞吐近线性上升（详见 [什么是 Continuous Batching 与 Chunked Prefill](what-is-continuous-batching-and-chunked-prefill.md)）。
-2. **权重量化（BF16 → FP8 / W4A16）**：在 Decode 斜坡区，耗时几乎等于 \(\text{Bytes} / \beta\)。把权重字节数砍半（FP8）或砍成四分之一（W4A16），就算计算单元依然用 FP16 算，搬运字节数减半也会直接让单用户 Decode 提速接近 \(2\times\)（详见 [推理量化入门](what-is-llm-quantization.md)）。
-3. **投机解码（MTP / EAGLE / DSpark）**：每条请求一次验证 \(1 + \gamma\) 个候选 Token，等于把有效 \(M\) 放大 \((1+\gamma)\) 倍。因为原本还在斜坡左端，算力核心本来就闲着，多算几个候选 Token 的时间几乎被 HBM 读权重的时间盖住（详见 [什么是投机解码](../speculative-decoding/what-is-speculative-decoding.md)）。
-4. **FlashAttention 与算子融合**：像 `RMSNorm`、`SiLU` 或标准 Attention 写回 \(N \times N\) 矩阵，原本算术强度低到不足 1；把多个小算子融进片上 SRAM / 昇腾 UB 里一口气算完，大幅削减 HBM 读写 `Bytes`，直接把落点往右拉（详见 [什么是 FlashAttention 与长上下文瓶颈](what-is-flashattention-and-long-context.md)）。
-5. **为什么 MoE Decode 容易滑回斜坡区**：虽然整机批量很大，但 256 个专家把 Token 打散之后，落到每个专家头上的有效行数 \(M_e\) 掉回个位数，每个子矩阵的算术强度瞬间缩水回斜坡最左端（详见 [什么是 MoE 模型推理](what-is-moe-inference.md)）。
+1. Continuous Batching 靠增批把 `M` 从 1 拉到 64、128，读一次权重摊给更多请求，沿着斜坡向右爬，系统吞吐近线性上升（详见 [什么是 Continuous Batching 与 Chunked Prefill](what-is-continuous-batching-and-chunked-prefill.md)）。
+2. 权重量化（BF16 → FP8 / W4A16）在 Decode 斜坡区直接压低分母。此时耗时几乎等于 \(\text{Bytes} / \beta\)，把权重字节数砍半（FP8）或砍成四分之一（W4A16），即便计算单元仍用 FP16，单用户 Decode 也能提速接近 \(2\times\)（详见 [推理量化入门](what-is-llm-quantization.md)）。
+3. 投机解码（MTP / EAGLE / DSpark）让每条请求一次验证 \(1 + \gamma\) 个候选 Token，等效把有效 \(M\) 放大 \((1+\gamma)\) 倍；原本算力核心在斜坡左端闲着，多算几个候选 Token 的时间几乎被 HBM 读权重的时间盖住（详见 [什么是投机解码](../speculative-decoding/what-is-speculative-decoding.md)）。
+4. FlashAttention 与算子融合专治 `RMSNorm`、`SiLU` 或标准 Attention 写回 \(N \times N\) 矩阵这类算术强度不足 1 的算子，把多步运算融进片上 SRAM / 昇腾 UB 一口气算完，砍掉中间 HBM 读写 `Bytes`，把落点往右拉（详见 [什么是 FlashAttention 与长上下文瓶颈](what-is-flashattention-and-long-context.md)）。
+5. MoE Decode 容易滑回斜坡区，正是因为 256 个专家把 Token 打散后，落到每个专家头上的有效行数 \(M_e\) 掉回个位数，每个子矩阵的算术强度缩水回斜坡最左端（详见 [什么是 MoE 模型推理](what-is-moe-inference.md)）。
 
-## Roofline 的现实边界：为什么算出来还有 3 倍空间，实测却提不上来？
+## Roofline 的四道现实天花板
 
 Roofline 是一把极好的理论尺子，但老工程师从不会只凭理论峰值拍胸脯。因为真实的 GPU / NPU 服务里，往往有**四道比理论屋顶更矮的现实天花板**：
 
@@ -122,9 +110,9 @@ flowchart TD
 
 因此，做性能评估时更稳妥的做法是先用**实测可达带宽和实测矩阵峰值（Attainable Roof）**画屋顶，再对照实际 Profiling Trace 确认时间到底花在计算、搬运、通信还是发射空泡上。
 
-## 三步实战法与下一步怎么接着读
+## 拿到新算子时的三步快算
 
-以后只要拿到一个新模型或新算子，按下面三步在草稿纸上花 1 分钟算完，就能定出八成准确的优化方向：
+以后拿到一个新模型或新算子，按下面三步在草稿纸上花 1 分钟算完，就能定出八成准确的优化方向：
 
 ```mermaid
 flowchart LR
@@ -132,11 +120,7 @@ flowchart LR
     S2 --> S3["第 3 步：选对优化杠杆<br/>斜坡区 → 砍字节 / 增批 / 融合 / 投机<br/>平顶区 → 原生低比特算力 / 降计算量"]
 ```
 
-如果你已经把 Roofline 这把尺子握在手里，可以顺着这几篇文章看它在真实生产环境里的具体应用：
-
-- **看 Prefill 与 Decode 真实计算形状对照**：读 [Prefill 与 Decode 为什么性能不同：从计算形状到执行开销](prefill-vs-decode-performance.md)。
-- **看量化在斜坡区与平顶区的真实收益差异**：读 [推理量化入门：BF16、W8A8、FP8、MXFP8、FP4 到底省了什么](what-is-llm-quantization.md) 和 [W8A8 性能与 CANN Tiling](../performance/deepseek-v4-w8a8-ascend-910c-performance.md)。
-- **看如何用真实时间线验证瓶颈到底在不在算子本身**：读 [NPU 时间线里有 19% 空隙，为什么不能直接得到 19% 加速？](../performance/npu-timeline-gaps-and-recoverable-speedup.md)。
+想看这套估算方法在真实推理系统里的落地案例，可以接着看三组对照：Prefill 与 Decode 的真实计算形状差异见 [Prefill 与 Decode 为什么性能不同：从计算形状到执行开销](prefill-vs-decode-performance.md)；量化在斜坡区与平顶区的收益对比见 [推理量化入门：BF16、W8A8、FP8、MXFP8、FP4 到底省了什么](what-is-llm-quantization.md) 和 [W8A8 性能与 CANN Tiling](../performance/deepseek-v4-w8a8-ascend-910c-performance.md)；用真实时间线验证瓶颈到底在不在算子本身见 [NPU 时间线里有 19% 空隙，为什么不能直接得到 19% 加速？](../performance/npu-timeline-gaps-and-recoverable-speedup.md)。
 
 ## 参考资料
 

@@ -6,13 +6,7 @@
 
 其实 NVIDIA GPU 的设计哲学非常统一，所有看似繁杂的部件只服务于一件事：**用极致的并行吞吐，把慢速显存的访问延迟彻底藏起来。**
 
-这篇文章以数据中心最经典的 **NVIDIA H100 SXM5** 为解剖样本（穿插 Blackwell B200 的最新演进），用 7 张图从芯片内部一路讲到多卡互联：
-
-1. GPU 和 CPU 的设计基因到底差在哪，为什么 GPU 不靠大缓存抗延迟。
-2. 一张 H100 里 132 个 SM、CUDA Core、Tensor Core、寄存器、SRAM 和 HBM 怎么排布。
-3. Grid、Block、Warp 与 SIMT 怎么映射到物理硬件，零开销 Warp 切换怎么隐藏 500 周期的显存延迟。
-4. 显存金字塔里的两条铁律（内存合并访问与 Bank Conflict），以及 Hopper / Blackwell 的 TMA、Warp Specialization 与 NVLink。
-5. 和我们站里的 [昇腾 Ascend NPU 架构入门](../ascend/ascend-npu-architecture-primer.md) 横向对照，一眼看清两种 AI 芯片的异同。
+下面以数据中心常见的 **NVIDIA H100 SXM5** 为解剖样本（穿插 Blackwell B200 的最新演进），从单颗 SM 内部构造一路拆到 Warp 调度、显存金字塔、TMA 与 NVLink 互联，并和站里的 [昇腾 Ascend NPU 架构入门](../ascend/ascend-npu-architecture-primer.md) 做一次横向对照。
 
 ```mermaid
 flowchart LR
@@ -26,7 +20,7 @@ flowchart LR
     end
 ```
 
-## 一、从整卡钻进单核：SM、CUDA Core、Tensor Core 与 HBM 都在哪？
+## 单颗 SM 里的 CUDA Core、Tensor Core 与 HBM
 
 如果把整张 NVIDIA H100 SXM5 看成一座芯片工厂，最外围是 **80 GB HBM3 高带宽显存**（带宽约 **3.35 TB/s**），相当于全厂共享的外部大仓库；往里走一层是 **50 MB L2 Cache**，所有车间共享的二级中转站；真正干活的核心区域，是密密麻麻排开的 **132 个 SM（Streaming Multiprocessor，流多处理器）**。
 
@@ -57,7 +51,7 @@ flowchart TD
 
 看到这张图，你就能立刻明白一个常被误解的事实：**大模型里的绝大部分矩阵乘法（GEMM）和 Attention 计算，跑的都是 Tensor Core，而不是 CUDA Core。** 如果某个算子因为形状不对齐或数据类型不对退化回 CUDA Core 去算，峰值算力会瞬间从近千 TFLOPS 跌到几十 TFLOPS，慢出十几倍。
 
-## 二、执行模型：Grid、Block、Warp 与“靠并发藏延迟”
+## Grid、Block、Warp 与靠并发隐藏访存延迟
 
 硬件摆好了，软件写出来的 CUDA / Triton Kernel 是怎么派发到这 132 个 SM 上的？
 
@@ -94,7 +88,7 @@ flowchart LR
 
 这也直接呼应了我们在 [算子融合与手写 Kernel 入门](operator-fusion-and-custom-kernel-primer.md) 里讲过的红线：如果一个融合算子太贪心，每个线程吃掉 128 个寄存器，或者每个 Block 吃掉 160 KB Shared Memory，那一个 SM 里能同时塞下的活跃 Warp 数量就会暴跌。一旦活跃 Warp 少到撑不住那 500 周期的访存等待，计算单元就会被迫停下来干等 HBM，性能反而断崖下滑。
 
-## 三、显存金字塔与访存两条铁律
+## 显存金字塔与访存两条铁律
 
 把 GPU 内部四级存储摆在一张金字塔图里，就能直观感受到为什么所有高性能算子都在拼命把数据留在片上：
 
@@ -113,7 +107,7 @@ flowchart TD
 
 第二条是 **Shared Memory 避开 Bank Conflict（存储体冲突）**。为了撑起极高的片上并发带宽，Shared Memory 在物理上被切成了 **32 个独立的 Bank**（每 4 字节轮询落到下一个 Bank）。理想情况下，一个 Warp 的 32 条线程各自访问不同 Bank，1 个周期同时读完；但如果因为矩阵转置或步长刚好是 32 的倍数，导致 32 条线程全挤在同一个 Bank 门口排队（32-way Bank Conflict），这 32 次访问会被硬生生拆成 32 拍串行执行。工程里最经典的解法是在 Shared Memory 里加 1 列 Padding 错开步长，或者用 **Swizzling（地址异或错位排布）**把冲突彻底打散。
 
-## 四、Hopper 与 Blackwell 的三大现代武器：TMA、Warp 分工与 NVLink
+## Hopper 与 Blackwell 的 TMA、Warp 分工与 NVLink
 
 理解了传统 SM + Warp 模型，再往前看一步，就能明白为什么像 FlashAttention-3、FlashMLA 和 DeepGEMM 在 Hopper（H100/H800）和 Blackwell（B200/GB200）上比老架构快出一大截。
 
@@ -140,7 +134,7 @@ flowchart LR
 
 再配合交换机芯片内置的 **NVLS（NVLink Sharp 在网归约）**，多卡做 TP `AllReduce` 时数据发给 NVSwitch 当场求和播回，延迟和流量大幅下降。这也解释了我们在 [大模型集合通信完全入门](../distributed/collective-communication-primer.md) 里反复强调的部署铁律：**高频同步的 TP 并行尽量锁在 NVLink 域内，跨机 IB/RoCE 优先留给 PP、DP 或可掩盖的 MoE EP。**
 
-## 五、横向一眼对照：NVIDIA GPU 与昇腾 Ascend NPU 差在哪？
+## NVIDIA GPU 与昇腾 Ascend NPU 横向对照
 
 如果你同时在读或适配 CUDA 和昇腾 CANN 两条生态，把 [昇腾 Ascend NPU 架构入门](../ascend/ascend-npu-architecture-primer.md) 和本文并排放在一起，会发现两者的底层思路其实非常有意思，就像“全自动流水工厂”与“显式节拍精密车间”的区别：
 
@@ -167,14 +161,14 @@ flowchart LR
 | **机内高速互联** | NVLink + NVSwitch（支持 NVLS 在网归约） | HCCS 全互联 / 超节点高速总线 |
 | **原生与高级编程** | CUDA C++ / CUTLASS / Triton | Ascend C / CANN / Triton-Ascend |
 
-## 六、新手最容易踩的 4 个 GPU 认知误区
+## 看 GPU 参数与监控时最容易误判的四件事
 
 1. 误以为“看显卡参数只要看 CUDA Core 数量，核心越多大模型推理越快”。在大模型推理里，Prefill 阶段吃的是 **Tensor Core 矩阵算力**（BF16/FP8 TFLOPS），Decode 阶段吃的是 **HBM 显存带宽**（TB/s）。纯 FP32 CUDA Core 数量和推理吞吐几乎不成正比。
 2. 误以为“`nvidia-smi` 显示 `GPU-Util 100%`，说明这张卡已经榨干了”。`nvidia-smi` 里的 `GPU-Util` 统计的仅仅是“过去采样周期内，有多少比例的时间**至少有一个 Kernel 在 GPU 上跑**”。哪怕某个写得很烂的算子只用上了 1 个 SM、剩下 131 个 SM 全在空转等 HBM，`GPU-Util` 照样理直气壮地显示 100%。真要判断硬件有没有吃满，必须看 Nsight Compute / Profiling Trace 里的 SM Active、Tensor Core 利用率和 HBM 带宽利用率。
 3. 误以为“Shared Memory 越用得多越快，恨不得把所有张量全塞进去”。Shared Memory 和寄存器是所有常驻 Block 瓜分的有限池子。单个 Block 吃得太撑，SM 上能同时驻留的 Block 数量就会被迫降到 1 个，活跃 Warp 不足导致访存延迟藏不住，整体速度反而倒退。
 4. 误以为“买 8 张 PCIe 卡拼在一起，跑 TP8 大模型和 SXM NVLink 差不多”。TP8 每层都有两次强制同步的 AllReduce，PCIe 带宽只有 NVLink 的 1/7 到 1/14，而且还要绕 CPU Root Complex。在 PCIe 机器上硬开 TP8，大量时间会白白烧在通信等待上，往往不如缩小 TP（比如 TP2/TP4）或改用量化压进更少卡里跑。
 
-## 七、延伸阅读与实战入口
+## 延伸阅读
 
 把 GPU 硬件底座装进脑子后，站里前面几篇性能、算子与分布式入门篇就会瞬间全部串成一条线：
 

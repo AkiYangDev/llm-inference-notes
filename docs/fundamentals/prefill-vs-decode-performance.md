@@ -24,7 +24,7 @@ flowchart LR
 
 </details>
 
-## 一、新 Token 数怎样改变计算形状
+## 新 Token 数怎样改变计算形状
 
 先看一条具体请求。假设用户送进来 2048 个 Token 的 Prompt，期望模型生成 512 个 Token，整个生命周期会被切成节奏完全不同的两段：
 
@@ -60,7 +60,7 @@ else:
 
 往下走到 Attention 层，Ascend 910C 的 DSV4 backend 同样按阶段组织 metadata：Extend 阶段根据每条请求的 `extend_seq_lens` 构造 Query prefix sum，普通 Decode 则用 `actual_seq_lengths_q_pa = [0,1,2,...,B]`，每条请求只对应 1 个 Query row。从 Scheduler 计数、`ForwardBatch` 输入到 Attention Query，三层代码刻画的其实是同一个物理事实：同一份模型权重在这一轮里，究竟同时面对多少行新输入。
 
-## 二、Dense GEMM：M 与权重复用
+## Dense GEMM 里的 M 与权重复用
 
 为什么“行数 \(M\) 大小”对速度影响这么剧烈？先打个生活里的比方：把模型权重从 HBM 显存搬进计算单元，就像把一大箱食材搬上料理台。只炒 1 盘菜（\(M=1\)）和一口气炒 2048 盘菜（\(M=2048\)），搬箱子花的时间几乎一模一样，但每盘菜分摊到的搬运成本差出几百倍。
 
@@ -147,7 +147,7 @@ M_{\mathrm{crossover}} \approx \frac{R_{\mathrm{eff}} \, b_w}{2}
 
 这个公式用来定数量级很顺手，但真实机器上的转折点还会受到 CANN Tiling、Weight Layout、Cache 复用、Quantization、Kernel Occupancy 以及 TP / DP 切分与通信的共同拉扯，最终必须回到目标配置的 batch sweep 里实测确认。
 
-## 三、MoE：总 Token 怎样分散到 Expert
+## MoE 里总 Token 怎样分散到各个 Expert
 
 走到 Dense 线性层，新手很容易产生一个乐观错觉：既然 Decode 凑够 64 条甚至 128 条活跃请求就能把 `wq_a` 的算术强度拉到约 59 FLOP/B，那是不是加大 batch 就万事大吉了？一进 MoE 层，这个判断就会立刻失效。
 
@@ -216,7 +216,7 @@ GroupedMatmul 能把这堆大小不一的专家矩阵乘打包成一个分组算
 
 因此分析 MoE 的 Decode 性能时，光报一个 global batch size 远远不够。必须把 Expert Token Histogram、mean / median / p90 / max \(M_e\) 和 empty expert ratio 一起拉出来看，才能看清专家们究竟在干什么活，也才能准确判断 EPLB 和 MoE runtime 改动到底改变了哪一段执行条件。
 
-## 四、长上下文下的滑窗与压缩历史
+## 长上下文下的滑窗与压缩历史
 
 除了模型权重，Decode 还要反复搬运第二座大山：历史上下文。教材里讲标准 MHA 的 Decode 历史读取通常很简单，每步拿着 `Q_new: [1, d]` 去扫全量 `K_cache[0:L]` 和 `V_cache[0:L]`，上下文长度 \(L\) 翻一倍，每生成一枚新 Token 要读的 KV Cache 就跟着翻一倍。
 
@@ -329,13 +329,13 @@ flowchart TD
 
 上下文拉长确实会推高历史开销，但涨的到底是 \(L/4\) 的 Indexer、\(L/128\) 的 C128 压缩历史，还是页表与状态维护，必须逐条核对。标准 MHA 按总长线性估算的直觉，放在这套结构上已经不够用了。
 
-## 五、跨 Token 依赖与重复开销
+## 跨 Token 依赖与重复开销
 
 形状小、历史长之外，Decode 还要扛第三笔账：“每迈一步都得停下来确认结果”带来的重复固定开销。
 
 单条请求每往前走一步，都要依次跑完 Forward、算 Logits、Sampling 采出 \(\mathrm{Token}_t\)，再把 \(\mathrm{Token}_t\) 送回 Embedding 进下一轮 Forward，才能拿到 \(\mathrm{Token}_{t+1}\)。Prefill 末尾吐出首 Token 之后，生成 1000 个 Token 通常还得串行跑约 999 轮 Decode（最终轮数受停止条件影响），这些尚未生成的 Token 没法像已知 Prompt 那样打包送进去。
 
-问题在于，每一轮并不只有矩阵乘和 Attention 在干活：Scheduler 调度、`ForwardBatch` 准备、Graph replay 或 kernel launch、Attention metadata 更新、Collective、DeepEP、Sampling、State publication，全都要跟着跑一遍。单项拿出来也许只有几微秒到几十微秒，乘上几百上千轮，就会直接刻进 TPOT。
+问题在于，每一轮并不只有矩阵乘和 Attention 在干活：Scheduler 调度、`ForwardBatch` 准备、Graph replay 或 kernel launch、Attention metadata 更新、Collective、DeepEP、Sampling、State publication，全都要跟着跑一遍。单项拿出来往往只有几微秒到几十微秒，乘上几百上千轮，就会直接刻进 TPOT。
 
 ```mermaid
 flowchart LR
@@ -352,7 +352,7 @@ flowchart LR
 
 Chunked Prefill 也在拨“单轮干多少活”这个旋钮：一个超大 Prefill 能把设备算力吃满，却会把正在流式吐字的 Decode 请求晾在一旁；把它切短能及时给 Decode 让路，代价则是增加了批次数和相应的重复准备开销。
 
-## 六、常见优化分别作用在哪里
+## 常见优化分别作用在哪里
 
 把前面拆完的矩阵形状、历史访问和执行开销收拢进一张因果图，平时听到的各类推理优化就能准确落位：
 
@@ -402,7 +402,7 @@ flowchart TD
 
 下手挑优化前，先查清时间主要烧在权重搬运、历史索引、调度排队还是每轮固定执行上，远比盲目叠加开关管用。
 
-## 七、用 Profile 判断实际瓶颈
+## 用 Profile 判断实际瓶颈
 
 ### Ascend 910C 的硬件流水指标
 

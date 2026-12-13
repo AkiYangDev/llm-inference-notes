@@ -14,12 +14,7 @@ y = x * torch.rsqrt(var + eps) * weight
 
 这就是大模型推理里无处不在的**算子融合（Operator Fusion）**。翻开 SGLang、vLLM 或 TensorRT-LLM 的源码，你会反复撞见 `fused_add_rms_norm`、`silu_and_mul`、`flash_attn`、`fused_moe` 这些名字；继续往下挖，又会遇到 `torch.compile`、Triton、CUDA C++ 和昇腾 Ascend C 四种完全不同的实现方式。
 
-这篇文章从零开始，用具体的显存搬运账和 7 张图，把整条链路讲透：
-
-1. 算子融合到底省了哪几笔账，为什么计算量没变却能快好几倍。
-2. 哪些算子能融、哪些不能融，融过头了为什么反而会变慢。
-3. PyTorch Eager、`torch.compile`、Triton、CUDA C++ 与 Ascend C 四条路线分别站在什么抽象层，各自解决什么问题。
-4. 真实工程里拿到一个慢模型，怎么按收益从高到低决定用现成算子、开编译还是亲自手写 Kernel。
+下面拿 `Add + RMSNorm` 手算一遍显存搬运账，看清融合省下的三笔钱和不能逾越的四道硬件红线，再把 PyTorch Eager、`torch.compile`、Triton、CUDA C++ 和 Ascend C 四条路线摆到同一张选型决策树里。
 
 ```mermaid
 flowchart LR
@@ -36,7 +31,7 @@ flowchart LR
     end
 ```
 
-## 一、算子融合到底省了哪三笔账？拿 `Add + RMSNorm` 手算一遍
+## 拿 `Add + RMSNorm` 手算算子融合省下的三笔账
 
 在 [Roofline 模型与算术强度入门](roofline-and-arithmetic-intensity-primer.md) 里我们算过一笔核心账：现代 AI 芯片的计算速度远远快于 HBM（高带宽显存）的读写速度。把数据从 HBM 搬进芯片内部的片上缓存（GPU 上叫 SRAM / 寄存器，昇腾 NPU 上叫 Unified Buffer），比做一次加法或乘法慢上百倍。
 
@@ -83,7 +78,7 @@ flowchart TD
 
 最极致的例子就是 [FlashAttention](what-is-flashattention-and-long-context.md)。常规 Attention 要先把 \(N \times N\) 的注意力分数矩阵写进 HBM 再跑 Softmax，128K 上下文下直接炸显存；FlashAttention 通过分块融合，让这块 \(O(N^2)\) 的矩阵永远只活在片上 SRAM 里，把显存占用直接从 \(O(N^2)\) 压到了 \(O(N)\)。
 
-## 二、不是所有算子都能随便融：三种融合形态与四道硬件红线
+## 三种融合形态与四道硬件红线
 
 新手听完融合的好处，常会冒出一个直觉问题：既然融合这么省带宽，干嘛不把整个 64 层 Transformer 融成 1 个超级大 Kernel？
 
@@ -110,7 +105,7 @@ flowchart LR
 3. 并发活跃度（Occupancy）暴跌。单个线程块吃掉太多 Shared Memory 或寄存器后，同一个 SM 上原本能同时常驻 4 个 Block 来互相掩盖访存延迟，现在只能塞下 1 个 Block，算力利用率直接掉头向下。
 4. 动态 Shape 带来的编译与维护税。大模型的序列长度和 Batch 随时在变，过于激进的特化融合可能导致每种组合都要重新编译，冷启动时间飙升。
 
-## 三、从 PyTorch 到硬件底层：四条落地路线全景对比
+## 从 PyTorch Eager 到原生硬件的四条落地路线
 
 明确了“为什么融”和“融到哪为止”，接下来看工程里到底怎么把融合写出来。从最高层的 Python 框架到最贴近芯片的硬件编程，正好排成四个梯队。
 
@@ -211,7 +206,7 @@ flowchart LR
 | **Triton** | 块级（Tile / Program） | 开发者写块逻辑，编译器管线程与访存 | 逼近手写 CUDA 80%–95% 性能 | 中（几十行 Python，迭代快） | 融合 RoPE+KV 写入、定制量化、轻量 Attention |
 | **CUDA C++ / Ascend C** | 线程级 / 硬件流水线级 | 开发者精细控制指令、内存与双缓冲 | 贴近硬件理论屋脊（95%–100%） | 高（需深懂芯片架构，移植成本高） | FlashAttention / FlashMLA、GroupedMatmul、MC2 通算融合 |
 
-## 四、工程选型决策树：什么时候开编译，什么时候自己手写 Kernel？
+## 什么时候开编译，什么时候手写 Kernel
 
 刚入行做推理优化，最容易犯的错就是还没看 Profiling，一上来就想写个 CUDA 或 Ascend C 算子秀一把。老练的系统工程师永远按**投入产出比（ROI）**从上往下逐层推进：
 
@@ -230,14 +225,14 @@ flowchart TD
 
 记住一条简单的经验线：在大模型推理服务里，真正值得投入重兵手写 CUDA C++ 或 Ascend C 的核心热点，通常就集中在 4 到 5 个地方，即 Attention（FlashAttention / MLA / PagedAttention）、量化矩阵乘（W8A8 / FP8 / FP4 GEMM）、MoE 路由与分组矩阵乘（GroupedMatmul）以及通算融合（MC2 / DeepEP）。其余大量外围算子，靠复用成熟库、`torch.compile` 和少量 Triton 就能拿到 90% 以上的收益。
 
-## 五、新手最容易踩的 4 个误区
+## 做算子融合时最容易踩的四个坑
 
 1. 误以为“只要把两个算子融在一起，速度就一定会变快”。融合只能救显存带宽受限（Memory-Bound）和发射开销受限（Launch-Bound）的场景。如果把两个本来就已经吃满算力的大矩阵乘硬凑在一起，不仅省不了多少带宽，还可能因为寄存器溢出（Spill）或 Occupancy 暴跌，让融合后反而比分开跑更慢。
 2. 误以为“加了一行 `torch.compile`，整个模型就全自动融合成一个大 Kernel 了”。真实推理代码里到处是动态条件分支、词表采样、KV 页表管理，很容易在关键位置触发 Graph Break。开完编译一定要用 `TORCH_LOGS="graph_breaks"` 或拉一次 Trace 核对，确认目标热路径真的融进了同一块。
 3. 误以为“融合算子和 PyTorch Eager 对比出现 `1e-3` 左右的数值差异，肯定是 Kernel 写错了”。在 BF16 / FP16 下，未融合路径每一步都要把中间结果截断回 16 位写进 HBM，而融合 Kernel 全程留在片上用 FP32 累加，最后才截断一次。融合版的数值往往**更接近真实数学精度**，只是因为截断次数和加法结合顺序不同，与 Eager 基线产生了微小漂移。当然，如果出现大面积偏差、NaN 或全零，那就属于真实的越界、同步竞态或 Tiling 边界 Bug，必须按精度排查流程做隔离验证。
 4. 误以为“手写底层 C++ / Ascend C 越多，系统就越高级”。手写原生 Kernel 的隐性成本极高：每换一代芯片架构（比如从 Hopper 到 Blackwell，或从 Ascend 910B/910C 到新一代架构），Tiling 参数、对齐约束和指令流水都可能推倒重来。把底层精力死磕在占时最高的 3 到 5 个核心原语上，其余交给编译器和块级 DSL，才是能长期演进的工程架构。
 
-## 六、延伸阅读与实战入口
+## 延伸阅读
 
 想把算子融合与上下游的硬件、调度和排障知识串起来，可以顺着这几篇文章继续往下读：
 

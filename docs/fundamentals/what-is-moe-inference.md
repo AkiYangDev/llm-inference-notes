@@ -1,21 +1,19 @@
 # 什么是 MoE 模型推理？从稠密 MLP 到路由、All-to-All 通信与 GroupedMatmul
 
-看到 DeepSeek-V3 / R1 的参数表时，新手几乎都会冒出同一个疑问：它的总参数量高达 **671B**，但每生成一个 Token 只激活 **37B** 参数（大约只用到总权重的 5.5%）。
+看到 DeepSeek-V3 / R1 的参数表，第一个直觉问题通常是：总参数量高达 **671B**，每生成一个 Token 却只激活 **37B** 参数（只用到总权重的 5.5%），部署起来是不是像跑一个 37B 稠密模型那样，两张 80 GB 显卡就能扛住？
 
-既然每次只算 37B，那部署起来是不是就像跑一个 37B 稠密模型一样轻松，两张 80 GB 显卡就能搞定？现实很快会给出反例：你不仅要把整整 671B 权重全部常驻在多张卡的显存里，而且一旦把专家拆到多张卡上，原本单卡里普普通通的一次矩阵乘法，瞬间变成了 **Router 路由、All-to-All 跨卡发件、GroupedMatmul 分组矩阵乘、All-to-All 跨卡回件** 一整套复杂流水线，紧接着 DeepEP、MegaMoE、EPLB 这些新名词也扑面而来。
+现实很快会打脸。整整 671B 权重必须全部常驻在多张卡的显存里，而且一旦把专家拆到多张卡上，原本单卡里普普通通的一次矩阵乘法，立刻变成 **Router 路由、All-to-All 跨卡发件、GroupedMatmul 分组矩阵乘、All-to-All 跨卡回件** 四段流水线，紧接着 DeepEP、MegaMoE、EPLB 接踵而至。
 
-这篇文章不预设任何源码基础，用 7 张示意图和几笔简单的算术账，从稠密 MLP 出发，把 MoE（Mixture of Experts，混合专家）在推理阶段到底怎么算、慢在哪里，以及为什么需要 DeepEP、GroupedMatmul 和 EPLB 一次讲清。
+## 从稠密 MLP 到 MoE 的结构变化
 
-## 从稠密 MLP 到 MoE：把一位“全能通才”拆成一群“专科医生”
+在传统的稠密（Dense）Transformer 模型里（比如 Llama-3 70B），每一层由 **Attention**（看上下文关系）和 **FFN / MLP**（做特征变换和知识提取）组成。不管进来的是写 Python 代码的 Token、做微积分的 Token，还是日常聊天的 Token，统统都要穿过同一个巨大的 MLP 矩阵，把全部权重乘一遍。
 
-在传统的稠密（Dense）Transformer 模型里（比如 Llama-3 70B），每一层都由两个大模块组成：**Attention**（看上下文关系）和 **FFN / MLP**（做特征变换和知识提取）。不管进来的是写 Python 代码的 Token、做微积分的 Token，还是日常聊天的 Token，统统都要穿过同一个硕大无比的 MLP 矩阵，把全部权重乘一遍。
+**MoE（混合专家）** 改动的正是这个 MLP 层（Attention 层基本保持不变）。它把原本一整块巨大的 MLP 拆成几十甚至几百个更小的子网络，每个子网络叫做一个 **Expert（专家）**，并在前面加了一个轻量的 **Router（路由器 / 门控网络）**。
 
-**MoE（混合专家）** 改动的正是这个 MLP 层（Attention 层基本保持不变）。它把原本一整块巨大的 MLP，拆成几十甚至几百个规模更小的子网络，每个子网络叫做一个 **Expert（专家）**，并在前面加了一个轻量的 **Router（路由器 / 门控网络）**。
+以开源代表 **DeepSeek-V3** 的 Fine-grained MoE（细粒度混合专家）为例，单个 MoE 层包含两部分：
 
-以开源代表 **DeepSeek-V3** 的 Fine-grained MoE（细粒度混合专家）设计为例，单个 MoE 层包含两部分：
-
-1. **1 个 Shared Expert（共享专家）**：无论什么 Token 进来都**必定经过**，专门负责消化语法、基础语义等通用知识，避免路由专家各自重复学习相同的基础能力。
-2. **256 个 Routed Experts（路由专家），每次选 Top-8**：Router 对当前 Token 做一个极小的线性打分，挑出分数最高的 **8 个专家**并算出各自的权重系数 \(g_1 \dots g_8\)。只有这 8 个被点名的专家参与计算，其余 248 个专家本轮直接跳过，最后把 8 个专家的输出按 \(g_i\) 加权求和，再加上共享专家的输出，就完成了这一层。
+1. **1 个 Shared Expert（共享专家）**，无论什么 Token 进来都必定经过，专门消化语法、基础语义等通用知识，避免路由专家各自重复学习相同的基础能力。
+2. **256 个 Routed Experts（路由专家），每次选 Top-8**。Router 对当前 Token 做一个极小的线性打分，挑出分数最高的 **8 个专家**并算出各自权重 \(g_1 \dots g_8\)。只有这 8 个被点名的专家参与计算，其余 248 个专家本轮跳过，最后把 8 个专家的输出按 \(g_i\) 加权求和，再叠加上共享专家的输出。
 
 ```mermaid
 flowchart TD
@@ -34,9 +32,9 @@ flowchart TD
 
 这样一来，模型同时拿到了两个过去互相冲突的好处：靠 671B 总参数量装下海量知识容量，同时把单个 Token 的计算量压到 37B 级别。
 
-## MoE 的第一笔账：为什么“计算很轻，显存和带宽却很重”？
+## 为什么 MoE 计算很轻，显存和带宽却很重
 
-虽然单 Token 计算量只有 37B，但 MoE 在推理部署时的资源特征，和真正的 37B 稠密模型完全不是一回事。把两者的资源账并排放在一起，差距立刻显现：
+虽然单 Token 计算量只有 37B，但 MoE 在推理部署时的资源特征和真正的 37B 稠密模型完全不是一回事。把两者的资源账并排放在一起，差距立刻显现：
 
 | 对比维度 | 37B 稠密模型（Dense） | 671B-A37B MoE（DeepSeek-V3 口径） |
 |---|---|---|
@@ -45,9 +43,9 @@ flowchart TD
 | **Batch = 1 时每步读权重** | 读 37 GB | 读约 37 GB（仅读被激活的 8 个专家） |
 | **Batch = 32 时每步读权重** | **依然只读 37 GB**（权重复用 32 次） | 32 × 8 = 256 次命中，**几乎唤醒全部 256 个专家**，权重读取量暴涨到接近 670 GB |
 
-最后一行是新手最容易忽略的关键直觉。在稠密模型里，把 Decode 批量从 1 加到 32，读进显卡的权重总量完全不变，32 条请求共用同一遍权重读取，带宽利用率直接翻 32 倍。
+最后一行是关键差异。在稠密模型里，把 Decode 批量从 1 加到 32，读进显卡的权重总量完全不变，32 条请求共用同一遍权重读取，带宽利用率直接翻 32 倍。
 
-但在 256 专家、Top-8 的 MoE 模型里，**不同请求选中的专家各不相同**。当批量从 1 涨到 32 时，32 个 Token 一共要发起 `32 × 8 = 256` 次专家访问，大概率会把绝大多数专家全部叫醒。结果显存带宽要扛着把几百 GB 的专家权重全搬一遍，可平均分到每个专家头上的 Token 却只有区区 **1 个**！
+但在 256 专家、Top-8 的 MoE 模型里，**不同请求选中的专家各不相同**。当批量从 1 涨到 32 时，32 个 Token 一共发起 `32 × 8 = 256` 次专家访问，几乎把绝大多数专家全部叫醒。显存带宽要扛着把几百 GB 的专家权重全搬一遍，可平均分到每个专家头上的 Token 却只有区区 **1 个**。
 
 ```mermaid
 flowchart LR
@@ -62,16 +60,16 @@ flowchart LR
 
 这笔账直接决定了 MoE 推理的三个工程主战场：**多卡专家并行（EP）**、**GroupedMatmul 算子优化**，以及**凑大有效批量 \(M_e\)**。
 
-## 多卡专家并行（EP）：一次 MoE 前向里的两趟 All-to-All 快递
+## 多卡专家并行（EP）里的两趟 All-to-All 通信
 
-既然 671B 权重单卡塞不下，部署 MoE 最自然的切分方式就是 **Expert Parallelism（EP，专家并行）**：把 256 个专家均匀分摊到多张卡上，每张卡只存自己负责的那一部分专家权重（例如 EP = 8 时每卡存 32 个专家，EP = 32 时每卡存 8 个专家；关于 TP、DP、EP 整体分工见 [模型怎样跨多卡运行](../distributed/why-large-models-need-multi-card-tp-dp-ep.md)）。
+既然 671B 权重单卡塞不下，部署 MoE 最自然的切分方式就是 **Expert Parallelism（EP，专家并行）**，把 256 个专家均匀分摊到多张卡上，每张卡只存自己负责的那一部分专家权重（例如 EP = 8 时每卡存 32 个专家，EP = 32 时每卡存 8 个专家；关于 TP、DP、EP 整体分工见 [模型怎样跨多卡运行](../distributed/why-large-models-need-multi-card-tp-dp-ep.md)）。
 
-专家分散在不同卡上之后，一条 Token 在跑完本地 Attention、经过 Router 选出 8 个目标专家时，会发现其中 7 个专家根本不在自己这张卡上。于是每一层 MoE 推理都必须走完一个固定的四步流水线：
+专家分散在不同卡上之后，一条 Token 在跑完本地 Attention、经过 Router 选出 8 个目标专家时，其中 7 个专家根本不在自己这张卡上。每一层 MoE 推理都要走完固定的四步流水线：
 
-1. **Router 选专家与本地打包**：每张卡算出本地每个 Token 要去哪 8 个专家，按目标卡（Target Rank）把 Token 向量分组打包。
-2. **All-to-All Dispatch（跨卡发件）**：所有卡同时把各自的 Token 发往对应专家所在的卡，同时接收别的卡发给本地专家的 Token。因为任意两张卡之间都可能需要互发数据，这种多对多通信就是 **All-to-All**。
-3. **本地专家计算（Local Expert FFN）**：每张卡拿到发来的全部 Token，用本地常驻的专家权重把 FFN 算完。
-4. **All-to-All Combine（跨卡回件与加权汇总）**：算完的结果再通过一次 All-to-All 寄回每个 Token 原本的出发卡，按 Router 权重 \(g_i\) 加权求和，再叠加上共享专家的输出，继续进入下一层。
+1. **Router 选专家与本地打包**。每张卡算出本地每个 Token 要去哪 8 个专家，按目标卡（Target Rank）把 Token 向量分组打包。
+2. **All-to-All Dispatch（跨卡发件）**。所有卡同时把各自的 Token 发往对应专家所在的卡，同时接收别的卡发给本地专家的 Token。任意两张卡之间都可能需要互发数据，这种多对多通信就是 **All-to-All**。
+3. **本地专家计算（Local Expert FFN）**。每张卡拿到发来的全部 Token，用本地常驻的专家权重把 FFN 算完。
+4. **All-to-All Combine（跨卡回件与加权汇总）**。算完的结果再通过一次 All-to-All 寄回每个 Token 原本的出发卡，按 Router 权重 \(g_i\) 加权求和，再叠加上共享专家的输出，继续进入下一层。
 
 ```mermaid
 flowchart LR
@@ -106,11 +104,11 @@ flowchart TD
 
 但即便用上了 GroupedMatmul，Decode 阶段依然绕不开一个核心瓶颈：**单个专家分到的有效 Token 数 \(M_e\) 太小了**。
 
-只要 \(M_e\) 停留在 1、2、4 这种个位数级别，每个子矩阵乘法本质上还是“向量乘矩阵”，硬件依然卡在从 HBM 读取专家权重的带宽上，矩阵计算单元（Tensor Core / Cube Unit）根本吃不满。为了把每个专家的 \(M_e\) 尽量拉大，现代大模型推理栈发展出了三条互相配合的工程路线：
+只要 \(M_e\) 停留在 1、2、4 这种个位数级别，每个子矩阵乘法就还是“向量乘矩阵”，硬件卡在从 HBM 读取专家权重的带宽上，矩阵计算单元（Tensor Core / Cube Unit）吃不满。为了把每个专家的 \(M_e\) 拉大，现代大模型推理栈发展出三条互相配合的工程路线：
 
-1. **大并发 DP Attention + 大 EP 汇流**：让 8 张、16 张甚至 32 张卡在 Attention 阶段各自独立跑不同请求（DP），到了 MoE 阶段再把所有卡上的 Token 汇集到同一个大 EP 通信组里。原来每卡 32 条请求只有 256 次命中，32 张卡汇流后变成 `32 × 256 = 8,192` 次命中，平均每专家 \(M_e\) 立刻从 1 拉升到 **32**！
-2. **投机解码（MTP / EAGLE / DSpark）**：每条请求在 Verify 阶段不再只送 1 个 Token，而是一次送 \(1 + \gamma\) 个候选 Token（比如 \(\gamma = 4\) 时送 5 个），直接把进入 MoE 的总行数原地放大 5 倍（详见 [什么是投机解码](../speculative-decoding/what-is-speculative-decoding.md)）。
-3. **通算融合（如 MegaMoE / MC2）**：把 Dispatch、GroupedMatmul 和 Combine 揉进融合算子或片上流水线里，减少小 \(M_e\) 场景下频繁往返 HBM 读写中间结果的固定开销（详见 [Decode 一次只生成一个 token，MegaMoE 为什么还能加速？](../performance/deepseek-v41-flash-megamoe-decode.md)）。
+1. **大并发 DP Attention + 大 EP 汇流**。让 8 张、16 张甚至 32 张卡在 Attention 阶段各自独立跑不同请求（DP），到了 MoE 阶段再把所有卡上的 Token 汇集到同一个大 EP 通信组里。原来每卡 32 条请求只有 256 次命中，32 张卡汇流后变成 `32 × 256 = 8,192` 次命中，平均每专家 \(M_e\) 立刻从 1 拉升到 **32**。
+2. **投机解码（MTP / EAGLE / DSpark）**。每条请求在 Verify 阶段一次送 \(1 + \gamma\) 个候选 Token（比如 \(\gamma = 4\) 时送 5 个），直接把进入 MoE 的总行数原地放大 5 倍（详见 [什么是投机解码](../speculative-decoding/what-is-speculative-decoding.md)）。
+3. **通算融合（如 MegaMoE / MC2）**。把 Dispatch、GroupedMatmul 和 Combine 揉进融合算子或片上流水线里，减少小 \(M_e\) 场景下频繁往返 HBM 读写中间结果的固定开销（详见 [Decode 一次只生成一个 token，MegaMoE 为什么还能加速？](../performance/deepseek-v41-flash-megamoe-decode.md)）。
 
 ```mermaid
 flowchart LR
@@ -141,9 +139,9 @@ flowchart LR
 
 这正是 **EPLB（Expert Parallelism Load Balancer，专家并行负载均衡）** 诞生的原因：通过给热门逻辑专家多配几个物理副本、把它们分散放到不同的卡上，并在运行期根据热点变化动态搬移专家权重，把最忙那张卡的峰值压下去（完整零基础图解见 [什么是 EPLB 和动态 EPLB？](../distributed/what-is-eplb-and-dynamic-eplb.md)）。
 
-## 全景串联：MoE 推理优化地图与新手 4 大误区
+## MoE 推理优化地图与四个高频判断偏差
 
-把整篇文章涉及的所有环节拼成一张全景图，你以后再看到任何 MoE 推理优化名词，都能立刻放回它该在的位置：
+把整篇文章涉及的环节拼成一张图，看到任何 MoE 推理优化名词都能放回对应位置：
 
 ```mermaid
 flowchart TD
@@ -154,20 +152,18 @@ flowchart TD
     MOE --> C4["挑战 4：热门专家倾斜导致慢卡木桶<br/>解法：静态与动态 EPLB 冗余副本与热迁移"]
 ```
 
-最后收拢四个新手最容易踩的认识误区：
+评估 MoE 部署方案时，下面四笔账最容易算错：
 
-1. **以为“激活参数只有 37B，显存就能按 37B 稠密模型配”**：激活参数决定的是单 Token 计算量，但因为你无法预知下一个 Token 会选中哪个专家，全量 671B 权重必须全部常驻显存。
-2. **以为“MoE 推理在任何并发下都一定比同激活参数的稠密模型快”**：在极低并发（比如 Batch = 1~4）时，MoE 多出了 Router 打分、两趟跨卡 All-to-All 通信以及零碎的 GroupedMatmul，单请求延迟反而可能不如同激活参数的稠密模型；MoE 真正的威力在于用接近小模型的算力成本换取超大模型的知识容量，并在中高并发下释放高吞吐。
-3. **以为“GroupedMatmul 是把所有专家拼成一次普通大矩阵乘法”**：每个专家拥有各自独立的权重矩阵，数学上不能拼成单一矩阵；GroupedMatmul 做的是在**单次 Kernel 启动内**，把多个变长子矩阵乘法并行调度到整张卡的计算核心上。
-4. **以为“每张卡收到的总 Token 数相等，耗时就一定相等”**：哪怕两张卡都收到 200 个 Token，如果卡 A 的 200 个 Token 集中在 2 个专家里（每专家 100 行），卡 B 分散在 32 个专家里（每专家 6 行），两者的 GroupedMatmul 效率、尾块对齐和计算耗时依然会有明显差异（实测分析见 [计数相同仍有慢端](../performance/moe-equal-token-counts-unequal-latency.md)）。
+1. **激活参数 37B 不等于按 37B 配显存**。激活参数决定的是单 Token 计算量，但无法预知下一个 Token 会选中哪个专家，全量 671B 权重必须全部常驻显存。
+2. **极低并发下 MoE 未必比同激活参数的稠密模型快**。Batch = 1 到 4 时，MoE 多出了 Router 打分、两趟跨卡 All-to-All 通信以及零碎的 GroupedMatmul，单请求延迟可能不如同激活参数的稠密模型；MoE 真正的价值是用接近小模型的算力成本换取超大模型的知识容量，并在中高并发下释放高吞吐。
+3. **GroupedMatmul 不是把所有专家拼成一次普通大矩阵乘法**。每个专家拥有各自独立的权重矩阵，数学上不能拼成单一矩阵；GroupedMatmul 是在**单次 Kernel 启动内**，把多个变长子矩阵乘法并行调度到整张卡的计算核心上。
+4. **每张卡收到的总 Token 数相等，耗时也未必相等**。哪怕两张卡都收到 200 个 Token，卡 A 的 200 个 Token 集中在 2 个专家里（每专家 100 行），卡 B 分散在 32 个专家里（每专家 6 行），两者的 GroupedMatmul 效率、尾块对齐和计算耗时仍有明显差异（实测分析见 [计数相同仍有慢端](../performance/moe-equal-token-counts-unequal-latency.md)）。
 
-## 下一步怎么接着读
+## 站内延伸阅读
 
-如果你已经把 MoE 推理从 Router 到 GroupedMatmul 和 All-to-All 的全链路理顺了，可以按兴趣顺着本站专题继续深入：
-
-- **看 MoE 负载均衡零基础入门与完整专题**：读 [什么是 EPLB 和动态 EPLB？](../distributed/what-is-eplb-and-dynamic-eplb.md)。
-- **看真实引擎里的 MoE 源码实现**：读 [DeepSeek-V4 MoE 与 Expert Parallel 源码解析](../sglang/deepseek-v4-moe-source-analysis.md)。
-- **看 Ascend 上的 DeepEP 与 MegaMoE 实战**：读 [Decode 一次只生成一个 token，MegaMoE 为什么还能加速？](../performance/deepseek-v41-flash-megamoe-decode.md) 和 [每卡 96 条请求，DeepEP 派发容量为什么要配到 480？](../performance/sglang-deepep-dispatch-capacity-96-to-480.md)。
+- 看 MoE 负载均衡零基础入门与完整专题，读 [什么是 EPLB 和动态 EPLB？](../distributed/what-is-eplb-and-dynamic-eplb.md)。
+- 看真实引擎里的 MoE 源码实现，读 [DeepSeek-V4 MoE 与 Expert Parallel 源码解析](../sglang/deepseek-v4-moe-source-analysis.md)。
+- 看 Ascend 上的 DeepEP 与 MegaMoE 实战，读 [Decode 一次只生成一个 token，MegaMoE 为什么还能加速？](../performance/deepseek-v41-flash-megamoe-decode.md) 和 [每卡 96 条请求，DeepEP 派发容量为什么要配到 480？](../performance/sglang-deepep-dispatch-capacity-96-to-480.md)。
 
 ## 参考资料
 
