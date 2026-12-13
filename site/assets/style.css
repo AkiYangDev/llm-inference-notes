@@ -167,16 +167,14 @@ kbd {font:12px ui-monospace,monospace;border:1px solid var(--line);background:va
 .read-badge {color:var(--blue);font-size:11px;border:1px solid var(--accent-line);padding:1px 5px;border-radius:4px;white-space:nowrap}
 .home-sidebar {display:grid;gap:34px}
 .home-sidebar h2 {font-size:22px}
-.problem-entries {display:grid;margin-top:10px}
-.problem-entries a {display:flex;align-items:center;gap:13px;min-height:50px;font-size:15px}
-.problem-entries svg {color:var(--blue)}
-.problem-entries small {margin-left:auto;white-space:nowrap;color:var(--muted);font-size:13px}
-.problem-entries a:hover,.topic-tiles a:hover,.last-reading:hover strong {color:var(--blue)}
+.topic-entries {display:grid;margin-top:10px}
+.topic-entries a {display:flex;align-items:center;gap:13px;min-height:50px;font-size:15px}
+.topic-entries svg {color:var(--blue)}
+.topic-entries small {font-variant-numeric:tabular-nums;margin-left:auto;white-space:nowrap;color:var(--muted);font-size:13px}
+.topic-entries a:hover,.topic-tiles a:hover,.last-reading:hover strong {color:var(--blue)}
 .home-sidebar .text-link {font-size:13px}
 .home-topics>h2 {border-bottom:1px solid var(--line);padding-bottom:16px}
-.home-topic-archive {margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
-.home-topic-archive>summary {min-height:36px;padding-block:8px;font-size:13px;color:var(--muted);cursor:pointer}
-.home-topic-archive .topic-tiles {margin-top:0}
+.topic-note {margin:8px 0 0;font-size:13px;color:var(--muted)}
 .topic-tiles {display:grid;gap:2px;margin-top:10px}
 .topic-tiles a {display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;font-size:14px}
 .topic-tiles a>span {color:var(--muted);font-size:12px;white-space:nowrap}

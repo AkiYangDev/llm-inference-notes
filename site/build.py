@@ -67,7 +67,7 @@ ARTICLE_TYPE_TOPICS = {
     '故障排查': 'engineering-practice',
     'PR 精读': 'pr-reviews',
 }
-HOME_TAGS = ('SGLang', 'Ascend', '入门', 'EPLB', '投机解码', 'PD 分离', 'KV Cache', '前缀缓存')
+HOME_TAGS = ('入门', 'EPLB', 'DeepSeek-V4', 'DSpark', 'MoE', 'PD 分离', 'KV Cache', '前缀缓存')
 CONTENT_ROLES = {
     'entry': {'label': '入门', 'description': '从具体问题开始，理解推理系统的基础概念，找到适合自己的第一篇文章。'},
     'advanced': {'label': '进阶', 'description': '从概念走向实现，适合已经掌握基础概念后继续进入 SGLang 与 DeepSeek 工程链路。'},
@@ -172,15 +172,16 @@ def icon(path):
     return f'<svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{path}"/></svg>'
 
 
-GUIDE_ICONS = {
-    'start': 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
-    'hardware-and-kernels': 'M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
-    'memory-and-long-context': 'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0',
-    'source': 'M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
-    'distributed-and-eplb': 'M9 3h6v6H9zM2 16h6v5H2zM16 16h6v5h-6zM12 9v3M5 16v-4h14v4',
+TOPIC_ICONS = {
+    'fundamentals': 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+    'ascend': 'M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+    'sglang': 'M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
+    'distributed': 'M9 3h6v6H9zM2 16h6v5H2zM16 16h6v5h-6zM12 9v3M5 16v-4h14v4',
     'performance': 'M4 19a10 10 0 1 1 16 0zM12 15l5-6M5 12h1m6-6v1',
-    'accuracy-and-sampling': 'M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l6-6m0 0V3m0 3h3',
-    'speculative': 'M13 2L4 14h7l-1 8 10-12h-8z',
+    'speculative-decoding': 'M13 2L4 14h7l-1 8 10-12h-8z',
+    'benchmark-tuning': 'M3 6h5m4 0h9M3 12h11m4 0h3M3 18h5m4 0h9M8 4h4v4H8zM14 10h4v4h-4zM8 16h4v4H8z',
+    'engineering-practice': 'M4 7h16a1 1 0 0 1 1 1v11H3V8a1 1 0 0 1 1-1zM8 7V4h8v3M3 12h18M10 12v2h4v-2',
+    'pr-reviews': 'M7 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0M5 7v10m2 2a2 2 0 1 1-4 0 2 2 0 1 1 4 0M20 19a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 17V9q0-3-3-3h-4m3-3-3 3 3 3',
 }
 
 
@@ -591,17 +592,12 @@ def build():
     for path in discovery['featured'] + discovery.get('starter_picks', []) + [p for guide in discovery['guides'] for p in guide['items']]:
         if path not in by_path:
             raise ValueError('Discovery links to an unpublished article: ' + path)
-    guide_links = ''.join(
-        f'<a href="{BASE}guides/#{g["id"]}">{icon(GUIDE_ICONS.get(g["id"], GUIDE_ICONS["start"]))}'
-        f'<span>{esc(g.get("short_title", g["title"]))}</span><small>{len(g["items"])} 篇</small></a>'
-        for g in discovery['guides']
-    )
     guide_sections = []
     for guide in discovery['guides']:
         members = [by_path[p] for p in guide['items']]
         links = ''.join(f'<li><a href="{a["url"]}"><span class="guide-number">{i:02d}</span><div><h3>{title_html(a["title"])}</h3><p>{esc(a["excerpt"])}</p><span class="guide-meta">{esc(a["role_label"])} · 约 {a["minutes"]} 分钟</span></div><span aria-hidden="true">↗</span></a></li>' for i, a in enumerate(members, 1))
         guide_sections.append(f'<section class="problem-guide" id="{guide["id"]}"><div class="guide-intro"><h2>{esc(guide["title"])}</h2><p>{esc(guide["description"])}</p><span>{len(members)} 篇 · 由浅入深</span></div><ol>{links}</ol></section>')
-    guides_body = f'<main id="main" class="archive wrap"><div class="archive-heading"><div><h1>按问题选读</h1><p>按你正在解决的问题，找到对应的概念、源码与实测文章。</p></div><a class="text-link" href="{BASE}series/">全部系列 →</a></div><nav class="guide-jumps" aria-label="选择当前问题">' + ''.join(f'<a href="#{g["id"]}">{esc(g["title"])}</a>' for g in discovery['guides']) + '</nav>' + ''.join(guide_sections) + f'<p class="map-note">需要查一个术语？<a href="{BASE}levels/reference/">打开速查文章 →</a></p></main>'
+    guides_body = f'<main id="main" class="archive wrap"><div class="archive-heading"><div><h1>按问题选读</h1><p>按你正在解决的问题，找到对应的概念、源码与实测文章。</p></div><a class="text-link" href="{BASE}series/">全部系列 →</a></div><nav class="guide-jumps" aria-label="选择当前问题">' + ''.join(f'<a href="#{g["id"]}">{esc(g.get("short_title", g["title"]))}</a>' for g in discovery['guides']) + '</nav>' + ''.join(guide_sections) + f'<p class="map-note">需要查一个术语？<a href="{BASE}levels/reference/">打开速查文章 →</a></p></main>'
     (OUT / 'guides').mkdir()
     (OUT / 'guides/index.html').write_text(shell('按问题阅读', guides_body, 'guides-page', 'guides/'), encoding='utf-8')
     published_articles = sorted(
@@ -618,7 +614,8 @@ def build():
     role_counts = Counter(a['role'] for a in articles)
     tag_counts = Counter(tag for a in articles for tag in a['tags'])
     topic_links = ''.join(
-        f'<a href="{BASE}topics/{t}/">{esc(TOPICS[t])}<span>{topic_counts[t]} 篇</span></a>'
+        f'<a href="{BASE}topics/{t}/">{icon(TOPIC_ICONS[t])}'
+        f'<span>{esc(TOPICS[t])}</span><small>{topic_counts[t]} 篇</small></a>'
         for t in TOPICS if t in topic_counts
     )
     home_tag_links = ''.join(
@@ -636,7 +633,7 @@ def build():
 <h1 id="hero-title">{SITE_NAME}</h1>
 <p class="hero-tagline">沿着一次请求读源码，用实测解释性能差异。</p>
 <div class="hero-actions">
-<a class="hero-link" href="{BASE}series/#ai-infra-foundation">{icon(GUIDE_ICONS['start'])} 从推理基础读起</a>
+<a class="hero-link" href="{BASE}series/#ai-infra-foundation">{icon(TOPIC_ICONS['fundamentals'])} 从推理基础读起</a>
 <a class="hero-link hero-link-secondary" href="{BASE}articles/">浏览全部文章 <span aria-hidden="true">→</span></a>
 </div>
 </div>
@@ -663,17 +660,14 @@ def build():
 </div>
 <aside class="home-sidebar" aria-label="阅读入口">
 <a class="last-reading" data-last-reading hidden><span>继续上次阅读</span><strong></strong></a>
-<section aria-labelledby="problem-title">
-<div class="section-heading"><h2 id="problem-title">按问题选读</h2><a class="text-link" href="{BASE}guides/">全部路线 <span aria-hidden="true">→</span></a></div>
-<nav class="problem-entries" aria-labelledby="problem-title">{guide_links}</nav>
+<section aria-labelledby="topic-index-title">
+<div class="section-heading"><h2 id="topic-index-title">按主题浏览</h2><a class="text-link" href="{BASE}guides/">按问题选读 <span aria-hidden="true">→</span></a></div>
+<nav class="topic-entries" aria-labelledby="topic-index-title">{topic_links}</nav>
+<p class="topic-note">一篇文章可以归入多个主题。</p>
 </section>
 <section class="home-topics" aria-labelledby="topics-title">
 <h2 id="topics-title">按标签找文章</h2>
 <nav class="topic-tiles" aria-labelledby="topics-title">{home_tag_links}</nav>
-<details class="home-topic-archive">
-<summary>查看文章分类</summary>
-<nav class="topic-tiles" aria-label="文章分类">{topic_links}</nav>
-</details>
 </section>
 </aside>
 </div>

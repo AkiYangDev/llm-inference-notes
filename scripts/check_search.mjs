@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {load} from 'cheerio';
 import {rankSearchResults, matchesQuery} from '../site/assets/search.mjs';
 
 const articles = JSON.parse(readFileSync(new URL('../_site/search.json', import.meta.url), 'utf8'));
@@ -30,6 +31,24 @@ assert.equal(matchesQuery('TPOT', 'ITL'),false, 'Distinct timing metrics must no
 assert.equal(matchesQuery('AL', 'acceptance rate'),false, 'Acceptance length is not a measured acceptance rate');
 assert.equal(matchesQuery('updated settings','TTFT'),false);
 console.log(`Search checks passed: ${articles.length} documents, unique results, multi-term matching and section ranking.`);
+
+// Cross-check the visible counts against the full archive, before client-side pagination.
+const readPage = route => load(readFileSync(new URL(`../_site/${route}index.html`, import.meta.url), 'utf8'));
+const home = readPage('');
+const base = '/llm-inference-notes/';
+const topicLinks = home('.topic-entries a');
+const expectedTopics = new Set(articles.flatMap(a => a.topic_ids || []).map(id => `${base}topics/${id}/`));
+assert.deepEqual(new Set(topicLinks.map((_, a) => home(a).attr('href')).get()), expectedTopics);
+assert.equal(topicLinks.length, expectedTopics.size);
+for (const link of home('.topic-entries a, .home-topics .topic-tiles a')) {
+  const href = home(link).attr('href');
+  assert.ok(href.startsWith(base + 'topics/') || href.startsWith(base + 'tags/'), href);
+  const archive = readPage(href.slice(base.length));
+  const count = archive('.archive-list .article-card').length;
+  assert.equal(home(link).text().trim(), archive('h1').text().trim() + count + ' 篇', href);
+}
+assert.equal(home(`.home-sidebar a[href="${base}guides/"]`).length, 1);
+console.log(`Homepage checks passed: ${topicLinks.length} topics, archive counts and reading guides.`);
 
 const redirects = JSON.parse(readFileSync(new URL('../site/redirects.json', import.meta.url), 'utf8'));
 for (const [oldRoute, newRoute] of Object.entries(redirects)) {
