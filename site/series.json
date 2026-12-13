@@ -61,6 +61,11 @@
         "description": "讲清 SWA、Mamba 与 Gated DeltaNet 如何把显存压成 O(1)，以及前缀缓存、投机回滚与异构内存池难题。"
       },
       {
+        "path": "docs/fundamentals/sparse-attention-nsa-dsa-yoco-primer.md",
+        "label": "稀疏注意力与长上下文新范式",
+        "description": "讲清 NSA 三路原生稀疏、DSA Lightning Indexer、IndexCache 跨层复用与 YOCO 140-token 有界重放。"
+      },
+      {
         "path": "docs/fundamentals/rope-and-mla-decoupled-rope-primer.md",
         "label": "RoPE 与 MLA 解耦位置编码",
         "description": "用 2D 旋转与多速时钟直觉讲清词序感知、YaRN 长上下文外推，以及 DeepSeek MLA 矩阵吸收冲突。"

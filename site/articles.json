@@ -72,6 +72,19 @@
     "topic": "fundamentals",
     "role": "entry"
   },
+  "docs/fundamentals/sparse-attention-nsa-dsa-yoco-primer.md": {
+    "summary": "从 128K MLA 的 280 GB 单步 HBM 带宽账切入，用 7 张图讲清 NSA 三路原生稀疏、DSA FP8 Lightning Indexer 与 IndexCache 跨层复用、YOCO 全局 KV 共享与 140-token 有界重放，以及 3FS 前缀缓存 SWA 恢复链路。",
+    "category": "基础原理",
+    "tags": [
+      "Attention",
+      "长上下文",
+      "KV Cache",
+      "YOCO",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/fundamentals/llm-accuracy-eval-and-debugging-primer.md": {
     "summary": "零基础精度评测与数值排障指南，用 7 张图讲清 Logits/KL 对齐、PPL 与 GSM8K 小样本标准误，区分正常浮点抖动与真 Bug，并梳理外围隔离、64 层二分定位与 6 类算子误差指纹。",
     "category": "基础原理",
@@ -1795,7 +1808,12 @@
   },
   "docs/performance/deepinfer-ascend-950dt-three-graph-zos-source-analysis.md": {
     "home_summary": "拆开一次 Decode，看三张图如何共用内存，以及 CPU 调度如何与设备计算重叠。",
-    "title_keep": ["共享内存池", "异步调度", "Ascend 950DT", "主机气泡"],
+    "title_keep": [
+      "共享内存池",
+      "异步调度",
+      "Ascend 950DT",
+      "主机气泡"
+    ],
     "summary": "基于 DeepInfer@70081482 与 sglang@c92a64a1，用 6 张图逐层剖析 Ascend 950DT 23 ms Decode 步中的三图共享 graph_memory_pool、ZOS 四阶段异步循环与 remap 设备端拼接、MappedHostMemoryTensor 双向零拷贝 I/O 及图外 replay_done 同步状态机。",
     "category": "性能分析",
     "tags": [
@@ -1812,7 +1830,10 @@
   },
   "docs/performance/deepinfer-ascend-950dt-yoco-swa-bounded-replay-source-analysis.md": {
     "home_summary": "沿一次前缀命中，追踪滑动窗口如何恢复历史状态，以及哪些 token 需要重新计算。",
-    "title_keep": ["有界重放", "落盘布局"],
+    "title_keep": [
+      "有界重放",
+      "落盘布局"
+    ],
     "summary": "基于 DeepInfer@70081482 与 sglang@c92a64a1，用 6 张图逐层剖析 YOCO SWA 140-token 有界重放如何把 Prefill 计算量减半、StateBlock 低高地址分区与 134 槽位环形缓冲设计、Ascend TileLang 宽环重排核、mask/compact 两级验收及 SGLang 950DT 三道门禁解锁路径。",
     "category": "性能分析",
     "tags": [
@@ -1829,7 +1850,13 @@
   },
   "docs/performance/deepinfer-ascend-950dt-tilelang-ops-source-analysis.md": {
     "home_summary": "从 FP4 量化和采样两个例子，看查表如何省去除法，采样如何绕开全词表排序。",
-    "title_keep": ["Ascend 950DT", "算子模块", "免除法", "无状态", "批不变采样"],
+    "title_keep": [
+      "Ascend 950DT",
+      "算子模块",
+      "免除法",
+      "无状态",
+      "批不变采样"
+    ],
     "summary": "基于 DeepInfer@70081482 与 sgl-kernel-npu #1134，用 8 张图系统剖析 Ascend 950DT 的 33 个 TileLang 生产算子模块：SimdVF/SimtVF 与多级 UB 流水骨架、免除法 8 项寄存器 LUT 与粘滞位 FP4 打包、零排序 16 轮四分搜索与 2^31 两级定点无状态批不变采样。",
     "category": "性能分析",
     "tags": [
@@ -1846,7 +1873,13 @@
   },
   "docs/performance/deepinfer-mhc-and-engram-inference-source-analysis.md": {
     "home_summary": "沿一次前向计算，追踪 mHC 推迟合并的时机，以及 Engram 如何提前取回主机上的数据。",
-    "title_keep": ["流形约束超连接", "推理侧", "怎么落地", "惰性合并", "Host 卸载"],
+    "title_keep": [
+      "流形约束超连接",
+      "推理侧",
+      "怎么落地",
+      "惰性合并",
+      "Host 卸载"
+    ],
     "summary": "基于 DeepInfer@70081482 与 sglang@c92a64a1，用 8 张图拆解 4 路 mHC 的 HCLazyPostData 惰性合并与 mega_mhc 五合一融合、Engram 压缩词表与第 0 层前异步预取、hc_post_intervention 交汇点，以及 GPU RDMA 对比 SGLang 950DT 两条 Host 卸载路线。",
     "category": "性能分析",
     "tags": [
@@ -1863,7 +1896,12 @@
   },
   "docs/performance/deepinfer-dflash-and-varlen-mtp-source-analysis.md": {
     "home_summary": "跟着一轮解码，看 DFlash 如何并行生成草稿，以及静态图怎样处理不同的草稿长度。",
-    "title_keep": ["块级并行草稿", "变长 MTP", "投机解码", "静态图"],
+    "title_keep": [
+      "块级并行草稿",
+      "变长 MTP",
+      "投机解码",
+      "静态图"
+    ],
     "summary": "对照 DeepInfer@70081482 与 sglang@c92a64a1，用 8 张图和小数字例子讲透 DFlash 块级并行草稿、SWA 环形槽位覆写不变量、低秩 Markov 与 ConfidenceHead、累积置信度变长拍卖、ZOS 两段式分工（CPU 看 N-2 定大桶、设备看 N-1 分小格）及三图共享池完整时序。",
     "category": "性能分析",
     "tags": [

@@ -14,6 +14,7 @@
 - [什么是 mHC（多流超连接）与 Engram（条件查表记忆）？新一代模型架构为什么不只是加宽 MoE](mhc-and-engram-architecture-primer.md)：从加宽 MoE 撞上的单路残差与静态词典两堵墙切入，用 7 张图讲清 mHC 四路残差与 Sinkhorn 双随机矩阵约束、Engram 词表压缩与多头素数哈希、Lazy Post 五合一融合以及 Host RDMA 异步预取。
 - [什么是 FlashAttention 与长上下文瓶颈？从 O(N²) 显存墙、分块计算到 Context Parallelism](what-is-flashattention-and-long-context.md)：零基础全景入门，用 7 张图讲清 128K 显存墙、片上分块 Tiling、Online Softmax、FlashDecoding 与 Ring / Ulysses 上下文并行。
 - [线性注意力与混合架构推理入门：SWA、Mamba、Gated DeltaNet 的 O(1) 显存与引擎难题](linear-attention-and-hybrid-architecture-primer.md)：零基础全景入门，用 7 张图讲清 SWA、Mamba 与 Gated DeltaNet 如何把状态压成 O(1)、3:1 混合架构为何兼顾省显存与精确回忆，以及 Prefix Cache 快照、投机解码回滚与异构双内存池三大引擎难题。
+- [稀疏注意力与长上下文新范式入门：NSA、DSA、Lightning Indexer 与 YOCO 怎么打破 128K 带宽墙](sparse-attention-nsa-dsa-yoco-primer.md)：从 128K MLA 的 280 GB 单步带宽账切入，用 7 张图讲清 NSA 三路硬件对齐稀疏、DSA FP8 Lightning Indexer 与 IndexCache 跨层复用、YOCO 共享全局 KV 与 140-token 有界重放，以及分布式前缀缓存 SWA 恢复机制。
 - [大模型推理显存手算指南：权重、KV Cache、激活值、Graph 池与 OOM 排查](llm-inference-memory-budget-guide.md)：零基础全景入门，用 7 张图和 64 GB 单卡手算账，讲清静动态显存切分、`allocated` 与 `reserved` 碎片、四大隐形显存刺客以及不同阶段 OOM 的排障路径。
 - [NVIDIA GPU 架构完全入门：SM、Warp、Tensor Core、HBM/SRAM 与 NVLink 到底怎么协同工作？](nvidia-gpu-architecture-primer.md)：零基础硬件底座入门，以 H100 / Blackwell 为例用 7 张图讲清 SM 内部解剖、Warp 零开销切换藏延迟、合并访存与 Bank Conflict、TMA / NVLink，并与昇腾 Ascend NPU 横向对照。
 - [AI 推理的宿主机瓶颈入门：CPU 绑核、NUMA、PCIe 拓扑、Pinned Memory 与大页内存为什么能卡死千亿模型](host-cpu-numa-pcie-bottleneck-primer.md)：沿宿主机到加速卡的物理链路，用 7 张图与 10 分钟上架体检表讲清 NUMA 跨节点绕路、CPU 绑核与 cgroup/IRQ 干扰、PCIe `PIX` vs `SYS` 与 ACS 陷阱、Pinned Memory 一跳直通及 2 MB / 1 GB 大页与 THP `defrag` 尖刺。
