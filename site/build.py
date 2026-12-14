@@ -12,11 +12,13 @@ import json
 import re
 import shutil
 import subprocess
+import sys
+import time
 import markdown
 from math_blocks import MathBlocksExtension
 from publishing import SITE_NAME, history, evidence_panel, metadata, feeds, PAGES, verification_meta
 from reading import reading_minutes, mobile_directory, source_status
-from social_cards import make_card, make_site_cover
+from social_cards import make_card, make_site_cover, prune_card_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / '_site'
@@ -414,8 +416,9 @@ def reading_map(series, articles):
     return ''.join(blocks)
 
 
-def build():
-    if not (ROOT / 'node_modules/mermaid').exists():
+def build(skip_enhance=False):
+    t_start = time.perf_counter()
+    if not skip_enhance and not (ROOT / 'node_modules/mermaid').exists():
         raise RuntimeError('Install site dependencies first: pnpm install --frozen-lockfile --ignore-scripts')
     PAGES.clear()
     if OUT.exists():
@@ -832,8 +835,15 @@ def build():
     error = f'<main id="main" class="error-page wrap"><span class="mascot mascot-lost" aria-hidden="true"></span><span class="eyebrow">404 / PAGE NOT FOUND</span><h1>这一页，游到别处去了。</h1><p>链接可能已经变更，可以从文章目录继续阅读。</p><a class="button-primary" href="{BASE}articles/">浏览文章 →</a></main>'
     (OUT / '404.html').write_text(shell('页面未找到', error, route='404.html'), encoding='utf-8')
     feeds(OUT, published_articles, ORIGIN, BASE)
-    subprocess.run(['node', str(ROOT / 'scripts/enhance_site.mjs')], cwd=ROOT, check=True)
-    print(f'Built {len(articles)} article(s), {len(topic_counts)} topic(s), {len(skills)} skill(s) into {OUT}')
+    prune_card_cache()
+    t_py = time.perf_counter() - t_start
+    if not skip_enhance:
+        t_node_start = time.perf_counter()
+        subprocess.run(['node', str(ROOT / 'scripts/enhance_site.mjs')], cwd=ROOT, check=True)
+        t_node = time.perf_counter() - t_node_start
+        print(f'Built {len(articles)} article(s), {len(topic_counts)} topic(s), {len(skills)} skill(s) into {OUT} (python {t_py:.2f}s, enhance {t_node:.2f}s)')
+    else:
+        print(f'Built {len(articles)} article(s), {len(topic_counts)} topic(s), {len(skills)} skill(s) into {OUT} (python {t_py:.2f}s, enhance skipped)')
 
 if __name__ == '__main__':
-    build()
+    build(skip_enhance='--skip-enhance' in sys.argv[1:])

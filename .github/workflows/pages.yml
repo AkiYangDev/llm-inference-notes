@@ -7,14 +7,20 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -32,27 +38,19 @@ jobs:
           node-version: '22'
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile --ignore-scripts
-      - name: Cache Playwright Chromium
-        id: playwright-cache
+      - name: Cache incremental build artifacts
         uses: actions/cache@v4
         with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-      - name: Install Playwright Chromium
-        run: |
-          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" != "true" ]; then
-            pnpm exec playwright install --only-shell chromium
-          fi
-          SHELL_BIN=$(find ~/.cache/ms-playwright -maxdepth 4 -type f -name 'chrome-headless-shell' 2>/dev/null | head -n 1 || true)
-          if [ -z "$SHELL_BIN" ] || ldd "$SHELL_BIN" | grep -q "not found"; then
-            pnpm exec playwright install-deps chromium
-          fi
+          path: .build-cache
+          key: build-cache-v1-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'scripts/render_diagrams.mjs', 'scripts/enhance_site.mjs', 'site/social_cards.py') }}-${{ github.sha }}
+          restore-keys: |
+            build-cache-v1-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'scripts/render_diagrams.mjs', 'scripts/enhance_site.mjs', 'site/social_cards.py') }}-
       - name: Cache Noto Sans CJK font
         uses: actions/cache@v4
         with:
           path: ~/.cache/noto-cjk
           key: noto-cjk-regular-v1
-      - name: Install Noto Sans CJK font
+      - name: Prepare Noto Sans CJK font
         run: |
           set -euo pipefail
           mkdir -p ~/.cache/noto-cjk
@@ -68,26 +66,41 @@ jobs:
           fi
           sudo mkdir -p /usr/share/fonts/opentype/noto
           sudo cp -f ~/.cache/noto-cjk/NotoSansCJK-Regular.ttc /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc
+      - name: Check docs and build HTML
+        run: |
+          python scripts/check_docs.py --strict-style
+          python site/build.py --skip-enhance
+      - name: Check Mermaid cache misses
+        id: preflight
+        run: node scripts/enhance_site.mjs --check-misses | tee -a "$GITHUB_OUTPUT"
+      - name: Cache Playwright Chromium
+        if: steps.preflight.outputs.needs_playwright == 'true'
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install Playwright Chromium and register CJK font
+        if: steps.preflight.outputs.needs_playwright == 'true'
+        run: |
+          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" != "true" ]; then
+            pnpm exec playwright install --only-shell chromium
+          fi
+          SHELL_BIN=$(find ~/.cache/ms-playwright -maxdepth 4 -type f -name 'chrome-headless-shell' 2>/dev/null | head -n 1 || true)
+          if [ -z "$SHELL_BIN" ] || ldd "$SHELL_BIN" | grep -q "not found"; then
+            pnpm exec playwright install-deps chromium
+          fi
           fc-cache -f /usr/share/fonts/opentype/noto
-      - run: python scripts/check_docs.py
-      - run: python site/build.py
-      - run: python scripts/check_site.py
-      - run: python scripts/check_math.py
-      - run: node scripts/check_search.mjs
-      - run: node --input-type=module --check < site/assets/app.js
+      - name: Enhance site and run checks
+        run: |
+          node scripts/enhance_site.mjs
+          python scripts/check_site.py
+          python scripts/check_math.py
+          node scripts/check_search.mjs
+          node --input-type=module --check < site/assets/app.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

@@ -10,13 +10,55 @@ from xml.etree import ElementTree as ET
 
 SITE_NAME = '大模型推理笔记'
 PAGES = {}
+_HISTORY_CACHE = {}
+
+
+def _load_history_map(root):
+    key = str(Path(root).resolve())
+    cached = _HISTORY_CACHE.get(key)
+    if cached is not None:
+        return cached
+    try:
+        raw = subprocess.check_output(
+            ['git', '-c', 'core.quotepath=false', 'log', '--name-status', '--find-renames', '--format=COMMIT %cI'],
+            cwd=root,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            encoding='utf-8',
+        )
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        _HISTORY_CACHE[key] = {}
+        return {}
+    alias = {}
+    records = {}
+    cur_date = None
+    for line in raw.splitlines():
+        if line.startswith('COMMIT '):
+            cur_date = line[7:].strip()
+            continue
+        if not line or '\t' not in line or not cur_date:
+            continue
+        parts = line.split('\t')
+        status = parts[0]
+        if status.startswith('R') and len(parts) == 3:
+            old_p, new_p = parts[1], parts[2]
+            target = alias.get(new_p, new_p)
+            alias[old_p] = target
+            rec = records.setdefault(target, {'modified': cur_date, 'published': cur_date})
+            rec['published'] = cur_date
+        elif len(parts) >= 2:
+            p_str = parts[1]
+            target = alias.get(p_str, p_str)
+            rec = records.setdefault(target, {'modified': cur_date, 'published': cur_date})
+            rec['published'] = cur_date
+    _HISTORY_CACHE[key] = records
+    return records
+
 
 def history(root, path):
-    try:
-        lines = subprocess.check_output(['git', 'log', '--follow', '--format=%cI', '--', str(path.relative_to(root))], cwd=root, stderr=subprocess.DEVNULL, text=True).splitlines()
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        return {}
-    return {'published': lines[-1], 'modified': lines[0]} if lines else {}
+    rel = Path(path).relative_to(root).as_posix()
+    rec = _load_history_map(root).get(rel)
+    return dict(rec) if rec else {}
 
 def source_evidence(source):
     intro = re.split(r'^## ', source, maxsplit=1, flags=re.M)[0]
