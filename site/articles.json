@@ -1960,7 +1960,7 @@
       "处在什么梯队",
       "V4.1 架构原理解析"
     ],
-    "summary": "逐文件比对 DeepSeek-V4.1-Flash-1214 与上一版 1017 的真实异同，配 7 张自绘深浅色 SVG 与 6 张机制图横向对标 GPT-6.3 Astra、Claude Opus 5.5、Kimi K3.1 Pro 与 MiniMax M4，手算 510.29 GB 盘面权重、890 B 全局 KV 与 2.58 MiB 本地 SWA，解析 CED、CSA2、mHC、Engram 与 DSpark。",
+    "summary": "逐文件比对 DeepSeek-V4.1-Flash-1214 与上一版 1017 的真实异同，配 7 张自绘深浅色 SVG 与 5 张机制图横向对标 GPT-6.3 Astra、Claude Opus 5.5、Kimi K3.1 Pro 与 MiniMax M4，手算 510.29 GB 盘面权重、890 B 全局 KV 与 2.58 MiB 本地 SWA，解析 CED、CSA2、mHC、Engram 与 DSpark。",
     "category": "基础原理",
     "tags": [
       "DeepSeek-V4.1",
