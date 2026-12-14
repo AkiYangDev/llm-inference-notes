@@ -1960,7 +1960,7 @@
       "Prefill 只算 8B",
       "890 字节"
     ],
-    "summary": "对照官方 DeepSeek-V4.1-Flash-1214 仓库源码与 config.json，用 8 张机制图拆解 1214 并行工具调用与 CUA 升级、763B 参数和 890 B/tok 全局 KV 精确手算、40 层非对称 CED 与 SWA 有界重放、CSA2 分层索引、mHC 错拍流水、Engram 196B 查表及原生 DSpark 投机解码。",
+    "summary": "对照官方 DeepSeek-V4.1-Flash-1214 源码与 config.json，用 11 张图表横向对标 GPT-6.3 Astra、Claude Opus 5.5、Kimi K3.1 Pro 与 MiniMax M4 的能力与价格站位，手算 763B 参数与 890 B/tok 全局 KV，解析 CED、CSA2 分层索引、mHC、Engram 与 DSpark。",
     "category": "基础原理",
     "tags": [
       "DeepSeek-V4.1",

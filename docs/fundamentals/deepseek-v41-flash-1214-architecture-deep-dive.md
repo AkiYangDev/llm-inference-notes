@@ -9,7 +9,7 @@
 <details markdown="1">
 <summary>源码基线与数据来源说明</summary>
 
-本文全部维度、层号、量化粒度与模块计算流程均逐行核对自官方开源仓库 `deepseek-ai/DeepSeek-V4.1-Flash-1214@8108c1f477ea07125394e8be834696f6f9b13cfe` 中的 `config.json`、`README.md` 与 `inference/model.py`，架构论文参考 `arXiv:2609.19969`（*DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression*），生产推理侧核对 SGLang 的 `DeepSeek-V4_1.mdx` 与 `deepseek_v41.py` / `deepseek_v4_replay_tail.py` / `deepseek_v4_boundary.py`。
+本文全部维度、层号、量化粒度与模块计算流程均逐行核对自官方开源仓库 `deepseek-ai/DeepSeek-V4.1-Flash-1214@8108c1f477ea07125394e8be834696f6f9b13cfe` 中的 `config.json`、`README.md` 与 `inference/model.py`，架构论文参考 `arXiv:2609.19969`（*DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression*），`GPT-6.3 Astra` 横向对照数据核对自 OpenAI 2026 年 12 月 11 日官方发布评测表（两表在 `Claude Opus 5.5` 的 `Terminal-Bench-Science 0.1` 得分同为 `63.3`），生产推理侧核对 SGLang 的 `DeepSeek-V4_1.mdx` 与 `deepseek_v41.py` / `deepseek_v4_replay_tail.py` / `deepseek_v4_boundary.py`。
 
 </details>
 
@@ -28,15 +28,15 @@ flowchart LR
 
 因为 `1214` 的模型骨架与 `1017` 完全同构，所有跳分都来自后训练、数据工程、多算力联合训练以及 Agent 交互范式的重塑。把官方模型卡里的评测成绩直接摆出来，变化集中在**长程编程、科学研究终端操作、自主操作电脑（CUA）和前沿数学推理**四条硬核赛道上：
 
-| 评测基准 | DS-V4.1-Flash-1214 | DS-V4.1-Flash-1017 | Minimax M4 | Kimi K3.1 Pro | GPT 6.2 Sol | Claude Opus 5.5 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Terminal-Bench 4.1 | **61.1** | 39.2 | 56.6 | 68.2 | 61.5 | 66.4 |
-| Terminal-Bench Science 0.1 | **46.5** | 11.3 | 42.9 | 38.1 | 67.1 | 63.3 |
-| SWE-sweep | **13.1** | 4.9 | 3.9 | 2.9 | 11.6 | 10.1 |
-| OSWorld V2.1 | **83.3** | 74.9 | 80.0 | 79.6 | 75.5 | 87.2 |
-| THU-ResearchMath | **65.7** | 42.7 | 44.3 | 53.9 | 86.2 | 81.3 |
+| 评测基准 | DS-V4.1-Flash-1214 | DS-V4.1-Flash-1017 | MiniMax M4 | Kimi K3.1 Pro | GPT-6.2 Sol | Claude Opus 5.5 | GPT-6.3 Astra* |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Terminal-Bench 4.1 | **61.1** | 39.2 | 56.6 | 68.2 | 61.5 | 66.4 | **67.3** |
+| Terminal-Bench Science 0.1 | **46.5** | 11.3 | 42.9 | 38.1 | 67.1 | 63.3 | **78.9** |
+| SWE-sweep | **13.1** | 4.9 | 3.9 | 2.9 | 11.6 | 10.1 | 未公开 |
+| OSWorld V2.1 | **83.3** | 74.9 | 80.0 | 79.6 | 75.5 | **87.2** | 未公开 |
+| THU-ResearchMath | **65.7** | 42.7 | 44.3 | 53.9 | **86.2** | 81.3 | 未公开 |
 
-官方注明，代码智能体评测跑在 Claude Code 框架下，`THU-ResearchMath` 是清华大学求真书院提供的 65 道研究级数学私有测试集。以一个 Decode 仅激活 16B 的 Flash 级模型拿到这组分数，整体已经站到体量数倍于它的开源旗舰同一梯队里，在 `SWE-sweep` 上甚至反超榜单上的两家闭源模型。
+官方注明，前六列数据来自 DeepSeek-V4.1-Flash-1214 模型卡（代码智能体跑在 Claude Code 框架下，`THU-ResearchMath` 为清华大学求真书院 65 题研究级数学私有集）；最右列 `GPT-6.3 Astra*` 数据来自 OpenAI 2026 年 12 月 11 日官方发布表（中等思考强度，与 DeepSeek 表在 `Claude Opus 5.5` 的 `Terminal-Bench Science 0.1` 均为 `63.3`、`Terminal-Bench 4.1` 为 `65.8` vs `66.4`，口径高度可比；`GPT-6.3 Astra` 官方未单独公布新版 `OSWorld V2.1` 与 `SWE-sweep` 同口径分）。
 
 比单纯涨分更值得推理工程师琢磨的，是 `1214` 在 **性能-墙钟时间帕累托前沿（Performance vs. Wall-Clock Time Pareto Frontier）** 上的改法。做过 Coding Agent 或 Computer Use 的人都知道，真正把用户等疯的往往不是模型吐字慢，而是“模型思考一下 → 调一次 `grep` → 等工具返回 → 重新 Prefill → 再调一次 `read_file` → 再等返回”的串行乒乓轮次。`1214` 保持总输出 Token 数与 `1017` 基本持平，但通过强化**并行工具调用（Parallel Tool Calling）**，把原本拆成四五轮独立来回的读文件、查日志、跑测试合并进同一轮发出，大幅削减工具等待与多轮重进队列的次数，直接把端到端完成任务的时间压了一大截。
 
@@ -57,6 +57,85 @@ flowchart LR
 其次是**英伟达与华为昇腾 950DT 联合训练**。过去国产算力多停留在推理适配层，这次 `1214` 明确由异构集群联合训练产出 763B 级开源权重，再配合官方持续开源的昇腾生产级推理框架 DeepInfer，训练与推理两端都在向跨硬件同构收敛。
 
 最后是**权重零改造替换与协议工程化**。因为 `config.json` 与 `1017` 完全一致，已部署 SGLang、vLLM 或 DeepInfer 的服务直接换权重就能起服。仓库还把 `encoding/encoding.py` 定为提示词编码的权威参考（明确写出与 `chat_template.jinja` 冲突时以 `encoding` 为准），并同步开源了 Rust 编写、带 Python 绑定的 `deepseek-recipe`，把 Messages / Chat Completions / Responses API 到 DeepSeek V4/V4.1 词元及流式思考、工具调用的编解码收进统一协议库。
+
+## 这组 Benchmark 分数到底处在什么水平
+
+光看上面那张 7 列数字表，没天天盯榜单的读者很容易犯迷糊：为什么 `SWE-sweep` 全场最高才 `13.1`，而 `OSWorld V2.1` 动辄八十多分？`MiniMax M4`、`Kimi K3.1 Pro`、`GPT-6.2 Sol`、`Claude Opus 5.5` 和三天前刚发布的 `GPT-6.3 Astra` 各自是什么体量、什么价位？把“考什么”和“对手是谁”摊开，才能看清 `DeepSeek-V4.1-Flash-1214` 的真实站位。
+
+### 先看清五道考题分别在考什么
+
+这五个基准覆盖的是 2026 年底最硬的五类 Agent 与前沿推理能力，题型难度和打分口径差异极大：
+
+| 评测基准 | 考什么任务 | 为什么分数落在当前区间 |
+| --- | --- | --- |
+| Terminal-Bench 4.1 | 跨软件、运维、安全、科研的容器隔离命令行长程任务 | v4.1 专门封堵了 Agent 篡改判题脚本的 Reward Hacking，每步都吃实打实的 Shell 排障与环境操作能力 |
+| Terminal-Bench Science 0.1 | 在终端里完成跨学科科研计算、代码复现与实验验证 | 同时压榨深层专业知识密度和长链条科学推理，最容易拉开小激活模型和顶级闭源旗舰的差距 |
+| SWE-sweep | Meta 与 SWE-bench 原班作者提出，**不给任何 Issue 描述或报错线索**，把 Agent 直接丢进真实大仓库自主巡检、找 Bug 并修复 | 没有任务提示、完全靠自主探索和代码审计，目前所有顶级模型都只在个位数到十出头区间 |
+| OSWorld V2.1 | XLANG Lab 2026 年 9 月发布的 108 道真实桌面操作题（人类中位耗时约 1.6 小时，动辄数百步鼠标键盘与视觉交互） | 榜单采用检查点部分得分（Partial Credit）口径，所以头部模型落在 75–87 分区间，极度考验原生视觉定位与长程状态记忆 |
+| THU-ResearchMath | 清华大学求真书院 65 道本科高年级到研究生研究级数学私有题 | 题库未公开、无训练数据污染风险，直测模型纯粹的数学推理天花板 |
+
+### 把六款参照模型的体量、激活参数与价格摆到同一张桌子上
+
+很多评测只比分数、不比体重和价格，这在推理工程里是不完整的。把 `1214` 和榜上五款 2026 年底主流模型（含 12 月 11 日刚发布的 OpenAI 旗舰 `GPT-6.3 Astra`）拉到同一张参数与价格对照表里，反差立刻一目了然：
+
+| 模型（发布时间） | 开源 / 定位 | 总参数 / 每 Token 激活 | 上下文窗口 | 官方 API 标准价（输入 / 缓存命中 / 输出，美元每百万 Token） |
+| --- | --- | --- | ---: | --- |
+| **DeepSeek-V4.1-Flash-1214**（2026.12.14） | MIT 开源 / 极速 Flash | **763B / Prefill 8B + Decode 16B** | 1M | 错峰 **0.15 / 0.003 / 0.60**；高峰 **0.30 / 0.006 / 1.20** |
+| MiniMax M4（2026.12） | 开放权重 / 开源旗舰 | 约 2.74T / 约 **66B**（68 层） | 1M | 标准 0.80 / 0.05 / 3.10（高速档 1.60 / 0.10 / 6.20） |
+| Kimi K3.1 Pro（2026.11） | 开放权重 / 开源旗舰 | 约 2.8T / 约 **104B**（93 层，1.56 TB） | 1M | 标准 2.00 / 0.20 / 10.00（高速档 4.00 / 20.00） |
+| GPT-6.2 Sol（2026.11.17） | 闭源 / OpenAI 中档高效主力 | 未公开 | 1.05M | 2.00 / 0.10 / 10.00（超 272K 输入涨至 4.00） |
+| Claude Opus 5.5（2026.09.22） | 闭源 / Anthropic 旗舰 | 未公开 | 1M | 4.00 / 0.20 / 20.00（Fast 模式 8.00 / 40.00） |
+| **GPT-6.3 Astra**（2026.12.11） | 闭源 / OpenAI 顶配旗舰 | 未公开 | 约 1.1M | **8.00 / 0.40 / 40.00**（超 272K 涨至 16.00 / 0.80 / 60.00） |
+
+先看两张同口径的横向柱状图。第一张是检验综合命令行编程与工程实操的 `Terminal-Bench 4.1`：
+
+```mermaid
+xychart-beta
+    title "Terminal-Bench 4.1 横向对比（命令行工程与长程 Agent）"
+    x-axis ["V4.1-1017", "MiniMax M4", "V4.1-1214", "GPT-6.2 Sol", "Opus 5.5", "GPT-6.3 Astra", "Kimi K3.1 Pro"]
+    y-axis "Score (%)" 0 --> 80
+    bar [39.2, 56.6, 61.1, 61.5, 66.4, 67.3, 68.2]
+```
+
+第二张是最吃深层知识储备与科学推理上限的 `Terminal-Bench-Science 0.1`（OpenAI 12 月 11 日表与 DeepSeek 12 月 14 日表在 `Claude Opus 5.5 = 63.3` 处精确同口径对齐）：
+
+```mermaid
+xychart-beta
+    title "Terminal-Bench-Science 0.1 横向对比（科研终端硬核推理）"
+    x-axis ["V4.1-1017", "Kimi K3.1 Pro", "MiniMax M4", "V4.1-1214", "Opus 5.5", "GPT-6.2 Sol", "GPT-6.3 Astra"]
+    y-axis "Score (%)" 0 --> 90
+    bar [11.3, 38.1, 42.9, 46.5, 63.3, 67.1, 78.9]
+```
+
+### 一句话定性：越级压过万亿级开源旗舰，逼近闭源主力，但距 GPT-6.3 Astra 的科研天花板仍有明确代差
+
+把上面两张图和另外三项指标（`SWE-sweep`、`OSWorld V2.1`、`THU-ResearchMath`）合在一起看，`DeepSeek-V4.1-Flash-1214` 的真实能力画像可以切得非常精准，不拔高也不贬低：
+
+1. **横扫开源阵营：用 1/4 到 1/6 的激活参数，打赢 2.7T–2.8T 级开源旗舰**。`MiniMax M4` 总参约 2.74T、激活 66B（Decode 激活量是 `1214` 的 4.1 倍，Prefill 是 8.2 倍），`1214` 在全部 5 项测试里打出 **5:0 全胜**（`SWE-sweep` 13.1 vs 3.9，`THU-ResearchMath` 65.7 vs 44.3）。`Kimi K3.1 Pro` 总参约 2.8T、激活高达 104B（Decode 激活量是 `1214` 的 6.5 倍，Prefill 更是 13 倍，单权重就要 1.56 TB 必须多机部署），`1214` 照样在 5 项里赢下 4 项，只在 `Terminal-Bench 4.1` 落后 7.1 分（61.1 vs 68.2）。DeepSeek 官方说“整体性能追平体量数倍于它的开源模型”，指的就是这组硬数据。
+2. **对比闭源中档主力与旧旗舰：工程 Agent 局部反超，硬科研和数学退居次席**。面对 OpenAI 11 月的中档主力 `GPT-6.2 Sol`（价位约 `1214` 的 7–17 倍），`1214` 在 `Terminal-Bench 4.1` 打平（61.1 vs 61.5），在自主找 Bug 的 `SWE-sweep`（13.1 vs 11.6）和桌面操作 `OSWorld V2.1`（83.3 vs 75.5）实现反超；面对 Anthropic 旗舰 `Claude Opus 5.5`（价位约 `1214` 的 13–33 倍），`1214` 在 `SWE-sweep` 夺得全场第一（13.1 vs 10.1），`OSWorld V2.1`（83.3 vs 87.2）与 `Terminal-Bench 4.1`（61.1 vs 66.4）也咬在 4–5 分以内。但一旦切到纯科研终端（`46.5` vs `63.3 / 67.1`）和研究级数学（`65.7` vs `81.3 / 86.2`），16B 激活参数的物理上限就显露出来，稳定落后 16–21 分。
+3. **直面闭源顶配天花板 `GPT-6.3 Astra`：日常工程省出几十倍账单，科研上限留给超重旗舰**。OpenAI 于 12 月 11 日发布的 `GPT-6.3 Astra` 代表当下闭源算力堆出来的最高上限：在 `Terminal-Bench 4.1` 上拿到 `67.3`（领先 `1214` 6.2 分），在 `Terminal-Bench-Science 0.1` 上直接飙到 **`78.9`**，拉开 `1214` 整整 **32.4 分**的代差，还自带原生音视频流理解和 24 小时 Persistent 持久推理模式。但对应的账单也极重：标准输出价 40 美元/百万 Token 是 `1214` 错峰价的 **67 倍**、高峰价的 **33 倍**；而超过 272K 长上下文时 `GPT-6.3 Astra` 还会触发双倍计费（16 / 0.80 / 60 美元），此时长上下文高频 Agent 缓存命中单价更是达到 `1214`（0.003–0.006 美元）的 **133 到 266 倍**。
+
+把这六款模型按“能力梯队 × 体量与成本”放进一张业务选型全景图，团队落地方案一眼就能拍板：
+
+```mermaid
+flowchart TD
+    subgraph T1["顶配闭源天花板（输入 4–8 美元 / 输出 20–40 美元）"]
+        M_A["GPT-6.3 Astra<br/>Science 78.9 / TB4.1 67.3<br/>科研深水区与 24h 持久推理首选，长上下文成本极高"]
+        M_C["Claude Opus 5.5<br/>OSWorld 87.2 / THU-Math 81.3<br/>综合桌面操作与复杂数学推理标杆"]
+    end
+    subgraph T2["闭源主力 & 万亿级开源巨无霸（输入 0.8–2 美元 / 输出 3.1–10 美元）"]
+        M_S["GPT-6.2 Sol<br/>THU-Math 86.2 / Science 67.1<br/>数理均衡主力，CUA 偏弱"]
+        M_K["Kimi K3.1 Pro (2.8T / 104B 激活)<br/>TB4.1 68.2 领跑开源，需多机 1.56 TB 部署"]
+        M_M["MiniMax M4 (2.74T / 66B 激活)<br/>全模态开源大杯，5 项均被 1214 越级反超"]
+    end
+    subgraph T3["轻量极速 Flash 越级层（输入 0.15–0.30 美元 / 缓存 0.003–0.006 美元 / 输出 0.60–1.20 美元）"]
+        M_D["DeepSeek-V4.1-Flash-1214 (763B / 8B Prefill + 16B Decode)<br/>SWE-sweep 13.1 全场第一 / OSWorld 83.3 / TB4.1 61.1<br/>高频 Coding Agent、批量 CUA 与私有化单机部署性价比之王"]
+    end
+    T3 -->|"遇到科研计算 / 前沿数学硬瓶颈再路由升级"| T1
+    T3 -->|"单机 8 卡私有部署即可打出超越 2.7T 开源旗舰的表现"| T2
+```
+
+这也正是 2026 年底很多一线 Agent 团队采用**分层路由（Model Routing）**的标准范式：把占全天请求量 85%–90% 的代码巡检、仓库检索、常规修复、多步桌面操作和长上下文工具循环全部交给 `DeepSeek-V4.1-Flash-1214`（既能吃到 0.003 美元/百万 Token 的超低缓存命中价和并行工具调用的极速墙钟，又能在单台 8 卡机器上私有化部署）；只有遇到跨学科科研推导、极难数学证明或超长周期高价值攻关任务时，再按需升级路由给 `GPT-6.3 Astra` 或 `Claude Opus 5.5` 收口。
 
 ## 拆开 763B 的参数账和显存账
 
