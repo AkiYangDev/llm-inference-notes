@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="428" viewBox="0 0 880 428" role="img" aria-labelledby="s05-t s05-d" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="s05-t">DeepSeek-V4.1-Flash 890 字节全局 KV 拆解与本地 SWA 固定开销交叉对比图</title>
+<desc id="s05-d">上方拆解 720 字节主全局 FP4 KV 与 170 字节 Indexer K 凑成 890 字节的过程，下方对比 1M 长上下文与 1K 乘 512 高并发下本地 40 层 SWA 滑窗缓存的显存占比反转。</desc>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #15202e; stroke: #334760; }
+      .card { fill: #1c2a3c; stroke: #384f6b; }
+      .card-blue { fill: #1b2f4a; stroke: #5a93e6; }
+      .card-teal { fill: #153232; stroke: #2ea89c; }
+      .card-amber { fill: #332718; stroke: #d99b38; }
+      .card-purple { fill: #28213d; stroke: #947be8; }
+      .card-rose { fill: #361e26; stroke: #e06c85; }
+      .t-main { fill: #e6edf7; }
+      .t-sub { fill: #a7b8cf; }
+      .t-muted { fill: #7f94b0; }
+      .t-blue { fill: #8cbcff; }
+      .t-teal { fill: #5ee0cf; }
+      .t-amber { fill: #f7c56b; }
+      .t-purple { fill: #c4b5fd; }
+      .t-rose { fill: #fda4af; }
+      .bar-muted { fill: #3c4f69; }
+      .grid { stroke: #2c3e55; }
+      .axis { stroke: #536885; }
+      .arrow { stroke: #8aa3c4; }
+      .arrow-head { fill: #8aa3c4; }
+      .arrow-blue { stroke: #7cb0ff; }
+      .arrow-head-blue { fill: #7cb0ff; }
+      .arrow-teal { stroke: #4fd1c5; }
+      .arrow-head-teal { fill: #4fd1c5; }
+      .badge-bg { fill: #243854; stroke: #4c7ec4; }
+      .pill-gray { fill: #243347; stroke: #415672; }
+    }
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path class="arrow-head" d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path class="arrow-head-blue" d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#235ab4"/>
+    </marker>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path class="arrow-head-teal" d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+<rect class="bg" x="0.5" y="0.5" width="879" height="427" rx="14" fill="#ffffff" stroke="#dbe3ee"/>
+<text class="t-main" x="24" y="34" font-size="18" fill="#17283e" font-weight="750">890 字节全局 KV 的精确组成，以及不能漏算的 40 层本地 SWA 常数项</text>
+<text class="t-sub" x="24" y="54" font-size="12" fill="#4b5e76">对照 inference/model.py L546、L701–720 与 L760–762 手算两笔显存账单</text>
+<rect class="card" x="24" y="68" width="832" height="156" rx="10" fill="#f8fafc" stroke="#dbe3ee"/>
+<text class="t-main" x="40" y="92" font-size="13.5" fill="#17283e" font-weight="700">1. 每 Token 全局 KV = 890 字节的精确拼装（仅 4 个源层存盘，合计 2.5 个隐向量/Token）</text>
+<rect class="card-teal" x="40" y="106" width="128" height="40" rx="6" fill="#e6f7f5" stroke="#0f766e"/>
+<text class="t-teal" x="104.0" y="123" font-size="11" fill="#0f766e" text-anchor="middle" font-weight="700">L2 (2:1)</text>
+<text class="t-main" x="104.0" y="139" font-size="10.5" fill="#17283e" text-anchor="middle">0.5 向量</text>
+<rect class="card-teal" x="178" y="106" width="128" height="40" rx="6" fill="#e6f7f5" stroke="#0f766e"/>
+<text class="t-teal" x="242.0" y="123" font-size="11" fill="#0f766e" text-anchor="middle" font-weight="700">L8 (2:1)</text>
+<text class="t-main" x="242.0" y="139" font-size="10.5" fill="#17283e" text-anchor="middle">0.5 向量</text>
+<rect class="card-teal" x="316" y="106" width="128" height="40" rx="6" fill="#e6f7f5" stroke="#0f766e"/>
+<text class="t-teal" x="380.0" y="123" font-size="11" fill="#0f766e" text-anchor="middle" font-weight="700">L14 (2:1)</text>
+<text class="t-main" x="380.0" y="139" font-size="10.5" fill="#17283e" text-anchor="middle">0.5 向量</text>
+<rect class="card-blue" x="454" y="106" width="152" height="40" rx="6" fill="#dbeafe" stroke="#235ab4"/>
+<text class="t-blue" x="530.0" y="123" font-size="11" fill="#235ab4" text-anchor="middle" font-weight="700">L20 (1:1 枢纽)</text>
+<text class="t-main" x="530.0" y="139" font-size="10.5" fill="#17283e" text-anchor="middle">1.0 向量</text>
+<text class="t-main" x="626" y="131" font-size="16" fill="#17283e" text-anchor="middle" font-weight="750">=</text>
+<rect x="646" y="106" width="194" height="40" rx="8" fill="#235ab4"/>
+<text x="743" y="124" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="750">2.5 个隐向量 / Token</text>
+<text x="743" y="139" font-size="10.5" fill="#dbeafe" text-anchor="middle">其余 36 层零全局 KV 写入</text>
+<rect x="40" y="160" width="647.2" height="46" rx="6" fill="#1d4ed8"/>
+<text x="363.6" y="180" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="750">主全局 KV（512 维共享 K/V + 逆 RoPE）：720 字节（80.9%）</text>
+<text x="363.6" y="197" font-size="10.8" fill="#dbeafe" text-anchor="middle">每向量 = 256 B (FP4) + 32 B (per-16 FP8 E4M3 Scale) = 288 B × 2.5</text>
+<rect x="691.2" y="160" width="148.8" height="46" rx="6" fill="#0f766e"/>
+<text x="763.6" y="180" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="750">Indexer K：170 B</text>
+<text x="763.6" y="197" font-size="10" fill="#ccfbf1" text-anchor="middle">(64B+4B)×2.5</text>
+<rect class="card" x="24" y="240" width="832" height="172" rx="10" fill="#f8fafc" stroke="#dbe3ee"/>
+<text class="t-main" x="40" y="264" font-size="13.5" fill="#17283e" font-weight="700">2. 别漏算 40 层本地 SWA 固定常数（2.58 MiB/请求）：长文本可忽略，高并发短文本反超全局 KV</text>
+<rect class="card-blue" x="40" y="278" width="388" height="118" rx="8" fill="#eff6ff" stroke="#235ab4"/>
+<text class="t-blue" x="56" y="299" font-size="12" fill="#1e40af" font-weight="750">场景 A：1M 超长上下文 × 1 请求</text>
+<text class="t-sub" x="56" y="324" font-size="11" fill="#4b5e76">全局 KV (890 B × 1M)</text>
+<rect x="194" y="311" width="212" height="18" rx="4" fill="#235ab4"/>
+<text x="300" y="324" font-size="10.8" fill="#ffffff" text-anchor="middle" font-weight="700">890 MiB（99.7%）</text>
+<text class="t-sub" x="56" y="354" font-size="11" fill="#4b5e76">40 层本地 SWA 滑窗</text>
+<rect x="194" y="341" width="6" height="18" rx="2" fill="#d97706"/>
+<text class="t-amber" x="208" y="354" font-size="11" fill="#b45309" font-weight="700">2.58 MiB（&lt; 0.3%，几乎可忽略）</text>
+<text class="t-muted" x="56" y="382" font-size="10.5" fill="#64748b">单层 128 槽 × (512B FP8 + 16B UE8M0) = 66 KiB × 40 层</text>
+<rect class="card-amber" x="448" y="278" width="392" height="118" rx="8" fill="#fffbeb" stroke="#d97706"/>
+<text class="t-amber" x="464" y="299" font-size="12" fill="#b45309" font-weight="750">场景 B：1K 短上下文 × 512 高并发</text>
+<text class="t-sub" x="464" y="324" font-size="11" fill="#4b5e76">全局 KV（512 请求合）</text>
+<rect x="606" y="311" width="72" height="18" rx="4" fill="#235ab4"/>
+<text class="t-main" x="686" y="324" font-size="11" fill="#17283e" font-weight="700">445 MiB</text>
+<text class="t-sub" x="464" y="354" font-size="11" fill="#4b5e76">40 层本地 SWA 滑窗</text>
+<rect x="606" y="341" width="214" height="18" rx="4" fill="#d97706"/>
+<text x="713" y="354" font-size="10.8" fill="#ffffff" text-anchor="middle" font-weight="700">1.29 GiB（反超全局 KV 近 3×）</text>
+<text class="t-muted" x="464" y="382" font-size="10.5" fill="#64748b">若开启 3 层 DSpark（43 层 SWA），固定项增至 2.77 MiB/请求（1.39 GiB）</text>
+</svg>

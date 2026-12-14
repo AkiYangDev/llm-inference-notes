@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="496" viewBox="0 0 880 496" role="img" aria-labelledby="s04-t s04-d" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="s04-t">DeepSeek-V4.1-Flash 40 层 CED 与 CSA2 架构层栈及 SWA 有界重放示意图</title>
+<desc id="s04-d">左侧展示 Layer 0 到 42 的纯滑窗层、2 比 1 编码器、Layer 20 全局枢纽、解码器重索引层与 DSpark 层；右侧展示 100K 输入下前 20 层全算与后 20 层仅重放末尾 128 Token 的截断机制。</desc>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #15202e; stroke: #334760; }
+      .card { fill: #1c2a3c; stroke: #384f6b; }
+      .card-blue { fill: #1b2f4a; stroke: #5a93e6; }
+      .card-teal { fill: #153232; stroke: #2ea89c; }
+      .card-amber { fill: #332718; stroke: #d99b38; }
+      .card-purple { fill: #28213d; stroke: #947be8; }
+      .card-rose { fill: #361e26; stroke: #e06c85; }
+      .t-main { fill: #e6edf7; }
+      .t-sub { fill: #a7b8cf; }
+      .t-muted { fill: #7f94b0; }
+      .t-blue { fill: #8cbcff; }
+      .t-teal { fill: #5ee0cf; }
+      .t-amber { fill: #f7c56b; }
+      .t-purple { fill: #c4b5fd; }
+      .t-rose { fill: #fda4af; }
+      .bar-muted { fill: #3c4f69; }
+      .grid { stroke: #2c3e55; }
+      .axis { stroke: #536885; }
+      .arrow { stroke: #8aa3c4; }
+      .arrow-head { fill: #8aa3c4; }
+      .arrow-blue { stroke: #7cb0ff; }
+      .arrow-head-blue { fill: #7cb0ff; }
+      .arrow-teal { stroke: #4fd1c5; }
+      .arrow-head-teal { fill: #4fd1c5; }
+      .badge-bg { fill: #243854; stroke: #4c7ec4; }
+      .pill-gray { fill: #243347; stroke: #415672; }
+    }
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path class="arrow-head" d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path class="arrow-head-blue" d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#235ab4"/>
+    </marker>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path class="arrow-head-teal" d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+<rect class="bg" x="0.5" y="0.5" width="879" height="495" rx="14" fill="#ffffff" stroke="#dbe3ee"/>
+<text class="t-main" x="24" y="34" font-size="18" fill="#17283e" font-weight="750">40 层 CED + CSA2 架构层栈与 100K Prefill 有界重放示意图</text>
+<text class="t-sub" x="24" y="54" font-size="12" fill="#4b5e76">左图展示 40 层主干的 KV 源层、双 RoPE 与 Reindex 分工；右图展示长输入为何只算一半层</text>
+<rect class="card" x="24" y="68" width="504" height="412" rx="10" fill="#f8fafc" stroke="#dbe3ee"/>
+<text class="t-main" x="40" y="92" font-size="13.5" fill="#17283e" font-weight="700">40 层主干 + 3 层草稿的精确分工（config.json）</text>
+<rect class="pill-gray" x="40" y="108" width="472" height="54" rx="8" fill="#f1f5f9" stroke="#64748b"/>
+<text class="t-main" x="54" y="128" font-size="12" fill="#64748b" font-weight="750">Layer 0 – 1（2 层）</text>
+<text class="t-main" x="54" y="145" font-size="11" fill="#17283e" font-weight="600">纯 128 滑窗 SWA · 无全局 KV</text>
+<text class="t-sub" x="54" y="157" font-size="10.2" fill="#4b5e76">rope_theta = 10,000（关 YaRN）· Layer 1 挂 Engram #1</text>
+<rect class="card-teal" x="40" y="172" width="472" height="68" rx="8" fill="#e6f7f5" stroke="#0f766e"/>
+<text class="t-teal" x="54" y="192" font-size="12" fill="#0f766e" font-weight="750">Layer 2 – 19（18 层编码器）</text>
+<text class="t-main" x="54" y="209" font-size="11" fill="#17283e" font-weight="600">2:1 压缩注意力 · 仅 L2 / L8 / L14 产全局 KV</text>
+<text class="t-sub" x="54" y="224" font-size="10.2" fill="#4b5e76">compress_rope_theta = 160K + YaRN 16× · L14 挂 Engram #2</text>
+<rect class="card-blue" x="40" y="250" width="472" height="62" rx="8" fill="#dbeafe" stroke="#235ab4"/>
+<text class="t-blue" x="54" y="270" font-size="12" fill="#235ab4" font-weight="750">Layer 20（全局枢纽层）</text>
+<text class="t-main" x="54" y="287" font-size="11" fill="#17283e" font-weight="600">后半段唯一 1:1 全局 KV 源层 + Level-1 粗筛</text>
+<text class="t-sub" x="54" y="302" font-size="10.2" fill="#4b5e76">全量打分筛出 Top-2048 块 × 8 = 16,384 候选池 + Top-512</text>
+<rect class="card-purple" x="40" y="322" width="472" height="74" rx="8" fill="#f5f3ff" stroke="#7c3aed"/>
+<text class="t-purple" x="54" y="342" font-size="12" fill="#7c3aed" font-weight="750">Layer 21 – 39（19 层解码器）</text>
+<text class="t-main" x="54" y="359" font-size="11" fill="#17283e" font-weight="600">全部只读 Layer 20 全局 KV · 每层自维护 128 SWA</text>
+<text class="t-sub" x="54" y="374" font-size="10.2" fill="#4b5e76">L24 / L28 / L32 / L36 仅在 16,384 候选池内 O(1) 重排 Top-512</text>
+<rect class="card-amber" x="40" y="406" width="472" height="58" rx="8" fill="#fffbeb" stroke="#d97706"/>
+<text class="t-amber" x="54" y="426" font-size="12" fill="#d97706" font-weight="750">Layer 40 – 42（3 层 DSpark）</text>
+<text class="t-main" x="54" y="443" font-size="11" fill="#17283e" font-weight="600">原生投机草稿器（128 专家 Top-3 · 纯 128 SWA）</text>
+<text class="t-sub" x="54" y="455" font-size="10.2" fill="#4b5e76">提取 L37 / L38 / L39 隐状态 · 1 次前向并行猜 5 词</text>
+<line class="arrow" x1="276" y1="162" x2="276" y2="172" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+<line class="arrow" x1="276" y1="240" x2="276" y2="250" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+<line class="arrow" x1="276" y1="312" x2="276" y2="322" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+<line class="arrow" x1="276" y1="396" x2="276" y2="406" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect class="card" x="544" y="68" width="312" height="412" rx="10" fill="#f8fafc" stroke="#dbe3ee"/>
+<text class="t-main" x="560" y="92" font-size="13.5" fill="#17283e" font-weight="700">100K 长输入 Prefill：算力如何腰斩</text>
+<text class="t-teal" x="560" y="120" font-size="11.5" fill="#0f766e" font-weight="700">前 20 层编码器（Layer 0..19）</text>
+<rect class="card-teal" x="560" y="128" width="280" height="72" rx="8" fill="#e6f7f5" stroke="#0f766e"/>
+<text class="t-teal" x="700" y="156" font-size="12.5" fill="#0f766e" text-anchor="middle" font-weight="750">100,000 Token 全量通过</text>
+<text class="t-sub" x="700" y="176" font-size="11" fill="#4b5e76" text-anchor="middle">激活约 7.6B/tok · 写入 L2/L8/L14 压缩 KV</text>
+<text class="t-sub" x="700" y="192" font-size="10.5" fill="#4b5e76" text-anchor="middle">进入 L20 一次性投影出全部 100K 全局 KV</text>
+<line class="arrow-blue" x1="700" y1="200" x2="700" y2="232" stroke="#235ab4" stroke-width="1.8" marker-end="url(#arr-b)"/>
+<text class="t-purple" x="560" y="250" font-size="11.5" fill="#7c3aed" font-weight="700">后 20 层解码器（Layer 20..39）</text>
+<rect class="pill-gray" x="560" y="258" width="214" height="78" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="5 4"/>
+<text class="t-muted" x="667" y="288" font-size="12" fill="#64748b" text-anchor="middle" font-weight="700">前 99,872 Token 跳过</text>
+<text class="t-muted" x="667" y="308" font-size="10.5" fill="#64748b" text-anchor="middle">不进后 20 层前向计算</text>
+<text class="t-muted" x="667" y="324" font-size="10" fill="#64748b" text-anchor="middle">长程信息由 L20 全局 KV 兜底</text>
+<rect x="780" y="258" width="60" height="78" rx="8" fill="#7c3aed"/>
+<text x="810" y="286" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="750">末尾</text>
+<text x="810" y="304" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="750">128</text>
+<text x="810" y="321" font-size="10" fill="#ede9fe" text-anchor="middle">重放填窗</text>
+<rect class="card-amber" x="560" y="352" width="280" height="112" rx="8" fill="#fffbeb" stroke="#d97706"/>
+<text class="t-amber" x="572" y="373" font-size="11.5" fill="#b45309" font-weight="750">关键工程边界（为何非逐比特等价）</text>
+<text class="t-main" x="572" y="393" font-size="10.5" fill="#17283e">• 20 层 128 滑窗理论级联感受野 = 2,560</text>
+<text class="t-main" x="572" y="411" font-size="10.5" fill="#17283e">• 有界重放截断在 128（DeepInfer 取 140）</text>
+<text class="t-sub" x="572" y="430" font-size="10.5" fill="#4b5e76">• 线上默认开：Prefill 算力近乎腰斩</text>
+<text class="t-sub" x="572" y="448" font-size="10.5" fill="#4b5e76">• RL Rollout / 精确打分可关退回 40 层</text>
+</svg>

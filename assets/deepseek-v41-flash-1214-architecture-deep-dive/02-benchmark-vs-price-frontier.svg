@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="458" viewBox="0 0 880 458" role="img" aria-labelledby="s02-t s02-d" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title id="s02-t">DeepSeek-V4.1-Flash-1214 与五款主流模型的输出单价及能力站位图</title>
+<desc id="s02-d">展示六款模型在标准输出价格对数轴与 Terminal-Bench 4.1 得分上的性价比前沿，以及 1214 在工程实操与科研数学上的真实优势和短板。</desc>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #15202e; stroke: #334760; }
+      .card { fill: #1c2a3c; stroke: #384f6b; }
+      .card-blue { fill: #1b2f4a; stroke: #5a93e6; }
+      .card-teal { fill: #153232; stroke: #2ea89c; }
+      .card-amber { fill: #332718; stroke: #d99b38; }
+      .card-purple { fill: #28213d; stroke: #947be8; }
+      .card-rose { fill: #361e26; stroke: #e06c85; }
+      .t-main { fill: #e6edf7; }
+      .t-sub { fill: #a7b8cf; }
+      .t-muted { fill: #7f94b0; }
+      .t-blue { fill: #8cbcff; }
+      .t-teal { fill: #5ee0cf; }
+      .t-amber { fill: #f7c56b; }
+      .t-purple { fill: #c4b5fd; }
+      .t-rose { fill: #fda4af; }
+      .bar-muted { fill: #3c4f69; }
+      .grid { stroke: #2c3e55; }
+      .axis { stroke: #536885; }
+      .arrow { stroke: #8aa3c4; }
+      .arrow-head { fill: #8aa3c4; }
+      .arrow-blue { stroke: #7cb0ff; }
+      .arrow-head-blue { fill: #7cb0ff; }
+      .arrow-teal { stroke: #4fd1c5; }
+      .arrow-head-teal { fill: #4fd1c5; }
+      .badge-bg { fill: #243854; stroke: #4c7ec4; }
+      .pill-gray { fill: #243347; stroke: #415672; }
+    }
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path class="arrow-head" d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path class="arrow-head-blue" d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#235ab4"/>
+    </marker>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path class="arrow-head-teal" d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+<rect class="bg" x="0.5" y="0.5" width="879" height="457" rx="14" fill="#ffffff" stroke="#dbe3ee"/>
+<text class="t-main" x="24" y="34" font-size="18" fill="#17283e" font-weight="750">2026 年底六款主流模型横向站位：价格前沿与能力边界</text>
+<text class="t-sub" x="24" y="54" font-size="12" fill="#4b5e76">左图看单位美元换来的工程能力（对数价格轴），右图看 V4.1-Flash-1214 与顶配闭源模型的真实分工界线</text>
+<rect class="card" x="24" y="68" width="490" height="372" rx="10" fill="#f8fafc" stroke="#dbe3ee"/>
+<text class="t-main" x="40" y="92" font-size="13.5" fill="#17283e" font-weight="700">性价比前沿：输出单价（对数轴） vs Terminal-Bench 4.1</text>
+<text class="t-muted" x="40" y="109" font-size="11" fill="#64748b">越靠左上角越划算（更低单价、更高工程实操分）</text>
+<line class="grid" x1="84" y1="354.2" x2="488" y2="354.2" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-muted" x="76" y="358.2" font-size="10.5" fill="#64748b" text-anchor="end">40%</text>
+<line class="grid" x1="84" y1="290.8" x2="488" y2="290.8" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-muted" x="76" y="294.8" font-size="10.5" fill="#64748b" text-anchor="end">50%</text>
+<line class="grid" x1="84" y1="227.2" x2="488" y2="227.2" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-muted" x="76" y="231.2" font-size="10.5" fill="#64748b" text-anchor="end">60%</text>
+<line class="grid" x1="84" y1="163.8" x2="488" y2="163.8" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-muted" x="76" y="167.8" font-size="10.5" fill="#64748b" text-anchor="end">70%</text>
+<line class="grid" x1="116.7" y1="132" x2="116.7" y2="386" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>
+<text class="t-muted" x="116.7" y="402" font-size="10.5" fill="#64748b" text-anchor="middle">$0.6</text>
+<line class="grid" x1="172.6" y1="132" x2="172.6" y2="386" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>
+<text class="t-muted" x="172.6" y="402" font-size="10.5" fill="#64748b" text-anchor="middle">$1.2</text>
+<line class="grid" x1="249.1" y1="132" x2="249.1" y2="386" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>
+<text class="t-muted" x="249.1" y="402" font-size="10.5" fill="#64748b" text-anchor="middle">$3.1</text>
+<line class="grid" x1="343.5" y1="132" x2="343.5" y2="386" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>
+<text class="t-muted" x="343.5" y="402" font-size="10.5" fill="#64748b" text-anchor="middle">$10</text>
+<line class="grid" x1="399.4" y1="132" x2="399.4" y2="386" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>
+<text class="t-muted" x="399.4" y="402" font-size="10.5" fill="#64748b" text-anchor="middle">$20</text>
+<line class="grid" x1="455.3" y1="132" x2="455.3" y2="386" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>
+<text class="t-muted" x="455.3" y="402" font-size="10.5" fill="#64748b" text-anchor="middle">$40</text>
+<line class="axis" x1="84" y1="386" x2="488" y2="386" stroke="#94a3b8" stroke-width="1.3"/>
+<line class="axis" x1="84" y1="132" x2="84" y2="386" stroke="#94a3b8" stroke-width="1.3"/>
+<text class="t-sub" x="286.0" y="422" font-size="11" fill="#4b5e76" text-anchor="middle">标准输出 API 单价（美元 / 百万 Token，对数刻度）</text>
+<polyline fill="none" stroke="#235ab4" stroke-width="2" stroke-dasharray="5 4" points="116.7,220.3 343.5,175.2"/>
+<line class="arrow-teal" x1="116.7" y1="351.3" x2="116.7" y2="230.3" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-t)"/>
+<text class="t-teal" x="124.7" y="293.8" font-size="10.5" fill="#0f766e" font-weight="700">+21.9 同价位跃升</text>
+<line x1="116.7" y1="220.3" x2="172.6" y2="220.3" stroke="#60a5fa" stroke-width="1.5"/>
+<circle cx="116.7" cy="359.3" r="6" fill="#94a3b8" stroke="#ffffff" stroke-width="1.8"/>
+<text class="t-main" x="126.7" y="363.3" font-size="10.5" fill="#17283e" text-anchor="start" font-weight="650">上一版 1017 (39.2)</text>
+<circle cx="116.7" cy="220.3" r="8" fill="#235ab4" stroke="#ffffff" stroke-width="1.8"/>
+<text class="t-main" x="126.7" y="210.3" font-size="10.5" fill="#17283e" text-anchor="start" font-weight="650">V4.1-1214 错峰 (61.1)</text>
+<circle cx="172.6" cy="220.3" r="5.5" fill="#60a5fa" stroke="#ffffff" stroke-width="1.8"/>
+<text class="t-main" x="182.6" y="234.3" font-size="10.5" fill="#17283e" text-anchor="start" font-weight="650">1214 高峰 ($1.2)</text>
+<circle cx="249.1" cy="248.8" r="6" fill="#64748b" stroke="#ffffff" stroke-width="1.8"/>
+<text class="t-main" x="249.1" y="266.8" font-size="10.5" fill="#17283e" text-anchor="middle" font-weight="650">MiniMax M4 (56.6)</text>
+<circle cx="343.5" cy="217.7" r="6.5" fill="#7c3aed" stroke="#ffffff" stroke-width="1.8"/>
+<text class="t-main" x="343.5" y="235.7" font-size="10.5" fill="#17283e" text-anchor="middle" font-weight="650">GPT-6.2 Sol (61.5)</text>
+<circle cx="343.5" cy="175.2" r="7" fill="#0f766e" stroke="#ffffff" stroke-width="1.8"/>
+<text class="t-main" x="333.5" y="163.2" font-size="10.5" fill="#17283e" text-anchor="end" font-weight="650">Kimi K3.1 Pro (68.2)</text>
+<circle cx="399.4" cy="186.6" r="6.5" fill="#d97706" stroke="#ffffff" stroke-width="1.8"/>
+<text class="t-main" x="399.4" y="206.6" font-size="10.5" fill="#17283e" text-anchor="middle" font-weight="650">Opus 5.5 (66.4)</text>
+<circle cx="455.3" cy="180.9" r="7.5" fill="#be123c" stroke="#ffffff" stroke-width="1.8"/>
+<text class="t-main" x="483.3" y="168.9" font-size="10.5" fill="#17283e" text-anchor="end" font-weight="650">GPT-6.3 Astra (67.3)</text>
+<rect class="card" x="528" y="68" width="328" height="372" rx="10" fill="#f8fafc" stroke="#dbe3ee"/>
+<text class="t-main" x="544" y="92" font-size="13.5" fill="#17283e" font-weight="700">1214 真实能力画像：赢在哪、差在哪</text>
+<text class="t-muted" x="544" y="109" font-size="11" fill="#64748b">16B Decode 激活 vs 66B–104B 开源 &amp; 闭源旗舰</text>
+<rect class="card-teal" x="542" y="124" width="300" height="68" rx="8" fill="#e6f7f5" stroke="#0f766e"/>
+<text class="t-teal" x="554" y="144" font-size="11.8" fill="#0f766e" font-weight="750">工程实操与自主找 Bug（越级赢）</text>
+<text class="t-main" x="554" y="163" font-size="10.5" fill="#17283e">SWE-sweep 13.1 全场第 1（压过 Sol 11.6 / Opus 10.1）</text>
+<text class="t-sub" x="554" y="180" font-size="10.5" fill="#4b5e76">OSWorld V2.1 83.3 仅次于 Opus 5.5（87.2）</text>
+<rect class="card-blue" x="542" y="204" width="300" height="68" rx="8" fill="#eff6ff" stroke="#235ab4"/>
+<text class="t-blue" x="554" y="224" font-size="11.8" fill="#235ab4" font-weight="750">常规命令行工程（打平中档闭源）</text>
+<text class="t-main" x="554" y="243" font-size="10.5" fill="#17283e">TB 4.1 61.1 ≈ GPT-6.2 Sol (61.5)，5:0 赢 MiniMax M4</text>
+<text class="t-sub" x="554" y="260" font-size="10.5" fill="#4b5e76">比 Kimi K3.1 Pro (68.2) 低 7.1 分，但激活量仅 1/6.5</text>
+<rect class="card-amber" x="542" y="284" width="300" height="68" rx="8" fill="#fffbeb" stroke="#d97706"/>
+<text class="t-amber" x="554" y="304" font-size="11.8" fill="#d97706" font-weight="750">科研深水区与前沿数学（16B 上限显现）</text>
+<text class="t-main" x="554" y="323" font-size="10.5" fill="#17283e">TB-Science 46.5 vs Astra 78.9（差 32.4 分）</text>
+<text class="t-sub" x="554" y="340" font-size="10.5" fill="#4b5e76">THU-Math 65.7 vs Sol 86.2 / Opus 81.3（差 16–21 分）</text>
+<rect class="card-purple" x="542" y="364" width="300" height="68" rx="8" fill="#f5f3ff" stroke="#7c3aed"/>
+<text class="t-purple" x="554" y="384" font-size="11.8" fill="#7c3aed" font-weight="750">工程落地的最优分层路由账单</text>
+<text class="t-main" x="554" y="403" font-size="10.5" fill="#17283e">85%–90% 常规 Coding / CUA / 长上下文 → V4.1-1214</text>
+<text class="t-sub" x="554" y="420" font-size="10.5" fill="#4b5e76">科研计算、高难度数学与 24h 持久任务 → Astra / Opus</text>
+</svg>
