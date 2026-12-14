@@ -34,7 +34,7 @@ flowchart LR
 | 分词器与词表（`tokenizer.json` / `tokenizer_config.json`） | 5,530,707 B / 777 B | **逐字节完全一致**（129,280 词表） | Token ID 映射与前缀缓存切分规则不变 |
 | 聊天模板（`chat_template.jinja`） | 16,614 B（`tool` 角色只拼纯文本） | **16,969 B**（保留工具返回的多模态块，拦截文本伪造图片占位符） | 工具调用可以直接返回屏幕截图，支撑 CUA 截图交互 |
 | 提示词编码器（`encoding/encoding.py`） | 37,882 B | **43,746 B**（新增 `_Prompt` 特殊标记边界隔离与 8 个视觉坐标标记） | 防止用户输入里的伪造控制符注入；多轮可回传框/点坐标 |
-| 训练底座与后训练重点 | 偏向压短单轮输出长度、常规代码与视觉基准 | **英伟达 + 华为昇腾 950DT 联合训练**；主攻并行工具调用、长程 CUA 与复杂科研/数学 | 同等输出字数下大幅缩短端到端墙钟时间，Agent 基准整体跳档 |
+| 训练更新与后训练重点 | 偏向压短单轮输出长度、常规代码与视觉基准 | 权重全量更新，主攻并行工具调用、长程 CUA 与复杂科研/数学（官方同期披露系列由英伟达与昇腾 950DT 联合训练） | 同等输出字数下大幅缩短端到端墙钟时间，Agent 基准整体跳档 |
 | API 入口与定价 | `deepseek-flash`（错峰 0.15 / 0.003 / 0.60 美元） | **同名同价无缝切换** | 接入方无需改模型名和预算口径 |
 
 ```mermaid
@@ -45,7 +45,7 @@ flowchart TD
         S3["129,280 词表、48 个权重分片与 deepseek-flash 同价位"]
     end
     subgraph DIFF["真正改动的四个方面（能力跳档的来源）"]
-        D1["训练与权重：英伟达 + 昇腾 950DT 联合训练，强化长程 Agent 与科研数学"]
+        D1["权重迭代：全量重训强化长程 Agent 与科研数学（系列由英伟达与昇腾 950DT 联合训练）"]
         D2["交互范式：强化并行工具调用，输出字数持平但等待轮次大降"]
         D3["模板与协议：tool 消息保留图片块 + _Prompt 控制符隔离 + 8 个视觉坐标标记"]
         D4["配套工程库：同步发布 Rust + Python 协议库 deepseek-recipe"]
@@ -80,9 +80,9 @@ flowchart LR
 
 `encoding/encoding.py` 的 5.8 KB 增量同样很务实。它新写了 `_Prompt(str)` 子类用 `special_spans` 记录每一个模板控制符的真实字节区间，把模板控制符和用户/工具正文严格隔离；还显式声明了 `<｜box｜>`、`<｜/box｜>`、`<｜point｜>`、`<｜/point｜>`、`<｜polygon｜>`、`<｜/polygon｜>`、`<｜ref｜>`、`<｜/ref｜>` 八个视觉坐标定位标记，允许模型在多轮交互里持续输出并回传屏幕上的点击点位和边框坐标。仓库同时明确：`chat_template.jinja` 仅供参考，生产环境建议直接使用官方开源的 Rust 协议库 `deepseek-recipe`（带 Python 绑定），统一处理 Messages / Chat Completions / Responses API 的编解码与流式解析。
 
-### 联合训练与跨版本跳分
+### 联合训练口径与跨版本跳分
 
-`1214` 的另一个硬变化来自训练侧：官方披露这版权重由**英伟达与华为昇腾 950DT 算力联合训练完成**。从 `1017` 到 `1214`，五项核心评测没有一项原地踏步：`Terminal-Bench 4.1` 涨了 **21.9 分**（39.2 → 61.1），`Terminal-Bench Science 0.1` 涨了 **35.2 分**（11.3 → 46.5，翻了四倍多），`SWE-sweep` 涨了 **8.2 分**（4.9 → 13.1），`OSWorld V2.1` 涨了 **8.4 分**（74.9 → 83.3），`THU-ResearchMath` 涨了 **23.0 分**（42.7 → 65.7）。
+官方同期披露，`DeepSeek-V4.1-Flash` 系列由**英伟达与华为昇腾 950DT 算力联合训练**并迭代更新至 `1214`（通稿未拆分预训练与后训练各自对应的硬件比例）。从 `1017` 到 `1214`，五项核心评测没有一项原地踏步：`Terminal-Bench 4.1` 涨了 **21.9 分**（39.2 → 61.1），`Terminal-Bench Science 0.1` 涨了 **35.2 分**（11.3 → 46.5，翻了四倍多），`SWE-sweep` 涨了 **8.2 分**（4.9 → 13.1），`OSWorld V2.1` 涨了 **8.4 分**（74.9 → 83.3），`THU-ResearchMath` 涨了 **23.0 分**（42.7 → 65.7）。
 
 如果你的集群原本就在跑 `1017`，升级动作非常轻：直接替换权重目录即可兼容原有 SGLang / vLLM / DeepInfer 启动命令；只有业务里用到了工具返回截图、视觉定位标记或自定义模板渲染时，才需要同步更新 `chat_template.jinja` 或切到 `deepseek-recipe`。
 
@@ -98,7 +98,7 @@ flowchart LR
 | OSWorld V2.1 | **83.3** | 74.9 | 80.0 | 79.6 | 75.5 | **87.2** | 未公开 |
 | THU-ResearchMath | **65.7** | 42.7 | 44.3 | 53.9 | **86.2** | 81.3 | 未公开 |
 
-口径先交代清楚：DeepSeek 榜单里的代码智能体跑在 Claude Code 框架下；OpenAI 12 月 11 日发布的 `GPT-6.3 Astra` 表格跑在中等思考强度，两张表在 `Claude Opus 5.5` 的 `Terminal-Bench Science 0.1` 上都是精确的 `63.3`，在 `Terminal-Bench 4.1` 上为 `65.8` 对 `66.4`，横向可比性非常扎实。`GPT-6.3 Astra` 官方发布材料没有单独给出新版 `OSWorld V2.1` 和 `SWE-sweep` 的同口径分，`THU-ResearchMath` 又是清华私有集，表里如实标为未公开。
+口径先交代清楚：DeepSeek 榜单里的代码智能体统一跑在 Claude Code 框架下；OpenAI 12 月 11 日发布的 `GPT-6.3 Astra` 表格跑在中等思考强度（medium effort，高思考强度或 Codex 专配框架在 `Terminal-Bench 4.1` 上可达 68.2 左右）。两张表在 `Claude Opus 5.5` 的 `Terminal-Bench Science 0.1` 上都是精确的 `63.3`，在 `Terminal-Bench 4.1` 上为 `65.8` 对 `66.4`，主趋势完全可比，但不同智能体框架（Claude Code 与 Codex / Harbor）之间通常存在 1–3 分的宿主浮动，看一两分以内的贴身差距不必过度放大。`GPT-6.3 Astra` 官方发布材料没有单独给出新版 `OSWorld V2.1` 和 `SWE-sweep` 的同口径分，`THU-ResearchMath` 又是清华私有集，表里如实标为未公开。
 
 ### 五项基准分别考什么
 
@@ -181,36 +181,36 @@ flowchart TD
 
 主干的核心规格是：`num_hidden_layers = 40`，`hidden_size = 5120`，`moe_intermediate_size = 2304`，`n_routed_experts = 384`，`n_shared_experts = 1`，`num_experts_per_tok = 6`，`vocab_size = 129280`。Attention 侧每层 64 个 Query 头、单头 512 维，但 `num_key_value_heads = 1`，Q 投影做了 `q_lora_rank = 1280` 低秩压缩，输出投影做了 `o_groups = 8`、`o_lora_rank = 1024` 分组低秩压缩。算下来单层 Attention 只占约 `126.6M` 参数，单个 SwiGLU 专家占 `3 × 5120 × 2304 = 35.39M` 参数，单层 384 个路由专家占 `13.59B` 参数。
 
-把全模型五大块加起来，刚好是 **762.95B**（即模型卡上标出的 763B）：
+把全模型五大块加起来，参数总量刚好是 **762.95B**（模型卡写作 763B），对照官方 `model.safetensors.index.json` 的精确记录，含全部 UE8M0 量化缩放因子（Scale）在内的磁盘总权重为 **510,286,023,000 字节（510.29 GB / 475.24 GiB，48 个分片、96,085 个张量）**：
 
-| 模块构成 | 精确计算口径（来源 `config.json` & `model.py`） | 参数量 | 量化格式（`quantization_config`） | 约占存储体积（不含 Scale） |
+| 模块构成 | 精确计算口径（来源 `config.json` & `model.py`） | 参数量 | 量化格式（`quantization_config`） | 实际盘面体积（含 Scale） |
 | --- | --- | ---: | --- | ---: |
-| 40 层 MoE 主干 | 40 × (Attention 126.6M + 385 专家 × 35.39M + Gate) | **550.14B** | 路由专家 **FP4** / 稠密层 **FP8 (32×32 UE8M0)** | 约 277.6 GB |
+| 40 层 MoE 主干 | 40 × (Attention 126.6M + 385 专家 × 35.39M + Gate / Indexer / mHC) | **550.14B** | 路由专家 **FP4 (per-32 UE8M0)** / 稠密层 **FP8 (32×32 UE8M0)** | 约 296.0 GB |
 | 词表 Embedding + LM Head | 2 × 129,280 × 5,120（不共享权重） | **1.32B** | **BF16** | 约 2.6 GB |
-| Engram 条件记忆（第 1、14 层） | (384,006,168 + 384,016,682) × 256 + 两层 `wkv` 投影 | **196.93B** | **FP8 E4M3**（按行切分，查表时反量化） | 约 196.6 GB |
-| 原生 DSpark 草稿（第 40–42 层） | 3 × (129 专家 × 35.39M + Attn) + 256 秩 Markov 头 | **14.14B** | 路由专家 **FP4** / 稠密 **FP8** | 约 7.7 GB |
-| 32 层原生 ViT 视觉编码器 | 32 层，`hidden_size = 1024`，`inter = 2816` | **0.41B** | **BF16 / FP8** | 约 0.8 GB |
-| **全模型合计** | **主干 551.5B + Engram 196.9B + DSpark 14.1B + ViT 0.4B** | **762.95B** | 混合精度原生出厂 | **约 485 GB（裸权重）** |
+| Engram 条件记忆（第 1、14 层） | (384,006,168 + 384,016,682) × 256 + 两层 `wkv` 投影 | **196.93B** | **FP8 E4M3**（per-32 UE8M0，按行切分查表反量化） | 约 202.8 GB |
+| 原生 DSpark 草稿（第 40–42 层） | 3 × (129 专家 × 35.39M + Attn) + 256 秩 Markov 头 | **14.14B** | 路由专家 **FP4** / 稠密 **FP8** | 约 8.0 GB |
+| 32 层原生 ViT 视觉编码器 | 32 层，`hidden_size = 1024`，`inter = 2816` | **0.41B** | **BF16** | 约 0.8 GB |
+| **全模型合计** | **主干 551.5B + Engram 196.9B + DSpark 14.1B + ViT 0.4B** | **762.95B** | 混合精度原生出厂（48 分片 / 96,085 张量） | **510.29 GB（475.24 GiB）** |
 
-再算单个 Token 经过一层激活的参数量：
+再算单个 Token 经过一层激活的矩阵计算参数量：
 
 \[
 \text{单层激活} = \text{Attn } (126.6\text{M}) + (6\text{ 路由} + 1\text{ 共享}) \times 35.39\text{M} + \text{Gate} \approx 376.3\text{M}
 \]
 
-乘以 40 层再加上词表 Embedding 与 LM Head，**Decode 每 Token 激活约 16.38B**（不含词表约 15.05B）；而在 Prefill 阶段，绝大多数输入 Token 只需要跑前 20 层编码器，**Prefill 每 Token 激活直接减半到约 8.19B**（不含词表约 7.53B）。
+这里要注意把 `Embedding` 和 `LM Head` 区分开：`Embedding`（0.66B）本质是按 Token ID 取出一行的内存查表，不参与全矩阵乘；而 `LM Head`（0.66B）在每个 Decode 步都要做完整词表投影（Prefill 阶段只需在最后一个 Token 计算）。因此 40 层主干（15.05B）加上 `LM Head` 与稀疏索引投影，**Decode 实际矩阵激活约 15.7B**（官方口径写作约 16B）；Prefill 阶段绝大多数输入 Token 只走前 20 层编码器，**Prefill 实际矩阵激活减半到约 7.6B**（官方口径写作约 8B）。
 
-这张账单里对部署最友好的一笔是显存切分：763B 里有近 **197B（约 197 GB）是纯查表、不做矩阵乘的 Engram 哈希表**，主干里体积最大的 384×40 个路由专家原生按 **FP4（`float4_e2m1fn_x2`）** 存盘，裸体积只有约 279 GB。部署时只要把 197 GB 的 Engram 表放进宿主机大页内存（Host RAM），真正必须常驻 GPU / NPU HBM 的裸权重只有约 **288 GB**（算上 Scale 和对齐开销约 330 GB），一台普通 8×80GB 或 8×96GB 单机就能稳稳装下，还能留出大块显存给 KV Pool。
+这张账单里对部署最友好的一笔是显存切分：510.29 GB 总权重里有 **202.8 GB（196.6 GB FP8 表加 6.1 GB UE8M0 Scale）是纯查表、不做矩阵乘的 Engram 哈希表**，主干里体积最大的 384×40 个路由专家原生按 **FP4（`float4_e2m1fn_x2`）** 存盘，算上每 32 通道的 UE8M0 Scale 也只有约 **288.8 GB**。部署时只要把 202.8 GB 的 Engram 表放进宿主机大页内存（Host RAM），真正必须常驻 GPU / NPU HBM 的总权重（已含全部 Scale）精确落在 **约 307.5 GB（约 286 GiB）**，一台普通 8×80GB（640 GB）或 8×96GB（768 GB）单机装完权重后，依然能留出三四百 GB 显存给 KV Pool 和 CUDA Graph 池。
 
 ```mermaid
 flowchart TD
-    ALL["DeepSeek-V4.1-Flash-1214 总参数 762.95B"]
-    ALL --> HBM["常驻 GPU / NPU HBM（约 288 GB 裸权重 + Scale）"]
+    ALL["DeepSeek-V4.1-Flash-1214 总权重 510.29 GB (475.24 GiB / 762.95B)"]
+    ALL --> HBM["常驻 GPU / NPU HBM（约 307.5 GB / 286 GiB，已含全部 Scale）"]
     ALL --> HOST["可整块卸载到宿主机大页内存（位级输出完全不变）"]
-    HBM --> M1["40 层路由专家 FP4：543.6B 参数 -> 约 271.8 GB"]
-    HBM --> M2["稠密 Attention + 共享专家 FP8 (32x32 UE8M0)：约 7.0 GB"]
-    HBM --> M3["3 层 DSpark 草稿 + Embedding / Head / ViT：约 10 GB"]
-    HOST --> E1["第 1 层 & 第 14 层 Engram FP8 哈希表<br/>196.6B 参数 -> 约 196.6 GB<br/>O(1) 查表，省下近 200 GB 宝贵 HBM 留给 KV Pool"]
+    HBM --> M1["40 层路由专家 FP4 + UE8M0 Scale：约 288.8 GB"]
+    HBM --> M2["稠密 Attention + 共享专家 + Indexer / mHC：约 7.2 GB"]
+    HBM --> M3["3 层 DSpark 草稿 (8.0 GB) + 词表 (2.6 GB) + ViT (0.8 GB)：约 11.5 GB"]
+    HOST --> E1["第 1 层 & 第 14 层 Engram FP8 哈希表 + Scale<br/>196.9B 参数 -> 约 202.8 GB (189 GiB)<br/>O(1) 查表，省下超 200 GB 宝贵 HBM 留给 KV Pool"]
 ```
 
 另外在 `model.py` 的 `Expert.forward` 里能看到一个为低比特量化护航的硬约束：`swiglu_limit = 10.0`。SwiGLU 的 `up` 分支被双向截断在 `[-10, 10]`，`gate` 分支单向上限截断在 `10`，专门用来压住激活里的极端异常值，避免 FP8/FP4 下出现精度崩塌。
@@ -229,7 +229,7 @@ DeepSeek-V4.1-Flash 的做法是把 40 层从正中间一分为二，做成 **�
 
 假设用户贴进来一条 100,000 Token 的代码仓库 Prompt。Prefill 阶段，前 20 层编码器必须把 100,000 Token 全部跑完，并在 Layer 20 投影出这 100,000 Token 的全局 KV Cache。可一旦 Layer 20 的全局 KV 写完，后面进入 Decode 生成第 100,001 个 Token 时，Layer 20–39 需要什么历史状态？两样东西：Layer 20 已经写好的全量全局 KV，以及每层各自最后 **128 个 Token** 的局部 SWA 窗口。
 
-前面那 **99,872 个 Token** 在后 20 层里的局部 SWA 状态，早就被滑出 128 窗口扔掉了，对生成下一个字完全没用。因此推理引擎在 Prefill 阶段根本不把全部 100,000 Token 送进后 20 层，而是**只截取最后 128 个 Token 送进 Layer 20–39 重放**，把滑动窗口填满就直接吐首字切入 Decode。
+严格从数学感受野讲，后 20 层解码器每层各带一个 128 长度的 SWA 窗口，逐层叠加后的理论级联感受野是 `20 × 128 = 2,560` 个 Token。不过在这套架构里，真正的长程语义已经由 Layer 20 的全局 KV 兜住了，后 20 层本地滑窗主要承担紧邻局部细节的建模。所以 SWA 有界重放做了一刀非常干脆的工程截断：Prefill 阶段不再把全部 100,000 Token 推进后 20 层，而是**只截取末尾最后 128 个 Token 送进 Layer 20–39 重放**（部分引擎如 DeepInfer 为了块对齐取 140 个 Token），填满各层本地滑窗后立刻吐首字切入 Decode。这也顺带解释了为什么它和全量 40 层 Prefill 并不是逐比特等价。
 
 ```mermaid
 flowchart TD
@@ -294,6 +294,10 @@ Indexer K Cache 同样只在 `Layer 2, 8, 14, 20` 四个源层存储（每隐向
 | **DeepSeek-V4.1-Flash（CSA2 + FP4）** | **890 B** | **111.25 MiB** | **890 MiB（约 0.93 GB）** | **1×** |
 
 一条 100 万 Token 对话的全局 KV 只有 **890 MiB**，这也是为什么 `deepseek-flash` 敢把缓存命中输入价压到 **0.003 美元/百万 Token**（只有 `GPT-6.3 Astra` 272K 以上缓存价的 1/266）。
+
+在规划集群显存时，还有一笔容易被忽略的**固定常数项**必须记账：全网 40 层（含 3 层 DSpark 则是 43 层）每层都各自维护一块长为 128 的本地滑动窗口 `window_kv_cache`（`model.py` L701–720）。它走 FP8 量化配每 32 通道 1 字节 UE8M0 Scale，单个槽位占 `512 + 16 = 528` 字节，单层 128 槽位是 `66 KiB`，40 层加起来是每条活跃请求固定占 **`2.58 MiB`**（加上 3 层 DSpark 是 **`2.77 MiB`**），而且和上下文长度无关。在 1M 超长上下文下，2.58 MiB 连 890 MiB 全局 KV 的 0.3% 都不到，几乎可以忽略；但如果线上跑的是 **1K 短文本 × 512 高并发**，全部请求的全局 KV 加起来只有 `445 MiB`，而 40 层本地 SWA 环形缓冲却要吃掉 **`1.29 GiB`**（含 DSpark 约 `1.39 GiB`），反而超过全局 KV 近三倍。算高并发短请求显存预算时，记得把这笔固定项加进去。
+
+这套架构能把有效上下文从 64K 稳稳拉到 **1M（1,048,576）**，靠的是 `config.json` 与 `model.py`（L681–698）里一套分层的**双 RoPE 策略**：`Layer 0 – 1` 以及 3 层 DSpark 这种纯 128 滑窗层（`compress_ratio = 0`）直接用 `rope_theta = 10000` 并关闭 YaRN，专注局部位置分辨率；而承载全局稀疏注意力的 `Layer 2 – 39` 则切换为 `compress_rope_theta = 160000`，再叠加 YaRN 外推（`factor = 16`、`original_max_position_embeddings = 65536`、`beta_fast = 32`、`beta_slow = 1`），把 64K 原生窗口精确扩到 16 倍（1M）。
 
 ### 两级分层索引怎么把深层扫描锁死在 16,384 个候选
 
@@ -376,8 +380,8 @@ flowchart LR
 
 落到真实机房部署 `1214`，有四件事最容易踩坑：
 
-1. 原地替换 `1017` 权重不用改模型代码，但解析器和模板别用旧版。SGLang 需开启 `--reasoning-parser auto`（`deepseek-v41`）和 `--tool-call-parser auto`（`deepseekv41`，专门识别带空格的 DSML 标签，旧 V4 解析器解不出来），思考模式默认关闭，按请求传 `reasoning_effort`（`low=50 / high=75 / max=100`）；涉及工具返回图片或视觉坐标的 CUA 业务，务必同步更新到 `1214` 的模板或 `deepseek-recipe`。
-2. 单机 8×80GB / 8×96GB 集群优先把 197 GB Engram 放进宿主机大页内存。在 SGLang 配 `--engram-config '{"placement": "cpu"}'` 能以位级完全一致的输出腾出近 200 GB 显存留给 KV Pool 和 Graph 池；多机大显存且 NVLink / HCCS 宽裕时，再切 `'{"lookup": "peer_read"}'` 留显存直读省集合通信。
+1. 原地替换 `1017` 权重不用改模型代码，但解析器、模板和采样上限别用旧配置。SGLang 需开启 `--reasoning-parser auto`（`deepseek-v41`）和 `--tool-call-parser auto`（`deepseekv41`，专门识别带空格的 DSML 标签，旧 V4 解析器解不出来），思考模式默认关闭，按请求传 `reasoning_effort`（`low=50 / high=75 / max=100`）；官方模型卡推荐采样参数为 `temperature = 1.0`、`top_p = 1.0`、`max_tokens >= 256K`（跑长程科研或 Agent 任务时别留默认 4096 截断输出）；涉及工具返回图片或视觉坐标的 CUA 业务，务必同步更新到 `1214` 的模板或 `deepseek-recipe`。
+2. 单机 8×80GB / 8×96GB 集群优先把 **202.8 GB（含 Scale）** Engram 放进宿主机大页内存。在 SGLang 配 `--engram-config '{"placement": "cpu"}'` 能以位级完全一致的输出腾出超 200 GB 显存留给 KV Pool 和 Graph 池；多机大显存且 NVLink / HCCS 宽裕时，再切 `'{"lookup": "peer_read"}'` 留显存直读省集合通信。
 3. 不要随手覆盖算子后端。32×32 UE8M0 FP8 稠密层配 FP4 路由专家对 Kernel 选型很敏感，误配回退到 Triton 通用核会让小批量 Decode 掉成零头。NVIDIA GB300 / B200 保持自动解析（`dsv4 / flashinfer_mxfp4 / flashinfer_cutedsl`），RTX PRO 6000（SM120）在 SGLang 实测需固定 `--fp8-gemm-backend flashinfer_cutlass`（比默认高 17%–44%），AMD MI355X 固定 `aiter`，昇腾 950DT 走 DeepInfer 或 SGLang Ascend 路径。
 4. 按并发开 DSpark，按业务开有界重放。DSpark 单步存在固定成本，低中并发交互式 Coding / CUA 打开能明显压低 TPOT，大并发批处理吞吐场景关闭反而更赚。常规在线服务保持 SWA 有界重放开启吃满 8B Prefill 红利，做 RL Rollout 或要求 Prompt logprobs 与训练严格逐位对齐时显式关闭。
 
