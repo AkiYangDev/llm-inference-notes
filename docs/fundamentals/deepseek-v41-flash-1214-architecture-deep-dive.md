@@ -1,10 +1,10 @@
-# 读懂 DeepSeek-V4.1-Flash-1214：比上一版 1017 强在哪、处在什么梯队、底层架构怎么省显存
+# 读懂 DeepSeek-V4.1-Flash-1214：比上一版 1017 强在哪、处在什么梯队，以及 V4.1 架构原理解析
 
 12 月 14 日，DeepSeek 放出了 `DeepSeek-V4.1-Flash-1214` 的 MIT 开源权重，官方 API 继续挂在 `deepseek-flash` 名下，价格没涨。
 
 这批权重刚传上 Hugging Face，我把它的 `config.json`、`tokenizer.json` 和 `inference/model.py` 跟两个月前的 `1017` 版本做了一次逐文件比对，发现网络骨架一行都没变：还是 40 层主干、763B 总参数、3 层 DSpark 投机草稿，连 48 个权重分片的数量都完全一致。真正改动的，除了重新训练的权重本身，还有 `chat_template.jinja` 和 `encoding/encoding.py` 里几处面向工具回传图片、视觉坐标定位与防注入的协议升级。
 
-同一套骨架，两个月里把 `Terminal-Bench 4.1` 从 `39.2` 拉到 `61.1`，把盲找代码 Bug 的 `SWE-sweep` 从 `4.9` 做到全场最高的 `13.1`。下面按三个最实际的问题把这篇文章拆开讲：先看 `1214` 比 `1017` 到底变了什么、没变什么；再把它的分数放到 2026 年底的榜单里，和 `GPT-6.3 Astra`、`Claude Opus 5.5`、`Kimi K3.1 Pro`、`MiniMax M4` 对照着看真实水平；最后顺着官方 `config.json` 和 `model.py`，把这套 763B 架构为什么读长输入只算一半层、100 万上下文全局 KV 只有 890 字节的底层设计手算清楚。
+同一套骨架，两个月里把 `Terminal-Bench 4.1` 从 `39.2` 拉到 `61.1`，把盲找代码 Bug 的 `SWE-sweep` 从 `4.9` 做到全场最高的 `13.1`。下面按三个最实际的问题把这篇文章拆开讲：先看 `1214` 比 `1017` 到底变了什么、没变什么；再把它的分数放到 2026 年底的榜单里，和 `GPT-6.3 Astra`、`Claude Opus 5.5`、`Kimi K3.1 Pro`、`MiniMax M4` 对照着看真实水平；最后顺着官方 `config.json` 和 `model.py`，把 V4.1-Flash 沿用至今的这套 763B 架构为什么读长输入只算一半层、100 万上下文全局 KV 只有 890 字节手算清楚。
 
 <details markdown="1">
 <summary>源码基线与数据来源说明</summary>

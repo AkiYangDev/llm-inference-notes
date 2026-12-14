@@ -28,7 +28,7 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 
 ## 专题文章
 
-- [读懂 DeepSeek-V4.1-Flash-1214：比上一版 1017 强在哪、处在什么梯队、底层架构怎么省显存](docs/fundamentals/deepseek-v41-flash-1214-architecture-deep-dive.md)：逐文件比对 `1214` 与上一版 `1017` 两个官方仓库的真实异同（含 `chat_template.jinja` 与 `encoding.py` 协议升级），配 7 张自绘深浅色 SVG 与 6 张机制图横向对标 `GPT-6.3 Astra`、`Claude Opus 5.5`、`Kimi K3.1 Pro`、`MiniMax M4` 的能力与价格站位，手算 510.29 GB 盘面权重、890 B/tok 全局 KV 与 2.58 MiB 本地 SWA 显存账，解析 CED、SWA 有界重放、CSA2、mHC、Engram 与原生 DSpark。
+- [读懂 DeepSeek-V4.1-Flash-1214：比上一版 1017 强在哪、处在什么梯队，以及 V4.1 架构原理解析](docs/fundamentals/deepseek-v41-flash-1214-architecture-deep-dive.md)：逐文件比对 `1214` 与上一版 `1017` 两个官方仓库的真实异同（含 `chat_template.jinja` 与 `encoding.py` 协议升级），配 7 张自绘深浅色 SVG 与 6 张机制图横向对标 `GPT-6.3 Astra`、`Claude Opus 5.5`、`Kimi K3.1 Pro`、`MiniMax M4` 的能力与价格站位，手算 510.29 GB 盘面权重、890 B/tok 全局 KV 与 2.58 MiB 本地 SWA 显存账，解析 CED、SWA 有界重放、CSA2、mHC、Engram 与原生 DSpark。
 
 - [DFlash 块级并行草稿与变长 MTP：DeepInfer 如何把投机解码塞进 ZOS 与静态图](docs/performance/deepinfer-dflash-and-varlen-mtp-source-analysis.md)：对照 `DeepInfer@70081482` 与 `sglang@c92a64a1`，面向基础薄弱与引擎开发读者，用 8 张图和小数字示例讲清 DFlash 块级并行草稿、SWA 环形覆写不变量、低秩 Markov 与 `ConfidenceHead`、变长 MTP 名额拍卖、ZOS 下“CPU 看 N-2 定大桶 + 设备看 N-1 分小格”以及三图共享显存池的完整执行节拍。
 
