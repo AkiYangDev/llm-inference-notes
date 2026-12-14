@@ -1,121 +1,159 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="464" viewBox="0 0 880 464" role="img" aria-labelledby="s01-t s01-d" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
-<title id="s01-t">上一版 1017 到最新版 1214 能力跳分与并行工具调用时间线对比</title>
-<desc id="s01-d">上方展示五项核心基准从 1017 到 1214 的跳分幅度，下方对比串行工具调用与并行工具调用在端到端墙钟时间上的差异。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="452" viewBox="0 0 880 452" role="img" aria-labelledby="s01-t s01-d" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<title id="s01-t">上一版 1017 到最新版 1214 评测跳分与并行工具调用对比</title>
+<desc id="s01-d">上方展示五项核心基准从 1017 到 1214 的提分幅度，下方对比串行工具调用与并行工具调用在端到端墙钟时间上的差异。</desc>
   <style>
+    .bg { fill: #ffffff; stroke: #e6ecf4; }
+    .surf { fill: #f8fafc; stroke: #e6ecf4; }
+    .surf-clean { fill: #ffffff; stroke: #e2e8f0; }
+    .tint-blue { fill: #f0f6ff; stroke: #cfe2ff; }
+    .tint-teal { fill: #eefbf9; stroke: #bcebe3; }
+    .tint-amber { fill: #fffaf0; stroke: #f5dfb0; }
+    .tint-muted { fill: #f8fafc; stroke: #dbe4ef; }
+    .solid-blue { fill: #2563eb; }
+    .solid-teal { fill: #0d9488; }
+    .solid-slate { fill: #475569; }
+    .solid-amber { fill: #d97706; }
+    .bar-base { fill: #d6e0ec; }
+    .bar-track { fill: #f1f5f9; }
+    .div { stroke: #edf2f7; }
+    .grid { stroke: #eef2f7; }
+    .axis { stroke: #cbd5e1; }
+    .conn { stroke: #94a3b8; }
+    .conn-b { stroke: #3b82f6; }
+    .conn-t { stroke: #0d9488; }
+    .ah { fill: #94a3b8; }
+    .ah-b { fill: #3b82f6; }
+    .ah-t { fill: #0d9488; }
+    .t1 { fill: #0f172a; }
+    .t2 { fill: #475569; }
+    .t3 { fill: #64748b; }
+    .tb { fill: #1d4ed8; }
+    .tt { fill: #0f766e; }
+    .ta { fill: #b45309; }
+    .tw { fill: #ffffff; }
+    .tw2 { fill: #dbeafe; }
+    .twt { fill: #ccfbf1; }
+    .dot-ring { stroke: #ffffff; }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #15202e; stroke: #334760; }
-      .card { fill: #1c2a3c; stroke: #384f6b; }
-      .card-blue { fill: #1b2f4a; stroke: #5a93e6; }
-      .card-teal { fill: #153232; stroke: #2ea89c; }
-      .card-amber { fill: #332718; stroke: #d99b38; }
-      .card-purple { fill: #28213d; stroke: #947be8; }
-      .card-rose { fill: #361e26; stroke: #e06c85; }
-      .t-main { fill: #e6edf7; }
-      .t-sub { fill: #a7b8cf; }
-      .t-muted { fill: #7f94b0; }
-      .t-blue { fill: #8cbcff; }
-      .t-teal { fill: #5ee0cf; }
-      .t-amber { fill: #f7c56b; }
-      .t-purple { fill: #c4b5fd; }
-      .t-rose { fill: #fda4af; }
-      .bar-muted { fill: #3c4f69; }
-      .grid { stroke: #2c3e55; }
-      .axis { stroke: #536885; }
-      .arrow { stroke: #8aa3c4; }
-      .arrow-head { fill: #8aa3c4; }
-      .arrow-blue { stroke: #7cb0ff; }
-      .arrow-head-blue { fill: #7cb0ff; }
-      .arrow-teal { stroke: #4fd1c5; }
-      .arrow-head-teal { fill: #4fd1c5; }
-      .badge-bg { fill: #243854; stroke: #4c7ec4; }
-      .pill-gray { fill: #243347; stroke: #415672; }
+      .bg { fill: #121b29; stroke: #253449; }
+      .surf { fill: #182334; stroke: #283950; }
+      .surf-clean { fill: #162131; stroke: #2a3b53; }
+      .tint-blue { fill: #172740; stroke: #2d4c7a; }
+      .tint-teal { fill: #122b2d; stroke: #225c5d; }
+      .tint-amber { fill: #2b2214; stroke: #6b4e23; }
+      .tint-muted { fill: #182334; stroke: #2b3c54; }
+      .solid-blue { fill: #3b82f6; }
+      .solid-teal { fill: #14b8a6; }
+      .solid-slate { fill: #64748b; }
+      .solid-amber { fill: #f59e0b; }
+      .bar-base { fill: #394b63; }
+      .bar-track { fill: #1b283b; }
+      .div { stroke: #243347; }
+      .grid { stroke: #213044; }
+      .axis { stroke: #465b78; }
+      .conn { stroke: #6e85a3; }
+      .conn-b { stroke: #60a5fa; }
+      .conn-t { stroke: #2dd4bf; }
+      .ah { fill: #6e85a3; }
+      .ah-b { fill: #60a5fa; }
+      .ah-t { fill: #2dd4bf; }
+      .t1 { fill: #edf2f9; }
+      .t2 { fill: #a6b7ce; }
+      .t3 { fill: #7f95b2; }
+      .tb { fill: #93c5fd; }
+      .tt { fill: #5eead4; }
+      .ta { fill: #fcd34d; }
+      .tw { fill: #ffffff; }
+      .tw2 { fill: #dbeafe; }
+      .twt { fill: #ccfbf1; }
+      .dot-ring { stroke: #121b29; }
     }
   </style>
   <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path class="arrow-head" d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748b"/>
+    <marker id="m-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
     </marker>
-    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path class="arrow-head-blue" d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#235ab4"/>
+    <marker id="m-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-b" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
     </marker>
-    <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path class="arrow-head-teal" d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0f766e"/>
+    <marker id="m-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-t" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
     </marker>
   </defs>
-<rect class="bg" x="0.5" y="0.5" width="879" height="463" rx="14" fill="#ffffff" stroke="#dbe3ee"/>
-<text class="t-main" x="24" y="34" font-size="18" fill="#17283e" font-weight="750">上一版 1017 → 新版 1214：同骨架五项跳分与并行工具提速机制</text>
-<text class="t-sub" x="24" y="54" font-size="12" fill="#4b5e76">40 层 CED + CSA2 架构逐字节不变；能力跃升来自权重迭代、并行工具调用与 CUA 协议升级</text>
-<rect class="card" x="24" y="68" width="832" height="190" rx="10" fill="#f8fafc" stroke="#dbe3ee"/>
-<text class="t-main" x="40" y="92" font-size="13.5" fill="#17283e" font-weight="700">五项核心基准跳分：上一版 1017（灰） vs 最新版 1214（蓝）</text>
-<rect class="bar-muted" x="628" y="80" width="14" height="10" rx="2" fill="#cbd5e1"/>
-<text class="t-sub" x="647" y="89" font-size="11.5" fill="#4b5e76">上一版 1017</text>
-<rect x="730" y="80" width="14" height="10" rx="2" fill="#235ab4"/>
-<text class="t-sub" x="749" y="89" font-size="11.5" fill="#4b5e76">新版 1214</text>
-<text class="t-main" x="184" y="122" font-size="12" fill="#17283e" text-anchor="end" font-weight="600">Terminal-Bench 4.1</text>
-<line class="grid" x1="196" y1="118" x2="736" y2="118" stroke="#e2e8f0" stroke-width="1"/>
-<rect x="196" y="110" width="329.9" height="15" rx="4" fill="#235ab4"/>
-<rect class="bar-muted" x="196" y="110" width="211.7" height="15" rx="4" fill="#cbd5e1"/>
-<text class="t-main" x="533.9" y="122" font-size="11.5" fill="#17283e" font-weight="700">39.2 → 61.1</text>
-<rect class="card-teal" x="772" y="109" width="66" height="18" rx="9" fill="#e6f7f5" stroke="#147167"/>
-<text class="t-teal" x="805" y="122" font-size="11" fill="#0f766e" text-anchor="middle" font-weight="700">+21.9</text>
-<text class="t-main" x="184" y="150" font-size="12" fill="#17283e" text-anchor="end" font-weight="600">TB-Science 0.1</text>
-<line class="grid" x1="196" y1="146" x2="736" y2="146" stroke="#e2e8f0" stroke-width="1"/>
-<rect x="196" y="138" width="251.1" height="15" rx="4" fill="#235ab4"/>
-<rect class="bar-muted" x="196" y="138" width="61.0" height="15" rx="4" fill="#cbd5e1"/>
-<text class="t-main" x="455.1" y="150" font-size="11.5" fill="#17283e" font-weight="700">11.3 → 46.5</text>
-<rect class="card-teal" x="772" y="137" width="66" height="18" rx="9" fill="#e6f7f5" stroke="#147167"/>
-<text class="t-teal" x="805" y="150" font-size="11" fill="#0f766e" text-anchor="middle" font-weight="700">+35.2</text>
-<text class="t-main" x="184" y="178" font-size="12" fill="#17283e" text-anchor="end" font-weight="600">SWE-sweep</text>
-<line class="grid" x1="196" y1="174" x2="736" y2="174" stroke="#e2e8f0" stroke-width="1"/>
-<rect x="196" y="166" width="70.7" height="15" rx="4" fill="#235ab4"/>
-<rect class="bar-muted" x="196" y="166" width="26.5" height="15" rx="4" fill="#cbd5e1"/>
-<text class="t-main" x="274.7" y="178" font-size="11.5" fill="#17283e" font-weight="700">4.9 → 13.1</text>
-<rect class="card-teal" x="772" y="165" width="66" height="18" rx="9" fill="#e6f7f5" stroke="#147167"/>
-<text class="t-teal" x="805" y="178" font-size="11" fill="#0f766e" text-anchor="middle" font-weight="700">+8.2</text>
-<text class="t-main" x="184" y="206" font-size="12" fill="#17283e" text-anchor="end" font-weight="600">OSWorld V2.1</text>
-<line class="grid" x1="196" y1="202" x2="736" y2="202" stroke="#e2e8f0" stroke-width="1"/>
-<rect x="196" y="194" width="449.8" height="15" rx="4" fill="#235ab4"/>
-<rect class="bar-muted" x="196" y="194" width="404.5" height="15" rx="4" fill="#cbd5e1"/>
-<text class="t-main" x="653.8" y="206" font-size="11.5" fill="#17283e" font-weight="700">74.9 → 83.3</text>
-<rect class="card-teal" x="772" y="193" width="66" height="18" rx="9" fill="#e6f7f5" stroke="#147167"/>
-<text class="t-teal" x="805" y="206" font-size="11" fill="#0f766e" text-anchor="middle" font-weight="700">+8.4</text>
-<text class="t-main" x="184" y="234" font-size="12" fill="#17283e" text-anchor="end" font-weight="600">THU-ResearchMath</text>
-<line class="grid" x1="196" y1="230" x2="736" y2="230" stroke="#e2e8f0" stroke-width="1"/>
-<rect x="196" y="222" width="354.8" height="15" rx="4" fill="#235ab4"/>
-<rect class="bar-muted" x="196" y="222" width="230.6" height="15" rx="4" fill="#cbd5e1"/>
-<text class="t-main" x="558.8" y="234" font-size="11.5" fill="#17283e" font-weight="700">42.7 → 65.7</text>
-<rect class="card-teal" x="772" y="221" width="66" height="18" rx="9" fill="#e6f7f5" stroke="#147167"/>
-<text class="t-teal" x="805" y="234" font-size="11" fill="#0f766e" text-anchor="middle" font-weight="700">+23.0</text>
-<rect class="card" x="24" y="274" width="832" height="172" rx="10" fill="#f8fafc" stroke="#dbe3ee"/>
-<text class="t-main" x="40" y="298" font-size="13.5" fill="#17283e" font-weight="700">同样输出字数，为什么 1214 墙钟时间大幅缩短：并行工具调用砍掉串行等待</text>
-<text class="t-sub" x="40" y="336" font-size="12" fill="#4b5e76" font-weight="700">上一版 1017</text>
-<text class="t-muted" x="40" y="352" font-size="10.5" fill="#64748b">串行来回 3 轮</text>
-<rect class="card-blue" x="132" y="320" width="74" height="34" rx="6" fill="#dbeafe" stroke="#235ab4"/>
-<text class="t-blue" x="169.0" y="341" font-size="10.5" fill="#235ab4" text-anchor="middle" font-weight="650">思考+调 A</text>
-<rect class="card-amber" x="212" y="320" width="86" height="34" rx="6" fill="#fef3c7" stroke="#d97706"/>
-<text class="t-amber" x="255.0" y="341" font-size="10.5" fill="#d97706" text-anchor="middle" font-weight="650">等 A 返回+回灌</text>
-<rect class="card-blue" x="304" y="320" width="74" height="34" rx="6" fill="#dbeafe" stroke="#235ab4"/>
-<text class="t-blue" x="341.0" y="341" font-size="10.5" fill="#235ab4" text-anchor="middle" font-weight="650">思考+调 B</text>
-<rect class="card-amber" x="384" y="320" width="86" height="34" rx="6" fill="#fef3c7" stroke="#d97706"/>
-<text class="t-amber" x="427.0" y="341" font-size="10.5" fill="#d97706" text-anchor="middle" font-weight="650">等 B 返回+回灌</text>
-<rect class="card-blue" x="476" y="320" width="74" height="34" rx="6" fill="#dbeafe" stroke="#235ab4"/>
-<text class="t-blue" x="513.0" y="341" font-size="10.5" fill="#235ab4" text-anchor="middle" font-weight="650">思考+调 C</text>
-<rect class="card-amber" x="556" y="320" width="86" height="34" rx="6" fill="#fef3c7" stroke="#d97706"/>
-<text class="t-amber" x="599.0" y="341" font-size="10.5" fill="#d97706" text-anchor="middle" font-weight="650">等 C 返回+回灌</text>
-<rect class="pill-gray" x="648" y="320" width="86" height="34" rx="6" fill="#e2e8f0" stroke="#64748b"/>
-<text class="t-main" x="691.0" y="341" font-size="10.5" fill="#64748b" text-anchor="middle" font-weight="650">产出修改</text>
-<text class="t-rose" x="795" y="341" font-size="11.5" fill="#be123c" text-anchor="middle" font-weight="700">端到端慢</text>
-<text class="t-blue" x="40" y="398" font-size="12" fill="#235ab4" font-weight="700">新版 1214</text>
-<text class="t-muted" x="40" y="414" font-size="10.5" fill="#64748b">同轮并发下发</text>
-<rect class="card-blue" x="132" y="382" width="166" height="36" rx="6" fill="#eff6ff" stroke="#235ab4"/>
-<text class="t-blue" x="215" y="404" font-size="11" fill="#1e40af" text-anchor="middle" font-weight="700">单轮思考 + 并发调 A / B / C</text>
-<rect class="card-teal" x="304" y="382" width="120" height="36" rx="6" fill="#e6f7f5" stroke="#0f766e"/>
-<text class="t-teal" x="364" y="404" font-size="11" fill="#0f766e" text-anchor="middle" font-weight="700">并发等待 + 1 次回灌</text>
-<rect x="430" y="382" width="88" height="36" rx="6" fill="#235ab4"/>
-<text x="474" y="404" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">产出修改</text>
-<line class="arrow-teal" x1="526" y1="400" x2="730" y2="400" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="5 4"/>
-<line class="arrow-teal" x1="526" y1="391" x2="526" y2="409" stroke="#0f766e" stroke-width="1.8"/>
-<line class="arrow-teal" x1="730" y1="391" x2="730" y2="409" stroke="#0f766e" stroke-width="1.8"/>
-<rect class="card-teal" x="564" y="388" width="130" height="24" rx="12" fill="#e6f7f5" stroke="#0f766e"/>
-<text class="t-teal" x="629" y="404" font-size="11" fill="#0f766e" text-anchor="middle" font-weight="700">省下多轮等待墙钟</text>
+<rect class="bg" x="0.5" y="0.5" width="879" height="451" rx="16" stroke-width="1"/>
+<text class="t1" x="32" y="40" font-size="17.5" font-weight="700" letter-spacing="-0.2">上一版 1017 → 新版 1214：同骨架提分与并行工具提速</text>
+<text class="t3" x="32" y="61" font-size="12">40 层主干骨架逐字节不变，能力与耗时收益来自权重迭代、并行工具调用和 CUA 协议升级</text>
+<line class="div" x1="32" y1="76" x2="848" y2="76" stroke-width="1"/>
+<text class="t2" x="32" y="102" font-size="12.5" font-weight="650">五项核心评测得分对比</text>
+<rect class="bar-base" x="650" y="92" width="12" height="10" rx="3"/>
+<text class="t3" x="668" y="101" font-size="11.5">上一版 1017</text>
+<rect class="solid-blue" x="752" y="92" width="12" height="10" rx="3"/>
+<text class="t3" x="770" y="101" font-size="11.5">新版 1214</text>
+<text class="t1" x="174" y="131" font-size="12" font-weight="550" text-anchor="end">Terminal-Bench 4.1</text>
+<rect class="bar-track" x="188" y="119" width="480" height="15" rx="7.5"/>
+<rect class="solid-blue" x="188" y="119" width="293.3" height="15" rx="7.5"/>
+<rect class="bar-base" x="188" y="119" width="188.2" height="15" rx="7.5"/>
+<text class="t2" x="682" y="131" font-size="11.5" font-weight="600">39.2 → 61.1</text>
+<rect class="tint-teal" x="782" y="118" width="62" height="18" rx="9" stroke-width="1"/>
+<text class="tt" x="813" y="131" font-size="11" font-weight="700" text-anchor="middle">+21.9</text>
+<text class="t1" x="174" y="161" font-size="12" font-weight="550" text-anchor="end">TB-Science 0.1</text>
+<rect class="bar-track" x="188" y="149" width="480" height="15" rx="7.5"/>
+<rect class="solid-blue" x="188" y="149" width="223.2" height="15" rx="7.5"/>
+<rect class="bar-base" x="188" y="149" width="54.2" height="15" rx="7.5"/>
+<text class="t2" x="682" y="161" font-size="11.5" font-weight="600">11.3 → 46.5</text>
+<rect class="tint-teal" x="782" y="148" width="62" height="18" rx="9" stroke-width="1"/>
+<text class="tt" x="813" y="161" font-size="11" font-weight="700" text-anchor="middle">+35.2</text>
+<text class="t1" x="174" y="191" font-size="12" font-weight="550" text-anchor="end">SWE-sweep</text>
+<rect class="bar-track" x="188" y="179" width="480" height="15" rx="7.5"/>
+<rect class="solid-blue" x="188" y="179" width="62.9" height="15" rx="7.5"/>
+<rect class="bar-base" x="188" y="179" width="23.5" height="15" rx="7.5"/>
+<text class="t2" x="682" y="191" font-size="11.5" font-weight="600">4.9 → 13.1</text>
+<rect class="tint-teal" x="782" y="178" width="62" height="18" rx="9" stroke-width="1"/>
+<text class="tt" x="813" y="191" font-size="11" font-weight="700" text-anchor="middle">+8.2</text>
+<text class="t1" x="174" y="221" font-size="12" font-weight="550" text-anchor="end">OSWorld V2.1</text>
+<rect class="bar-track" x="188" y="209" width="480" height="15" rx="7.5"/>
+<rect class="solid-blue" x="188" y="209" width="399.8" height="15" rx="7.5"/>
+<rect class="bar-base" x="188" y="209" width="359.5" height="15" rx="7.5"/>
+<text class="t2" x="682" y="221" font-size="11.5" font-weight="600">74.9 → 83.3</text>
+<rect class="tint-teal" x="782" y="208" width="62" height="18" rx="9" stroke-width="1"/>
+<text class="tt" x="813" y="221" font-size="11" font-weight="700" text-anchor="middle">+8.4</text>
+<text class="t1" x="174" y="251" font-size="12" font-weight="550" text-anchor="end">THU-ResearchMath</text>
+<rect class="bar-track" x="188" y="239" width="480" height="15" rx="7.5"/>
+<rect class="solid-blue" x="188" y="239" width="315.4" height="15" rx="7.5"/>
+<rect class="bar-base" x="188" y="239" width="205.0" height="15" rx="7.5"/>
+<text class="t2" x="682" y="251" font-size="11.5" font-weight="600">42.7 → 65.7</text>
+<rect class="tint-teal" x="782" y="238" width="62" height="18" rx="9" stroke-width="1"/>
+<text class="tt" x="813" y="251" font-size="11" font-weight="700" text-anchor="middle">+23.0</text>
+<line class="div" x1="32" y1="280" x2="848" y2="280" stroke-width="1"/>
+<text class="t2" x="32" y="306" font-size="12.5" font-weight="650">同等输出字数下的工具调用墙钟时间对比</text>
+<text class="t3" x="32" y="340" font-size="12" font-weight="650">上一版 1017</text>
+<text class="t3" x="32" y="356" font-size="10.5">串行 3 轮来回</text>
+<rect class="tint-blue" x="132" y="324" width="76" height="34" rx="7" stroke-width="1"/>
+<text class="tb" x="170.0" y="345" font-size="11" font-weight="600" text-anchor="middle">调工具 A</text>
+<rect class="tint-amber" x="214" y="324" width="86" height="34" rx="7" stroke-width="1"/>
+<text class="ta" x="257.0" y="345" font-size="11" font-weight="600" text-anchor="middle">等待 + 回灌</text>
+<rect class="tint-blue" x="306" y="324" width="76" height="34" rx="7" stroke-width="1"/>
+<text class="tb" x="344.0" y="345" font-size="11" font-weight="600" text-anchor="middle">调工具 B</text>
+<rect class="tint-amber" x="388" y="324" width="86" height="34" rx="7" stroke-width="1"/>
+<text class="ta" x="431.0" y="345" font-size="11" font-weight="600" text-anchor="middle">等待 + 回灌</text>
+<rect class="tint-blue" x="480" y="324" width="76" height="34" rx="7" stroke-width="1"/>
+<text class="tb" x="518.0" y="345" font-size="11" font-weight="600" text-anchor="middle">调工具 C</text>
+<rect class="tint-amber" x="562" y="324" width="86" height="34" rx="7" stroke-width="1"/>
+<text class="ta" x="605.0" y="345" font-size="11" font-weight="600" text-anchor="middle">等待 + 回灌</text>
+<rect class="surf" x="654" y="324" width="84" height="34" rx="7" stroke-width="1"/>
+<text class="t2" x="696.0" y="345" font-size="11" font-weight="600" text-anchor="middle">产出修改</text>
+<text class="t3" x="795" y="345" font-size="11.5" text-anchor="middle">总耗时较长</text>
+<text class="tb" x="32" y="402" font-size="12" font-weight="700">新版 1214</text>
+<text class="t3" x="32" y="418" font-size="10.5">同轮并发下发</text>
+<rect class="tint-blue" x="132" y="386" width="176" height="36" rx="7" stroke-width="1"/>
+<text class="tb" x="220" y="408" font-size="11.5" font-weight="700" text-anchor="middle">单轮并发调工具 A / B / C</text>
+<rect class="tint-teal" x="314" y="386" width="124" height="36" rx="7" stroke-width="1"/>
+<text class="tt" x="376" y="408" font-size="11.5" font-weight="650" text-anchor="middle">并发等待 + 1 次回灌</text>
+<rect class="solid-blue" x="444" y="386" width="88" height="36" rx="7"/>
+<text class="tw" x="488" y="408" font-size="11.5" font-weight="650" text-anchor="middle">产出修改</text>
+<line class="conn-t" x1="544" y1="404" x2="734" y2="404" stroke-width="1.5" stroke-dasharray="4 4"/>
+<line class="conn-t" x1="544" y1="396" x2="544" y2="412" stroke-width="1.5"/>
+<line class="conn-t" x1="734" y1="396" x2="734" y2="412" stroke-width="1.5"/>
+<rect class="tint-teal" x="580" y="392" width="118" height="24" rx="12" stroke-width="1"/>
+<text class="tt" x="639" y="408" font-size="11" font-weight="700" text-anchor="middle">省去多轮等待</text>
 </svg>

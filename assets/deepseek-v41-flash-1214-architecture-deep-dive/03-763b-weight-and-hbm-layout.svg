@@ -1,78 +1,115 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="420" viewBox="0 0 880 420" role="img" aria-labelledby="s03-t s03-d" font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
-<title id="s03-t">DeepSeek-V4.1-Flash-1214 精确 510.29 GB 权重拆分与单机 8 卡 HBM 余量图</title>
-<desc id="s03-d">按比例展示 510.29 GB 盘面权重中 307.5 GB 常驻 HBM 与 202.8 GB Engram 卸载到宿主机大页内存的分布，以及 8x80GB 与 8x96GB 单机装完权重后的剩余显存。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="404" viewBox="0 0 880 404" role="img" aria-labelledby="s03-t s03-d" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<title id="s03-t">DeepSeek-V4.1-Flash-1214 510.29 GB 权重拆解与单机 8 卡显存余量</title>
+<desc id="s03-d">按比例展示 510.29 GB 盘面权重如何拆分为 307.5 GB 常驻 HBM 与 202.8 GB Host 卸载，以及 8x80GB 和 8x96GB 单机装完权重后的显存余量。</desc>
   <style>
+    .bg { fill: #ffffff; stroke: #e6ecf4; }
+    .surf { fill: #f8fafc; stroke: #e6ecf4; }
+    .surf-clean { fill: #ffffff; stroke: #e2e8f0; }
+    .tint-blue { fill: #f0f6ff; stroke: #cfe2ff; }
+    .tint-teal { fill: #eefbf9; stroke: #bcebe3; }
+    .tint-amber { fill: #fffaf0; stroke: #f5dfb0; }
+    .tint-muted { fill: #f8fafc; stroke: #dbe4ef; }
+    .solid-blue { fill: #2563eb; }
+    .solid-teal { fill: #0d9488; }
+    .solid-slate { fill: #475569; }
+    .solid-amber { fill: #d97706; }
+    .bar-base { fill: #d6e0ec; }
+    .bar-track { fill: #f1f5f9; }
+    .div { stroke: #edf2f7; }
+    .grid { stroke: #eef2f7; }
+    .axis { stroke: #cbd5e1; }
+    .conn { stroke: #94a3b8; }
+    .conn-b { stroke: #3b82f6; }
+    .conn-t { stroke: #0d9488; }
+    .ah { fill: #94a3b8; }
+    .ah-b { fill: #3b82f6; }
+    .ah-t { fill: #0d9488; }
+    .t1 { fill: #0f172a; }
+    .t2 { fill: #475569; }
+    .t3 { fill: #64748b; }
+    .tb { fill: #1d4ed8; }
+    .tt { fill: #0f766e; }
+    .ta { fill: #b45309; }
+    .tw { fill: #ffffff; }
+    .tw2 { fill: #dbeafe; }
+    .twt { fill: #ccfbf1; }
+    .dot-ring { stroke: #ffffff; }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #15202e; stroke: #334760; }
-      .card { fill: #1c2a3c; stroke: #384f6b; }
-      .card-blue { fill: #1b2f4a; stroke: #5a93e6; }
-      .card-teal { fill: #153232; stroke: #2ea89c; }
-      .card-amber { fill: #332718; stroke: #d99b38; }
-      .card-purple { fill: #28213d; stroke: #947be8; }
-      .card-rose { fill: #361e26; stroke: #e06c85; }
-      .t-main { fill: #e6edf7; }
-      .t-sub { fill: #a7b8cf; }
-      .t-muted { fill: #7f94b0; }
-      .t-blue { fill: #8cbcff; }
-      .t-teal { fill: #5ee0cf; }
-      .t-amber { fill: #f7c56b; }
-      .t-purple { fill: #c4b5fd; }
-      .t-rose { fill: #fda4af; }
-      .bar-muted { fill: #3c4f69; }
-      .grid { stroke: #2c3e55; }
-      .axis { stroke: #536885; }
-      .arrow { stroke: #8aa3c4; }
-      .arrow-head { fill: #8aa3c4; }
-      .arrow-blue { stroke: #7cb0ff; }
-      .arrow-head-blue { fill: #7cb0ff; }
-      .arrow-teal { stroke: #4fd1c5; }
-      .arrow-head-teal { fill: #4fd1c5; }
-      .badge-bg { fill: #243854; stroke: #4c7ec4; }
-      .pill-gray { fill: #243347; stroke: #415672; }
+      .bg { fill: #121b29; stroke: #253449; }
+      .surf { fill: #182334; stroke: #283950; }
+      .surf-clean { fill: #162131; stroke: #2a3b53; }
+      .tint-blue { fill: #172740; stroke: #2d4c7a; }
+      .tint-teal { fill: #122b2d; stroke: #225c5d; }
+      .tint-amber { fill: #2b2214; stroke: #6b4e23; }
+      .tint-muted { fill: #182334; stroke: #2b3c54; }
+      .solid-blue { fill: #3b82f6; }
+      .solid-teal { fill: #14b8a6; }
+      .solid-slate { fill: #64748b; }
+      .solid-amber { fill: #f59e0b; }
+      .bar-base { fill: #394b63; }
+      .bar-track { fill: #1b283b; }
+      .div { stroke: #243347; }
+      .grid { stroke: #213044; }
+      .axis { stroke: #465b78; }
+      .conn { stroke: #6e85a3; }
+      .conn-b { stroke: #60a5fa; }
+      .conn-t { stroke: #2dd4bf; }
+      .ah { fill: #6e85a3; }
+      .ah-b { fill: #60a5fa; }
+      .ah-t { fill: #2dd4bf; }
+      .t1 { fill: #edf2f9; }
+      .t2 { fill: #a6b7ce; }
+      .t3 { fill: #7f95b2; }
+      .tb { fill: #93c5fd; }
+      .tt { fill: #5eead4; }
+      .ta { fill: #fcd34d; }
+      .tw { fill: #ffffff; }
+      .tw2 { fill: #dbeafe; }
+      .twt { fill: #ccfbf1; }
+      .dot-ring { stroke: #121b29; }
     }
   </style>
   <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path class="arrow-head" d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748b"/>
+    <marker id="m-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
     </marker>
-    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path class="arrow-head-blue" d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#235ab4"/>
+    <marker id="m-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-b" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
     </marker>
-    <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path class="arrow-head-teal" d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0f766e"/>
+    <marker id="m-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-t" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
     </marker>
   </defs>
-<rect class="bg" x="0.5" y="0.5" width="879" height="419" rx="14" fill="#ffffff" stroke="#dbe3ee"/>
-<text class="t-main" x="24" y="34" font-size="18" fill="#17283e" font-weight="750">762.95B 总参数怎么塞进单机 8 卡：精确盘面权重与 HBM / Host 切分</text>
-<text class="t-sub" x="24" y="54" font-size="12" fill="#4b5e76">数据逐项核对自 model.safetensors.index.json；Engram 卸载到 Host 大页内存，位级输出完全不变</text>
-<rect class="card" x="24" y="68" width="832" height="128" rx="10" fill="#f8fafc" stroke="#dbe3ee"/>
-<text class="t-main" x="40" y="92" font-size="13.5" fill="#17283e" font-weight="700">1. 官方 Safetensors 盘面总权重：510.29 GB（475.24 GiB，含全部 UE8M0 Scale，48 分片 / 96,085 张量）</text>
-<rect x="40" y="108" width="452.8" height="42" rx="4" fill="#235ab4" stroke="#ffffff" stroke-width="1.5"/>
-<text x="266.4" y="126" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="700">40 层路由专家 FP4+Scale</text>
-<text x="266.4" y="142" font-size="11" fill="#ffffff" text-anchor="middle">288.8 GB</text>
-<rect x="492.8" y="108" width="11.3" height="42" rx="4" fill="#3b82f6" stroke="#ffffff" stroke-width="1.5"/>
-<rect x="504.1" y="108" width="18.0" height="42" rx="4" fill="#6366f1" stroke="#ffffff" stroke-width="1.5"/>
-<rect x="522.1" y="108" width="317.9" height="42" rx="4" fill="#0f766e" stroke="#ffffff" stroke-width="1.5"/>
-<text x="681.05" y="126" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="700">Engram 第1/14层 FP8+Scale（纯查表可卸载）</text>
-<text x="681.05" y="142" font-size="11" fill="#ffffff" text-anchor="middle">202.8 GB</text>
-<text class="t-blue" x="281.05" y="172" font-size="11.5" fill="#1e40af" text-anchor="middle" font-weight="700">常驻 HBM：307.5 GB（286 GiB）= 288.8 路由 + 7.2 稠密 + 11.5 草稿/词表/ViT</text>
-<text class="t-teal" x="681.05" y="172" font-size="11.5" fill="#0f766e" text-anchor="middle" font-weight="700">卸载到 Host 大页内存：202.8 GB（约 189 GiB）</text>
-<line class="arrow-blue" x1="42" y1="156" x2="518.1" y2="156" stroke="#235ab4" stroke-width="2"/>
-<line class="arrow-teal" x1="526.1" y1="156" x2="838" y2="156" stroke="#0f766e" stroke-width="2"/>
-<rect class="card" x="24" y="212" width="832" height="192" rx="10" fill="#f8fafc" stroke="#dbe3ee"/>
-<text class="t-main" x="40" y="236" font-size="13.5" fill="#17283e" font-weight="700">2. 卸载 Engram 后，普通单机 8 卡的真实 HBM 余量（按总容量等比例绘制）</text>
-<text class="t-main" x="178" y="274" font-size="12" fill="#17283e" text-anchor="end" font-weight="700">8 × 80 GB 单机</text>
-<text class="t-muted" x="178" y="290" font-size="10.5" fill="#64748b" text-anchor="end">总 HBM 640 GB</text>
-<rect x="190" y="256" width="256.2" height="38" rx="6" fill="#235ab4"/>
-<text x="318.1" y="279" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="700">常驻权重 307.5 GB（48%）</text>
-<rect class="card-teal" x="450.2" y="256" width="273.1" height="38" rx="6" fill="#e6f7f5" stroke="#0f766e"/>
-<text class="t-teal" x="584.75" y="279" font-size="11.5" fill="#0f766e" text-anchor="middle" font-weight="700">剩余 ~332 GB（KV Pool + Graph + 激活）</text>
-<text class="t-main" x="178" y="330" font-size="12" fill="#17283e" text-anchor="end" font-weight="700">8 × 96 GB 单机</text>
-<text class="t-muted" x="178" y="346" font-size="10.5" fill="#64748b" text-anchor="end">总 HBM 768 GB</text>
-<rect x="190" y="312" width="256.2" height="38" rx="6" fill="#235ab4"/>
-<text x="318.1" y="335" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="700">常驻权重 307.5 GB（40%）</text>
-<rect class="card-teal" x="450.2" y="312" width="379.8" height="38" rx="6" fill="#e6f7f5" stroke="#0f766e"/>
-<text class="t-teal" x="638.1" y="335" font-size="11.5" fill="#0f766e" text-anchor="middle" font-weight="700">剩余 ~460 GB（可并行驻留数百条长上下文 KV）</text>
-<rect class="card-amber" x="40" y="364" width="800" height="28" rx="6" fill="#fffbeb" stroke="#d97706"/>
-<text class="t-amber" x="54" y="382" font-size="11" fill="#b45309" font-weight="650">激活参数提醒：Embedding (0.66B) 为查表非 GEMM，Decode 实际矩阵激活约 15.7B（官方 ~16B），Prefill 仅走前 20 层约 7.6B（官方 ~8B）。</text>
+<rect class="bg" x="0.5" y="0.5" width="879" height="403" rx="16" stroke-width="1"/>
+<text class="t1" x="32" y="40" font-size="17.5" font-weight="700" letter-spacing="-0.2">762.95B 总参数显存账：510.29 GB 盘面权重与单机 8 卡余量</text>
+<text class="t3" x="32" y="61" font-size="12">逐项对齐 model.safetensors.index.json（48 分片、96,085 张量）；Engram 放宿主机输出位级不变</text>
+<line class="div" x1="32" y1="76" x2="848" y2="76" stroke-width="1"/>
+<text class="t2" x="32" y="102" font-size="12.5" font-weight="650">官方磁盘总权重：510.29 GB（475.24 GiB，含全部 UE8M0 Scale）</text>
+<rect class="solid-blue" x="32" y="118" width="461.8" height="46" rx="6"/>
+<text class="tw" x="262.9" y="138" font-size="12" font-weight="700" text-anchor="middle">40 层路由专家 FP4 + Scale</text>
+<text class="tw2" x="262.9" y="155" font-size="11" text-anchor="middle">288.8 GB</text>
+<rect x="495.8" y="118" width="9.5" height="46" rx="3" fill="#60a5fa"/>
+<rect x="507.3" y="118" width="16.4" height="46" rx="3" fill="#93c5fd"/>
+<rect class="solid-teal" x="527.7" y="118" width="320.3" height="46" rx="6"/>
+<text class="tw" x="685.85" y="138" font-size="12" font-weight="700" text-anchor="middle">Engram 查表（FP8 + Scale）</text>
+<text class="twt" x="685.85" y="155" font-size="11" text-anchor="middle">202.8 GB · 可卸载到 Host 内存</text>
+<line class="conn-b" x1="34" y1="176" x2="521.7" y2="176" stroke-width="1.6"/>
+<text class="tb" x="277.85" y="194" font-size="11.5" font-weight="650" text-anchor="middle">常驻 HBM：307.5 GB（286 GiB）= 288.8 路由 + 7.2 稠密 + 11.5 草稿/词表/ViT</text>
+<line class="conn-t" x1="529.7" y1="176" x2="846" y2="176" stroke-width="1.6"/>
+<text class="tt" x="685.85" y="194" font-size="11.5" font-weight="650" text-anchor="middle">卸载 Host 大页：202.8 GB（189 GiB）</text>
+<line class="div" x1="32" y1="214" x2="848" y2="214" stroke-width="1"/>
+<text class="t2" x="32" y="240" font-size="12.5" font-weight="650">卸载 Engram 后，普通单机 8 卡的显存分布（等比例）</text>
+<text class="t1" x="164" y="274" font-size="12" font-weight="650" text-anchor="end">8 × 80 GB 单机</text>
+<text class="t3" x="164" y="290" font-size="10.5" text-anchor="end">共 640 GB HBM</text>
+<rect class="solid-blue" x="178" y="256" width="268.3" height="38" rx="6"/>
+<text class="tw" x="312.15" y="279" font-size="11.5" font-weight="650" text-anchor="middle">常驻权重 307.5 GB（48%）</text>
+<rect class="tint-teal" x="452.3" y="256" width="283.99999999999994" height="38" rx="6" stroke-width="1"/>
+<text class="tt" x="591.3" y="279" font-size="11.5" font-weight="650" text-anchor="middle">剩余 ~332 GB（KV Pool + Graph）</text>
+<text class="t1" x="164" y="330" font-size="12" font-weight="650" text-anchor="end">8 × 96 GB 单机</text>
+<text class="t3" x="164" y="346" font-size="10.5" text-anchor="end">共 768 GB HBM</text>
+<rect class="solid-blue" x="178" y="312" width="268.3" height="38" rx="6"/>
+<text class="tw" x="312.15" y="335" font-size="11.5" font-weight="650" text-anchor="middle">常驻权重 307.5 GB（40%）</text>
+<rect class="tint-teal" x="452.3" y="312" width="395.7" height="38" rx="6" stroke-width="1"/>
+<text class="tt" x="647.15" y="335" font-size="11.5" font-weight="650" text-anchor="middle">剩余 ~460 GB（KV Pool + Graph + 激活）</text>
+<text class="t3" x="32" y="382" font-size="11.2">矩阵激活量：Embedding (0.66B) 为查表非 GEMM；Decode 约 15.7B（官方 ~16B），Prefill 走前 20 层约 7.6B（官方 ~8B）。</text>
 </svg>
