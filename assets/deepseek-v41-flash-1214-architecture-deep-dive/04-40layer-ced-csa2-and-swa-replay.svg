@@ -89,7 +89,7 @@
 <text x="810" y="304" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="750">128</text>
 <text x="810" y="321" font-size="10" fill="#ede9fe" text-anchor="middle">重放填窗</text>
 <rect class="card-amber" x="560" y="352" width="280" height="112" rx="8" fill="#fffbeb" stroke="#d97706"/>
-<text class="t-amber" x="572" y="373" font-size="11.5" fill="#b45309" font-weight="750">关键工程边界（为何非逐比特等价）</text>
+<text class="t-amber" x="572" y="373" font-size="11.5" fill="#b45309" font-weight="750">有界重放的截断尺度与开关</text>
 <text class="t-main" x="572" y="393" font-size="10.5" fill="#17283e">• 20 层 128 滑窗理论级联感受野 = 2,560</text>
 <text class="t-main" x="572" y="411" font-size="10.5" fill="#17283e">• 有界重放截断在 128（DeepInfer 取 140）</text>
 <text class="t-sub" x="572" y="430" font-size="10.5" fill="#4b5e76">• 线上默认开：Prefill 算力近乎腰斩</text>
