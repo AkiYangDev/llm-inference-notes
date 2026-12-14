@@ -28,6 +28,8 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 
 ## 专题文章
 
+- [DeepSeek-V4.1-Flash-1214 深度拆解：763B 参数怎么做到 Prefill 只算 8B、1M 上下文 KV 压到 890 字节](docs/fundamentals/deepseek-v41-flash-1214-architecture-deep-dive.md)：对照官方开源仓库 `deepseek-ai/DeepSeek-V4.1-Flash-1214` 的 `config.json`、`README.md` 与 `inference/model.py`，用 8 张机制图拆解 1214 的 Agent/CUA 跳分、并行工具调用与英伟达/昇腾 950DT 联合训练，手算 762.95B 参数与 890 B/tok（720 B 主 KV + 170 B Indexer K）精确显存账，逐层解析 CED 非对称编码-解码器、SWA 有界重放、CSA2 分层稀疏索引、mHC 错拍流水、Engram 196B 查表与原生 DSpark 投机解码。
+
 - [DFlash 块级并行草稿与变长 MTP：DeepInfer 如何把投机解码塞进 ZOS 与静态图](docs/performance/deepinfer-dflash-and-varlen-mtp-source-analysis.md)：对照 `DeepInfer@70081482` 与 `sglang@c92a64a1`，面向基础薄弱与引擎开发读者，用 8 张图和小数字示例讲清 DFlash 块级并行草稿、SWA 环形覆写不变量、低秩 Markov 与 `ConfidenceHead`、变长 MTP 名额拍卖、ZOS 下“CPU 看 N-2 定大桶 + 设备看 N-1 分小格”以及三图共享显存池的完整执行节拍。
 
 - [mHC（流形约束超连接）与 Engram 在推理侧怎么落地：惰性合并、mega_mhc 融合与 Host 卸载](docs/performance/deepinfer-mhc-and-engram-inference-source-analysis.md)：对照 `DeepInfer@70081482` 与 `sglang@c92a64a1`，系统拆解 4 路 mHC 的 `HCLazyPostData` 惰性合并与 `mega_mhc` 五合一融合、Engram 词表压缩/素数哈希/第 0 层前异步预取、`hc_post_intervention` 交汇打断机制，以及 GPU 单边 RDMA 对比 SGLang 950DT 两条 Host 卸载路线，附 8 张机制图。

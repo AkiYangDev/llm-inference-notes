@@ -11,6 +11,7 @@
 - [什么是零开销调度（Zero-Overhead Scheduling）与异步 Overlap？CPU 调度是怎么拖慢 GPU / NPU 的](zero-overhead-scheduling-and-async-overlap-primer.md)：零基础全景入门，用 7 张图拆清步间 CPU 5 项临界开销、占位符先发车与设备端微核修补、1 步延迟停止，对照 SGLang、vLLM V1 与 DeepInfer ZOS，并梳理 4 条异步工程红线。
 - [大模型推理性能指标入门：TTFT、TPOT、ITL、E2E、吞吐与稳态一次讲清](llm-inference-metrics-primer.md)：零基础全景入门，用 7 张图讲清流式请求时间线、TPOT 与 ITL 的差别、吞吐四种口径、Goodput 以及稳态与全段窗口差异。
 - [什么是 MoE 模型推理？从稠密 MLP 到路由、All-to-All 通信与 GroupedMatmul](what-is-moe-inference.md)：零基础全景入门，用 7 张图讲清共享与路由专家、MoE 显存与带宽账、EP 两趟 All-to-All 通信、GroupedMatmul 小 \(M_e\) 瓶颈与热点木桶效应。
+- [DeepSeek-V4.1-Flash-1214 深度拆解：763B 参数怎么做到 Prefill 只算 8B、1M 上下文 KV 压到 890 字节](deepseek-v41-flash-1214-architecture-deep-dive.md)：对照官方 `config.json` 与 `inference/model.py`，用 8 张机制图拆解 1214 的并行工具调用、CUA 与英伟达/昇腾 950DT 联合训练升级，手算 763B 参数与 890 B/tok 全局 KV，讲清 40 层非对称 CED、CSA2 分层索引、mHC 错拍流水、Engram 196B 查表与原生 DSpark 块级投机解码。
 - [什么是 mHC（多流超连接）与 Engram（条件查表记忆）？新一代模型架构为什么不只是加宽 MoE](mhc-and-engram-architecture-primer.md)：从加宽 MoE 撞上的单路残差与静态词典两堵墙切入，用 7 张图讲清 mHC 四路残差与 Sinkhorn 双随机矩阵约束、Engram 词表压缩与多头素数哈希、Lazy Post 五合一融合以及 Host RDMA 异步预取。
 - [什么是 FlashAttention 与长上下文瓶颈？从 O(N²) 显存墙、分块计算到 Context Parallelism](what-is-flashattention-and-long-context.md)：零基础全景入门，用 7 张图讲清 128K 显存墙、片上分块 Tiling、Online Softmax、FlashDecoding 与 Ring / Ulysses 上下文并行。
 - [线性注意力与混合架构推理入门：SWA、Mamba、Gated DeltaNet 的 O(1) 显存与引擎难题](linear-attention-and-hybrid-architecture-primer.md)：零基础全景入门，用 7 张图讲清 SWA、Mamba 与 Gated DeltaNet 如何把状态压成 O(1)、3:1 混合架构为何兼顾省显存与精确回忆，以及 Prefix Cache 快照、投机解码回滚与异构双内存池三大引擎难题。

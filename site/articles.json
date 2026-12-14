@@ -1951,5 +1951,29 @@
     "role": "deep",
     "seo_title": "DFlash 块级并行草稿与变长 MTP 源码剖析：DeepInfer 如何把投机解码塞进 ZOS 与静态图",
     "seo_summary": "源码级拆解 DeepInfer@70081482 的 DFlash 块级并行草稿与变长 MTP：双向草稿块、SWA 环形槽位盲写与原地覆写、ConfidenceHead 与 MTPInfoPool 双写、MTPVarlen 吞吐拍卖与 ZOS N-2/N-1 拆分、TargetSampling 全图拒绝采样，并对照 SGLang DSpark 路线。"
+  },
+  "docs/fundamentals/deepseek-v41-flash-1214-architecture-deep-dive.md": {
+    "home_summary": "对照官方 config.json 与 model.py，拆清 1214 升级亮点、763B 参数与 890 字节 KV 精确账，以及 CED、CSA2、mHC、Engram 与 DSpark 全景架构。",
+    "title_keep": [
+      "DeepSeek-V4.1-Flash-1214",
+      "763B",
+      "Prefill 只算 8B",
+      "890 字节"
+    ],
+    "summary": "对照官方 DeepSeek-V4.1-Flash-1214 仓库源码与 config.json，用 8 张机制图拆解 1214 并行工具调用与 CUA 升级、763B 参数和 890 B/tok 全局 KV 精确手算、40 层非对称 CED 与 SWA 有界重放、CSA2 分层索引、mHC 错拍流水、Engram 196B 查表及原生 DSpark 投机解码。",
+    "category": "基础原理",
+    "tags": [
+      "DeepSeek-V4.1",
+      "模型架构",
+      "KV Cache",
+      "mHC",
+      "Engram",
+      "投机解码",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry",
+    "seo_title": "DeepSeek-V4.1-Flash-1214 深度拆解：763B 参数、8B Prefill 与 890 字节 KV Cache",
+    "seo_summary": "基于 DeepSeek-V4.1-Flash-1214 官方 config.json 与 inference/model.py 源码，深度拆解 1214 并行工具调用与 Ascend 950DT 联合训练升级，手算 762.95B 参数构成与 890 bytes/token 全局 KV Cache，解析 CED 非对称架构、CSA2 分层稀疏索引、mHC、Engram 与 DSpark。"
   }
 }
