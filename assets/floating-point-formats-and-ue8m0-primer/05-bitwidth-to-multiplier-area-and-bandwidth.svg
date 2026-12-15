@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 388" width="880" height="388" role="img">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --sign-bg: #fee2e2;
+      --sign-bd: #dc2626;
+      --sign-tx: #991b1b;
+      --exp-bg: #dbeafe;
+      --exp-bd: #2563eb;
+      --exp-tx: #1e40af;
+      --man-bg: #dcfce7;
+      --man-bd: #16a34a;
+      --man-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-bd: #d97706;
+      --amber-tx: #92400e;
+      --violet-bg: #ede9fe;
+      --violet-bd: #7c3aed;
+      --violet-tx: #5b21b6;
+      --teal-bg: #ccfbf1;
+      --teal-bd: #0d9488;
+      --teal-tx: #115e59;
+      --arrow: #64748b;
+      --grid: #e2e8f0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #172033;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --subtle: #94a3b8;
+        --sign-bg: #451a1a;
+        --sign-bd: #f87171;
+        --sign-tx: #fecaca;
+        --exp-bg: #172554;
+        --exp-bd: #60a5fa;
+        --exp-tx: #bfdbfe;
+        --man-bg: #143326;
+        --man-bd: #4ade80;
+        --man-tx: #bbf7d0;
+        --amber-bg: #422006;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fde68a;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #ddd6fe;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #99f6e4;
+        --arrow: #94a3b8;
+        --grid: #334155;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    .title { font-size: 16px; font-weight: 700; fill: var(--text); }
+    .subtitle { font-size: 11.5px; fill: var(--subtle); }
+    .sec { font-size: 12.5px; font-weight: 700; fill: var(--text); }
+    .lbl { font-size: 11px; fill: var(--text); }
+    .lbl-b { font-size: 11px; font-weight: 700; fill: var(--text); }
+    .sm { font-size: 10px; fill: var(--muted); }
+    .xs { font-size: 9.5px; fill: var(--subtle); }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--exp-bd)"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--sign-bd)"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--man-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="388" rx="12" fill="var(--bg)"/>
+  <text x="24" y="34" class="title">为什么砍掉尾数比特，芯片算力呈平方级省面积、Decode 带宽呈线性翻倍</text>
+  <text x="24" y="54" class="subtitle">浮点乘法器硬件面积近似与 (尾数位数+1)² 成正比；显存搬运字节数与总位宽成正比，两者合力撑开 Roofline 加速</text>
+  <rect x="24" y="74" width="408" height="296" rx="10" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="40" y="98" class="sec">1. 乘法器核心规模 ≈ (M + 1)²（平方级下降）</text>
+  <text x="40" y="116" class="xs">含隐含前导 1 的有效尾数相乘，面积越大单芯片塞得下的核越少</text>
+  <text x="40" y="155" class="lbl-b">FP32</text>
+  <text x="40" y="168" class="xs mono">24×24</text>
+  <rect x="116" y="142" width="260" height="24" rx="4" fill="var(--sign-bg)" stroke="var(--sign-bd)" stroke-width="1.3"/>
+  <text x="384" y="158" class="sm mono" style="fill:var(--sign-tx);font-weight:700">576（基准 1×）</text>
+  <text x="40" y="197" class="lbl-b">FP16</text>
+  <text x="40" y="210" class="xs mono">11×11</text>
+  <rect x="116" y="184" width="55" height="24" rx="4" fill="var(--amber-bg)" stroke="var(--amber-bd)" stroke-width="1.3"/>
+  <text x="179" y="200" class="sm mono" style="fill:var(--amber-tx);font-weight:700">121（省 4.8×）</text>
+  <text x="40" y="239" class="lbl-b">BF16</text>
+  <text x="40" y="252" class="xs mono">8×8</text>
+  <rect x="116" y="226" width="32" height="24" rx="4" fill="var(--exp-bg)" stroke="var(--exp-bd)" stroke-width="1.3"/>
+  <text x="156" y="242" class="sm mono" style="fill:var(--exp-tx);font-weight:700">64（省 9.0×）</text>
+  <text x="40" y="281" class="lbl-b">FP8 E4M3</text>
+  <text x="40" y="294" class="xs mono">4×4</text>
+  <rect x="116" y="268" width="14" height="24" rx="4" fill="var(--man-bg)" stroke="var(--man-bd)" stroke-width="1.3"/>
+  <text x="138" y="284" class="sm mono" style="fill:var(--man-tx);font-weight:700">16（省 36×）</text>
+  <text x="40" y="323" class="lbl-b">FP4 E2M1</text>
+  <text x="40" y="336" class="xs mono">2×2</text>
+  <rect x="116" y="310" width="7" height="24" rx="4" fill="var(--teal-bg)" stroke="var(--teal-bd)" stroke-width="1.3"/>
+  <text x="131" y="326" class="sm mono" style="fill:var(--teal-tx);font-weight:700">4（省 144×）</text>
+  <text x="40" y="356" class="xs">同等芯片面积下，BF16 乘法器比 FP16 小近一半；FP8/FP4 算力逐代翻倍</text>
+  <rect x="448" y="74" width="408" height="296" rx="10" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="464" y="98" class="sec">2. 70B 模型 Decode 每步搬权重（按 3.35 TB/s 估算）</text>
+  <text x="464" y="116" class="xs">Batch=1 时纯卡显存带宽，总位宽减半，单步理论读权重耗时直接砍半</text>
+  <text x="464" y="155" class="lbl-b">BF16 (16b)</text>
+  <text x="464" y="168" class="xs mono">理论 1.00×</text>
+  <rect x="576" y="142" width="224" height="24" rx="4" fill="var(--exp-bg)" stroke="var(--exp-bd)" stroke-width="1.3"/>
+  <text x="688.0" y="158" text-anchor="middle" class="xs mono" style="fill:var(--exp-tx);font-weight:700">140.0 GB · 41.8 ms</text>
+  <text x="464" y="197" class="lbl-b">FP8 (8b)</text>
+  <text x="464" y="210" class="xs mono">理论 2.00×</text>
+  <rect x="576" y="184" width="112" height="24" rx="4" fill="var(--man-bg)" stroke="var(--man-bd)" stroke-width="1.3"/>
+  <text x="696" y="200" class="xs mono" style="fill:var(--man-tx);font-weight:700">70.0 GB · 20.9 ms</text>
+  <text x="464" y="239" class="lbl-b">MXFP8 (8.25b)</text>
+  <text x="464" y="252" class="xs mono">理论 1.94×</text>
+  <rect x="576" y="226" width="116" height="24" rx="4" fill="var(--man-bg)" stroke="var(--man-bd)" stroke-width="1.3"/>
+  <text x="700" y="242" class="xs mono" style="fill:var(--man-tx);font-weight:700">72.2 GB · 21.5 ms</text>
+  <text x="464" y="281" class="lbl-b">NVFP4 (4.5b)</text>
+  <text x="464" y="294" class="xs mono">理论 3.56×</text>
+  <rect x="576" y="268" width="63" height="24" rx="4" fill="var(--violet-bg)" stroke="var(--violet-bd)" stroke-width="1.3"/>
+  <text x="647" y="284" class="xs mono" style="fill:var(--violet-tx);font-weight:700">39.4 GB · 11.8 ms</text>
+  <text x="464" y="323" class="lbl-b">MXFP4 (4.25b)</text>
+  <text x="464" y="336" class="xs mono">理论 3.76×</text>
+  <rect x="576" y="310" width="60" height="24" rx="4" fill="var(--teal-bg)" stroke="var(--teal-bd)" stroke-width="1.3"/>
+  <text x="644" y="326" class="xs mono" style="fill:var(--teal-tx);font-weight:700">37.2 GB · 11.1 ms</text>
+  <text x="464" y="356" class="xs">注：按 70B 权重体积除以 3.35 TB/s（H100 峰值带宽）计算理论下界</text>
+</svg>

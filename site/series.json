@@ -116,6 +116,11 @@
         "description": "从加宽 MoE 的两堵墙切入，讲清 mHC 四路残差与 Sinkhorn 约束、Engram N-gram 查表记忆以及推理期融合与 Host 预取。"
       },
       {
+        "path": "docs/fundamentals/floating-point-formats-and-ue8m0-primer.md",
+        "label": "FP16 / BF16 / FP8 / MXFP4 与 UE8M0 入门",
+        "description": "配 6 张自绘 SVG 拆清每个比特如何决定动态范围、ULP 精度、乘法器面积与带宽，以及 MXFP4 / NVFP4 与 UE8M0 移位原理。"
+      },
+      {
         "path": "docs/fundamentals/what-is-llm-quantization.md",
         "label": "推理量化入门",
         "description": "讲清 BF16、W8A8、FP8、MXFP8 与 FP4 省在哪里，以及为什么有时量化后反而变慢。"

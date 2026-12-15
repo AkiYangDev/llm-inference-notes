@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 404" width="880" height="404" role="img">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --sign-bg: #fee2e2;
+      --sign-bd: #dc2626;
+      --sign-tx: #991b1b;
+      --exp-bg: #dbeafe;
+      --exp-bd: #2563eb;
+      --exp-tx: #1e40af;
+      --man-bg: #dcfce7;
+      --man-bd: #16a34a;
+      --man-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-bd: #d97706;
+      --amber-tx: #92400e;
+      --violet-bg: #ede9fe;
+      --violet-bd: #7c3aed;
+      --violet-tx: #5b21b6;
+      --teal-bg: #ccfbf1;
+      --teal-bd: #0d9488;
+      --teal-tx: #115e59;
+      --arrow: #64748b;
+      --grid: #e2e8f0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #172033;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --subtle: #94a3b8;
+        --sign-bg: #451a1a;
+        --sign-bd: #f87171;
+        --sign-tx: #fecaca;
+        --exp-bg: #172554;
+        --exp-bd: #60a5fa;
+        --exp-tx: #bfdbfe;
+        --man-bg: #143326;
+        --man-bd: #4ade80;
+        --man-tx: #bbf7d0;
+        --amber-bg: #422006;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fde68a;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #ddd6fe;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #99f6e4;
+        --arrow: #94a3b8;
+        --grid: #334155;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    .title { font-size: 16px; font-weight: 700; fill: var(--text); }
+    .subtitle { font-size: 11.5px; fill: var(--subtle); }
+    .sec { font-size: 12.5px; font-weight: 700; fill: var(--text); }
+    .lbl { font-size: 11px; fill: var(--text); }
+    .lbl-b { font-size: 11px; font-weight: 700; fill: var(--text); }
+    .sm { font-size: 10px; fill: var(--muted); }
+    .xs { font-size: 9.5px; fill: var(--subtle); }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--exp-bd)"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--sign-bd)"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--man-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="404" rx="12" fill="var(--bg)"/>
+  <text x="24" y="34" class="title">同为 16 bit：FP16 与 BF16 的“动态范围 vs 精细刻度”交换</text>
+  <text x="24" y="54" class="subtitle">BF16 从 FP16 的尾数里借走 3 位交给指数，换来和 FP32 相同的 10⁻³⁸ ~ 10³⁸ 跨度，代价是超过 256 后开始跳过奇数</text>
+  <rect x="24" y="72" width="832" height="148" rx="10" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="40" y="94" class="sec">1. 正数动态范围对比（对数刻度，展示最小正正规数 → 最大有限值）</text>
+  <line x1="120" y1="194" x2="824" y2="194" stroke="var(--border)" stroke-width="1.2"/>
+  <text x="120" y="210" text-anchor="middle" class="xs mono">10⁻³⁸</text>
+  <text x="296" y="210" text-anchor="middle" class="xs mono">10⁻¹⁹</text>
+  <text x="472" y="210" text-anchor="middle" class="xs mono">10⁰ (1.0)</text>
+  <text x="648" y="210" text-anchor="middle" class="xs mono">10⁺¹⁹</text>
+  <text x="824" y="210" text-anchor="middle" class="xs mono">10⁺³⁸</text>
+  <line x1="120" y1="190" x2="120" y2="198" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="296" y1="190" x2="296" y2="198" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="472" y1="190" x2="472" y2="198" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="648" y1="190" x2="648" y2="198" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="824" y1="190" x2="824" y2="198" stroke="var(--border)" stroke-width="1.2"/>
+  <text x="40" y="128" class="lbl-b">BF16 / FP32</text>
+  <rect x="120" y="112" width="704" height="24" rx="5" fill="var(--exp-bg)" stroke="var(--exp-bd)" stroke-width="1.3"/>
+  <text x="472" y="128" text-anchor="middle" class="sm mono" style="fill:var(--exp-tx);font-weight:700">8 位指数：1.18×10⁻³⁸  ←——— 无需 Loss Scaling ———→  3.39×10³⁸</text>
+  <text x="40" y="166" class="lbl-b">FP16</text>
+  <rect x="430" y="150" width="88" height="24" rx="5" fill="var(--amber-bg)" stroke="var(--amber-bd)" stroke-width="1.3"/>
+  <text x="474" y="166" text-anchor="middle" class="xs mono" style="fill:var(--amber-tx);font-weight:700">6×10⁻⁵ ~ 65,504</text>
+  <line x1="426" y1="162" x2="364" y2="162" stroke="var(--sign-bd)" stroke-width="1.3" marker-end="url(#arr-red)"/>
+  <text x="356" y="166" text-anchor="end" class="xs" style="fill:var(--sign-tx);font-weight:600">小梯度下溢归 0</text>
+  <line x1="522" y1="162" x2="584" y2="162" stroke="var(--sign-bd)" stroke-width="1.3" marker-end="url(#arr-red)"/>
+  <text x="592" y="166" class="xs" style="fill:var(--sign-tx);font-weight:600">超过 65,504 变 Inf → NaN</text>
+  <rect x="24" y="236" width="832" height="150" rx="10" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="40" y="258" class="sec">2. 放大数轴 [252, 260]：看尾数从 10 位缩到 7 位后，刻度间距（ULP）如何变粗</text>
+  <text x="40" y="295" class="lbl-b">FP16 (10b 尾数)</text>
+  <text x="40" y="310" class="xs">256 处 ULP = 0.25</text>
+  <line x1="156" y1="296" x2="776" y2="296" stroke="var(--man-bd)" stroke-width="1.5"/>
+  <text x="40" y="352" class="lbl-b">BF16 (7b 尾数)</text>
+  <text x="40" y="367" class="xs">256 后 ULP 跳到 2.0</text>
+  <line x1="156" y1="354" x2="776" y2="354" stroke="var(--exp-bd)" stroke-width="1.5"/>
+  <line x1="156.0" y1="286" x2="156.0" y2="306" stroke="var(--man-bd)" stroke-width="1.5"/>
+  <text x="156.0" y="282" text-anchor="middle" class="xs mono">252</text>
+  <line x1="175.4" y1="291" x2="175.4" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="194.8" y1="291" x2="194.8" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="214.1" y1="291" x2="214.1" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="233.5" y1="286" x2="233.5" y2="306" stroke="var(--man-bd)" stroke-width="1.5"/>
+  <text x="233.5" y="282" text-anchor="middle" class="xs mono">253</text>
+  <line x1="252.9" y1="291" x2="252.9" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="272.2" y1="291" x2="272.2" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="291.6" y1="291" x2="291.6" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="311.0" y1="286" x2="311.0" y2="306" stroke="var(--man-bd)" stroke-width="1.5"/>
+  <text x="311.0" y="282" text-anchor="middle" class="xs mono">254</text>
+  <line x1="330.4" y1="291" x2="330.4" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="349.8" y1="291" x2="349.8" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="369.1" y1="291" x2="369.1" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="388.5" y1="286" x2="388.5" y2="306" stroke="var(--man-bd)" stroke-width="1.5"/>
+  <text x="388.5" y="282" text-anchor="middle" class="xs mono">255</text>
+  <line x1="407.9" y1="291" x2="407.9" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="427.2" y1="291" x2="427.2" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="446.6" y1="291" x2="446.6" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="466.0" y1="286" x2="466.0" y2="306" stroke="var(--man-bd)" stroke-width="1.5"/>
+  <text x="466.0" y="282" text-anchor="middle" class="xs mono">256</text>
+  <line x1="485.4" y1="291" x2="485.4" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="504.8" y1="291" x2="504.8" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="524.1" y1="291" x2="524.1" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="543.5" y1="286" x2="543.5" y2="306" stroke="var(--man-bd)" stroke-width="1.5"/>
+  <text x="543.5" y="282" text-anchor="middle" class="xs mono">257</text>
+  <line x1="562.9" y1="291" x2="562.9" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="582.2" y1="291" x2="582.2" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="601.6" y1="291" x2="601.6" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="621.0" y1="286" x2="621.0" y2="306" stroke="var(--man-bd)" stroke-width="1.5"/>
+  <text x="621.0" y="282" text-anchor="middle" class="xs mono">258</text>
+  <line x1="640.4" y1="291" x2="640.4" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="659.8" y1="291" x2="659.8" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="679.1" y1="291" x2="679.1" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="698.5" y1="286" x2="698.5" y2="306" stroke="var(--man-bd)" stroke-width="1.5"/>
+  <text x="698.5" y="282" text-anchor="middle" class="xs mono">259</text>
+  <line x1="717.9" y1="291" x2="717.9" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="737.2" y1="291" x2="737.2" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="756.6" y1="291" x2="756.6" y2="301" stroke="var(--man-bd)" stroke-width="1"/>
+  <line x1="776.0" y1="286" x2="776.0" y2="306" stroke="var(--man-bd)" stroke-width="1.5"/>
+  <text x="776.0" y="282" text-anchor="middle" class="xs mono">260</text>
+  <circle cx="156.0" cy="354" r="4.5" fill="var(--exp-bd)"/>
+  <text x="156.0" y="342" text-anchor="middle" class="xs mono" style="font-weight:700">252</text>
+  <circle cx="233.5" cy="354" r="4.5" fill="var(--exp-bd)"/>
+  <text x="233.5" y="342" text-anchor="middle" class="xs mono" style="font-weight:700">253</text>
+  <circle cx="311.0" cy="354" r="4.5" fill="var(--exp-bd)"/>
+  <text x="311.0" y="342" text-anchor="middle" class="xs mono" style="font-weight:700">254</text>
+  <circle cx="388.5" cy="354" r="4.5" fill="var(--exp-bd)"/>
+  <text x="388.5" y="342" text-anchor="middle" class="xs mono" style="font-weight:700">255</text>
+  <circle cx="466.0" cy="354" r="4.5" fill="var(--exp-bd)"/>
+  <text x="466.0" y="342" text-anchor="middle" class="xs mono" style="font-weight:700">256</text>
+  <circle cx="621.0" cy="354" r="4.5" fill="var(--exp-bd)"/>
+  <text x="621.0" y="342" text-anchor="middle" class="xs mono" style="font-weight:700">258</text>
+  <circle cx="776.0" cy="354" r="4.5" fill="var(--exp-bd)"/>
+  <text x="776.0" y="342" text-anchor="middle" class="xs mono" style="font-weight:700">260</text>
+  <line x1="539.5" y1="350" x2="547.5" y2="358" stroke="var(--sign-bd)" stroke-width="1.8"/>
+  <line x1="547.5" y1="350" x2="539.5" y2="358" stroke="var(--sign-bd)" stroke-width="1.8"/>
+  <text x="543.5" y="374" text-anchor="middle" class="xs" style="fill:var(--sign-tx)">257 无法表示</text>
+  <line x1="694.5" y1="350" x2="702.5" y2="358" stroke="var(--sign-bd)" stroke-width="1.8"/>
+  <line x1="702.5" y1="350" x2="694.5" y2="358" stroke="var(--sign-bd)" stroke-width="1.8"/>
+  <text x="698.5" y="374" text-anchor="middle" class="xs" style="fill:var(--sign-tx)">259 无法表示</text>
+  <text x="794" y="299" class="xs" style="fill:var(--man-tx)">密而短</text>
+  <text x="794" y="357" class="xs" style="fill:var(--exp-tx)">疏而广</text>
+</svg>

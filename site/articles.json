@@ -1,4 +1,26 @@
 {
+  "docs/fundamentals/floating-point-formats-and-ue8m0-primer.md": {
+    "home_summary": "配 6 张清爽自绘 SVG，以 6.5 贯穿手算拆解 FP16/BF16、FP8 E4M3/E5M2、MXFP4/NVFP4 与 UE8M0 移位拼装，讲透乘法器面积平方律与 FP32 累加防吃小数。",
+    "title_keep": [
+      "FP16、BF16、FP8、MXFP4 与 UE8M0 缩放因子入门",
+      "浮点数里的每 1 个 bit",
+      "精度与速度"
+    ],
+    "summary": "零基础比特级入门，配 6 张自绘深浅色 SVG 与具体手算拆清 IEEE 754 符号/指数/尾数、FP16 65,504 上溢 vs BF16 过 256 跳奇数、FP8 E4M3 砍 Inf 保 ±448 vs E5M2、15 值 FP4 E2M1 与 UE8M0 左移 23 位还原（含 e=0/255 边界）、MXFP4 vs NVFP4、乘法器 (M+1)² 面积律以及 FP32 累加防大数吃小数。",
+    "category": "基础原理",
+    "tags": [
+      "量化",
+      "FP8",
+      "MXFP4",
+      "UE8M0",
+      "硬件架构",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry",
+    "seo_title": "FP16、BF16、FP8、MXFP4 与 UE8M0 缩放因子入门：浮点数里的每 1 个 bit 怎么决定精度与速度",
+    "seo_summary": "系统拆解大模型常见低比特浮点格式与微缩放机制：FP32/TF32/FP16/BF16、FP8 E4M3/E5M2、FP4 E2M1、UE8M0 移位还原与边界处理、OCP MXFP4 vs NVIDIA NVFP4、(M+1)² 乘法器面积律与 FP32 累加防大数吃小数。"
+  },
   "docs/distributed/rdma-roce-udma-high-speed-network-primer.md": {
     "summary": "零基础高速网络入门，用 7 张图讲清 TCP/IP 拷贝瓶颈、MR/QP/Doorbell 与 GPUDirect RDMA、IB vs RoCEv2 无损流控、双边 Send/Recv 与单边 RDMA READ / 昇腾 UDMA GET 差异及 4 条实战带宽铁律。",
     "category": "分布式推理",
