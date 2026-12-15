@@ -9,8 +9,6 @@
 
 </details>
 
-<div id="_1" class="section-alias" aria-hidden="true"></div>
-
 ## 直接抄作业，四套 Ascend NPU 启动命令
 
 把下面对应场景的参数片段直接追加到你现有的 `sglang.launch_server` 启动命令里即可。以下示例均以 **DeepSeek-V4 / V4.1 MoE（每层 256 或 384 个逻辑专家）、Ascend 910C 16 卡（TP16 / EP16）** 为例；换了卡数或专家数时，记得先按 `(逻辑专家数 + R) % EP == 0` 重新算 `--ep-num-redundant-experts`。
@@ -238,8 +236,6 @@ python3 -m sglang.launch_server \
 2. **确认热点真的落在关键路径上**。核对最慢 EP rank 的 routed token 数和 MoE 计算/通信时间在整步耗时里的占比（`20%` 并没有通用准入门槛，要看实际偏斜能抠出多少毫秒），同时算清加上 `R` 份冗余专家后剩余的真实 KV Cache 水位。
 3. **等到至少一次真实槽位变更再验正确性**。通过 `SGLANG_LOG_EXPERT_LOCATION_METADATA=1` 确认确有层和槽位变化，检查更新前后固定输入的输出与 ACL Graph 回放是否正常，不要只看 `rebalance start` 就以为搬过了。
 4. **同时对比“含迁移的完整窗口”和“迁移后的稳态窗口”**。既看吞吐也看尾部 TPOT 和抢占数（参见 [吞吐和 TPOT 并看](../performance/tpot-worse-throughput-better.md) 与 [迁移正确性验证](../performance/eplb-weight-migration-correctness.md)）；如果稳态里攒下的节省还盖不住一次检查加搬运的成本，就先拉大 `I`，或者退回静态布局。
-
-<div id="_2" class="section-alias" aria-hidden="true"></div>
 
 ## 仍在评审中的三项 NPU 进阶能力（非主线默认）
 
