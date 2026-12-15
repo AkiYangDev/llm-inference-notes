@@ -126,6 +126,11 @@
         "description": "解释为何把 Prefill 和 Decode 拆到不同机器，拆解混部干扰、跨机 KV 交接与选型边界。"
       },
       {
+        "path": "docs/fundamentals/vlm-multimodal-inference-primer.md",
+        "label": "多模态大模型（VLM）推理与 E/P/D 分离",
+        "description": "以 1920×1080 截图手算 AnyRes 与原生动态分辨率，讲清 ViT 混部瓶颈、双层多模态缓存与 E/P/D 三层分离。"
+      },
+      {
         "path": "docs/sglang/llm-cluster-cache-aware-routing-primer.md",
         "label": "集群路由与 SGLang Router",
         "description": "讲清普通 Nginx 轮询为何粉碎缓存、近似前缀树与双阈值防热点机制，以及 PD 双池路由。"

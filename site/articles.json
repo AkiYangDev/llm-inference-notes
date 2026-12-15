@@ -1975,5 +1975,28 @@
     "role": "entry",
     "seo_title": "读懂 DeepSeek-V4.1-Flash-1214：比上一版 1017 强在哪、处在什么梯队，以及 V4.1 架构原理解析",
     "seo_summary": "逐文件比对 DeepSeek-V4.1-Flash-1214 与上一版 1017 的代码、模板与协议异同，横向对标 GPT-6.3 Astra、Claude Opus 5.5、Kimi K3.1 Pro、MiniMax M4 能力与 API 价格，手算 510.29 GB 权重拆分、890 bytes/token 全局 KV 与 2.58 MiB 本地 SWA，解析 CED、CSA2、mHC、Engram 与 DSpark。"
+  },
+  "docs/fundamentals/vlm-multimodal-inference-primer.md": {
+    "home_summary": "以一张 1920×1080 截图贯穿手算，配 6 张自绘 SVG 讲清 Patchify、AnyRes 与原生动态分辨率、ViT 混部干扰、双层多模态缓存与 E/P/D 分离架构。",
+    "title_keep": [
+      "多模态大模型（VLM）推理入门",
+      "一张图怎么变成 Token",
+      "ViT 为什么拖慢首字",
+      "E/P/D 分离架构"
+    ],
+    "summary": "以一张 1920×1080 桌面截图串联全文，配 6 张自绘深浅色 SVG 与 1 张时序图讲清图像转 Token 五步管线、AnyRes 与原生动态分辨率（Qwen-VL / DeepSeek-V4.1）手算、混部卡四类瓶颈、BLAKE3 指纹前缀缓存与全局 Embedding 缓存，以及 SGLang E/P/D 三层解耦架构。",
+    "category": "基础原理",
+    "tags": [
+      "多模态",
+      "VLM",
+      "EPD 分离",
+      "SGLang",
+      "KV Cache",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry",
+    "seo_title": "多模态大模型（VLM）推理入门：一张图怎么变成 Token、ViT 为什么拖慢首字，以及 E/P/D 分离架构",
+    "seo_summary": "零基础拆解多模态（VLM）大模型推理：以 1920×1080 截图手算 AnyRes 与原生动态分辨率（NaViT）Token 账单，剖析 CPU 预处理、ViT 混部干扰、BLAKE3 指纹 RadixCache 与 Mooncake Embedding 缓存，以及 SGLang E/P/D 三层分离架构与 10 MiB RDMA 传输账。"
   }
 }

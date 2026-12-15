@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="388" viewBox="0 0 880 388" role="img" aria-labelledby="v01-t v01-d" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<title id="v01-t">一张图片变成大模型输入向量的五步管线</title>
+<desc id="v01-d">展示图像解码缩放、Patchify 切块、ViT 双向编码、空间压缩 Projector 到通过 Scatter 替换占位符拼入 LLM inputs_embeds 的完整张量流。</desc>
+  <style>
+    .bg { fill: #ffffff; stroke: #e6ecf4; }
+    .surf { fill: #f8fafc; stroke: #e6ecf4; }
+    .surf-w { fill: #ffffff; stroke: #dde5f0; }
+    .tint-blue { fill: #f0f6ff; stroke: #cfe2ff; }
+    .tint-teal { fill: #eefbf9; stroke: #bcebe3; }
+    .tint-amber { fill: #fffaf0; stroke: #f5dfb0; }
+    .tint-rose { fill: #fff1f2; stroke: #fecdd3; }
+    .solid-blue { fill: #2563eb; }
+    .solid-teal { fill: #0d9488; }
+    .solid-slate { fill: #475569; }
+    .solid-amber { fill: #d97706; }
+    .solid-rose { fill: #e11d48; }
+    .bar-base { fill: #d6e0ec; }
+    .bar-track { fill: #f1f5f9; }
+    .div { stroke: #edf2f7; }
+    .grid { stroke: #e2e8f0; }
+    .conn { stroke: #94a3b8; }
+    .conn-b { stroke: #3b82f6; }
+    .conn-t { stroke: #0d9488; }
+    .conn-a { stroke: #d97706; }
+    .ah { fill: #94a3b8; }
+    .ah-b { fill: #3b82f6; }
+    .ah-t { fill: #0d9488; }
+    .ah-a { fill: #d97706; }
+    .t1 { fill: #0f172a; }
+    .t2 { fill: #475569; }
+    .t3 { fill: #64748b; }
+    .tb { fill: #1d4ed8; }
+    .tt { fill: #0f766e; }
+    .ta { fill: #b45309; }
+    .tr { fill: #be123c; }
+    .tw { fill: #ffffff; }
+    .tw2 { fill: #dbeafe; }
+    .twt { fill: #ccfbf1; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #121b29; stroke: #253449; }
+      .surf { fill: #182334; stroke: #283950; }
+      .surf-w { fill: #162131; stroke: #2c3e58; }
+      .tint-blue { fill: #172740; stroke: #2d4c7a; }
+      .tint-teal { fill: #122b2d; stroke: #225c5d; }
+      .tint-amber { fill: #2b2214; stroke: #6b4e23; }
+      .tint-rose { fill: #331922; stroke: #7f2940; }
+      .solid-blue { fill: #3b82f6; }
+      .solid-teal { fill: #14b8a6; }
+      .solid-slate { fill: #64748b; }
+      .solid-amber { fill: #f59e0b; }
+      .solid-rose { fill: #f43f5e; }
+      .bar-base { fill: #394b63; }
+      .bar-track { fill: #1b283b; }
+      .div { stroke: #243347; }
+      .grid { stroke: #2b3d54; }
+      .conn { stroke: #6e85a3; }
+      .conn-b { stroke: #60a5fa; }
+      .conn-t { stroke: #2dd4bf; }
+      .conn-a { stroke: #fbbf24; }
+      .ah { fill: #6e85a3; }
+      .ah-b { fill: #60a5fa; }
+      .ah-t { fill: #2dd4bf; }
+      .ah-a { fill: #fbbf24; }
+      .t1 { fill: #edf2f9; }
+      .t2 { fill: #a6b7ce; }
+      .t3 { fill: #7f95b2; }
+      .tb { fill: #93c5fd; }
+      .tt { fill: #5eead4; }
+      .ta { fill: #fcd34d; }
+      .tr { fill: #fda4af; }
+      .tw { fill: #ffffff; }
+      .tw2 { fill: #dbeafe; }
+      .twt { fill: #ccfbf1; }
+    }
+  </style>
+  <defs>
+    <marker id="m-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+    <marker id="m-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-b" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+    <marker id="m-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-t" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+    <marker id="m-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-a" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+  </defs>
+<rect class="bg" x="0.5" y="0.5" width="879" height="387" rx="16" stroke-width="1"/>
+<text class="t1" x="32" y="40" font-size="17.5" font-weight="700" letter-spacing="-0.2">一张图片怎么变成大模型能读的 Token</text>
+<text class="t3" x="32" y="61" font-size="12">视觉编码只发生在进入 LLM 之前；拼入 inputs_embeds 后，语言模型用同一套注意力机制处理图文序列</text>
+<line class="div" x1="32" y1="76" x2="848" y2="76" stroke-width="1"/>
+<text class="t2" x="32" y="96" font-size="12" font-weight="650">视觉分支：原始像素 → Patch → 视觉特征向量</text>
+<rect class="surf" x="32" y="108" width="178" height="106" rx="10" stroke-width="1"/>
+<rect class="solid-slate" x="32" y="108" width="4" height="106" rx="2"/>
+<text class="t1" x="48" y="130" font-size="12" font-weight="700">1. 解码与缩放</text>
+<text class="t1" x="48" y="151" font-size="11">JPEG/PNG → RGB</text>
+<text class="t3" x="48" y="168" font-size="10.5">对齐步长整数倍</text>
+<rect class="surf-w" x="46" y="180" width="152" height="24" rx="5" stroke-width="1"/>
+<text class="t2" x="122.0" y="196" font-size="10.5" font-weight="600" text-anchor="middle">[H, W, 3]</text>
+<rect class="surf" x="234" y="108" width="184" height="106" rx="10" stroke-width="1"/>
+<rect class="solid-teal" x="234" y="108" width="4" height="106" rx="2"/>
+<text class="tt" x="250" y="130" font-size="12" font-weight="700">2. Patchify 切块</text>
+<text class="t1" x="250" y="151" font-size="11">14×14 卷积切格</text>
+<text class="t3" x="250" y="168" font-size="10.5">每块投成 D_v 维</text>
+<rect class="surf-w" x="248" y="180" width="158" height="24" rx="5" stroke-width="1"/>
+<text class="t2" x="327.0" y="196" font-size="10.5" font-weight="600" text-anchor="middle">[N_patch, D_v]</text>
+<rect class="surf" x="442" y="108" width="184" height="106" rx="10" stroke-width="1"/>
+<rect class="solid-blue" x="442" y="108" width="4" height="106" rx="2"/>
+<text class="tb" x="458" y="130" font-size="12" font-weight="700">3. ViT 双向编码</text>
+<text class="t1" x="458" y="151" font-size="11">无因果掩码/无 KV</text>
+<text class="t3" x="458" y="168" font-size="10.5">全图或窗口注意力</text>
+<rect class="surf-w" x="456" y="180" width="158" height="24" rx="5" stroke-width="1"/>
+<text class="t2" x="535.0" y="196" font-size="10.5" font-weight="600" text-anchor="middle">[N_patch, D_v]</text>
+<rect class="surf" x="650" y="108" width="198" height="106" rx="10" stroke-width="1"/>
+<rect class="solid-blue" x="650" y="108" width="4" height="106" rx="2"/>
+<text class="tb" x="666" y="130" font-size="12" font-weight="700">4. 空间压缩 Projector</text>
+<text class="t1" x="666" y="151" font-size="11">2×2 或 3×3 合并</text>
+<text class="t3" x="666" y="168" font-size="10.5">对齐 LLM 隐藏维</text>
+<rect class="surf-w" x="664" y="180" width="172" height="24" rx="5" stroke-width="1"/>
+<text class="t2" x="750.0" y="196" font-size="10.5" font-weight="600" text-anchor="middle">[N_img, D_llm]</text>
+<line class="conn" x1="210" y1="161" x2="232" y2="161" stroke-width="1.5" marker-end="url(#m-g)"/>
+<line class="conn" x1="418" y1="161" x2="440" y2="161" stroke-width="1.5" marker-end="url(#m-g)"/>
+<line class="conn" x1="626" y1="161" x2="648" y2="161" stroke-width="1.5" marker-end="url(#m-g)"/>
+<line class="div" x1="32" y1="234" x2="848" y2="234" stroke-width="1"/>
+<text class="t2" x="32" y="258" font-size="12" font-weight="650">5. 融合进文本序列：用视觉特征向量原地替换 input_ids 里的占位槽位（Scatter）</text>
+<text class="t3" x="32" y="284" font-size="11">Tokenizer 输出序列：</text>
+<rect class="surf" x="156" y="268" width="68" height="28" rx="6" stroke-width="1"/>
+<text class="t2" x="190.0" y="286" font-size="10.8" font-weight="600" text-anchor="middle">系统词</text>
+<rect class="tint-amber" x="230" y="268" width="56" height="28" rx="6" stroke-width="1"/>
+<text class="ta" x="258.0" y="286" font-size="10.8" font-weight="600" text-anchor="middle">&lt;img&gt;</text>
+<rect class="tint-amber" x="292" y="268" width="56" height="28" rx="6" stroke-width="1"/>
+<text class="ta" x="320.0" y="286" font-size="10.8" font-weight="600" text-anchor="middle">&lt;img&gt;</text>
+<rect class="tint-amber" x="354" y="268" width="42" height="28" rx="6" stroke-width="1"/>
+<text class="ta" x="375.0" y="286" font-size="10.8" font-weight="600" text-anchor="middle">...</text>
+<rect class="tint-amber" x="402" y="268" width="56" height="28" rx="6" stroke-width="1"/>
+<text class="ta" x="430.0" y="286" font-size="10.8" font-weight="600" text-anchor="middle">&lt;img&gt;</text>
+<rect class="surf" x="464" y="268" width="68" height="28" rx="6" stroke-width="1"/>
+<text class="t2" x="498.0" y="286" font-size="10.8" font-weight="600" text-anchor="middle">请解释</text>
+<rect class="surf" x="538" y="268" width="68" height="28" rx="6" stroke-width="1"/>
+<text class="t2" x="572.0" y="286" font-size="10.8" font-weight="600" text-anchor="middle">这张图</text>
+<path class="conn-b" d="M 749 214 L 749 322 L 620 322" fill="none" stroke-width="1.6" marker-end="url(#m-b)"/>
+<text class="tb" x="742" y="302" font-size="10.5" font-weight="650" text-anchor="end">按位置填回 [N_img, D_llm]</text>
+<text class="t3" x="32" y="346" font-size="11">送进 LLM 第 0 层：</text>
+<rect class="surf" x="156" y="326" width="68" height="34" rx="7" stroke-width="1"/>
+<text class="t2" x="190.0" y="347" font-size="10.8" font-weight="650" text-anchor="middle">文本 Emb</text>
+<rect class="solid-blue" x="230" y="326" width="228" height="34" rx="7"/>
+<text class="tw" x="344.0" y="347" font-size="10.8" font-weight="650" text-anchor="middle">视觉向量 v0 .. v(N-1)（D_llm 维）</text>
+<rect class="surf" x="464" y="326" width="142" height="34" rx="7" stroke-width="1"/>
+<text class="t2" x="535.0" y="347" font-size="10.8" font-weight="650" text-anchor="middle">文本 Emb</text>
+<line class="conn-t" x1="612" y1="343" x2="650" y2="343" stroke-width="1.6" marker-end="url(#m-t)"/>
+<rect class="tint-teal" x="654" y="322" width="194" height="42" rx="8" stroke-width="1"/>
+<text class="tt" x="751" y="340" font-size="11.5" font-weight="700" text-anchor="middle">LLM Prefill + Decode</text>
+<text class="t3" x="751" y="356" font-size="10.2" text-anchor="middle">此后视觉与文本 Token 完全等价</text>
+</svg>

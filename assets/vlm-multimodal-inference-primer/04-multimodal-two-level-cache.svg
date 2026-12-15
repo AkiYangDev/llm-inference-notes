@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="372" viewBox="0 0 880 372" role="img" aria-labelledby="v04-t v04-d" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<title id="v04-t">多模态推理双层缓存机制对比图</title>
+<desc id="v04-d">上方展示 SGLang 通过 BLAKE3 计算图片指纹并替换为唯一 pad_value 接入 RadixCache 实现 LLM KV 前缀复用；下方展示跨实例 Mooncake Embedding 缓存如何在不同文本提示下跳过 ViT 编码。</desc>
+  <style>
+    .bg { fill: #ffffff; stroke: #e6ecf4; }
+    .surf { fill: #f8fafc; stroke: #e6ecf4; }
+    .surf-w { fill: #ffffff; stroke: #dde5f0; }
+    .tint-blue { fill: #f0f6ff; stroke: #cfe2ff; }
+    .tint-teal { fill: #eefbf9; stroke: #bcebe3; }
+    .tint-amber { fill: #fffaf0; stroke: #f5dfb0; }
+    .tint-rose { fill: #fff1f2; stroke: #fecdd3; }
+    .solid-blue { fill: #2563eb; }
+    .solid-teal { fill: #0d9488; }
+    .solid-slate { fill: #475569; }
+    .solid-amber { fill: #d97706; }
+    .solid-rose { fill: #e11d48; }
+    .bar-base { fill: #d6e0ec; }
+    .bar-track { fill: #f1f5f9; }
+    .div { stroke: #edf2f7; }
+    .grid { stroke: #e2e8f0; }
+    .conn { stroke: #94a3b8; }
+    .conn-b { stroke: #3b82f6; }
+    .conn-t { stroke: #0d9488; }
+    .conn-a { stroke: #d97706; }
+    .ah { fill: #94a3b8; }
+    .ah-b { fill: #3b82f6; }
+    .ah-t { fill: #0d9488; }
+    .ah-a { fill: #d97706; }
+    .t1 { fill: #0f172a; }
+    .t2 { fill: #475569; }
+    .t3 { fill: #64748b; }
+    .tb { fill: #1d4ed8; }
+    .tt { fill: #0f766e; }
+    .ta { fill: #b45309; }
+    .tr { fill: #be123c; }
+    .tw { fill: #ffffff; }
+    .tw2 { fill: #dbeafe; }
+    .twt { fill: #ccfbf1; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #121b29; stroke: #253449; }
+      .surf { fill: #182334; stroke: #283950; }
+      .surf-w { fill: #162131; stroke: #2c3e58; }
+      .tint-blue { fill: #172740; stroke: #2d4c7a; }
+      .tint-teal { fill: #122b2d; stroke: #225c5d; }
+      .tint-amber { fill: #2b2214; stroke: #6b4e23; }
+      .tint-rose { fill: #331922; stroke: #7f2940; }
+      .solid-blue { fill: #3b82f6; }
+      .solid-teal { fill: #14b8a6; }
+      .solid-slate { fill: #64748b; }
+      .solid-amber { fill: #f59e0b; }
+      .solid-rose { fill: #f43f5e; }
+      .bar-base { fill: #394b63; }
+      .bar-track { fill: #1b283b; }
+      .div { stroke: #243347; }
+      .grid { stroke: #2b3d54; }
+      .conn { stroke: #6e85a3; }
+      .conn-b { stroke: #60a5fa; }
+      .conn-t { stroke: #2dd4bf; }
+      .conn-a { stroke: #fbbf24; }
+      .ah { fill: #6e85a3; }
+      .ah-b { fill: #60a5fa; }
+      .ah-t { fill: #2dd4bf; }
+      .ah-a { fill: #fbbf24; }
+      .t1 { fill: #edf2f9; }
+      .t2 { fill: #a6b7ce; }
+      .t3 { fill: #7f95b2; }
+      .tb { fill: #93c5fd; }
+      .tt { fill: #5eead4; }
+      .ta { fill: #fcd34d; }
+      .tr { fill: #fda4af; }
+      .tw { fill: #ffffff; }
+      .tw2 { fill: #dbeafe; }
+      .twt { fill: #ccfbf1; }
+    }
+  </style>
+  <defs>
+    <marker id="m-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+    <marker id="m-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-b" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+    <marker id="m-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-t" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+    <marker id="m-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-a" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+  </defs>
+<rect class="bg" x="0.5" y="0.5" width="879" height="371" rx="16" stroke-width="1"/>
+<text class="t1" x="32" y="40" font-size="17.5" font-weight="700" letter-spacing="-0.2">多模态推理的两层缓存：KV 前缀复用 vs 视觉 Embedding 缓存</text>
+<text class="t3" x="32" y="61" font-size="12">两层缓存互不冲突：前文和图都相同直接复用 KV；只复用图片时用 Embedding Store 省掉 ViT</text>
+<line class="div" x1="32" y1="76" x2="848" y2="76" stroke-width="1"/>
+<text class="t2" x="32" y="100" font-size="12.5" font-weight="650">第一层：LLM 侧 KV 前缀缓存（解决“两张不同图都用 &lt;image&gt; 占位符”的撞车问题）</text>
+<rect class="surf" x="32" y="114" width="196" height="86" rx="9" stroke-width="1"/>
+<rect class="solid-amber" x="32" y="114" width="4" height="86" rx="2"/>
+<text class="ta" x="48" y="136" font-size="11.8" font-weight="700">原始 input_ids 会撞车</text>
+<text class="t2" x="48" y="156" font-size="10.5">猫图：[151655] × 1024</text>
+<text class="t2" x="48" y="174" font-size="10.5">发票：[151655] × 1024</text>
+<text class="t3" x="48" y="191" font-size="10">直接进 RadixCache 会误命中</text>
+<line class="conn" x1="228" y1="157" x2="254" y2="157" stroke-width="1.5" marker-end="url(#m-g)"/>
+<rect class="tint-blue" x="258" y="114" width="268" height="86" rx="9" stroke-width="1"/>
+<text class="tb" x="274" y="136" font-size="11.8" font-weight="700">BLAKE3 算指纹 → 替换为唯一 pad_value</text>
+<text class="t1" x="274" y="156" font-size="10.5">像素 + 尺寸 + 模式 → mm_hash (digest.py)</text>
+<text class="t2" x="274" y="174" font-size="10.5">猫图槽位 → [pad_A, ...] ｜ 发票 → [pad_B, ...]</text>
+<text class="t3" x="274" y="191" font-size="10">pad_mm_tokens 替换后再送 RadixCache 匹配</text>
+<line class="conn-b" x1="526" y1="157" x2="552" y2="157" stroke-width="1.5" marker-end="url(#m-b)"/>
+<rect class="solid-blue" x="556" y="114" width="292" height="86" rx="9"/>
+<text class="tw" x="572" y="136" font-size="11.8" font-weight="700">命中条件：前文文本 + 图片完全一致</text>
+<text class="tw2" x="572" y="156" font-size="10.5">典型场景：对同一张图多轮追问 / CUA 历史截图</text>
+<text class="tw" x="572" y="176" font-size="11" font-weight="700">收益：同时跳过 ViT 编码 + LLM Prefill</text>
+<text class="tw2" x="572" y="192" font-size="10">直接复用已有 KV Cache 进入下一轮</text>
+<line class="div" x1="32" y1="220" x2="848" y2="220" stroke-width="1"/>
+<text class="t2" x="32" y="246" font-size="12.5" font-weight="650">第二层：Encoder 侧视觉 Embedding 缓存（文字前缀变了，只要图一样照样免跑 ViT）</text>
+<rect class="surf" x="32" y="260" width="246" height="88" rx="9" stroke-width="1"/>
+<rect class="solid-teal" x="32" y="260" width="4" height="88" rx="2"/>
+<text class="tt" x="48" y="282" font-size="11.8" font-weight="700">不同提示词，同一张图片</text>
+<text class="t2" x="48" y="302" font-size="10.5">请求 1：“提取图里价格” + 商品图 X</text>
+<text class="t2" x="48" y="320" font-size="10.5">请求 2：“检查是否违规” + 商品图 X</text>
+<text class="t3" x="48" y="338" font-size="10">前缀文本不同，LLM KV 必然未命中</text>
+<line class="conn-t" x1="278" y1="304" x2="306" y2="304" stroke-width="1.5" marker-end="url(#m-t)"/>
+<rect class="tint-teal" x="310" y="260" width="234" height="88" rx="9" stroke-width="1"/>
+<text class="tt" x="326" y="282" font-size="11.8" font-weight="700">全局 Embedding Store</text>
+<text class="t1" x="326" y="302" font-size="10.5">按 mm_hash 查 Mooncake</text>
+<text class="t2" x="326" y="320" font-size="10.5">--enable-mm-global-cache</text>
+<text class="t3" x="326" y="338" font-size="10">跨 Encoder 实例共享 [N_img, D]</text>
+<line class="conn-t" x1="544" y1="304" x2="570" y2="304" stroke-width="1.5" marker-end="url(#m-t)"/>
+<rect class="solid-teal" x="574" y="260" width="274" height="88" rx="9"/>
+<text class="tw" x="590" y="282" font-size="11.8" font-weight="700">命中条件：只要图片内容一致</text>
+<text class="twt" x="590" y="302" font-size="10.5">典型场景：电商商品库 / 固定模板文档</text>
+<text class="tw" x="590" y="322" font-size="11" font-weight="700">收益：直接跳过整趟 ViT 编码</text>
+<text class="twt" x="590" y="338" font-size="10">取回视觉特征送给 LLM 做 Prefill</text>
+</svg>
