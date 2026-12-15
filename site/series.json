@@ -511,6 +511,11 @@
     "topic": "ascend",
     "items": [
       {
+        "path": "docs/ascend/ascend-910b-910c-950-models-and-superpod-guide.md",
+        "label": "昇腾 910B / 910C 到 950 与超节点完全导览",
+        "description": "配 6 张自绘 SVG 理清 A2/A3/A5 五套命名、910C 双 Die 逻辑卡、DAV_3510 五大升级、950PR/950DT 分工及 CloudMatrix 384 / Atlas 950 超节点。"
+      },
+      {
         "path": "docs/ascend/ascend-npu-architecture-primer.md",
         "label": "昇腾 NPU 架构完全入门",
         "description": "配 6 张自绘 SVG 讲清 1:2 分离式 AI Core、L1/L0/UB 与双缓冲手算、FRACTAL_NZ、910B 到 950 演进、AI CPU 回退与 HCCS/MC2。"

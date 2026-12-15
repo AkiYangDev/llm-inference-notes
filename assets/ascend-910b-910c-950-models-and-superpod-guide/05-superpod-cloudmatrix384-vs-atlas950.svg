@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 388" width="880" height="388" role="img" aria-label="昇腾超节点演进：从传统 8 卡机柜、CloudMatrix 384 到 Atlas 950 SuperPoD">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-2: #334155;
+      --muted: #64748b;
+      --blue-bg: #eff6ff;
+      --blue-bd: #3b82f6;
+      --blue-tx: #1d4ed8;
+      --teal-bg: #f0fdfa;
+      --teal-bd: #14b8a6;
+      --teal-tx: #0f766e;
+      --amber-bg: #fffbeb;
+      --amber-bd: #f59e0b;
+      --amber-tx: #b45309;
+      --rose-bg: #fff1f2;
+      --rose-bd: #f43f5e;
+      --rose-tx: #be123c;
+      --violet-bg: #f5f3ff;
+      --violet-bd: #8b5cf6;
+      --violet-tx: #6d28d9;
+      --emerald-bg: #ecfdf5;
+      --emerald-bd: #10b981;
+      --emerald-tx: #047857;
+      --arrow: #475569;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #263449;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f8fafc;
+        --text-2: #cbd5e1;
+        --muted: #94a3b8;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #93c5fd;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #5eead4;
+        --amber-bg: #451a03;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fcd34d;
+        --rose-bg: #4c0519;
+        --rose-bd: #fb7185;
+        --rose-tx: #fda4af;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #c4b5fd;
+        --emerald-bg: #064e3b;
+        --emerald-bd: #34d399;
+        --emerald-tx: #6ee7b7;
+        --arrow: #94a3b8;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--teal-bd)"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--amber-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="388" rx="14" fill="var(--bg)"/>
+  <text x="28" y="34" font-size="18" font-weight="700">昇腾超节点演进：从传统 8 卡机柜、CloudMatrix 384 到 Atlas 950 SuperPoD</text>
+  <text x="28" y="54" font-size="12.5" fill="var(--muted)">超节点的核心价值不是多塞几张卡，而是用 UnifiedBus 把 Scale-Up 内存语义高速域从 8 卡拉到 384 乃至 8,192 卡</text>
+
+  <!-- Tier 1: Traditional 8-card server -->
+  <rect x="28" y="72" width="246" height="296" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>
+  <rect x="44" y="86" width="144" height="24" rx="12" fill="var(--surface-2)" stroke="var(--border)"/>
+  <text x="116" y="102" font-size="11.5" font-weight="700" text-anchor="middle">传统 8 卡集群（910B）</text>
+
+  <rect x="44" y="122" width="214" height="72" rx="8" fill="var(--blue-bg)" stroke="var(--blue-bd)"/>
+  <text x="151" y="143" font-size="11.5" font-weight="700" text-anchor="middle" fill="var(--blue-tx)">单机 8 卡 Scale-Up 域</text>
+  <text x="151" y="162" font-size="10.5" class="mono" text-anchor="middle">机内 HCCS 高速互联</text>
+  <text x="151" y="180" font-size="10.5" class="mono" text-anchor="middle" fill="var(--text-2)">总显存 512 GB</text>
+
+  <line x1="151" y1="194" x2="151" y2="226" stroke="var(--rose-bd)" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="151" y="216" font-size="10.5" font-weight="700" text-anchor="middle" fill="var(--rose-tx)">跨机跌落至 RoCE 以太网</text>
+
+  <rect x="44" y="232" width="214" height="62" rx="8" fill="var(--rose-bg)" stroke="var(--rose-bd)"/>
+  <text x="151" y="253" font-size="11" font-weight="700" text-anchor="middle" fill="var(--rose-tx)">千亿 MoE 大 EP 瓶颈</text>
+  <text x="151" y="272" font-size="10.5" text-anchor="middle" fill="var(--text-2)">EP64 AllToAll 与跨机 KV 搬运</text>
+  <text x="151" y="287" font-size="10.5" text-anchor="middle" fill="var(--text-2)">跨出 8 卡即撞上网络断崖</text>
+
+  <rect x="44" y="308" width="214" height="44" rx="6" fill="var(--surface-2)"/>
+  <text x="151" y="326" font-size="10.5" text-anchor="middle" fill="var(--muted)">Scale-Up 边界 = 8 张卡</text>
+  <text x="151" y="343" font-size="10.5" text-anchor="middle" fill="var(--muted)">适合 TP8 / 中小规模部署</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="274" y1="220" x2="298" y2="220" stroke="var(--arrow)" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Tier 2: CloudMatrix 384 (Atlas 900 A3 SuperPoD) -->
+  <rect x="304" y="72" width="262" height="296" rx="12" fill="var(--surface)" stroke="var(--teal-bd)" stroke-width="1.5"/>
+  <rect x="320" y="86" width="224" height="24" rx="12" fill="var(--teal-bg)" stroke="var(--teal-bd)"/>
+  <text x="432" y="102" font-size="11.5" font-weight="700" text-anchor="middle" fill="var(--teal-tx)">CloudMatrix 384（Atlas 900 A3）</text>
+
+  <rect x="320" y="122" width="230" height="84" rx="8" fill="var(--teal-bg)" stroke="var(--teal-bd)"/>
+  <text x="435" y="143" font-size="12" font-weight="700" text-anchor="middle" fill="var(--teal-tx)">384 × 910C（768 逻辑 Die）</text>
+  <text x="435" y="162" font-size="10.5" class="mono" text-anchor="middle">12 液冷计算柜 + 4 总线交换柜</text>
+  <text x="435" y="180" font-size="10.5" class="mono" text-anchor="middle" fill="var(--text-2)">192 × 鲲鹏 920 CPU</text>
+  <text x="435" y="197" font-size="10.5" class="mono" text-anchor="middle" fill="var(--teal-tx)">49.2 TB HBM · ~307 PFLOPS FP16</text>
+
+  <rect x="320" y="218" width="230" height="76" rx="8" fill="var(--bg)" stroke="var(--teal-bd)"/>
+  <text x="435" y="238" font-size="11.5" font-weight="700" text-anchor="middle" fill="var(--teal-tx)">UnifiedBus 全互联（UB）</text>
+  <text x="435" y="257" font-size="10.5" class="mono" text-anchor="middle">单 NPU 双向 ~784 GB/s</text>
+  <text x="435" y="274" font-size="10.5" text-anchor="middle" fill="var(--text-2)">384 颗芯片组成扁平内存语义大域</text>
+  <text x="435" y="288" font-size="10.5" text-anchor="middle" fill="var(--text-2)">直接撑起 DeepSeek 大 EP + PD 分离</text>
+
+  <rect x="320" y="308" width="230" height="44" rx="6" fill="var(--teal-bg)"/>
+  <text x="435" y="326" font-size="10.5" font-weight="700" text-anchor="middle" fill="var(--teal-tx)">Scale-Up 边界跃升至 384 NPU</text>
+  <text x="435" y="343" font-size="10.5" text-anchor="middle" fill="var(--text-2)">HBM 总带宽 ~1.2 PB/s</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="566" y1="220" x2="590" y2="220" stroke="var(--arrow)" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Tier 3: Atlas 950 SuperPoD -->
+  <rect x="596" y="72" width="256" height="296" rx="12" fill="var(--surface)" stroke="var(--violet-bd)" stroke-width="1.5"/>
+  <rect x="612" y="86" width="194" height="24" rx="12" fill="var(--violet-bg)" stroke="var(--violet-bd)"/>
+  <text x="709" y="102" font-size="11.5" font-weight="700" text-anchor="middle" fill="var(--violet-tx)">Atlas 950 SuperPoD（A5）</text>
+
+  <rect x="612" y="122" width="224" height="84" rx="8" fill="var(--violet-bg)" stroke="var(--violet-bd)"/>
+  <text x="724" y="143" font-size="12" font-weight="700" text-anchor="middle" fill="var(--violet-tx)">最高 8,192 × Ascend 950DT</text>
+  <text x="724" y="162" font-size="10.5" class="mono" text-anchor="middle">128 计算柜 + 32 通信柜</text>
+  <text x="724" y="180" font-size="10.5" class="mono" text-anchor="middle" fill="var(--text-2)">1,152 TB 共享 HBM 池</text>
+  <text x="724" y="197" font-size="10.5" class="mono" text-anchor="middle" fill="var(--violet-tx)">~8 EFLOPS FP8 / ~16 EFLOPS FP4</text>
+
+  <rect x="612" y="218" width="224" height="76" rx="8" fill="var(--bg)" stroke="var(--violet-bd)"/>
+  <text x="724" y="238" font-size="11.5" font-weight="700" text-anchor="middle" fill="var(--violet-tx)">灵衢 UnifiedBus 演进</text>
+  <text x="724" y="257" font-size="10.5" class="mono" text-anchor="middle">单芯片双向 2 TB/s（16 PB/s 总带宽）</text>
+  <text x="724" y="274" font-size="10.5" text-anchor="middle" fill="var(--text-2)">全光互联打通数千卡级大域</text>
+  <text x="724" y="288" font-size="10.5" text-anchor="middle" fill="var(--text-2)">支撑万亿参数训练与超大规模推理</text>
+
+  <rect x="612" y="308" width="224" height="44" rx="6" fill="var(--violet-bg)"/>
+  <text x="724" y="326" font-size="10.5" font-weight="700" text-anchor="middle" fill="var(--violet-tx)">Scale-Up 边界扩至 8,192 卡</text>
+  <text x="724" y="343" font-size="10.5" text-anchor="middle" fill="var(--text-2)">把整座机房算成“一台超级计算机”</text>
+
+</svg>

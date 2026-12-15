@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 392" width="880" height="392" role="img" aria-label="910B（单 Die）vs 910C / 910_93（双 Die 封装）逻辑卡拓扑差异">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-2: #334155;
+      --muted: #64748b;
+      --blue-bg: #eff6ff;
+      --blue-bd: #3b82f6;
+      --blue-tx: #1d4ed8;
+      --teal-bg: #f0fdfa;
+      --teal-bd: #14b8a6;
+      --teal-tx: #0f766e;
+      --amber-bg: #fffbeb;
+      --amber-bd: #f59e0b;
+      --amber-tx: #b45309;
+      --rose-bg: #fff1f2;
+      --rose-bd: #f43f5e;
+      --rose-tx: #be123c;
+      --violet-bg: #f5f3ff;
+      --violet-bd: #8b5cf6;
+      --violet-tx: #6d28d9;
+      --emerald-bg: #ecfdf5;
+      --emerald-bd: #10b981;
+      --emerald-tx: #047857;
+      --arrow: #475569;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #263449;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f8fafc;
+        --text-2: #cbd5e1;
+        --muted: #94a3b8;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #93c5fd;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #5eead4;
+        --amber-bg: #451a03;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fcd34d;
+        --rose-bg: #4c0519;
+        --rose-bd: #fb7185;
+        --rose-tx: #fda4af;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #c4b5fd;
+        --emerald-bg: #064e3b;
+        --emerald-bd: #34d399;
+        --emerald-tx: #6ee7b7;
+        --arrow: #94a3b8;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--teal-bd)"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--amber-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="392" rx="14" fill="var(--bg)"/>
+  <text x="28" y="34" font-size="18" font-weight="700">910B（单 Die）vs 910C / 910_93（双 Die 封装）逻辑卡拓扑差异</text>
+  <text x="28" y="54" font-size="12.5" fill="var(--muted)">两代共享 DAV_2201 单 Die 微架构，但 910C 将两颗 Die 封装成一颗芯片，系统层可见 2 张逻辑 NPU</text>
+
+  <!-- Left Card: Atlas A2 / 910B -->
+  <rect x="28" y="72" width="388" height="304" rx="12" fill="var(--surface)" stroke="var(--blue-bd)" stroke-width="1.4"/>
+  <rect x="44" y="86" width="184" height="24" rx="12" fill="var(--blue-bg)" stroke="var(--blue-bd)"/>
+  <text x="136" y="102" font-size="12" font-weight="700" text-anchor="middle" fill="var(--blue-tx)">Atlas A2 · Ascend 910B</text>
+  <text x="240" y="102" font-size="11.5" fill="var(--muted)">1 物理芯片 = 1 逻辑卡</text>
+
+  <!-- Single Die Package -->
+  <rect x="68" y="124" width="308" height="128" rx="10" fill="var(--bg)" stroke="var(--blue-bd)" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="82" y="143" font-size="11" font-weight="700" fill="var(--muted)">单颗物理封装（1 Package）</text>
+  <rect x="88" y="154" width="268" height="82" rx="8" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.3"/>
+  <text x="222" y="176" font-size="13" font-weight="700" text-anchor="middle" fill="var(--blue-tx)">Die 0 → npu-smi: NPU 0</text>
+  <text x="222" y="198" font-size="11.5" class="mono" text-anchor="middle">24 AIC / 48 AIV · 1.8 GHz</text>
+  <text x="222" y="218" font-size="11.5" class="mono" text-anchor="middle" fill="var(--text-2)">64 GB HBM · L2 192 MB</text>
+
+  <!-- Node summary -->
+  <rect x="44" y="268" width="356" height="92" rx="8" fill="var(--surface-2)"/>
+  <text x="58" y="290" font-size="12" font-weight="700">典型 8 卡服务器视角（Atlas 800T/800I A2）</text>
+  <text x="58" y="312" font-size="11.5" class="mono" fill="var(--blue-tx)">torch.npu.device_count() == 8</text>
+  <text x="58" y="332" font-size="11.5" fill="var(--text-2)">• 整机共 8 颗 Die，总显存 512 GB，机内 HCCS 互联</text>
+  <text x="58" y="350" font-size="11.5" fill="var(--text-2)">• 常见起服：--tp 8（8 个 worker 进程）</text>
+
+  <!-- Right Card: Atlas A3 / 910C (910_93) -->
+  <rect x="436" y="72" width="416" height="304" rx="12" fill="var(--surface)" stroke="var(--teal-bd)" stroke-width="1.4"/>
+  <rect x="452" y="86" width="212" height="24" rx="12" fill="var(--teal-bg)" stroke="var(--teal-bd)"/>
+  <text x="558" y="102" font-size="12" font-weight="700" text-anchor="middle" fill="var(--teal-tx)">Atlas A3 · Ascend 910C (910_93)</text>
+  <text x="674" y="102" font-size="11.5" font-weight="700" fill="var(--rose-tx)">1 物理封装 = 2 逻辑卡</text>
+
+  <!-- Dual Die Package -->
+  <rect x="452" y="124" width="384" height="128" rx="10" fill="var(--bg)" stroke="var(--teal-bd)" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="466" y="143" font-size="11" font-weight="700" fill="var(--muted)">单颗双 Die 封装（128 GB HBM · ~800 TFLOPS FP16）</text>
+
+  <rect x="466" y="154" width="154" height="82" rx="8" fill="var(--teal-bg)" stroke="var(--teal-bd)" stroke-width="1.3"/>
+  <text x="543" y="175" font-size="12" font-weight="700" text-anchor="middle" fill="var(--teal-tx)">Die 0 → NPU 0</text>
+  <text x="543" y="196" font-size="11" class="mono" text-anchor="middle">24 AIC / 48 AIV</text>
+  <text x="543" y="216" font-size="11" class="mono" text-anchor="middle" fill="var(--text-2)">64 GB HBM</text>
+
+  <line x1="620" y1="195" x2="668" y2="195" stroke="var(--amber-bd)" stroke-width="2.2" marker-start="url(#arr-amber)" marker-end="url(#arr-amber)"/>
+  <text x="644" y="184" font-size="10" font-weight="700" text-anchor="middle" fill="var(--amber-tx)">D2D</text>
+
+  <rect x="668" y="154" width="154" height="82" rx="8" fill="var(--teal-bg)" stroke="var(--teal-bd)" stroke-width="1.3"/>
+  <text x="745" y="175" font-size="12" font-weight="700" text-anchor="middle" fill="var(--teal-tx)">Die 1 → NPU 1</text>
+  <text x="745" y="196" font-size="11" class="mono" text-anchor="middle">24 AIC / 48 AIV</text>
+  <text x="745" y="216" font-size="11" class="mono" text-anchor="middle" fill="var(--text-2)">64 GB HBM</text>
+
+  <!-- Node summary -->
+  <rect x="452" y="268" width="384" height="92" rx="8" fill="var(--rose-bg)" stroke="var(--rose-bd)" stroke-width="1"/>
+  <text x="466" y="290" font-size="12" font-weight="700" fill="var(--rose-tx)">8 芯片 A3 节点视角（新手最易混淆！）</text>
+  <text x="466" y="312" font-size="11.5" class="mono" fill="var(--rose-tx)">torch.npu.device_count() == 16  (NPU 0..15)</text>
+  <text x="466" y="332" font-size="11.5" fill="var(--text-2)">• 8 颗双 Die 芯片暴露 16 个逻辑卡，总显存 1,024 GB</text>
+  <text x="466" y="350" font-size="11.5" fill="var(--text-2)">• 同封装偶/奇卡 (0-1, 2-3) 走片间高速链路，跨芯片走 UB</text>
+
+</svg>

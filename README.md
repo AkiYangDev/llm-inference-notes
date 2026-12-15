@@ -28,6 +28,8 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 
 ## 专题文章
 
+- [昇腾 910B / 910C（910_93）到 Ascend 950（950PR / 950DT）型号与超节点完全导览](docs/ascend/ascend-910b-910c-950-models-and-superpod-guide.md)：对照《昇腾 950 NPU 架构白皮书》与 `sgl-project/sglang@0386fe33`，配 6 张清爽自绘深浅色 SVG 理清 Atlas A2/A3/A5 五套命名、910C（`910_93`）双 Die 暴露 2 逻辑卡拓扑、`DAV_3510` 五大升级、950PR（`HiBL 1.0 · 1.6 TB/s`）与 950DT（`HiZQ 2.0 · 4.0 TB/s`）硅片级 PD 分工、CloudMatrix 384 与 Atlas 950 SuperPoD 超节点及上机认卡选型口诀。
+
 - [昇腾内存格式与张量存储入门：ND、FRACTAL_NZ、5HD 与 32 字节对齐为什么总让你踩坑](docs/ascend/ascend-memory-formats-nd-fractal-nz-5hd-alignment-primer.md)：对照 `sgl-project/sglang@0386fe33` 与 6 张清爽自绘深浅色 SVG，拆清 `NPUStorageDesc` 逻辑与物理脱钩、MTE/UB/Cube 32 字节对齐源头、`FRACTAL_NZ` 大 N 小 Z 映射与 `[6, 17, 64]` Padding 算账、`ND / 5HD（NC1HWC0）/ NZ` 分工、EPLB 与 MegaMoE 物理字节切片以及五步排障速查。
 
 - [昇腾大模型量化工具链入门：ModelSlim、W8A8 / W8A8_DYNAMIC / MXFP4 与 FRACTAL_NZ 权重打包](docs/ascend/ascend-quantization-modelslim-fractal-nz-primer.md)：对照 `sgl-project/sglang@0386fe33` 与 6 张清爽自绘深浅色 SVG，拆清 ModelSlim 导出到 AI Core 四阶段、`quant_model_description.json` 逐层混精度保护、静态 `W8A8` 与动态 `W8A8_DYNAMIC` 差异、MXFP4 打包进 `FRACTAL_NZ_C0_16` 与 `UE8M0` 3D 重排、Ascend 910C 到 950 量化路线换挡及五个部署高频坑。

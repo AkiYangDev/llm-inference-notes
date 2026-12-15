@@ -1,4 +1,26 @@
 {
+  "docs/ascend/ascend-910b-910c-950-models-and-superpod-guide.md": {
+    "home_summary": "对照昇腾 950 白皮书与 sglang@0386fe33，配 6 张自绘 SVG 一次理清 A2/A3/A5 五套命名、910C 双 Die 逻辑卡拓扑、DAV_3510 五大升级、950PR/DT 硅片级 PD 分工与 CloudMatrix 384 / Atlas 950 超节点。",
+    "title_keep": [
+      "昇腾 910B / 910C（910_93）到 Ascend 950（950PR / 950DT）",
+      "型号与超节点完全导览"
+    ],
+    "summary": "昇腾硬件型号与超节点全景入门，对照《昇腾950 NPU架构白皮书》表 3-1/4-2 与 sgl-project/sglang@0386fe33，配 6 张自绘深浅色 SVG 拆清 Atlas A2/A3/A5 与 DAV_2201/3510 五套命名、910C(910_93) 双 Die 暴露 2 逻辑卡拓扑、DAV_3510 五大微架构跨越、950PR(1.6 TB/s) vs 950DT(4.0 TB/s) 硬件级 PD 分工、CloudMatrix 384 与 Atlas 950 SuperPoD 超节点及上机认卡选型口诀。",
+    "category": "硬件与部署",
+    "tags": [
+      "Ascend",
+      "Ascend 910C",
+      "Ascend 950",
+      "CloudMatrix 384",
+      "超节点",
+      "UnifiedBus",
+      "入门"
+    ],
+    "topic": "ascend",
+    "role": "entry",
+    "seo_title": "昇腾 910B / 910C（910_93）到 Ascend 950（950PR / 950DT）型号与超节点完全导览",
+    "seo_summary": "系统理清华为昇腾全代际芯片与超节点：Atlas A2/A3/A5 与 DAV_2201/DAV_3510 命名对照、910C(Ascend910_93) 双 Die 逻辑卡拓扑、Ascend 950PR 与 950DT 显存带宽与 PD 分离分工、CloudMatrix 384 到 Atlas 950 SuperPoD 超节点规格及 SGLang 运行时认卡选型指南。"
+  },
   "docs/ascend/ascend-memory-formats-nd-fractal-nz-5hd-alignment-primer.md": {
     "home_summary": "对照 sglang@0386fe33 与 6 张自绘 SVG，拆透 NPUStorageDesc 逻辑/物理脱钩、32B 对齐硬件源头、FRACTAL_NZ 大 N 小 Z 映射与 Padding 算账、5HD 与 ND 分工及 EPLB 物理字节边界。",
     "title_keep": [
