@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 402" width="880" height="402" role="img">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --red-bg: #fee2e2;
+      --red-bd: #dc2626;
+      --red-tx: #991b1b;
+      --blue-bg: #dbeafe;
+      --blue-bd: #2563eb;
+      --blue-tx: #1e40af;
+      --green-bg: #dcfce7;
+      --green-bd: #16a34a;
+      --green-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-bd: #d97706;
+      --amber-tx: #92400e;
+      --violet-bg: #ede9fe;
+      --violet-bd: #7c3aed;
+      --violet-tx: #5b21b6;
+      --teal-bg: #ccfbf1;
+      --teal-bd: #0d9488;
+      --teal-tx: #115e59;
+      --arrow: #64748b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #172033;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --subtle: #94a3b8;
+        --red-bg: #451a1a;
+        --red-bd: #f87171;
+        --red-tx: #fecaca;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #bfdbfe;
+        --green-bg: #143326;
+        --green-bd: #4ade80;
+        --green-tx: #bbf7d0;
+        --amber-bg: #422006;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fde68a;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #ddd6fe;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #99f6e4;
+        --arrow: #94a3b8;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    .title { font-size: 16px; font-weight: 700; fill: var(--text); }
+    .subtitle { font-size: 11.5px; fill: var(--subtle); }
+    .sec { font-size: 12px; font-weight: 700; fill: var(--text); }
+    .lbl { font-size: 11px; fill: var(--text); }
+    .lbl-b { font-size: 11px; font-weight: 700; fill: var(--text); }
+    .sm { font-size: 10px; fill: var(--muted); }
+    .xs { font-size: 9.5px; fill: var(--subtle); }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--green-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="402" rx="12" fill="var(--bg)"/>
+  <text x="24" y="34" class="title">静态 W8A8 vs 动态 W8A8_DYNAMIC：为什么 910C 生产主力几乎都选动态</text>
+  <text x="24" y="54" class="subtitle">两者权重都离线存成 INT8 + per-channel scale，真正拉开精度与算子链路差异的是“激活怎么变 INT8”</text>
+  <rect x="24" y="72" width="832" height="142" rx="10" fill="var(--surface)" stroke="var(--amber-bd)" stroke-width="1.2"/>
+  <text x="40" y="94" class="sec" style="fill:var(--amber-tx)">1. 静态 W8A8（离线死绑 input_scale / input_offset / deq_scale / quant_bias）</text>
+  <rect x="40" y="110" width="152" height="58" rx="6" fill="var(--amber-bg)" stroke="var(--amber-bd)" stroke-width="1.1"/>
+  <text x="116" y="131" text-anchor="middle" class="lbl-b" style="fill:var(--amber-tx)">BF16/FP16 激活 X</text>
+  <text x="116" y="148" text-anchor="middle" class="xs" style="fill:var(--amber-tx)">用校准集写死的</text>
+  <text x="116" y="162" text-anchor="middle" class="xs mono" style="fill:var(--amber-tx)">input_scale (1 标量)</text>
+  <line x1="194" y1="139" x2="222" y2="139" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="228" y="110" width="170" height="58" rx="6" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.1"/>
+  <text x="313" y="131" text-anchor="middle" class="lbl-b">定标量化 → X_int8</text>
+  <text x="313" y="148" text-anchor="middle" class="xs">不用现场扫整行最大值</text>
+  <text x="313" y="162" text-anchor="middle" class="xs">前处理开销最低</text>
+  <line x1="400" y1="139" x2="428" y2="139" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="434" y="110" width="218" height="58" rx="6" fill="var(--amber-bg)" stroke="var(--amber-bd)" stroke-width="1.2"/>
+  <text x="543" y="131" text-anchor="middle" class="lbl-b mono" style="fill:var(--amber-tx)">npu_quant_matmul</text>
+  <text x="543" y="148" text-anchor="middle" class="xs" style="fill:var(--amber-tx)">W_nz(int8) + quant_bias(int32)</text>
+  <text x="543" y="162" text-anchor="middle" class="xs" style="fill:var(--amber-tx)">+ deq_scale (BF16→fp32 / FP16→int64)</text>
+  <line x1="654" y1="139" x2="682" y2="139" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="688" y="110" width="152" height="58" rx="6" fill="var(--red-bg)" stroke="var(--red-bd)" stroke-width="1.1"/>
+  <text x="764" y="131" text-anchor="middle" class="lbl-b" style="fill:var(--red-tx)">短板：怕激活漂移</text>
+  <text x="764" y="148" text-anchor="middle" class="xs" style="fill:var(--red-tx)">长上下文或 MoE 突发</text>
+  <text x="764" y="162" text-anchor="middle" class="xs" style="fill:var(--red-tx)">异常值直接削顶失真</text>
+  <text x="40" y="196" class="xs">适用场景：分布非常稳定的中小稠密模型或对首字极度敏感的特定层。</text>
+  <rect x="24" y="230" width="832" height="156" rx="10" fill="var(--surface)" stroke="var(--green-bd)" stroke-width="1.3"/>
+  <text x="40" y="252" class="sec" style="fill:var(--green-tx)">2. 动态 W8A8_DYNAMIC（910C 大模型主力：现场按每行 Token 算 scale，稳扛异常值）</text>
+  <rect x="40" y="268" width="152" height="62" rx="6" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.1"/>
+  <text x="116" y="289" text-anchor="middle" class="lbl-b" style="fill:var(--blue-tx)">BF16/FP16 激活 X</text>
+  <text x="116" y="306" text-anchor="middle" class="xs mono" style="fill:var(--blue-tx)">[M, K]</text>
+  <text x="116" y="321" text-anchor="middle" class="xs" style="fill:var(--blue-tx)">每行 Token 独立定标</text>
+  <line x1="194" y1="299" x2="222" y2="299" stroke="var(--green-bd)" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <rect x="228" y="268" width="176" height="62" rx="6" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.2"/>
+  <text x="316" y="289" text-anchor="middle" class="lbl-b mono" style="fill:var(--green-tx)">npu_dynamic_quant</text>
+  <text x="316" y="306" text-anchor="middle" class="xs" style="fill:var(--green-tx)">实时产出 X_int8 [M, K]</text>
+  <text x="316" y="321" text-anchor="middle" class="xs mono" style="fill:var(--green-tx)">+ pertoken_scale [M]</text>
+  <line x1="406" y1="299" x2="434" y2="299" stroke="var(--green-bd)" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <rect x="440" y="268" width="212" height="62" rx="6" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.3"/>
+  <text x="546" y="289" text-anchor="middle" class="lbl-b mono" style="fill:var(--green-tx)">npu_quant_matmul</text>
+  <text x="546" y="306" text-anchor="middle" class="xs" style="fill:var(--green-tx)">W_nz(int8) + weight_scale[N,1]</text>
+  <text x="546" y="321" text-anchor="middle" class="xs" style="fill:var(--green-tx)">+ pertoken_scale[M] 随路还原</text>
+  <line x1="654" y1="299" x2="682" y2="299" stroke="var(--green-bd)" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <rect x="688" y="268" width="152" height="62" rx="6" fill="var(--teal-bg)" stroke="var(--teal-bd)" stroke-width="1.2"/>
+  <text x="764" y="289" text-anchor="middle" class="lbl-b" style="fill:var(--teal-tx)">输出 BF16/FP16</text>
+  <text x="764" y="306" text-anchor="middle" class="xs" style="fill:var(--teal-tx)">精度逼近 BF16 基准</text>
+  <text x="764" y="321" text-anchor="middle" class="xs" style="fill:var(--teal-tx)">CANN QuantBatchMatmulV3</text>
+  <text x="40" y="366" class="xs" style="fill:var(--green-tx);font-weight:600">MoE 隐藏优化：DeepEP Dispatch 通信前直接把激活量化成 INT8 + pertoken_scale 发送，到对端卡进 W13 省掉一半通信量和一次重复量化。</text>
+</svg>

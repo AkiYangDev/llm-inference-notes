@@ -531,6 +531,11 @@
         "description": "对照 sglang@0386fe33 配 6 张自绘 SVG 拆清 HCCS/RoCE、HCCL_BUFFSIZE、AllGatherMatmul/MatmulReduceScatter 重叠与三代 MC2 硬件路线。"
       },
       {
+        "path": "docs/ascend/ascend-quantization-modelslim-fractal-nz-primer.md",
+        "label": "昇腾大模型量化工具链、ModelSlim 与 FRACTAL_NZ 入门",
+        "description": "对照 sglang@0386fe33 配 6 张自绘 SVG 拆清 ModelSlim 配方、W8A8 静/动态差异、MXFP4 打包进 FRACTAL_NZ_C0_16 与 UE8M0 3D 重排及 910C/950 路线。"
+      },
+      {
         "path": "docs/ascend/deepseek-v4-w8a8-ascend-910c.md",
         "label": "W8A8 与 INT8 Kernel",
         "description": "从 ModelSlim 量化权重追到 ACLNN、CANN 与 AI Core。"

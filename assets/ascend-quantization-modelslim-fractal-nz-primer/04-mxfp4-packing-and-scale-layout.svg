@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 408" width="880" height="408" role="img">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --red-bg: #fee2e2;
+      --red-bd: #dc2626;
+      --red-tx: #991b1b;
+      --blue-bg: #dbeafe;
+      --blue-bd: #2563eb;
+      --blue-tx: #1e40af;
+      --green-bg: #dcfce7;
+      --green-bd: #16a34a;
+      --green-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-bd: #d97706;
+      --amber-tx: #92400e;
+      --violet-bg: #ede9fe;
+      --violet-bd: #7c3aed;
+      --violet-tx: #5b21b6;
+      --teal-bg: #ccfbf1;
+      --teal-bd: #0d9488;
+      --teal-tx: #115e59;
+      --arrow: #64748b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #172033;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --subtle: #94a3b8;
+        --red-bg: #451a1a;
+        --red-bd: #f87171;
+        --red-tx: #fecaca;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #bfdbfe;
+        --green-bg: #143326;
+        --green-bd: #4ade80;
+        --green-tx: #bbf7d0;
+        --amber-bg: #422006;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fde68a;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #ddd6fe;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #99f6e4;
+        --arrow: #94a3b8;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    .title { font-size: 16px; font-weight: 700; fill: var(--text); }
+    .subtitle { font-size: 11.5px; fill: var(--subtle); }
+    .sec { font-size: 12px; font-weight: 700; fill: var(--text); }
+    .lbl { font-size: 11px; fill: var(--text); }
+    .lbl-b { font-size: 11px; font-weight: 700; fill: var(--text); }
+    .sm { font-size: 10px; fill: var(--muted); }
+    .xs { font-size: 9.5px; fill: var(--subtle); }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--green-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="408" rx="12" fill="var(--bg)"/>
+  <text x="24" y="34" class="title">MXFP4 权重打包与 UE8M0 Scale 重排解剖（linear_method_npu.py）</text>
+  <text x="24" y="54" class="subtitle">两枚 FP4 塞进 1 字节 uint8；加载后权重转 FRACTAL_NZ_C0_16，每 32 元素的 UE8M0 块缩放须重排为 3D</text>
+  <rect x="24" y="72" width="832" height="156" rx="10" fill="var(--surface)" stroke="var(--violet-bd)" stroke-width="1.2"/>
+  <text x="40" y="94" class="sec" style="fill:var(--violet-tx)">1. 权重打包路径：uint8 [out, in//2] → FRACTAL_NZ_C0_16 → 视图转置 [in//2, out]</text>
+  <rect x="40" y="110" width="186" height="72" rx="6" fill="var(--amber-bg)" stroke="var(--amber-bd)" stroke-width="1.2"/>
+  <text x="133" y="131" text-anchor="middle" class="lbl-b" style="fill:var(--amber-tx)">盘面 Packed FP4</text>
+  <text x="133" y="149" text-anchor="middle" class="xs mono" style="fill:var(--amber-tx)">uint8 [out, in//2]</text>
+  <text x="133" y="166" text-anchor="middle" class="xs" style="fill:var(--amber-tx)">每字节装 2 个 E2M1 (x2)</text>
+  <line x1="228" y1="146" x2="256" y2="146" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="262" y="110" width="290" height="72" rx="6" fill="var(--violet-bg)" stroke="var(--violet-bd)" stroke-width="1.2"/>
+  <text x="407" y="130" text-anchor="middle" class="xs mono" style="fill:var(--violet-tx);font-weight:700">npu_format_cast(w, FRACTAL_NZ(29),</text>
+  <text x="407" y="146" text-anchor="middle" class="xs mono" style="fill:var(--violet-tx)">customize_dtype=float8_e4m3fn,</text>
+  <text x="407" y="162" text-anchor="middle" class="xs mono" style="fill:var(--violet-tx)">input_dtype=float4_e2m1fn_x2)</text>
+  <text x="407" y="176" text-anchor="middle" class="xs" style="fill:var(--violet-tx)">底层落为格式号 50 (FRACTAL_NZ_C0_16)</text>
+  <line x1="554" y1="146" x2="582" y2="146" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="588" y="110" width="252" height="72" rx="6" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.3"/>
+  <text x="714" y="131" text-anchor="middle" class="lbl-b mono" style="fill:var(--green-tx)">.transpose(-1, -2)</text>
+  <text x="714" y="149" text-anchor="middle" class="xs mono" style="fill:var(--green-tx)">逻辑视图 [in//2, out]</text>
+  <text x="714" y="167" text-anchor="middle" class="xs" style="fill:var(--red-tx);font-weight:700">严禁调 .contiguous() 破坏 NZ！</text>
+  <text x="40" y="210" class="xs">关键细节：npu_format_cast 只接收整数视图（uint8/int8），再靠 input_dtype 告诉底层它装的是两枚打包 FP4。</text>
+  <rect x="24" y="244" width="832" height="148" rx="10" fill="var(--surface)" stroke="var(--blue-bd)" stroke-width="1.2"/>
+  <text x="40" y="266" class="sec" style="fill:var(--blue-tx)">2. UE8M0 块缩放重排（group_size = 32）与 W4A8_MXFP 前向对齐</text>
+  <rect x="40" y="282" width="176" height="58" rx="6" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.1"/>
+  <text x="128" y="303" text-anchor="middle" class="lbl-b" style="fill:var(--blue-tx)">盘面 weight_scale</text>
+  <text x="128" y="321" text-anchor="middle" class="xs mono" style="fill:var(--blue-tx)">uint8 [out, in/32]</text>
+  <line x1="218" y1="311" x2="246" y2="311" stroke="var(--blue-bd)" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  <rect x="252" y="282" width="234" height="58" rx="6" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.2"/>
+  <text x="369" y="302" text-anchor="middle" class="xs mono" style="fill:var(--blue-tx);font-weight:700">reshape(out, in/64, 2)</text>
+  <text x="369" y="320" text-anchor="middle" class="xs mono" style="fill:var(--blue-tx)">.transpose(-3, -2) → [in/64, out, 2]</text>
+  <line x1="488" y1="311" x2="516" y2="311" stroke="var(--blue-bd)" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  <rect x="522" y="282" width="318" height="58" rx="6" fill="var(--teal-bg)" stroke="var(--teal-bd)" stroke-width="1.2"/>
+  <text x="681" y="301" text-anchor="middle" class="xs mono" style="fill:var(--teal-tx);font-weight:700">npu_quant_matmul(..., group_sizes=[0, 0, 32])</text>
+  <text x="681" y="319" text-anchor="middle" class="xs" style="fill:var(--teal-tx)">配激活 npu_dynamic_mx_quant 的 [tokens, in/64, 2]</text>
+  <text x="681" y="333" text-anchor="middle" class="xs" style="fill:var(--teal-tx)">scale_dtype = pertoken_scale_dtype = E8M0</text>
+  <text x="40" y="370" class="xs">为什么要拆成 [..., 2] 的 3D 形状：两个相邻 32 元素块的 UE8M0 字节配对排布，正好对齐硬件 64 元素 K 轴搬运与加载指令。</text>
+</svg>

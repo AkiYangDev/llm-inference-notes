@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 396" width="880" height="396" role="img">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --red-bg: #fee2e2;
+      --red-bd: #dc2626;
+      --red-tx: #991b1b;
+      --blue-bg: #dbeafe;
+      --blue-bd: #2563eb;
+      --blue-tx: #1e40af;
+      --green-bg: #dcfce7;
+      --green-bd: #16a34a;
+      --green-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-bd: #d97706;
+      --amber-tx: #92400e;
+      --violet-bg: #ede9fe;
+      --violet-bd: #7c3aed;
+      --violet-tx: #5b21b6;
+      --teal-bg: #ccfbf1;
+      --teal-bd: #0d9488;
+      --teal-tx: #115e59;
+      --arrow: #64748b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #172033;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --subtle: #94a3b8;
+        --red-bg: #451a1a;
+        --red-bd: #f87171;
+        --red-tx: #fecaca;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #bfdbfe;
+        --green-bg: #143326;
+        --green-bd: #4ade80;
+        --green-tx: #bbf7d0;
+        --amber-bg: #422006;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fde68a;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #ddd6fe;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #99f6e4;
+        --arrow: #94a3b8;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    .title { font-size: 16px; font-weight: 700; fill: var(--text); }
+    .subtitle { font-size: 11.5px; fill: var(--subtle); }
+    .sec { font-size: 12px; font-weight: 700; fill: var(--text); }
+    .lbl { font-size: 11px; fill: var(--text); }
+    .lbl-b { font-size: 11px; font-weight: 700; fill: var(--text); }
+    .sm { font-size: 10px; fill: var(--muted); }
+    .xs { font-size: 9.5px; fill: var(--subtle); }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--green-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="396" rx="12" fill="var(--bg)"/>
+  <text x="24" y="34" class="title">昇腾大模型量化全链路：从 ModelSlim 离线导出到 AI Core 原生矩阵乘</text>
+  <text x="24" y="54" class="subtitle">磁盘上存的是普通 ND 量化权重与逐层描述表；加载进显存后先转 FRACTAL_NZ 和重排 Scale，推理期直跑低比特 Cube</text>
+  <rect x="24" y="74" width="196" height="244" rx="10" fill="var(--surface)" stroke="var(--blue-bd)" stroke-width="1.3"/>
+  <rect x="24" y="74" width="196" height="32" rx="10" fill="var(--blue-bg)"/>
+  <text x="122" y="95" text-anchor="middle" class="sec" style="fill:var(--blue-tx)">1. ModelSlim 离线量化</text>
+  <text x="34" y="126" class="xs" style="font-weight:700">校准数据 + 异常值抑制</text>
+  <text x="34" y="144" class="xs">• 选定各层量化方案</text>
+  <text x="34" y="160" class="xs">• 产出两类盘面文件：</text>
+  <rect x="34" y="172" width="176" height="46" rx="5" fill="var(--bg)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="42" y="189" class="xs mono" style="fill:var(--blue-tx);font-weight:700">quant_model_</text>
+  <text x="42" y="203" class="xs mono" style="fill:var(--blue-tx);font-weight:700">description.json</text>
+  <rect x="34" y="226" width="176" height="46" rx="5" fill="var(--bg)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="42" y="243" class="xs mono" style="fill:var(--blue-tx);font-weight:700">Safetensors (ND)</text>
+  <text x="42" y="259" class="xs">int8 / packed FP4 + scale</text>
+  <text x="34" y="300" class="xs" style="fill:var(--blue-tx);font-weight:600">离线只做一次，磁盘保持 ND</text>
+  <line x1="221" y1="196" x2="235" y2="196" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="236" y="74" width="196" height="244" rx="10" fill="var(--surface)" stroke="var(--amber-bd)" stroke-width="1.3"/>
+  <rect x="236" y="74" width="196" height="32" rx="10" fill="var(--amber-bg)"/>
+  <text x="334" y="95" text-anchor="middle" class="sec" style="fill:var(--amber-tx)">2. 逐层解析 Scheme</text>
+  <text x="246" y="126" class="xs mono" style="fill:var(--amber-tx);font-weight:700">--quantization modelslim</text>
+  <text x="246" y="146" class="xs">查 description.json 分流：</text>
+  <rect x="246" y="158" width="176" height="34" rx="5" fill="var(--bg)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="254" y="179" class="xs mono">FLOAT → 原生 BF16/FP16</text>
+  <rect x="246" y="200" width="176" height="34" rx="5" fill="var(--bg)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="254" y="221" class="xs mono">W8A8 / W8A8_DYNAMIC</text>
+  <rect x="246" y="242" width="176" height="34" rx="5" fill="var(--bg)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="254" y="263" class="xs mono">W8A8_MXFP8 / W4A*_MXFP</text>
+  <text x="246" y="300" class="xs" style="fill:var(--amber-tx);font-weight:600">敏感层保浮点，主干走量化</text>
+  <line x1="433" y1="196" x2="447" y2="196" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="448" y="74" width="196" height="244" rx="10" fill="var(--surface)" stroke="var(--violet-bd)" stroke-width="1.3"/>
+  <rect x="448" y="74" width="196" height="32" rx="10" fill="var(--violet-bg)"/>
+  <text x="546" y="95" text-anchor="middle" class="sec" style="fill:var(--violet-tx)">3. 加载后 NZ 打包</text>
+  <text x="458" y="126" class="xs mono" style="fill:var(--violet-tx);font-weight:700">process_weights_after_</text>
+  <text x="458" y="140" class="xs mono" style="fill:var(--violet-tx);font-weight:700">loading()</text>
+  <text x="458" y="164" class="xs">① npu_format_cast 转</text>
+  <text x="468" y="180" class="xs mono">FRACTAL_NZ (29 / C0_16)</text>
+  <text x="458" y="200" class="xs">② 权重视图 transpose 供乘</text>
+  <text x="468" y="216" class="xs" style="fill:var(--red-tx);font-weight:600">（严禁再调 .contiguous()）</text>
+  <text x="458" y="238" class="xs">③ MXFP 的 UE8M0 scale</text>
+  <text x="468" y="254" class="xs mono">重排为 [in/64, out, 2]</text>
+  <text x="458" y="300" class="xs" style="fill:var(--violet-tx);font-weight:600">起服一次性排好，推理免重排</text>
+  <line x1="645" y1="196" x2="659" y2="196" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="660" y="74" width="196" height="244" rx="10" fill="var(--surface)" stroke="var(--green-bd)" stroke-width="1.3"/>
+  <rect x="660" y="74" width="196" height="32" rx="10" fill="var(--green-bg)"/>
+  <text x="758" y="95" text-anchor="middle" class="sec" style="fill:var(--green-tx)">4. 推理期原生低比特</text>
+  <text x="670" y="126" class="xs" style="font-weight:700">动态激活量化：</text>
+  <text x="670" y="144" class="xs mono">npu_dynamic_quant (INT8)</text>
+  <text x="670" y="160" class="xs mono">npu_dynamic_mx_quant</text>
+  <text x="670" y="184" class="xs" style="font-weight:700">低比特矩阵乘：</text>
+  <text x="670" y="202" class="xs mono" style="fill:var(--green-tx);font-weight:700">npu_quant_matmul</text>
+  <text x="670" y="220" class="xs">• 910C 落 INT8 Cube</text>
+  <text x="670" y="236" class="xs">• 950 落原生 FP8 / FP4 Cube</text>
+  <text x="670" y="254" class="xs">• FixPipe 随路反量化回 BF16</text>
+  <text x="670" y="300" class="xs" style="fill:var(--green-tx);font-weight:600">省带宽 + 翻倍 Cube 算力</text>
+  <rect x="24" y="334" width="832" height="46" rx="8" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+  <text x="40" y="361" class="xs">关键理解：昇腾不会把整张模型粗暴量化成同一精度，而是靠 quant_model_description.json 逐层混合调度，并在加载末期把权重转成 FRACTAL_NZ。</text>
+</svg>
