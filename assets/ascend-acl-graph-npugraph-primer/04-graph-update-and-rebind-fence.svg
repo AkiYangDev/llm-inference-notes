@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 404" width="880" height="404" role="img">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --red-bg: #fee2e2;
+      --red-bd: #dc2626;
+      --red-tx: #991b1b;
+      --blue-bg: #dbeafe;
+      --blue-bd: #2563eb;
+      --blue-tx: #1e40af;
+      --green-bg: #dcfce7;
+      --green-bd: #16a34a;
+      --green-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-bd: #d97706;
+      --amber-tx: #92400e;
+      --violet-bg: #ede9fe;
+      --violet-bd: #7c3aed;
+      --violet-tx: #5b21b6;
+      --teal-bg: #ccfbf1;
+      --teal-bd: #0d9488;
+      --teal-tx: #115e59;
+      --arrow: #64748b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #172033;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --subtle: #94a3b8;
+        --red-bg: #451a1a;
+        --red-bd: #f87171;
+        --red-tx: #fecaca;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #bfdbfe;
+        --green-bg: #143326;
+        --green-bd: #4ade80;
+        --green-tx: #bbf7d0;
+        --amber-bg: #422006;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fde68a;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #ddd6fe;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #99f6e4;
+        --arrow: #94a3b8;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    .title { font-size: 16px; font-weight: 700; fill: var(--text); }
+    .subtitle { font-size: 11.5px; fill: var(--subtle); }
+    .sec { font-size: 12px; font-weight: 700; fill: var(--text); }
+    .lbl { font-size: 11px; fill: var(--text); }
+    .lbl-b { font-size: 11px; font-weight: 700; fill: var(--text); }
+    .sm { font-size: 10px; fill: var(--muted); }
+    .xs { font-size: 9.5px; fill: var(--subtle); }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--green-bd)"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--red-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="404" rx="12" fill="var(--bg)"/>
+  <text x="24" y="34" class="title">昇腾独有的 graph.update 机制：为什么必须传 Python list，又要配事件栅栏</text>
+  <text x="24" y="54" class="subtitle">CANN 的 FIA 注意力核需要从 Host 读 KV 长度做切块；这是昇腾 ACL Graph 与 CUDA Graph 最大的差异点</text>
+  <rect x="24" y="72" width="406" height="122" rx="10" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.2"/>
+  <text x="40" y="95" class="sec" style="fill:var(--green-tx)">✓ 正确：捕图时绑定 Python list</text>
+  <text x="40" y="116" class="xs mono" style="fill:var(--green-tx)">actual_seq_lengths_kv = [128, 256, 0, 0]</text>
+  <text x="40" y="136" class="xs" style="fill:var(--green-tx)">• auto_dispatch_capture=True 会把 list 参数登记为</text>
+  <text x="50" y="152" class="xs" style="fill:var(--green-tx)">可热更新槽位（padding 行填 0 让 Attention 跳过）</text>
+  <text x="40" y="172" class="xs" style="fill:var(--green-tx)">• 每步重放前通过 cpu_update_input 实时替换新长度</text>
+  <rect x="450" y="72" width="406" height="122" rx="10" fill="var(--red-bg)" stroke="var(--red-bd)" stroke-width="1.2"/>
+  <text x="466" y="95" class="sec" style="fill:var(--red-tx)">✗ 踩坑：捕图时传了 CPU Tensor（或漏写默认键）</text>
+  <text x="466" y="116" class="xs mono" style="fill:var(--red-tx)">actual_seq_lengths_kv = torch.tensor([...])</text>
+  <text x="466" y="136" class="xs" style="fill:var(--red-tx)">• CPU Tensor 在捕图瞬间会被焊成常量（baked constant）</text>
+  <text x="466" y="152" class="xs" style="fill:var(--red-tx)">• 后续 graph.update 改不动它，模型全程按旧长度算错答案</text>
+  <text x="466" y="172" class="xs" style="fill:var(--red-tx)">* 注：若改用纯 Device 读长度的算子（如 DSA/V4/QFA），则免 update</text>
+  <rect x="24" y="210" width="832" height="176" rx="10" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="40" y="232" class="sec">replay_with_input_update 并发时序：如何既藏住 update 开销，又不踩脏上一轮重放</text>
+  <text x="40" y="268" class="lbl-b">后台线程池</text>
+  <text x="40" y="314" class="lbl-b">主线程 / NPU 流</text>
+  <rect x="148" y="250" width="194" height="30" rx="5" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.2"/>
+  <text x="245" y="269" text-anchor="middle" class="xs mono" style="fill:var(--blue-tx);font-weight:700">Step t: graph.update(kv_t)</text>
+  <rect x="176" y="294" width="214" height="30" rx="5" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.2"/>
+  <text x="283" y="313" text-anchor="middle" class="xs mono" style="fill:var(--green-tx);font-weight:700">Step t: graph.replay() 执行中</text>
+  <line x1="406" y1="244" x2="406" y2="336" stroke="var(--violet-bd)" stroke-width="2" stroke-dasharray="4,3"/>
+  <rect x="394" y="338" width="176" height="24" rx="4" fill="var(--violet-bg)" stroke="var(--violet-bd)" stroke-width="1"/>
+  <text x="482" y="354" text-anchor="middle" class="xs mono" style="fill:var(--violet-tx);font-weight:700">_rebind_fence.synchronize()</text>
+  <rect x="498" y="250" width="206" height="30" rx="5" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.2"/>
+  <text x="601" y="269" text-anchor="middle" class="xs mono" style="fill:var(--blue-tx);font-weight:700">Step t+1: graph.update(kv_t+1)</text>
+  <rect x="528" y="294" width="222" height="30" rx="5" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.2"/>
+  <text x="639" y="313" text-anchor="middle" class="xs mono" style="fill:var(--green-tx);font-weight:700">Step t+1: graph.replay() 执行中</text>
+  <text x="40" y="376" class="xs">说明：EAGLE 投机草稿一次传多步 [{attr: len+1}, {attr: len+2}, ...]；每轮尾记 Event 栅栏，保证 Step t+1 不会提前覆盖 Step t 的长度参数。</text>
+</svg>

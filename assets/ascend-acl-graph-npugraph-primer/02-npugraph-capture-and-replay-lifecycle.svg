@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" width="880" height="400" role="img">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --red-bg: #fee2e2;
+      --red-bd: #dc2626;
+      --red-tx: #991b1b;
+      --blue-bg: #dbeafe;
+      --blue-bd: #2563eb;
+      --blue-tx: #1e40af;
+      --green-bg: #dcfce7;
+      --green-bd: #16a34a;
+      --green-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-bd: #d97706;
+      --amber-tx: #92400e;
+      --violet-bg: #ede9fe;
+      --violet-bd: #7c3aed;
+      --violet-tx: #5b21b6;
+      --teal-bg: #ccfbf1;
+      --teal-bd: #0d9488;
+      --teal-tx: #115e59;
+      --arrow: #64748b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #172033;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --subtle: #94a3b8;
+        --red-bg: #451a1a;
+        --red-bd: #f87171;
+        --red-tx: #fecaca;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #bfdbfe;
+        --green-bg: #143326;
+        --green-bd: #4ade80;
+        --green-tx: #bbf7d0;
+        --amber-bg: #422006;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fde68a;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #ddd6fe;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #99f6e4;
+        --arrow: #94a3b8;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    .title { font-size: 16px; font-weight: 700; fill: var(--text); }
+    .subtitle { font-size: 11.5px; fill: var(--subtle); }
+    .sec { font-size: 12px; font-weight: 700; fill: var(--text); }
+    .lbl { font-size: 11px; fill: var(--text); }
+    .lbl-b { font-size: 11px; font-weight: 700; fill: var(--text); }
+    .sm { font-size: 10px; fill: var(--muted); }
+    .xs { font-size: 9.5px; fill: var(--subtle); }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--green-bd)"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--red-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="400" rx="12" fill="var(--bg)"/>
+  <text x="24" y="34" class="title">昇腾 NPUGraph 全图录制与重放的四阶段生命周期（sglang@0386fe33）</text>
+  <text x="24" y="54" class="subtitle">不是直接把 forward 塞进 with torch.npu.graph() 就完事：预热清理、共享显存池、异步 update 与事件护栏缺一不可</text>
+  <rect x="24" y="74" width="196" height="238" rx="10" fill="var(--surface)" stroke="var(--blue-bd)" stroke-width="1.3"/>
+  <rect x="24" y="74" width="196" height="32" rx="10" fill="var(--blue-bg)"/>
+  <text x="122" y="95" text-anchor="middle" class="sec" style="fill:var(--blue-tx)">1. 捕图前 2 轮预热</text>
+  <text x="34" y="126" class="xs mono" style="fill:var(--blue-tx);font-weight:700">for _ in range(2):</text>
+  <text x="42" y="142" class="xs mono">synchronize() + barrier()</text>
+  <text x="42" y="157" class="xs mono">forward_fn()</text>
+  <text x="42" y="172" class="xs mono">post_warmup_hook()</text>
+  <text x="34" y="198" class="xs">• 加载核二进制与 ACLNN 缓存</text>
+  <text x="34" y="216" class="xs">• 消化首次惰性显存初始化</text>
+  <text x="34" y="234" class="xs">• hook 重置被预热改脏的状态</text>
+  <text x="34" y="252" class="xs">• 多卡 barrier 防止进图错拍</text>
+  <text x="34" y="294" class="xs" style="fill:var(--blue-tx);font-weight:600">避免把一次性初始化录进图里</text>
+  <line x1="221" y1="192" x2="235" y2="192" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="236" y="74" width="196" height="238" rx="10" fill="var(--surface)" stroke="var(--amber-bd)" stroke-width="1.3"/>
+  <rect x="236" y="74" width="196" height="32" rx="10" fill="var(--amber-bg)"/>
+  <text x="334" y="95" text-anchor="middle" class="sec" style="fill:var(--amber-tx)">2. 静默录制全图</text>
+  <text x="246" y="126" class="xs mono" style="fill:var(--amber-tx);font-weight:700">with torch.npu.graph(</text>
+  <text x="254" y="142" class="xs mono">graph, pool=self._pool,</text>
+  <text x="254" y="157" class="xs mono">stream=capture_stream,</text>
+  <text x="254" y="172" class="xs mono">auto_dispatch_capture=True):</text>
+  <text x="246" y="198" class="xs">• 冻结全部输入/输出/权重地址</text>
+  <text x="246" y="216" class="xs">• 静态化最大 workspace 缓冲</text>
+  <text x="246" y="234" class="xs">• 登记 FIA Host 长度可更新槽</text>
+  <text x="246" y="252" class="xs">• 底层调 aclmdlRICapture</text>
+  <text x="246" y="294" class="xs" style="fill:var(--amber-tx);font-weight:600">按 (bs) 图档逐档录完保存</text>
+  <line x1="433" y1="192" x2="447" y2="192" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="448" y="74" width="196" height="238" rx="10" fill="var(--surface)" stroke="var(--green-bd)" stroke-width="1.3"/>
+  <rect x="448" y="74" width="196" height="32" rx="10" fill="var(--green-bg)"/>
+  <text x="546" y="95" text-anchor="middle" class="sec" style="fill:var(--green-tx)">3. 灌数 + Update + 重放</text>
+  <text x="458" y="126" class="xs mono" style="fill:var(--green-tx);font-weight:700">static_in.copy_(live_in)</text>
+  <text x="458" y="142" class="xs mono">submit(graph.update, ...)</text>
+  <text x="458" y="157" class="xs mono">graph.replay()</text>
+  <text x="458" y="172" class="xs mono">update_future.result()</text>
+  <text x="458" y="198" class="xs">• 原位拷贝新 token 进静态输入</text>
+  <text x="458" y="216" class="xs">• 后台线程刷新本步 KV 长度</text>
+  <text x="458" y="234" class="xs">• 1 次 aclmdlRIExecuteAsync</text>
+  <text x="458" y="252" class="xs">• 若无 Host 长度则直调 replay</text>
+  <text x="458" y="294" class="xs" style="fill:var(--green-tx);font-weight:600">重放期零 Python 逐算子发射</text>
+  <line x1="645" y1="192" x2="659" y2="192" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="660" y="74" width="196" height="238" rx="10" fill="var(--surface)" stroke="var(--violet-bd)" stroke-width="1.3"/>
+  <rect x="660" y="74" width="196" height="32" rx="10" fill="var(--violet-bg)"/>
+  <text x="758" y="95" text-anchor="middle" class="sec" style="fill:var(--violet-tx)">4. 事件栅栏防踩踏</text>
+  <text x="670" y="126" class="xs mono" style="fill:var(--violet-tx);font-weight:700">fence = Event()</text>
+  <text x="670" y="142" class="xs mono">fence.record()</text>
+  <text x="670" y="157" class="xs mono">self._rebind_fence = fence</text>
+  <text x="670" y="182" class="xs">下一轮 update 前先等栅栏：</text>
+  <text x="670" y="198" class="xs mono">_rebind_fence.synchronize()</text>
+  <text x="670" y="220" class="xs">• 防止本轮图还在 NPU 上跑，</text>
+  <text x="670" y="236" class="xs">  下一轮 update 就改写内部参数</text>
+  <text x="670" y="254" class="xs">• 退出时优雅关闭线程池</text>
+  <text x="670" y="294" class="xs" style="fill:var(--violet-tx);font-weight:600">保住异步重绑定下的数值安全</text>
+  <rect x="24" y="328" width="832" height="56" rx="9" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+  <text x="40" y="350" class="lbl-b">关键铁律（与 CUDA Graph 共通）：</text>
+  <text x="236" y="350" class="xs">图里记死的全部是“物理显存指针”，不是 Python 变量名！</text>
+  <text x="40" y="369" class="xs">因此每轮输入必须用 .copy_() 原位覆写进捕图时的静态张量；动态 EPLB 搬专家权重也必须原位写回原存储地址。</text>
+</svg>

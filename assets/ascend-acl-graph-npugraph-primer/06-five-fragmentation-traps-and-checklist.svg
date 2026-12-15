@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 408" width="880" height="408" role="img">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --red-bg: #fee2e2;
+      --red-bd: #dc2626;
+      --red-tx: #991b1b;
+      --blue-bg: #dbeafe;
+      --blue-bd: #2563eb;
+      --blue-tx: #1e40af;
+      --green-bg: #dcfce7;
+      --green-bd: #16a34a;
+      --green-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-bd: #d97706;
+      --amber-tx: #92400e;
+      --violet-bg: #ede9fe;
+      --violet-bd: #7c3aed;
+      --violet-tx: #5b21b6;
+      --teal-bg: #ccfbf1;
+      --teal-bd: #0d9488;
+      --teal-tx: #115e59;
+      --arrow: #64748b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #172033;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --subtle: #94a3b8;
+        --red-bg: #451a1a;
+        --red-bd: #f87171;
+        --red-tx: #fecaca;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #bfdbfe;
+        --green-bg: #143326;
+        --green-bd: #4ade80;
+        --green-tx: #bbf7d0;
+        --amber-bg: #422006;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fde68a;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #ddd6fe;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #99f6e4;
+        --arrow: #94a3b8;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    .title { font-size: 16px; font-weight: 700; fill: var(--text); }
+    .subtitle { font-size: 11.5px; fill: var(--subtle); }
+    .sec { font-size: 12px; font-weight: 700; fill: var(--text); }
+    .lbl { font-size: 11px; fill: var(--text); }
+    .lbl-b { font-size: 11px; font-weight: 700; fill: var(--text); }
+    .sm { font-size: 10px; fill: var(--muted); }
+    .xs { font-size: 9.5px; fill: var(--subtle); }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--green-bd)"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--red-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="408" rx="12" fill="var(--bg)"/>
+  <text x="24" y="34" class="title">昇腾 ACL Graph 最容易导致“碎图”或捕图失败的五个坑</text>
+  <text x="24" y="54" class="subtitle">只要在 Decode 主路径上避开这五类写法，就能把 600+ 个算子稳稳锁进 1 张 Full ACL Graph</text>
+  <text x="24" y="76" class="xs">踩坑类型</text>
+  <text x="206" y="76" class="xs">典型触发写法</text>
+  <text x="466" y="76" class="xs">线上症状</text>
+  <text x="668" y="76" class="xs">标准改法</text>
+  <line x1="24" y1="83" x2="856" y2="83" stroke="var(--border-soft)" stroke-width="1"/>
+  <rect x="24" y="92" width="174" height="50" rx="6" fill="var(--red-bg)" stroke="var(--red-bd)" stroke-width="1.2"/>
+  <text x="34" y="121" class="sm" style="fill:var(--red-tx);font-weight:700">1. Host-Device 隐式同步</text>
+  <rect x="204" y="92" width="254" height="50" rx="6" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="214" y="121" class="xs mono">.item() / .cpu() / nonzero / if x > 0</text>
+  <rect x="464" y="92" width="196" height="50" rx="6" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+  <text x="474" y="121" class="xs">捕图直接报错或强行断图退回 Eager</text>
+  <rect x="666" y="92" width="190" height="50" rx="6" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1"/>
+  <text x="676" y="113" class="xs" style="fill:var(--green-tx);font-weight:600">标量判断改写为设备端</text>
+  <text x="676" y="129" class="xs" style="fill:var(--green-tx);font-weight:600">torch.where 或静态掩码</text>
+  <rect x="24" y="153" width="174" height="50" rx="6" fill="var(--amber-bg)" stroke="var(--amber-bd)" stroke-width="1.2"/>
+  <text x="34" y="182" class="sm" style="fill:var(--amber-tx);font-weight:700">2. 读活专家计数的通信</text>
+  <rect x="204" y="153" width="254" height="50" rx="6" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="214" y="182" class="xs mono">AllToAllV / CANN MegaMoE 读 Host 路由</text>
+  <rect x="464" y="153" width="196" height="50" rx="6" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+  <text x="474" y="182" class="xs">无法录进静态图，只能碎图或报错</text>
+  <rect x="666" y="153" width="190" height="50" rx="6" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1"/>
+  <text x="676" y="174" class="xs" style="fill:var(--green-tx);font-weight:600">改用定长对称缓冲</text>
+  <text x="676" y="190" class="xs" style="fill:var(--green-tx);font-weight:600">(DeepGEMM) 或 AllGather</text>
+  <rect x="24" y="214" width="174" height="50" rx="6" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.2"/>
+  <text x="34" y="243" class="sm" style="fill:var(--blue-tx);font-weight:700">3. FIA 长度传 CPU Tensor</text>
+  <rect x="204" y="214" width="254" height="50" rx="6" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="214" y="243" class="xs mono">actual_seq_lengths_kv 传 torch.Tensor</text>
+  <rect x="464" y="214" width="196" height="50" rx="6" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+  <text x="474" y="243" class="xs">长度被焊成常量，重放算错结果</text>
+  <rect x="666" y="214" width="190" height="50" rx="6" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1"/>
+  <text x="676" y="235" class="xs" style="fill:var(--green-tx);font-weight:600">改传 Python list 配合</text>
+  <text x="676" y="251" class="xs" style="fill:var(--green-tx);font-weight:600">auto_dispatch_capture</text>
+  <rect x="24" y="275" width="174" height="50" rx="6" fill="var(--violet-bg)" stroke="var(--violet-bd)" stroke-width="1.2"/>
+  <text x="34" y="304" class="sm" style="fill:var(--violet-tx);font-weight:700">4. 算子私调动态显存</text>
+  <rect x="204" y="275" width="254" height="50" rx="6" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="214" y="304" class="xs mono">缺 .out / get_max_workspace 适配</text>
+  <rect x="464" y="275" width="196" height="50" rx="6" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+  <text x="474" y="304" class="xs">捕图失败或长序列重放报 507011</text>
+  <rect x="666" y="275" width="190" height="50" rx="6" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1"/>
+  <text x="676" y="296" class="xs" style="fill:var(--green-tx);font-weight:600">注册 NpuGraphOpHandler</text>
+  <text x="676" y="312" class="xs" style="fill:var(--green-tx);font-weight:600">预绑最大 workspace</text>
+  <rect x="24" y="336" width="174" height="50" rx="6" fill="var(--teal-bg)" stroke="var(--teal-bd)" stroke-width="1.2"/>
+  <text x="34" y="365" class="sm" style="fill:var(--teal-tx);font-weight:700">5. 多流未用 Event 闭环</text>
+  <rect x="204" y="336" width="254" height="50" rx="6" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="214" y="365" class="xs mono">侧流计算完没用 Event 汇回捕获流</text>
+  <rect x="464" y="336" width="196" height="50" rx="6" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+  <text x="474" y="365" class="xs">捕图报错或重放出现竞态脏读</text>
+  <rect x="666" y="336" width="190" height="50" rx="6" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1"/>
+  <text x="676" y="357" class="xs" style="fill:var(--green-tx);font-weight:600">侧流从主捕获流 fork，</text>
+  <text x="676" y="373" class="xs" style="fill:var(--green-tx);font-weight:600">结束前必须 Event join</text>
+</svg>

@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 396" width="880" height="396" role="img">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --red-bg: #fee2e2;
+      --red-bd: #dc2626;
+      --red-tx: #991b1b;
+      --blue-bg: #dbeafe;
+      --blue-bd: #2563eb;
+      --blue-tx: #1e40af;
+      --green-bg: #dcfce7;
+      --green-bd: #16a34a;
+      --green-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-bd: #d97706;
+      --amber-tx: #92400e;
+      --violet-bg: #ede9fe;
+      --violet-bd: #7c3aed;
+      --violet-tx: #5b21b6;
+      --teal-bg: #ccfbf1;
+      --teal-bd: #0d9488;
+      --teal-tx: #115e59;
+      --arrow: #64748b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #172033;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --subtle: #94a3b8;
+        --red-bg: #451a1a;
+        --red-bd: #f87171;
+        --red-tx: #fecaca;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #bfdbfe;
+        --green-bg: #143326;
+        --green-bd: #4ade80;
+        --green-tx: #bbf7d0;
+        --amber-bg: #422006;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fde68a;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #ddd6fe;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #99f6e4;
+        --arrow: #94a3b8;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    .title { font-size: 16px; font-weight: 700; fill: var(--text); }
+    .subtitle { font-size: 11.5px; fill: var(--subtle); }
+    .sec { font-size: 12px; font-weight: 700; fill: var(--text); }
+    .lbl { font-size: 11px; fill: var(--text); }
+    .lbl-b { font-size: 11px; font-weight: 700; fill: var(--text); }
+    .sm { font-size: 10px; fill: var(--muted); }
+    .xs { font-size: 9.5px; fill: var(--subtle); }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--green-bd)"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--red-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="396" rx="12" fill="var(--bg)"/>
+  <text x="24" y="34" class="title">ACLNN 临时显存怎么静态化：get_max_workspace、.out 重载与 Handler 拦截</text>
+  <text x="24" y="54" class="subtitle">捕图期严禁动态 aclrtMalloc；面对随 KV 长度膨胀的算子，必须提前按最坏上限锁死 workspace 地址</text>
+  <rect x="24" y="72" width="832" height="114" rx="10" fill="var(--red-bg)" stroke="var(--red-bd)" stroke-width="1.2"/>
+  <text x="40" y="94" class="sec" style="fill:var(--red-tx)">✗ 如果按捕图瞬间的普通 shape 分配临时显存，重放长序列立刻越界崩溃</text>
+  <rect x="40" y="108" width="240" height="60" rx="7" fill="var(--bg)" stroke="var(--red-bd)" stroke-width="1"/>
+  <text x="160" y="129" text-anchor="middle" class="lbl-b" style="fill:var(--red-tx)">捕图时：哑输入 seq_len = 1</text>
+  <text x="160" y="148" text-anchor="middle" class="xs mono">GetWorkspaceSize → 只需 2 MB</text>
+  <text x="160" y="162" text-anchor="middle" class="xs">把 2 MB 指针焊死进静态图</text>
+  <line x1="284" y1="138" x2="326" y2="138" stroke="var(--red-bd)" stroke-width="1.6" marker-end="url(#arr-red)"/>
+  <rect x="332" y="108" width="256" height="60" rx="7" fill="var(--bg)" stroke="var(--red-bd)" stroke-width="1"/>
+  <text x="460" y="129" text-anchor="middle" class="lbl-b" style="fill:var(--red-tx)">重放时：update 成 seq_len = 8192</text>
+  <text x="460" y="148" text-anchor="middle" class="xs mono">实际 FIA 中间缓冲需要 16 MB</text>
+  <text x="460" y="162" text-anchor="middle" class="xs">静态图里不能调 aclrtMalloc 扩容</text>
+  <line x1="592" y1="138" x2="634" y2="138" stroke="var(--red-bd)" stroke-width="1.6" marker-end="url(#arr-red)"/>
+  <rect x="640" y="108" width="200" height="60" rx="7" fill="var(--bg)" stroke="var(--red-bd)" stroke-width="1.2"/>
+  <text x="740" y="132" text-anchor="middle" class="lbl-b" style="fill:var(--red-tx)">越界踩显存 / 507011</text>
+  <text x="740" y="152" text-anchor="middle" class="xs" style="fill:var(--red-tx)">或捕图阶段直接拒绝录制</text>
+  <rect x="24" y="202" width="832" height="178" rx="10" fill="var(--surface)" stroke="var(--green-bd)" stroke-width="1.3"/>
+  <text x="40" y="224" class="sec" style="fill:var(--green-tx)">✓ 正确解法：@register_npu_graph_handler + get_max_workspace + .out 重载（npu_batch_invariant_ops.py）</text>
+  <rect x="40" y="240" width="182" height="92" rx="7" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.2"/>
+  <text x="131" y="261" text-anchor="middle" class="lbl-b" style="fill:var(--blue-tx)">1. 捕图钩子拦截</text>
+  <text x="131" y="280" text-anchor="middle" class="xs mono" style="fill:var(--blue-tx)">prepare_capture()</text>
+  <text x="131" y="298" text-anchor="middle" class="xs" style="fill:var(--blue-tx)">补齐可选 Host 参数：</text>
+  <text x="131" y="314" text-anchor="middle" class="xs mono" style="fill:var(--blue-tx)">actual_seq_lengths_kv</text>
+  <line x1="224" y1="286" x2="246" y2="286" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="252" y="240" width="192" height="92" rx="7" fill="var(--amber-bg)" stroke="var(--amber-bd)" stroke-width="1.2"/>
+  <text x="348" y="261" text-anchor="middle" class="lbl-b" style="fill:var(--amber-tx)">2. 预申最大 Workspace</text>
+  <text x="348" y="280" text-anchor="middle" class="xs mono" style="fill:var(--amber-tx)">get_max_workspace()</text>
+  <text x="348" y="298" text-anchor="middle" class="xs" style="fill:var(--amber-tx)">按最大上下文上限一次切足</text>
+  <text x="348" y="314" text-anchor="middle" class="xs" style="fill:var(--amber-tx)">放进图共享显存池永久保活</text>
+  <line x1="446" y1="286" x2="468" y2="286" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="474" y="240" width="176" height="92" rx="7" fill="var(--violet-bg)" stroke="var(--violet-bd)" stroke-width="1.2"/>
+  <text x="562" y="261" text-anchor="middle" class="lbl-b" style="fill:var(--violet-tx)">3. 推导静态输出</text>
+  <text x="562" y="280" text-anchor="middle" class="xs mono" style="fill:var(--violet-tx)">infer_output(Q, V)</text>
+  <text x="562" y="298" text-anchor="middle" class="xs" style="fill:var(--violet-tx)">预先分好 attention_out</text>
+  <text x="562" y="314" text-anchor="middle" class="xs" style="fill:var(--violet-tx)">与 softmax_lse 静态槽位</text>
+  <line x1="652" y1="286" x2="674" y2="286" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="680" y="240" width="160" height="92" rx="7" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.3"/>
+  <text x="760" y="261" text-anchor="middle" class="lbl-b" style="fill:var(--green-tx)">4. 切到 .out 录图</text>
+  <text x="760" y="280" text-anchor="middle" class="xs mono" style="fill:var(--green-tx)">fia_op.out(...,</text>
+  <text x="760" y="296" text-anchor="middle" class="xs mono" style="fill:var(--green-tx)">workspace=ws,</text>
+  <text x="760" y="312" text-anchor="middle" class="xs mono" style="fill:var(--green-tx)">out=[attn, lse])</text>
+  <text x="40" y="360" class="xs" style="fill:var(--green-tx)">结果：捕图期地址彻底固定，重放时无论 seq_len 怎么在上限内增长，只需 graph.update 改长度，零动态显存分配。</text>
+</svg>

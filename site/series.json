@@ -521,6 +521,11 @@
         "description": "沿着一行矩阵乘法配 6 张自绘 SVG 拆清 PrivateUse1、异步 TaskQueue、op-plugin 私有格式门检、ACLNN 两段式与 sgl-kernel-npu 接入。"
       },
       {
+        "path": "docs/ascend/ascend-acl-graph-npugraph-primer.md",
+        "label": "昇腾 ACL Graph（NPUGraph）与防碎图入门",
+        "description": "对照 sglang@0386fe33 配 6 张自绘 SVG 拆清捕图预热、Workspace 静态化、graph.update 与 _rebind_fence、共享显存池及五类碎图坑。"
+      },
+      {
         "path": "docs/ascend/deepseek-v4-w8a8-ascend-910c.md",
         "label": "W8A8 与 INT8 Kernel",
         "description": "从 ModelSlim 量化权重追到 ACLNN、CANN 与 AI Core。"

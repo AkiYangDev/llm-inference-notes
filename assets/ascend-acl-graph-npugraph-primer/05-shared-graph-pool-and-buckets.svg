@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="880" height="390" role="img">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --red-bg: #fee2e2;
+      --red-bd: #dc2626;
+      --red-tx: #991b1b;
+      --blue-bg: #dbeafe;
+      --blue-bd: #2563eb;
+      --blue-tx: #1e40af;
+      --green-bg: #dcfce7;
+      --green-bd: #16a34a;
+      --green-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-bd: #d97706;
+      --amber-tx: #92400e;
+      --violet-bg: #ede9fe;
+      --violet-bd: #7c3aed;
+      --violet-tx: #5b21b6;
+      --teal-bg: #ccfbf1;
+      --teal-bd: #0d9488;
+      --teal-tx: #115e59;
+      --arrow: #64748b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #172033;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --subtle: #94a3b8;
+        --red-bg: #451a1a;
+        --red-bd: #f87171;
+        --red-tx: #fecaca;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #bfdbfe;
+        --green-bg: #143326;
+        --green-bd: #4ade80;
+        --green-tx: #bbf7d0;
+        --amber-bg: #422006;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fde68a;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #ddd6fe;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #99f6e4;
+        --arrow: #94a3b8;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    .title { font-size: 16px; font-weight: 700; fill: var(--text); }
+    .subtitle { font-size: 11.5px; fill: var(--subtle); }
+    .sec { font-size: 12px; font-weight: 700; fill: var(--text); }
+    .lbl { font-size: 11px; fill: var(--text); }
+    .lbl-b { font-size: 11px; font-weight: 700; fill: var(--text); }
+    .sm { font-size: 10px; fill: var(--muted); }
+    .xs { font-size: 9.5px; fill: var(--subtle); }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--green-bd)"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--red-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="390" rx="12" fill="var(--bg)"/>
+  <text x="24" y="34" class="title">为什么必须共享显存池、按 Batch 分桶，以及静态地址铁律</text>
+  <text x="24" y="54" class="subtitle">每个 Batch 大小都要录一张图，靠共享 pool 把多档中间激活显存压成 1 份；任何权重或输入换指针都会废掉图</text>
+  <rect x="24" y="72" width="414" height="300" rx="10" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="40" y="96" class="sec">1. 多档捕图（bs = 1, 2, 4, 8, 16, 32）的显存账</text>
+  <rect x="40" y="112" width="382" height="92" rx="7" fill="var(--red-bg)" stroke="var(--red-bd)" stroke-width="1.1"/>
+  <text x="54" y="132" class="lbl-b" style="fill:var(--red-tx)">✗ 各图各用独立显存池：显存按档数线性翻倍</text>
+  <rect x="54" y="144" width="64" height="24" rx="4" fill="var(--bg)" stroke="var(--red-bd)" stroke-width="1"/>
+  <text x="86" y="160" text-anchor="middle" class="xs mono">bs=1 池</text>
+  <rect x="126" y="144" width="64" height="24" rx="4" fill="var(--bg)" stroke="var(--red-bd)" stroke-width="1"/>
+  <text x="158" y="160" text-anchor="middle" class="xs mono">bs=2 池</text>
+  <rect x="198" y="144" width="64" height="24" rx="4" fill="var(--bg)" stroke="var(--red-bd)" stroke-width="1"/>
+  <text x="230" y="160" text-anchor="middle" class="xs mono">bs=4 池</text>
+  <rect x="270" y="144" width="64" height="24" rx="4" fill="var(--bg)" stroke="var(--red-bd)" stroke-width="1"/>
+  <text x="302" y="160" text-anchor="middle" class="xs mono">bs=8 池</text>
+  <rect x="342" y="144" width="68" height="24" rx="4" fill="var(--bg)" stroke="var(--red-bd)" stroke-width="1"/>
+  <text x="376" y="160" text-anchor="middle" class="xs mono">... 20 份</text>
+  <text x="54" y="190" class="xs" style="fill:var(--red-tx)">几十档静态图各自霸占中间激活和 workspace，直接挤爆 KV Cache</text>
+  <rect x="40" y="218" width="382" height="138" rx="7" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.2"/>
+  <text x="54" y="238" class="lbl-b" style="fill:var(--green-tx)">✓ 共享同一个 pool=self._pool（graph_pool_handle）</text>
+  <rect x="54" y="252" width="354" height="32" rx="5" fill="var(--bg)" stroke="var(--green-bd)" stroke-width="1.2"/>
+  <text x="231" y="272" text-anchor="middle" class="xs mono" style="fill:var(--green-tx);font-weight:700">bs=1 / 2 / 4 / 8 / 16 / 32 共用一块最大激活峰值池</text>
+  <text x="54" y="305" class="xs" style="fill:var(--green-tx)">• 同一条流上任一时刻只重放 1 张图，中间显存天然互斥复用</text>
+  <text x="54" y="323" class="xs" style="fill:var(--green-tx)">• 实操上按最大档到最小档录制，先撑出上限池再让小档复用</text>
+  <text x="54" y="341" class="xs" style="fill:var(--green-tx)">• 进阶：DeepInfer 950DT 连 Main / Sampling / Draft 三图都共池</text>
+  <rect x="454" y="72" width="402" height="300" rx="10" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="470" y="96" class="sec">2. 重放不炸的三条静态地址铁律</text>
+  <rect x="470" y="114" width="370" height="72" rx="7" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.1"/>
+  <text x="484" y="135" class="lbl-b" style="fill:var(--blue-tx)">铁律 A：动态输入必须原位拷入（Padding 对齐图档）</text>
+  <text x="484" y="154" class="xs" style="fill:var(--blue-tx)">实到 bs=5 时向上补齐进 bs=8 图档，用 static_buf[:5].copy_(x)</text>
+  <text x="484" y="171" class="xs" style="fill:var(--blue-tx)">写入录制时锁死的物理地址，严禁重新赋值指向新张量</text>
+  <rect x="470" y="200" width="370" height="72" rx="7" fill="var(--violet-bg)" stroke="var(--violet-bd)" stroke-width="1.1"/>
+  <text x="484" y="221" class="lbl-b" style="fill:var(--violet-tx)">铁律 B：模型权重与动态 EPLB 必须原位写回</text>
+  <text x="484" y="240" class="xs" style="fill:var(--violet-tx)">动态 EPLB 搬专家权重时，绝不能 new 一个新 Tensor 替换</text>
+  <text x="484" y="257" class="xs" style="fill:var(--violet-tx)">必须按 NZ 物理字节原位拷回原存储地址，保住图内指针有效</text>
+  <rect x="470" y="286" width="370" height="70" rx="7" fill="var(--teal-bg)" stroke="var(--teal-bd)" stroke-width="1.1"/>
+  <text x="484" y="307" class="lbl-b" style="fill:var(--teal-tx)">铁律 C：输出缓冲读取前防覆写</text>
+  <text x="484" y="326" class="xs" style="fill:var(--teal-tx)">graph.replay() 每次都写回同一块 self._outputs[shape_key]</text>
+  <text x="484" y="343" class="xs" style="fill:var(--teal-tx)">下游必须在下一轮重放开始前把所需 logits 消费完或拷走</text>
+</svg>

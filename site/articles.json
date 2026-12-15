@@ -1,4 +1,26 @@
 {
+  "docs/ascend/ascend-acl-graph-npugraph-primer.md": {
+    "home_summary": "对照 sglang@0386fe33 与 6 张自绘 SVG，拆透 NPUGraph 预热录制、get_max_workspace 静态化、graph.update 异步重绑定与五类碎图避坑。",
+    "title_keep": [
+      "昇腾 ACL Graph（NPUGraph）入门",
+      "Workspace 静态化与 Update 机制",
+      "避免碎图"
+    ],
+    "summary": "昇腾静态图专项入门，对照 sgl-project/sglang@0386fe33 与 6 张自绘深浅色 SVG 拆清 Eager/碎图/全图时间线差异、2 轮预热与 auto_dispatch_capture 捕图流程、NpuGraphOpHandler 与 get_max_workspace/.out 静态化、graph.update 必传 Python list 与 _rebind_fence 防踩踏、多档共享池及五类碎图避坑与 CUDA Graph 对照。",
+    "category": "硬件与部署",
+    "tags": [
+      "Ascend",
+      "Graph",
+      "ACLNN",
+      "SGLang",
+      "性能调优",
+      "入门"
+    ],
+    "topic": "ascend",
+    "role": "entry",
+    "seo_title": "昇腾 ACL Graph（NPUGraph）入门：录制、重放、Workspace 静态化与 Update 机制怎么避免碎图",
+    "seo_summary": "对照 SGLang 昇腾源码拆解 ACL Graph（NPUGraph）：预热清理与 auto_dispatch_capture、FIA 的 get_max_workspace 与 .out 静态化、graph.update 传 Python list 与 _rebind_fence 事件护栏、多档共享显存池、EPLB 原位写回及五类碎图根因排查。"
+  },
   "docs/ascend/cann-torch-npu-op-plugin-aclnn-primer.md": {
     "home_summary": "沿着 y = torch.matmul(x, w) 与 6 张自绘 SVG 拆透 PrivateUse1、TaskQueue 异步下发、op-plugin 私有格式门检、ACLNN 两段式与 sgl-kernel-npu 接入。",
     "title_keep": [
