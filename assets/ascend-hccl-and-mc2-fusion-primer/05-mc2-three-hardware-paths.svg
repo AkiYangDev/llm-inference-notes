@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 402" width="880" height="402" role="img">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --red-bg: #fee2e2;
+      --red-bd: #dc2626;
+      --red-tx: #991b1b;
+      --blue-bg: #dbeafe;
+      --blue-bd: #2563eb;
+      --blue-tx: #1e40af;
+      --green-bg: #dcfce7;
+      --green-bd: #16a34a;
+      --green-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-bd: #d97706;
+      --amber-tx: #92400e;
+      --violet-bg: #ede9fe;
+      --violet-bd: #7c3aed;
+      --violet-tx: #5b21b6;
+      --teal-bg: #ccfbf1;
+      --teal-bd: #0d9488;
+      --teal-tx: #115e59;
+      --arrow: #64748b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #172033;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --subtle: #94a3b8;
+        --red-bg: #451a1a;
+        --red-bd: #f87171;
+        --red-tx: #fecaca;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #bfdbfe;
+        --green-bg: #143326;
+        --green-bd: #4ade80;
+        --green-tx: #bbf7d0;
+        --amber-bg: #422006;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fde68a;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #ddd6fe;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #99f6e4;
+        --arrow: #94a3b8;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    .title { font-size: 16px; font-weight: 700; fill: var(--text); }
+    .subtitle { font-size: 11.5px; fill: var(--subtle); }
+    .sec { font-size: 12px; font-weight: 700; fill: var(--text); }
+    .lbl { font-size: 11px; fill: var(--text); }
+    .lbl-b { font-size: 11px; font-weight: 700; fill: var(--text); }
+    .sm { font-size: 10px; fill: var(--muted); }
+    .xs { font-size: 9.5px; fill: var(--subtle); }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--green-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="402" rx="12" fill="var(--bg)"/>
+  <text x="24" y="34" class="title">从 910B/910C 到 Ascend 950：昇腾 MC2 通算融合的三条底层硬件路线</text>
+  <text x="24" y="54" class="subtitle">同样叫 MC2，底层驱动通信的方式已经演进了三代：AICPU 托管 HCCL → MTE 对称窗口 → 950 AIV+URMA/UDMA 直调</text>
+  <rect x="24" y="74" width="268" height="248" rx="10" fill="var(--surface)" stroke="var(--blue-bd)" stroke-width="1.3"/>
+  <rect x="24" y="74" width="268" height="34" rx="10" fill="var(--blue-bg)"/>
+  <text x="158" y="96" text-anchor="middle" class="sec" style="fill:var(--blue-tx)">路线 1：HCCL 高阶注册式</text>
+  <text x="38" y="128" class="xs mono" style="fill:var(--blue-tx);font-weight:700">适用芯片：910B / 910C (DAV_2201)</text>
+  <text x="38" y="148" class="xs">• 典型算子：AllGatherMatmul、</text>
+  <text x="48" y="164" class="xs">MatmulReduceScatter / AllReduce</text>
+  <text x="38" y="184" class="xs">• 通信机制：经 ACLNN 注册调用，</text>
+  <text x="48" y="200" class="xs">由框架注入 hcom 句柄，核内调</text>
+  <text x="48" y="216" class="xs mono">Hccl&lt;HCCL_SERVER_TYPE_AICPU&gt;</text>
+  <text x="38" y="236" class="xs">• 计算配合：AscendC::Matmul</text>
+  <rect x="38" y="256" width="240" height="52" rx="6" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1"/>
+  <text x="48" y="276" class="xs" style="fill:var(--blue-tx);font-weight:700">特点：标准 ACLNN 开箱即用</text>
+  <text x="48" y="294" class="xs" style="fill:var(--blue-tx)">但有 AICPU 通信编排开销，仅 2D 矩阵</text>
+  <rect x="306" y="74" width="268" height="248" rx="10" fill="var(--surface)" stroke="var(--violet-bd)" stroke-width="1.3"/>
+  <rect x="306" y="74" width="268" height="34" rx="10" fill="var(--violet-bg)"/>
+  <text x="440" y="96" text-anchor="middle" class="sec" style="fill:var(--violet-tx)">路线 2：MTE 通信对称窗口</text>
+  <text x="320" y="128" class="xs mono" style="fill:var(--violet-tx);font-weight:700">适用芯片：910C + 950 双代支持</text>
+  <text x="320" y="148" class="xs">• 典型算子：MoE Dispatch/Combine、</text>
+  <text x="330" y="164" class="xs">MegaMoE (DispatchFFNCombine)</text>
+  <text x="320" y="184" class="xs">• 通信机制：HCCL 起服时只分配</text>
+  <text x="330" y="200" class="xs">对称窗口 (_get_symm_buffer)，</text>
+  <text x="330" y="216" class="xs">推理期 MTE DataCopyPad 直写对端</text>
+  <text x="320" y="236" class="xs">• 同步方式：写完发布状态槽，清槽复用</text>
+  <rect x="320" y="256" width="240" height="52" rx="6" fill="var(--violet-bg)" stroke="var(--violet-bd)" stroke-width="1"/>
+  <text x="330" y="276" class="xs" style="fill:var(--violet-tx);font-weight:700">特点：绕开逐次集合通信发射</text>
+  <text x="330" y="294" class="xs" style="fill:var(--violet-tx)">把 MoE 分发+计算+聚合揉成超级核</text>
+  <rect x="588" y="74" width="268" height="248" rx="10" fill="var(--surface)" stroke="var(--green-bd)" stroke-width="1.3"/>
+  <rect x="588" y="74" width="268" height="34" rx="10" fill="var(--green-bg)"/>
+  <text x="722" y="96" text-anchor="middle" class="sec" style="fill:var(--green-tx)">路线 3：AIV + URMA / UDMA 直调</text>
+  <text x="602" y="128" class="xs mono" style="fill:var(--green-tx);font-weight:700">适用芯片：Ascend 950 (DAV_3510)</text>
+  <text x="602" y="148" class="xs">• 典型算子：新一代 AllToAll/AllGather</text>
+  <text x="612" y="164" class="xs">+ QuantMatmul (Blaze / APACE)</text>
+  <text x="602" y="184" class="xs">• 通信机制：SHMEM (aclshmemx_udma_*)</text>
+  <text x="612" y="200" class="xs">或 APACE CollectiveComm，AIV 核</text>
+  <text x="612" y="216" class="xs">直驱硬件 UDMA / CCU 单边搬运</text>
+  <text x="602" y="236" class="xs">• 计算配合：Blaze BlockMmad 4-buffer</text>
+  <rect x="602" y="256" width="240" height="52" rx="6" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1"/>
+  <text x="612" y="276" class="xs" style="fill:var(--green-tx);font-weight:700">特点：零 AICPU 干预、极低延迟</text>
+  <text x="612" y="294" class="xs" style="fill:var(--green-tx)">支持更细 M 轴分块与低比特原生量化</text>
+  <rect x="24" y="338" width="832" height="48" rx="8" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+  <text x="40" y="358" class="lbl-b">架构演进主线：</text>
+  <text x="148" y="358" class="xs">通信控制权不断下沉——从 Host/AICPU 托管 HCCL → 片上 MTE 直写对称窗口 → Ascend 950 AIV 核直驱硬件 UDMA/CCU。</text>
+  <text x="40" y="375" class="xs">注：SGLang layernorm_sp.py 在 Ascend 950 (arch35) 上主动关闭旧版路线 1 的 MC2 融合以防低精度累加掉点，回落常规或新路径。</text>
+</svg>

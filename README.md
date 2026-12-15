@@ -28,6 +28,8 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 
 ## 专题文章
 
+- [昇腾 HCCL 集合通信与 MC2 通算融合入门：HCCS、RoCE、通信域拆分与 AllGather / ReduceScatter 融合原理](docs/ascend/ascend-hccl-and-mc2-fusion-primer.md)：对照 `sgl-project/sglang@0386fe33` 与 6 张清爽自绘深浅色 SVG，拆透 HCCS/RoCE 分层拓扑、HCCL 多通信域与 `HCCL_BUFFSIZE` 显存账、`AllGatherMatmul` / `MatmulReduceScatter` 四拍通算重叠、从 910B/910C 到 Ascend 950 三代 MC2 底层路线（HCCL / MTE 对称窗口 / AIV+UDMA）以及四步排障清单。
+
 - [昇腾 ACL Graph（NPUGraph）入门：录制、重放、Workspace 静态化与 Update 机制怎么避免碎图](docs/ascend/ascend-acl-graph-npugraph-primer.md)：对照 `sgl-project/sglang@0386fe33` 与 6 张清爽自绘深浅色 SVG，拆透昇腾全图与碎图时间线差异、2 轮预热与 `auto_dispatch_capture`、FIA `get_max_workspace` 与 `.out` 静态化、`graph.update` 传 Python `list` 与 `_rebind_fence` 防踩踏、多档共享显存池、EPLB 原位写回以及五类碎图避坑与 CUDA Graph 对照。
 
 - [CANN、torch_npu、op-plugin 与 ACLNN 入门：一行 PyTorch 代码是怎么一路落到昇腾 AI Core 上的](docs/ascend/cann-torch-npu-op-plugin-aclnn-primer.md)：配 6 张清爽自绘深浅色 SVG，沿着一行矩阵乘法拆清 PyTorch `PrivateUse1` 与 `torch_npu` 异步 `TaskQueue`、`op-plugin` 三路分流与隐式 `npu_format_cast`、ACLNN 两段式 `GetWorkspaceSize + Execute` 与 Executor Cache、`sgl-kernel-npu` / TileLang 三路算子接入及四类高频报错排障图。

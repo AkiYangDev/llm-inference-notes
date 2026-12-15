@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 396" width="880" height="396" role="img">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --red-bg: #fee2e2;
+      --red-bd: #dc2626;
+      --red-tx: #991b1b;
+      --blue-bg: #dbeafe;
+      --blue-bd: #2563eb;
+      --blue-tx: #1e40af;
+      --green-bg: #dcfce7;
+      --green-bd: #16a34a;
+      --green-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-bd: #d97706;
+      --amber-tx: #92400e;
+      --violet-bg: #ede9fe;
+      --violet-bd: #7c3aed;
+      --violet-tx: #5b21b6;
+      --teal-bg: #ccfbf1;
+      --teal-bd: #0d9488;
+      --teal-tx: #115e59;
+      --arrow: #64748b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #172033;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --subtle: #94a3b8;
+        --red-bg: #451a1a;
+        --red-bd: #f87171;
+        --red-tx: #fecaca;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #bfdbfe;
+        --green-bg: #143326;
+        --green-bd: #4ade80;
+        --green-tx: #bbf7d0;
+        --amber-bg: #422006;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fde68a;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #ddd6fe;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #99f6e4;
+        --arrow: #94a3b8;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    .title { font-size: 16px; font-weight: 700; fill: var(--text); }
+    .subtitle { font-size: 11.5px; fill: var(--subtle); }
+    .sec { font-size: 12px; font-weight: 700; fill: var(--text); }
+    .lbl { font-size: 11px; fill: var(--text); }
+    .lbl-b { font-size: 11px; font-weight: 700; fill: var(--text); }
+    .sm { font-size: 10px; fill: var(--muted); }
+    .xs { font-size: 9.5px; fill: var(--subtle); }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--green-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="396" rx="12" fill="var(--bg)"/>
+  <text x="24" y="34" class="title">昇腾两层物理互联（HCCS / RoCE）与 HCCL 多通信域显存账</text>
+  <text x="24" y="54" class="subtitle">物理上先机内高速互联再跨机以太网；逻辑上每多建一个 HCCL 通信域，每张卡就会多吃一份 HCCL_BUFFSIZE 显存</text>
+  <rect x="24" y="72" width="424" height="306" rx="10" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="40" y="96" class="sec">1. 物理两层拓扑：机内 HCCS + 跨机 RoCEv2</text>
+  <rect x="40" y="112" width="166" height="122" rx="8" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.2"/>
+  <text x="123" y="132" text-anchor="middle" class="lbl-b" style="fill:var(--blue-tx)">节点 0（机内 / 超节点）</text>
+  <rect x="52" y="144" width="64" height="28" rx="4" fill="var(--bg)" stroke="var(--blue-bd)" stroke-width="1"/>
+  <text x="84" y="162" text-anchor="middle" class="xs mono">NPU 0</text>
+  <rect x="130" y="144" width="64" height="28" rx="4" fill="var(--bg)" stroke="var(--blue-bd)" stroke-width="1"/>
+  <text x="162" y="162" text-anchor="middle" class="xs mono">NPU 1</text>
+  <rect x="52" y="180" width="64" height="28" rx="4" fill="var(--bg)" stroke="var(--blue-bd)" stroke-width="1"/>
+  <text x="84" y="198" text-anchor="middle" class="xs mono">NPU 2</text>
+  <rect x="130" y="180" width="64" height="28" rx="4" fill="var(--bg)" stroke="var(--blue-bd)" stroke-width="1"/>
+  <text x="162" y="198" text-anchor="middle" class="xs mono">NPU 3..7</text>
+  <text x="123" y="226" text-anchor="middle" class="xs" style="fill:var(--blue-tx);font-weight:700">高速 HCCS 全互联</text>
+  <line x1="210" y1="172" x2="262" y2="172" stroke="var(--amber-bd)" stroke-width="2" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="236" y="160" text-anchor="middle" class="xs mono" style="fill:var(--amber-tx);font-weight:700">RoCEv2</text>
+  <text x="236" y="190" text-anchor="middle" class="xs" style="fill:var(--amber-tx)">RDMA 跨机</text>
+  <rect x="266" y="112" width="166" height="122" rx="8" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.2"/>
+  <text x="349" y="132" text-anchor="middle" class="lbl-b" style="fill:var(--blue-tx)">节点 1（机内 / 超节点）</text>
+  <rect x="278" y="144" width="64" height="28" rx="4" fill="var(--bg)" stroke="var(--blue-bd)" stroke-width="1"/>
+  <text x="310" y="162" text-anchor="middle" class="xs mono">NPU 8</text>
+  <rect x="356" y="144" width="64" height="28" rx="4" fill="var(--bg)" stroke="var(--blue-bd)" stroke-width="1"/>
+  <text x="388" y="162" text-anchor="middle" class="xs mono">NPU 9</text>
+  <rect x="278" y="180" width="64" height="28" rx="4" fill="var(--bg)" stroke="var(--blue-bd)" stroke-width="1"/>
+  <text x="310" y="198" text-anchor="middle" class="xs mono">NPU 10</text>
+  <rect x="356" y="180" width="64" height="28" rx="4" fill="var(--bg)" stroke="var(--blue-bd)" stroke-width="1"/>
+  <text x="388" y="198" text-anchor="middle" class="xs mono">NPU 11..15</text>
+  <text x="349" y="226" text-anchor="middle" class="xs" style="fill:var(--blue-tx);font-weight:700">高速 HCCS 全互联</text>
+  <rect x="40" y="248" width="392" height="114" rx="8" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+  <text x="54" y="270" class="lbl-b">HCCL 分层集合通信（避免慢网拖垮快网）</text>
+  <text x="54" y="292" class="xs">① 机内 ReduceScatter：8 卡经高速 HCCS 先把数据归约压缩</text>
+  <text x="54" y="311" class="xs">② 跨机 AllReduce：仅把压缩后的 1/8 流量送过 RoCEv2</text>
+  <text x="54" y="330" class="xs">③ 机内 AllGather：经 HCCS 把完整结果广播回机内 8 卡</text>
+  <text x="54" y="350" class="xs" style="fill:var(--green-tx);font-weight:600">原则：高频 TP 尽量锁在 HCCS 内，跨机留给大 EP / DP / KV</text>
+  <rect x="464" y="72" width="392" height="306" rx="10" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="480" y="96" class="sec">2. 逻辑通信域拆分与 HCCL_BUFFSIZE 显存账</text>
+  <rect x="480" y="112" width="360" height="44" rx="6" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.1"/>
+  <text x="492" y="130" class="xs mono" style="fill:var(--green-tx);font-weight:700">TP 域 (hcom_tp) · 机内高频 AllReduce / MC2</text>
+  <text x="492" y="146" class="xs" style="fill:var(--green-tx)">通过 backend.get_hccl_comm_name(rank) 拿底层句柄</text>
+  <rect x="480" y="164" width="360" height="44" rx="6" fill="var(--violet-bg)" stroke="var(--violet-bd)" stroke-width="1.1"/>
+  <text x="492" y="182" class="xs mono" style="fill:var(--violet-tx);font-weight:700">EP 域 (hcom_ep) · MoE All-to-All / MegaMoE 窗口</text>
+  <text x="492" y="198" class="xs" style="fill:var(--violet-tx)">可跨节点扩展到 16 / 32 / 64 卡；配对称共享显存窗口</text>
+  <rect x="480" y="216" width="360" height="44" rx="6" fill="var(--teal-bg)" stroke="var(--teal-bd)" stroke-width="1.1"/>
+  <text x="492" y="234" class="xs mono" style="fill:var(--teal-tx);font-weight:700">DP / CP / EPLB 域 · 尽量复用已有同成员通信域</text>
+  <text x="492" y="250" class="xs" style="fill:var(--teal-tx)">例：SGLang NPU EPLB 在 TP=EP=WORLD 时直接复用 TP 域</text>
+  <rect x="480" y="274" width="360" height="88" rx="8" fill="var(--amber-bg)" stroke="var(--amber-bd)" stroke-width="1.2"/>
+  <text x="494" y="295" class="lbl-b" style="fill:var(--amber-tx)">隐形显存开销：HCCL_BUFFSIZE（默认 200 MB）</text>
+  <text x="494" y="315" class="xs" style="fill:var(--amber-tx)">• 每个独立 HCCL 通信域都会在每张卡 HBM 上单独占一块</text>
+  <text x="504" y="331" class="xs" style="fill:var(--amber-tx)">收发缓冲区（200 MB/域 × 双向或多域叠加轻易吃掉 1–2 GB）</text>
+  <text x="494" y="349" class="xs" style="fill:var(--amber-tx)">• 不要随意 new_group；小包推理可按需调低 HCCL_BUFFSIZE</text>
+</svg>

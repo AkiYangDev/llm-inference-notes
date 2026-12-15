@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 388" width="880" height="388" role="img">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --red-bg: #fee2e2;
+      --red-bd: #dc2626;
+      --red-tx: #991b1b;
+      --blue-bg: #dbeafe;
+      --blue-bd: #2563eb;
+      --blue-tx: #1e40af;
+      --green-bg: #dcfce7;
+      --green-bd: #16a34a;
+      --green-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-bd: #d97706;
+      --amber-tx: #92400e;
+      --violet-bg: #ede9fe;
+      --violet-bd: #7c3aed;
+      --violet-tx: #5b21b6;
+      --teal-bg: #ccfbf1;
+      --teal-bd: #0d9488;
+      --teal-tx: #115e59;
+      --arrow: #64748b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #172033;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --subtle: #94a3b8;
+        --red-bg: #451a1a;
+        --red-bd: #f87171;
+        --red-tx: #fecaca;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #bfdbfe;
+        --green-bg: #143326;
+        --green-bd: #4ade80;
+        --green-tx: #bbf7d0;
+        --amber-bg: #422006;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fde68a;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #ddd6fe;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #99f6e4;
+        --arrow: #94a3b8;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    .title { font-size: 16px; font-weight: 700; fill: var(--text); }
+    .subtitle { font-size: 11.5px; fill: var(--subtle); }
+    .sec { font-size: 12px; font-weight: 700; fill: var(--text); }
+    .lbl { font-size: 11px; fill: var(--text); }
+    .lbl-b { font-size: 11px; font-weight: 700; fill: var(--text); }
+    .sm { font-size: 10px; fill: var(--muted); }
+    .xs { font-size: 9.5px; fill: var(--subtle); }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--green-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="388" rx="12" fill="var(--bg)"/>
+  <text x="24" y="34" class="title">什么时候 MC2 真的赚，以及 HCCL / MC2 排障四条速查清单</text>
+  <text x="24" y="54" class="subtitle">通算融合不是万能加速开关：没有足够大的 M 轴供切块，反而会引入切分与同步开销</text>
+  <rect x="24" y="72" width="406" height="300" rx="10" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="40" y="96" class="sec">1. MC2 收益边界：看计算与通信的时间比</text>
+  <rect x="40" y="112" width="374" height="114" rx="8" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.2"/>
+  <text x="54" y="133" class="lbl-b" style="fill:var(--green-tx)">✓ 收益显著的场景（能藏住大段通信）</text>
+  <text x="54" y="153" class="xs" style="fill:var(--green-tx)">• 中大 Batch Prefill / 序列并行 (SP)：M 足够大，</text>
+  <text x="64" y="169" class="xs" style="fill:var(--green-tx)">能切出多块让 Cube 与 HCCS 长时间并行满载</text>
+  <text x="54" y="189" class="xs" style="fill:var(--green-tx)">• 大 EP MoE (MegaMoE)：单核揉进 Dispatch+FFN+Combine，</text>
+  <text x="64" y="205" class="xs" style="fill:var(--green-tx)">省掉大量小算子发射与中间 HBM 往返</text>
+  <rect x="40" y="240" width="374" height="116" rx="8" fill="var(--amber-bg)" stroke="var(--amber-bd)" stroke-width="1.2"/>
+  <text x="54" y="261" class="lbl-b" style="fill:var(--amber-tx)">✗ 收益微弱甚至倒退的场景</text>
+  <text x="54" y="281" class="xs" style="fill:var(--amber-tx)">• 极小 Batch (bs=1) 纯 TP Decode：Cube 一瞬算完，</text>
+  <text x="64" y="297" class="xs" style="fill:var(--amber-tx)">根本切不出多块去掩盖小包通信固有延迟</text>
+  <text x="54" y="317" class="xs" style="fill:var(--amber-tx)">• 强通信受限（跨慢网 RoCE 且 T_comm ≫ T_comp）：</text>
+  <text x="64" y="333" class="xs" style="fill:var(--amber-tx)">重叠上限卡死在 T_comm，总耗时降幅有限</text>
+  <rect x="450" y="72" width="406" height="300" rx="10" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="466" y="96" class="sec">2. HCCL 与 MC2 线上排障四步法</text>
+  <rect x="466" y="112" width="374" height="54" rx="6" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.1"/>
+  <text x="478" y="131" class="xs" style="fill:var(--blue-tx);font-weight:700">① 还没跑就 OOM：先算 HCCL 通信域数量 × HCCL_BUFFSIZE</text>
+  <text x="478" y="149" class="xs" style="fill:var(--blue-tx)">合并同成员组（如 TP/EP/EPLB 复用），按需压低 BUFFSIZE</text>
+  <rect x="466" y="174" width="374" height="54" rx="6" fill="var(--violet-bg)" stroke="var(--violet-bd)" stroke-width="1.1"/>
+  <text x="478" y="193" class="xs" style="fill:var(--violet-tx);font-weight:700">② ACL Graph 捕图报未建链：预热前显式初始化 hcom</text>
+  <text x="478" y="211" class="xs" style="fill:var(--violet-tx)">先调 get_hccl_comm_name(rank, init_comm=True) + 对称缓冲</text>
+  <rect x="466" y="236" width="374" height="54" rx="6" fill="var(--red-bg)" stroke="var(--red-bd)" stroke-width="1.1"/>
+  <text x="478" y="255" class="xs" style="fill:var(--red-tx);font-weight:700">③ 报 HCCL_EXEC_TIMEOUT：先别急着怀疑网卡光模块</text>
+  <text x="478" y="273" class="xs" style="fill:var(--red-tx)">九成是某卡前序报错退出或控制流分叉少调了一次集合通信</text>
+  <rect x="466" y="298" width="374" height="58" rx="6" fill="var(--teal-bg)" stroke="var(--teal-bd)" stroke-width="1.1"/>
+  <text x="478" y="317" class="xs" style="fill:var(--teal-tx);font-weight:700">④ MC2 结果精度偏差：按 Comm-First / Compute-First 二分</text>
+  <text x="478" y="334" class="xs" style="fill:var(--teal-tx)">先查矩阵切分轴，再查多来源归约 BF16→FP32 Cast 是否原地覆写</text>
+  <text x="478" y="348" class="xs" style="fill:var(--teal-tx)">（参考 Ascend 950 上 SGLang 对旧版 MC2 累加精度的门禁）</text>
+</svg>

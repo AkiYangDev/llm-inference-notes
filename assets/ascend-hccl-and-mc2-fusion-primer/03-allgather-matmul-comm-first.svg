@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 396" width="880" height="396" role="img">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --red-bg: #fee2e2;
+      --red-bd: #dc2626;
+      --red-tx: #991b1b;
+      --blue-bg: #dbeafe;
+      --blue-bd: #2563eb;
+      --blue-tx: #1e40af;
+      --green-bg: #dcfce7;
+      --green-bd: #16a34a;
+      --green-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-bd: #d97706;
+      --amber-tx: #92400e;
+      --violet-bg: #ede9fe;
+      --violet-bd: #7c3aed;
+      --violet-tx: #5b21b6;
+      --teal-bg: #ccfbf1;
+      --teal-bd: #0d9488;
+      --teal-tx: #115e59;
+      --arrow: #64748b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #172033;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --subtle: #94a3b8;
+        --red-bg: #451a1a;
+        --red-bd: #f87171;
+        --red-tx: #fecaca;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #bfdbfe;
+        --green-bg: #143326;
+        --green-bd: #4ade80;
+        --green-tx: #bbf7d0;
+        --amber-bg: #422006;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fde68a;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #ddd6fe;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #99f6e4;
+        --arrow: #94a3b8;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    .title { font-size: 16px; font-weight: 700; fill: var(--text); }
+    .subtitle { font-size: 11.5px; fill: var(--subtle); }
+    .sec { font-size: 12px; font-weight: 700; fill: var(--text); }
+    .lbl { font-size: 11px; fill: var(--text); }
+    .lbl-b { font-size: 11px; font-weight: 700; fill: var(--text); }
+    .sm { font-size: 10px; fill: var(--muted); }
+    .xs { font-size: 9.5px; fill: var(--subtle); }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--green-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="396" rx="12" fill="var(--bg)"/>
+  <text x="24" y="34" class="title">AllGatherMatmul 融合原理（Comm-First，对应 ColumnParallel QKV / GateUp）</text>
+  <text x="24" y="54" class="subtitle">以 4 卡 TP（Rank 0 视角）为例：第 0 拍不等通信，直接先算手里已有的本卡分片，把拉取远端分片藏进本地计算</text>
+  <rect x="24" y="72" width="832" height="58" rx="8" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+  <text x="40" y="95" class="lbl-b">数学目标：Rank 0 持有序列分片 X₀ [M/4, K] 与列切分权重 W₀ [K, N/4]，要算出完整序列输出 Y₀ = AllGather(X) @ W₀</text>
+  <text x="40" y="116" class="xs mono" style="fill:var(--blue-tx)">SGLang 真实调用：torch_npu.npu_all_gather_base_mm(x_shard, w.t(), hcom_name, tp_world_size)  # layernorm_sp.py:370</text>
+  <rect x="24" y="146" width="832" height="232" rx="10" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="40" y="168" class="sec">Rank 0 的四拍通算重叠节拍（通信拉下一片的同时，Cube 正在乘上一片）</text>
+  <text x="220" y="192" text-anchor="middle" class="xs mono" style="font-weight:700">拍 0（零等待启动）</text>
+  <text x="404" y="192" text-anchor="middle" class="xs mono" style="font-weight:700">拍 1（稳态重叠）</text>
+  <text x="588" y="192" text-anchor="middle" class="xs mono" style="font-weight:700">拍 2（稳态重叠）</text>
+  <text x="770" y="192" text-anchor="middle" class="xs mono" style="font-weight:700">拍 3（收尾计算）</text>
+  <text x="40" y="230" class="lbl-b">HCCS 通信轨</text>
+  <rect x="136" y="206" width="168" height="40" rx="6" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.2"/>
+  <text x="220" y="224" text-anchor="middle" class="xs mono" style="fill:var(--green-tx);font-weight:700">拉取 Rank 1 分片 X₁</text>
+  <text x="220" y="239" text-anchor="middle" class="xs" style="fill:var(--green-tx)">写入接收缓冲槽 A</text>
+  <rect x="320" y="206" width="168" height="40" rx="6" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.2"/>
+  <text x="404" y="224" text-anchor="middle" class="xs mono" style="fill:var(--green-tx);font-weight:700">拉取 Rank 2 分片 X₂</text>
+  <text x="404" y="239" text-anchor="middle" class="xs" style="fill:var(--green-tx)">写入接收缓冲槽 B</text>
+  <rect x="504" y="206" width="168" height="40" rx="6" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.2"/>
+  <text x="588" y="224" text-anchor="middle" class="xs mono" style="fill:var(--green-tx);font-weight:700">拉取 Rank 3 分片 X₃</text>
+  <text x="588" y="239" text-anchor="middle" class="xs" style="fill:var(--green-tx)">复用缓冲槽 A</text>
+  <rect x="688" y="206" width="152" height="40" rx="6" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="764" y="230" text-anchor="middle" class="xs">所有分片已收齐</text>
+  <text x="40" y="294" class="lbl-b">AIC Cube 轨</text>
+  <rect x="136" y="270" width="168" height="40" rx="6" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.3"/>
+  <text x="220" y="288" text-anchor="middle" class="xs mono" style="fill:var(--blue-tx);font-weight:700">先算本卡：X₀ @ W₀</text>
+  <text x="220" y="303" text-anchor="middle" class="xs" style="fill:var(--blue-tx)">直接写输出第 0 段</text>
+  <rect x="320" y="270" width="168" height="40" rx="6" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.3"/>
+  <text x="404" y="288" text-anchor="middle" class="xs mono" style="fill:var(--blue-tx);font-weight:700">紧接算：X₁ @ W₀</text>
+  <text x="404" y="303" text-anchor="middle" class="xs" style="fill:var(--blue-tx)">写输出第 1 段</text>
+  <rect x="504" y="270" width="168" height="40" rx="6" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.3"/>
+  <text x="588" y="288" text-anchor="middle" class="xs mono" style="fill:var(--blue-tx);font-weight:700">紧接算：X₂ @ W₀</text>
+  <text x="588" y="303" text-anchor="middle" class="xs" style="fill:var(--blue-tx)">写输出第 2 段</text>
+  <rect x="688" y="270" width="152" height="40" rx="6" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.3"/>
+  <text x="764" y="288" text-anchor="middle" class="xs mono" style="fill:var(--blue-tx);font-weight:700">收尾算：X₃ @ W₀</text>
+  <text x="764" y="303" text-anchor="middle" class="xs" style="fill:var(--blue-tx)">写输出第 3 段</text>
+  <line x1="296" y1="247" x2="326" y2="269" stroke="var(--green-bd)" stroke-width="1.5" marker-end="url(#arr-green)"/>
+  <line x1="480" y1="247" x2="510" y2="269" stroke="var(--green-bd)" stroke-width="1.5" marker-end="url(#arr-green)"/>
+  <line x1="664" y1="247" x2="694" y2="269" stroke="var(--green-bd)" stroke-width="1.5" marker-end="url(#arr-green)"/>
+  <text x="40" y="344" class="sm">关键巧妙处：第 0 拍靠本卡手里现成的 X₀ 立刻喂饱 Cube，无需等任何通信包到达；后续 3 份远端分片几乎 100% 藏在计算背后。</text>
+  <text x="40" y="364" class="xs">输出拼接结果 [M_pad, N/4] 再按真实 num_tokens 截断，进入 Attention 或激活层。</text>
+</svg>

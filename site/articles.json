@@ -1,4 +1,26 @@
 {
+  "docs/ascend/ascend-hccl-and-mc2-fusion-primer.md": {
+    "home_summary": "对照 sglang@0386fe33 与 6 张自绘 SVG，拆透 HCCS/RoCE 两层互联、HCCL_BUFFSIZE 显存账、AllGatherMatmul/MatmulReduceScatter 重叠流水与三代 MC2 硬件路线。",
+    "title_keep": [
+      "昇腾 HCCL 集合通信与 MC2 通算融合入门",
+      "HCCS、RoCE、通信域拆分",
+      "AllGather / ReduceScatter 融合原理"
+    ],
+    "summary": "昇腾多卡通信与通算融合入门，对照 sgl-project/sglang@0386fe33 与 6 张自绘深浅色 SVG 拆清 HCCS/RoCE 分层互联、HCCL 多通信域与 HCCL_BUFFSIZE 显存账、AllGatherMatmul 与 MatmulReduceScatter 四拍通算重叠、从 910B/910C 到 Ascend 950 三条 MC2 底层路线（HCCL/MTE 窗口/AIV+UDMA）及排障四步法。",
+    "category": "硬件与部署",
+    "tags": [
+      "Ascend",
+      "HCCL",
+      "MC2",
+      "集合通信",
+      "MegaMoE",
+      "入门"
+    ],
+    "topic": "ascend",
+    "role": "entry",
+    "seo_title": "昇腾 HCCL 集合通信与 MC2 通算融合入门：HCCS、RoCE、通信域拆分与 AllGather / ReduceScatter 融合原理",
+    "seo_summary": "系统拆解华为昇腾 HCCL 集合通信与 MC2 通算融合：HCCS 与 RoCE 分层拓扑、hcom 通信域与 HCCL_BUFFSIZE 显存开销、AllGatherMatmul 与 MatmulReduceScatter 四拍重叠原理、HCCL/MTE 对称窗口/Ascend 950 AIV+UDMA 三代 MC2 硬件演进及排障清单。"
+  },
   "docs/ascend/ascend-acl-graph-npugraph-primer.md": {
     "home_summary": "对照 sglang@0386fe33 与 6 张自绘 SVG，拆透 NPUGraph 预热录制、get_max_workspace 静态化、graph.update 异步重绑定与五类碎图避坑。",
     "title_keep": [

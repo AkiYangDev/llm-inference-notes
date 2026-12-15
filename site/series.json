@@ -526,6 +526,11 @@
         "description": "对照 sglang@0386fe33 配 6 张自绘 SVG 拆清捕图预热、Workspace 静态化、graph.update 与 _rebind_fence、共享显存池及五类碎图坑。"
       },
       {
+        "path": "docs/ascend/ascend-hccl-and-mc2-fusion-primer.md",
+        "label": "昇腾 HCCL 集合通信与 MC2 通算融合入门",
+        "description": "对照 sglang@0386fe33 配 6 张自绘 SVG 拆清 HCCS/RoCE、HCCL_BUFFSIZE、AllGatherMatmul/MatmulReduceScatter 重叠与三代 MC2 硬件路线。"
+      },
+      {
         "path": "docs/ascend/deepseek-v4-w8a8-ascend-910c.md",
         "label": "W8A8 与 INT8 Kernel",
         "description": "从 ModelSlim 量化权重追到 ACLNN、CANN 与 AI Core。"
