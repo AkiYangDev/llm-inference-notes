@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="414" viewBox="0 0 880 414" role="img" aria-labelledby="a04-t a04-d" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<title id="a04-t">昇腾 DAV_2201 与 DAV_3510 两代主力云端 NPU 微架构演进对比</title>
+<desc id="a04-d">对比 910B 和 910_93（DAV_2201）与 Ascend 950DT 和 950PR（DAV_3510）在片上缓冲、CV 直通、Vector 寄存器化加 SIMT、原生 FP8 与 MXFP4 以及硬件 CCU 通算融合五个维度的架构演进。</desc>
+  <style>
+    .bg { fill: #ffffff; stroke: #e6ecf4; }
+    .surf { fill: #f8fafc; stroke: #e6ecf4; }
+    .surf-w { fill: #ffffff; stroke: #dde5f0; }
+    .tint-blue { fill: #f0f6ff; stroke: #cfe2ff; }
+    .tint-teal { fill: #eefbf9; stroke: #bcebe3; }
+    .tint-amber { fill: #fffaf0; stroke: #f5dfb0; }
+    .tint-rose { fill: #fff1f2; stroke: #fecdd3; }
+    .solid-blue { fill: #2563eb; }
+    .solid-teal { fill: #0d9488; }
+    .solid-slate { fill: #475569; }
+    .solid-amber { fill: #d97706; }
+    .solid-rose { fill: #e11d48; }
+    .bar-base { fill: #d6e0ec; }
+    .div { stroke: #edf2f7; }
+    .grid { stroke: #e2e8f0; }
+    .conn { stroke: #94a3b8; }
+    .conn-b { stroke: #3b82f6; }
+    .conn-t { stroke: #0d9488; }
+    .conn-a { stroke: #d97706; }
+    .ah { fill: #94a3b8; }
+    .ah-b { fill: #3b82f6; }
+    .ah-t { fill: #0d9488; }
+    .ah-a { fill: #d97706; }
+    .t1 { fill: #0f172a; }
+    .t2 { fill: #475569; }
+    .t3 { fill: #64748b; }
+    .tb { fill: #1d4ed8; }
+    .tt { fill: #0f766e; }
+    .ta { fill: #b45309; }
+    .tr { fill: #be123c; }
+    .tw { fill: #ffffff; }
+    .tw2 { fill: #dbeafe; }
+    .twt { fill: #ccfbf1; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #121b29; stroke: #253449; }
+      .surf { fill: #182334; stroke: #283950; }
+      .surf-w { fill: #162131; stroke: #2c3e58; }
+      .tint-blue { fill: #172740; stroke: #2d4c7a; }
+      .tint-teal { fill: #122b2d; stroke: #225c5d; }
+      .tint-amber { fill: #2b2214; stroke: #6b4e23; }
+      .tint-rose { fill: #331922; stroke: #7f2940; }
+      .solid-blue { fill: #3b82f6; }
+      .solid-teal { fill: #14b8a6; }
+      .solid-slate { fill: #64748b; }
+      .solid-amber { fill: #f59e0b; }
+      .solid-rose { fill: #f43f5e; }
+      .bar-base { fill: #394b63; }
+      .div { stroke: #243347; }
+      .grid { stroke: #2b3d54; }
+      .conn { stroke: #6e85a3; }
+      .conn-b { stroke: #60a5fa; }
+      .conn-t { stroke: #2dd4bf; }
+      .conn-a { stroke: #fbbf24; }
+      .ah { fill: #6e85a3; }
+      .ah-b { fill: #60a5fa; }
+      .ah-t { fill: #2dd4bf; }
+      .ah-a { fill: #fbbf24; }
+      .t1 { fill: #edf2f9; }
+      .t2 { fill: #a6b7ce; }
+      .t3 { fill: #7f95b2; }
+      .tb { fill: #93c5fd; }
+      .tt { fill: #5eead4; }
+      .ta { fill: #fcd34d; }
+      .tr { fill: #fda4af; }
+      .tw { fill: #ffffff; }
+      .tw2 { fill: #dbeafe; }
+      .twt { fill: #ccfbf1; }
+    }
+  </style>
+  <defs>
+    <marker id="m-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+    <marker id="m-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-b" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+    <marker id="m-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-t" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+    <marker id="m-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-a" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+  </defs>
+<rect class="bg" x="0.5" y="0.5" width="879" height="413" rx="16" stroke-width="1"/>
+<text class="t1" x="32" y="40" font-size="17.5" font-weight="700" letter-spacing="-0.2">从 910B / 910_93 到 Ascend 950：达芬奇微架构的五处核心升级</text>
+<text class="t3" x="32" y="61" font-size="12">数据对齐《昇腾950 NPU架构白皮书》与平台实测真值；两代均保持 AIC : AIV = 1 : 2 分离架构</text>
+<line class="div" x1="32" y1="76" x2="848" y2="76" stroke-width="1"/>
+<rect class="surf" x="32" y="92" width="392" height="304" rx="10" stroke-width="1"/>
+<rect class="solid-slate" x="32" y="92" width="392" height="4" rx="2"/>
+<text class="t1" x="48" y="118" font-size="13.5" font-weight="700">DAV_2201：Ascend 910B / 910_93（A2 / A3）</text>
+<text class="t3" x="48" y="136" font-size="10.5">典型 910B2：24 AIC + 48 AIV · 1.8 GHz · 192 MB L2 · 64 GB</text>
+<rect class="surf-w" x="48" y="152" width="360" height="39" rx="6" stroke-width="1"/>
+<text class="t2" x="60" y="168" font-size="10.5" font-weight="700">片上缓冲容量</text>
+<text class="t3" x="60" y="184" font-size="10.2">L1 512 KB · L0C 128 KB · 单 AIV UB 192 KB</text>
+<rect class="surf-w" x="48" y="199" width="360" height="39" rx="6" stroke-width="1"/>
+<text class="t2" x="60" y="215" font-size="10.5" font-weight="700">Cube ↔ Vector 交接</text>
+<text class="t3" x="60" y="231" font-size="10.2">无片上直通，融合算子需借 GM / L2 Workspace 中转</text>
+<rect class="surf-w" x="48" y="246" width="360" height="39" rx="6" stroke-width="1"/>
+<text class="t2" x="60" y="262" font-size="10.5" font-weight="700">Vector 编程模型</text>
+<text class="t3" x="60" y="278" font-size="10.2">SIMD-Membase（指令直接操作 UB 内存地址）</text>
+<rect class="surf-w" x="48" y="293" width="360" height="39" rx="6" stroke-width="1"/>
+<text class="t2" x="60" y="309" font-size="10.5" font-weight="700">原生低比特矩阵格式</text>
+<text class="t3" x="60" y="325" font-size="10.2">FP16 / BF16 / INT8（支持 4:2 结构化稀疏）</text>
+<rect class="surf-w" x="48" y="340" width="360" height="39" rx="6" stroke-width="1"/>
+<text class="t2" x="60" y="356" font-size="10.5" font-weight="700">流水同步与通算</text>
+<text class="t3" x="60" y="372" font-size="10.2">依赖 SetFlag / WaitFlag 显式强配对；软件编排 MC2</text>
+<line class="conn-b" x1="426" y1="244" x2="452" y2="244" stroke-width="2" marker-end="url(#m-b)"/>
+<rect class="tint-blue" x="456" y="92" width="392" height="304" rx="10" stroke-width="1"/>
+<rect class="solid-blue" x="456" y="92" width="392" height="4" rx="2"/>
+<text class="tb" x="472" y="118" font-size="13.5" font-weight="700">DAV_3510：Ascend 950DT / 950PR（A5）</text>
+<text class="t2" x="472" y="136" font-size="10.5">950DT：最高 36 AIC + 72 AIV · 144 GB @ 4 TB/s · 128 MB L2</text>
+<rect class="surf-w" x="472" y="152" width="360" height="39" rx="6" stroke-width="1"/>
+<text class="tb" x="484" y="168" font-size="10.5" font-weight="700">片上缓冲扩容</text>
+<text class="t1" x="484" y="184" font-size="10.2">L1 512 KB · L0C 翻倍至 256 KB · 单 AIV UB 248 KB</text>
+<rect class="surf-w" x="472" y="199" width="360" height="39" rx="6" stroke-width="1"/>
+<text class="tb" x="484" y="215" font-size="10.5" font-weight="700">新增片上 CV 直通</text>
+<text class="t1" x="484" y="231" font-size="10.2">支持 L0C→UB（含随路量化）与 L1↔UB，大幅省 GM 带宽</text>
+<rect class="surf-w" x="472" y="246" width="360" height="39" rx="6" stroke-width="1"/>
+<text class="tb" x="484" y="262" font-size="10.5" font-weight="700">SIMD-Regbase + SIMT</text>
+<text class="t1" x="484" y="278" font-size="10.2">向量寄存器化支持双发 + 新增 SIMT 标量线程搞定不规则访存</text>
+<rect class="surf-w" x="472" y="293" width="360" height="39" rx="6" stroke-width="1"/>
+<text class="tb" x="484" y="309" font-size="10.5" font-weight="700">原生 4/8 比特矩阵</text>
+<text class="t1" x="484" y="325" font-size="10.2">原生 FP8 / MXFP8 / MXFP4 / HiF8（950DT MXFP4 达 1946T）</text>
+<rect class="surf-w" x="472" y="340" width="360" height="39" rx="6" stroke-width="1"/>
+<text class="tb" x="484" y="356" font-size="10.5" font-weight="700">硬件同步与 CCU 通算</text>
+<text class="t1" x="484" y="372" font-size="10.2">BufferID 替代强配对同步；独立硬件 CCU 加速集合通信</text>
+</svg>

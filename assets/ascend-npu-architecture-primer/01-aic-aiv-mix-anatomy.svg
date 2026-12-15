@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="456" viewBox="0 0 880 456" role="img" aria-labelledby="a01-t a01-d" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<title id="a01-t">昇腾 NPU 1 比 2 分离式 AI Core 内部构造与片上存储层级图</title>
+<desc id="a01-d">展示昇腾 NPU 1 个 AIC（CubeCore，含 L1、L0A、L0B、Cube、L0C、FixPipe）与 2 个物理独立的 AIV（VectorCore，各自拥有独立 UB）如何通过 MTE 引擎与片外 GM 协同，并标出 Ascend 950 新增的片上 CV 直通通路。</desc>
+  <style>
+    .bg { fill: #ffffff; stroke: #e6ecf4; }
+    .surf { fill: #f8fafc; stroke: #e6ecf4; }
+    .surf-w { fill: #ffffff; stroke: #dde5f0; }
+    .tint-blue { fill: #f0f6ff; stroke: #cfe2ff; }
+    .tint-teal { fill: #eefbf9; stroke: #bcebe3; }
+    .tint-amber { fill: #fffaf0; stroke: #f5dfb0; }
+    .tint-rose { fill: #fff1f2; stroke: #fecdd3; }
+    .solid-blue { fill: #2563eb; }
+    .solid-teal { fill: #0d9488; }
+    .solid-slate { fill: #475569; }
+    .solid-amber { fill: #d97706; }
+    .solid-rose { fill: #e11d48; }
+    .bar-base { fill: #d6e0ec; }
+    .div { stroke: #edf2f7; }
+    .grid { stroke: #e2e8f0; }
+    .conn { stroke: #94a3b8; }
+    .conn-b { stroke: #3b82f6; }
+    .conn-t { stroke: #0d9488; }
+    .conn-a { stroke: #d97706; }
+    .ah { fill: #94a3b8; }
+    .ah-b { fill: #3b82f6; }
+    .ah-t { fill: #0d9488; }
+    .ah-a { fill: #d97706; }
+    .t1 { fill: #0f172a; }
+    .t2 { fill: #475569; }
+    .t3 { fill: #64748b; }
+    .tb { fill: #1d4ed8; }
+    .tt { fill: #0f766e; }
+    .ta { fill: #b45309; }
+    .tr { fill: #be123c; }
+    .tw { fill: #ffffff; }
+    .tw2 { fill: #dbeafe; }
+    .twt { fill: #ccfbf1; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #121b29; stroke: #253449; }
+      .surf { fill: #182334; stroke: #283950; }
+      .surf-w { fill: #162131; stroke: #2c3e58; }
+      .tint-blue { fill: #172740; stroke: #2d4c7a; }
+      .tint-teal { fill: #122b2d; stroke: #225c5d; }
+      .tint-amber { fill: #2b2214; stroke: #6b4e23; }
+      .tint-rose { fill: #331922; stroke: #7f2940; }
+      .solid-blue { fill: #3b82f6; }
+      .solid-teal { fill: #14b8a6; }
+      .solid-slate { fill: #64748b; }
+      .solid-amber { fill: #f59e0b; }
+      .solid-rose { fill: #f43f5e; }
+      .bar-base { fill: #394b63; }
+      .div { stroke: #243347; }
+      .grid { stroke: #2b3d54; }
+      .conn { stroke: #6e85a3; }
+      .conn-b { stroke: #60a5fa; }
+      .conn-t { stroke: #2dd4bf; }
+      .conn-a { stroke: #fbbf24; }
+      .ah { fill: #6e85a3; }
+      .ah-b { fill: #60a5fa; }
+      .ah-t { fill: #2dd4bf; }
+      .ah-a { fill: #fbbf24; }
+      .t1 { fill: #edf2f9; }
+      .t2 { fill: #a6b7ce; }
+      .t3 { fill: #7f95b2; }
+      .tb { fill: #93c5fd; }
+      .tt { fill: #5eead4; }
+      .ta { fill: #fcd34d; }
+      .tr { fill: #fda4af; }
+      .tw { fill: #ffffff; }
+      .tw2 { fill: #dbeafe; }
+      .twt { fill: #ccfbf1; }
+    }
+  </style>
+  <defs>
+    <marker id="m-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+    <marker id="m-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-b" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+    <marker id="m-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-t" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+    <marker id="m-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-a" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+  </defs>
+<rect class="bg" x="0.5" y="0.5" width="879" height="455" rx="16" stroke-width="1"/>
+<text class="t1" x="32" y="40" font-size="17.5" font-weight="700" letter-spacing="-0.2">拆开一组 1:2 分离式 AI Core：AIC 专攻矩阵，两颗 AIV 各自带独立 UB</text>
+<text class="t3" x="32" y="61" font-size="12">所有容量按运行时用户可用口径标出（DAV_2201 910B/910_93 与 DAV_3510 950 实测对齐）</text>
+<line class="div" x1="32" y1="76" x2="848" y2="76" stroke-width="1"/>
+<rect class="surf" x="32" y="90" width="816" height="44" rx="9" stroke-width="1"/>
+<text class="t1" x="440" y="110" font-size="12.5" font-weight="700" text-anchor="middle">片外显存 GM（HBM，64–144 GB） + 片上共享 L2 Cache（112–192 MB）</text>
+<text class="t3" x="440" y="126" font-size="10.5" text-anchor="middle">存放模型权重、KV Cache 与输入输出张量；910B/910_93 上 AIC 与 AIV 经此交接中间结果</text>
+<line class="conn-b" x1="210" y1="134" x2="210" y2="164" stroke-width="1.8" marker-end="url(#m-b)"/>
+<text class="tb" x="220" y="154" font-size="10.2" font-weight="650">MTE2 搬入</text>
+<line class="conn-t" x1="570" y1="134" x2="570" y2="164" stroke-width="1.8" marker-end="url(#m-t)"/>
+<text class="tt" x="580" y="154" font-size="10.2" font-weight="650">MTE2 搬入</text>
+<line class="conn-t" x1="760" y1="164" x2="760" y2="136" stroke-width="1.8" marker-end="url(#m-t)"/>
+<text class="tt" x="770" y="154" font-size="10.2" font-weight="650">MTE3 写回</text>
+<rect class="surf" x="32" y="168" width="392" height="270" rx="12" stroke-width="1"/>
+<rect class="solid-blue" x="32" y="168" width="392" height="4" rx="2"/>
+<text class="tb" x="48" y="192" font-size="13" font-weight="700">1 × AIC（CubeCore：矩阵计算主力）</text>
+<text class="t3" x="48" y="209" font-size="10.5">Scalar 控制流 + MTE1/MTE2 + Cube + FixPipe</text>
+<rect class="tint-blue" x="48" y="222" width="360" height="36" rx="7" stroke-width="1"/>
+<text class="tb" x="228" y="244" font-size="11.5" font-weight="700" text-anchor="middle">L1 Buffer（512 KB · 矩阵分块中转区）</text>
+<line class="conn-b" x1="138" y1="258" x2="138" y2="278" stroke-width="1.5" marker-end="url(#m-b)"/>
+<line class="conn-b" x1="318" y1="258" x2="318" y2="278" stroke-width="1.5" marker-end="url(#m-b)"/>
+<text class="t3" x="228" y="273" font-size="10" text-anchor="middle">MTE1 搬入左/右矩阵料斗</text>
+<rect class="surf-w" x="48" y="280" width="172" height="34" rx="6" stroke-width="1"/>
+<text class="t1" x="134" y="301" font-size="11" font-weight="650" text-anchor="middle">L0A（64 KB · 左矩阵）</text>
+<rect class="surf-w" x="236" y="280" width="172" height="34" rx="6" stroke-width="1"/>
+<text class="t1" x="322" y="301" font-size="11" font-weight="650" text-anchor="middle">L0B（64 KB · 右矩阵）</text>
+<rect class="solid-blue" x="48" y="326" width="360" height="44" rx="8"/>
+<text class="tw" x="228" y="346" font-size="12" font-weight="700" text-anchor="middle">Cube 矩阵阵列（16 × 16 × 16 = 4,096 MAC / 周期）</text>
+<text class="tw2" x="228" y="362" font-size="10.2" text-anchor="middle">GEMM · QKV 投影 · QK^T / PV · MoE 专家乘加</text>
+<rect class="tint-blue" x="48" y="382" width="194" height="42" rx="7" stroke-width="1"/>
+<text class="tb" x="145" y="400" font-size="11" font-weight="700" text-anchor="middle">L0C 累加缓冲</text>
+<text class="t3" x="145" y="416" font-size="10" text-anchor="middle">910B: 128 KB ｜ 950: 256 KB</text>
+<line class="conn-b" x1="242" y1="403" x2="262" y2="403" stroke-width="1.5" marker-end="url(#m-b)"/>
+<rect class="tint-amber" x="266" y="382" width="142" height="42" rx="7" stroke-width="1"/>
+<text class="ta" x="337" y="400" font-size="11" font-weight="700" text-anchor="middle">FixPipe 随路后处理</text>
+<text class="t3" x="337" y="416" font-size="9.8" text-anchor="middle">反量化/Cast/写回 GM</text>
+<rect class="surf" x="456" y="168" width="392" height="270" rx="12" stroke-width="1"/>
+<rect class="solid-teal" x="456" y="168" width="392" height="4" rx="2"/>
+<text class="tt" x="472" y="192" font-size="13" font-weight="700">2 × AIV（VectorCore：1:2 配比，UB 物理独立）</text>
+<text class="t3" x="472" y="209" font-size="10.5">每个 AIV 独立拥有一套 Scalar + Vector + UB，互不共享 UB</text>
+<rect class="surf-w" x="472" y="222" width="168" height="148" rx="9" stroke-width="1"/>
+<text class="tt" x="556" y="242" font-size="11.5" font-weight="700" text-anchor="middle">AIV 0（Vector 核 0）</text>
+<rect class="tint-teal" x="484" y="252" width="144" height="44" rx="6" stroke-width="1"/>
+<text class="tt" x="556" y="271" font-size="10.8" font-weight="700" text-anchor="middle">UB（32B 对齐）</text>
+<text class="t3" x="556" y="287" font-size="9.8" text-anchor="middle">910B: 192K｜950: 248K</text>
+<rect class="solid-teal" x="484" y="306" width="144" height="50" rx="6"/>
+<text class="tw" x="556" y="327" font-size="11" font-weight="700" text-anchor="middle">Vector + Scalar</text>
+<text class="twt" x="556" y="344" font-size="9.6" text-anchor="middle">Norm/Softmax/RoPE/量化</text>
+<rect class="surf-w" x="664" y="222" width="168" height="148" rx="9" stroke-width="1"/>
+<text class="tt" x="748" y="242" font-size="11.5" font-weight="700" text-anchor="middle">AIV 1（Vector 核 1）</text>
+<rect class="tint-teal" x="676" y="252" width="144" height="44" rx="6" stroke-width="1"/>
+<text class="tt" x="748" y="271" font-size="10.8" font-weight="700" text-anchor="middle">UB（32B 对齐）</text>
+<text class="t3" x="748" y="287" font-size="9.8" text-anchor="middle">910B: 192K｜950: 248K</text>
+<rect class="solid-teal" x="676" y="306" width="144" height="50" rx="6"/>
+<text class="tw" x="748" y="327" font-size="11" font-weight="700" text-anchor="middle">Vector + Scalar</text>
+<text class="twt" x="748" y="344" font-size="9.6" text-anchor="middle">Norm/Softmax/RoPE/量化</text>
+<rect class="tint-teal" x="472" y="382" width="360" height="42" rx="7" stroke-width="1"/>
+<text class="tt" x="652" y="400" font-size="11" font-weight="700" text-anchor="middle">Ascend 950（DAV_3510）新增片上 CV 直通</text>
+<text class="t2" x="652" y="416" font-size="10" text-anchor="middle">支持 L0C→UB 随路量化与 L1↔UB 直连，减少回绕 GM 开销</text>
+<line class="conn-t" x1="408" y1="403" x2="468" y2="403" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#m-t)"/>
+</svg>

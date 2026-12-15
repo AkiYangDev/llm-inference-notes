@@ -296,17 +296,28 @@
     "role": "entry"
   },
   "docs/ascend/ascend-npu-architecture-primer.md": {
-    "summary": "从 CUDA 视角零基础入门华为昇腾 NPU 推理架构，用 7 张图讲清 AI Core（Cube/Vector/MTE）、L1/UB 与 Tiling、FRACTAL_NZ 分形格式、AI CPU 回退、CANN 软件栈及 HCCL / MC2 通算融合。",
+    "home_summary": "配 6 张清爽自绘 SVG 拆透 1:2 分离式 AI Core（Cube/Vector/Scalar）、L1/L0/UB 精确容量与 Tiling 双缓冲手算、FRACTAL_NZ、910B 到 950 演进及 HCCS/MC2。",
+    "title_keep": [
+      "昇腾 NPU 架构完全入门",
+      "Cube / Vector / Scalar",
+      "UB / L1 片上内存",
+      "MTE 搬运与 HCCS"
+    ],
+    "summary": "零基础与 CUDA 迁移入门，配 6 张自绘深浅色 SVG 与 1 张软件栈图讲清 1:2 分离式 AI Core（AIC/AIV）、L1/L0/UB 精确容量与 40 KB Tiling 双缓冲手算、FRACTAL_NZ 分形块、910B/910_93 到 Ascend 950 五大微架构演进、AI CPU 回退、MC2 通算融合与 HCCS/RoCE 互联。",
     "category": "硬件与部署",
     "tags": [
       "Ascend",
+      "Ascend 910C",
+      "Ascend 950DT",
       "CANN",
       "HCCL",
       "NZ",
       "入门"
     ],
     "topic": "ascend",
-    "role": "entry"
+    "role": "entry",
+    "seo_title": "昇腾 NPU 架构完全入门：Cube / Vector / Scalar、UB / L1 片上内存、MTE 搬运与 HCCS 怎么协同工作",
+    "seo_summary": "系统拆解华为昇腾 NPU 达芬奇架构：1:2 分离式 AIC/AIV、L1/L0A-C 与单 AIV 独立 UB 容量、Tiling 与 Ping/Pong 双缓冲手算、FRACTAL_NZ 512 字节分形布局、910B 到 Ascend 950 五处微架构升级、AI CPU 回退、MC2 通算融合与 HCCS/RoCE 互联。"
   },
   "docs/fundamentals/what-is-flashattention-and-long-context.md": {
     "summary": "零基础全景入门，用 7 张图讲清 128K Attention 显存墙、FlashAttention 片上分块与 Online Softmax、FlashDecoding，以及 Ring / Ulysses 上下文并行与因果掩码负载均衡。",

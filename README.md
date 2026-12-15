@@ -28,6 +28,8 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 
 ## 专题文章
 
+- [昇腾 NPU 架构完全入门：Cube / Vector / Scalar、UB / L1 片上内存、MTE 搬运与 HCCS 怎么协同工作](docs/ascend/ascend-npu-architecture-primer.md)：配 6 张清爽自绘深浅色 SVG 与 1 张软件栈图，系统拆解 1:2 分离式 AI Core（AIC/AIV）、L1/L0 与单 AIV 独立 UB 容量、40 KB Tiling 双缓冲手算、`FRACTAL_NZ` 512 字节分形布局、910B/910_93 到 Ascend 950 五大微架构演进、AI CPU 回退、MC2 通算融合与 HCCS/RoCE 互联。
+
 - [多模态大模型（VLM）推理入门：一张图怎么变成 Token、ViT 为什么拖慢首字，以及 E/P/D 分离架构](docs/fundamentals/vlm-multimodal-inference-primer.md)：对照 `sgl-project/sglang@0386fe33`，以一张 1920×1080 截图贯穿手算，配 6 张自绘深浅色 SVG 与 1 张时序图拆解图像转 Token 五步管线、AnyRes 与原生动态分辨率（Qwen-VL / DeepSeek-V4.1）、混部卡 CPU 预处理与 ViT 四类瓶颈、BLAKE3 指纹前缀缓存与全局 Embedding 缓存，以及 SGLang E/P/D 三层解耦与 10 MiB RDMA 传输账。
 
 - [读懂 DeepSeek-V4.1-Flash-1214：比上一版 1017 强在哪、处在什么梯队，以及 V4.1 架构原理解析](docs/fundamentals/deepseek-v41-flash-1214-architecture-deep-dive.md)：逐文件比对 `1214` 与上一版 `1017` 两个官方仓库的真实异同（含 `chat_template.jinja` 与 `encoding.py` 协议升级），配 7 张自绘深浅色 SVG 与 5 张机制图横向对标 `GPT-6.3 Astra`、`Claude Opus 5.5`、`Kimi K3.1 Pro`、`MiniMax M4` 的能力与价格站位，手算 510.29 GB 盘面权重、890 B/tok 全局 KV 与 2.58 MiB 本地 SWA 显存账，解析 CED、SWA 有界重放、CSA2、mHC、Engram 与原生 DSpark。

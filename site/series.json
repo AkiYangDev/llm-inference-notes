@@ -502,8 +502,8 @@
     "items": [
       {
         "path": "docs/ascend/ascend-npu-architecture-primer.md",
-        "label": "昇腾 Ascend NPU 推理架构入门",
-        "description": "从 CUDA 视角快速映射到 AI Core、UB、FRACTAL_NZ、AI CPU 回退、CANN 与 HCCL / MC2。"
+        "label": "昇腾 NPU 架构完全入门",
+        "description": "配 6 张自绘 SVG 讲清 1:2 分离式 AI Core、L1/L0/UB 与双缓冲手算、FRACTAL_NZ、910B 到 950 演进、AI CPU 回退与 HCCS/MC2。"
       },
       {
         "path": "docs/ascend/deepseek-v4-w8a8-ascend-910c.md",

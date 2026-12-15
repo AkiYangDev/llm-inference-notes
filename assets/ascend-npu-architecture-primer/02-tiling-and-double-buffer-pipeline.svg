@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="418" viewBox="0 0 880 418" role="img" aria-labelledby="a02-t a02-d" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<title id="a02-t">昇腾 NPU Tiling 切块手算与 Ping Pong 双缓冲异步流水线图</title>
+<desc id="a02-d">上方以 128 乘 5120 的 BF16 张量手算 4 行切块为 40 KB 放入 UB 双缓冲；下方展示 MTE2 搬入、Vector 计算与 MTE3 写回三条独立硬件轨在稳态拍里完全重叠。</desc>
+  <style>
+    .bg { fill: #ffffff; stroke: #e6ecf4; }
+    .surf { fill: #f8fafc; stroke: #e6ecf4; }
+    .surf-w { fill: #ffffff; stroke: #dde5f0; }
+    .tint-blue { fill: #f0f6ff; stroke: #cfe2ff; }
+    .tint-teal { fill: #eefbf9; stroke: #bcebe3; }
+    .tint-amber { fill: #fffaf0; stroke: #f5dfb0; }
+    .tint-rose { fill: #fff1f2; stroke: #fecdd3; }
+    .solid-blue { fill: #2563eb; }
+    .solid-teal { fill: #0d9488; }
+    .solid-slate { fill: #475569; }
+    .solid-amber { fill: #d97706; }
+    .solid-rose { fill: #e11d48; }
+    .bar-base { fill: #d6e0ec; }
+    .div { stroke: #edf2f7; }
+    .grid { stroke: #e2e8f0; }
+    .conn { stroke: #94a3b8; }
+    .conn-b { stroke: #3b82f6; }
+    .conn-t { stroke: #0d9488; }
+    .conn-a { stroke: #d97706; }
+    .ah { fill: #94a3b8; }
+    .ah-b { fill: #3b82f6; }
+    .ah-t { fill: #0d9488; }
+    .ah-a { fill: #d97706; }
+    .t1 { fill: #0f172a; }
+    .t2 { fill: #475569; }
+    .t3 { fill: #64748b; }
+    .tb { fill: #1d4ed8; }
+    .tt { fill: #0f766e; }
+    .ta { fill: #b45309; }
+    .tr { fill: #be123c; }
+    .tw { fill: #ffffff; }
+    .tw2 { fill: #dbeafe; }
+    .twt { fill: #ccfbf1; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #121b29; stroke: #253449; }
+      .surf { fill: #182334; stroke: #283950; }
+      .surf-w { fill: #162131; stroke: #2c3e58; }
+      .tint-blue { fill: #172740; stroke: #2d4c7a; }
+      .tint-teal { fill: #122b2d; stroke: #225c5d; }
+      .tint-amber { fill: #2b2214; stroke: #6b4e23; }
+      .tint-rose { fill: #331922; stroke: #7f2940; }
+      .solid-blue { fill: #3b82f6; }
+      .solid-teal { fill: #14b8a6; }
+      .solid-slate { fill: #64748b; }
+      .solid-amber { fill: #f59e0b; }
+      .solid-rose { fill: #f43f5e; }
+      .bar-base { fill: #394b63; }
+      .div { stroke: #243347; }
+      .grid { stroke: #2b3d54; }
+      .conn { stroke: #6e85a3; }
+      .conn-b { stroke: #60a5fa; }
+      .conn-t { stroke: #2dd4bf; }
+      .conn-a { stroke: #fbbf24; }
+      .ah { fill: #6e85a3; }
+      .ah-b { fill: #60a5fa; }
+      .ah-t { fill: #2dd4bf; }
+      .ah-a { fill: #fbbf24; }
+      .t1 { fill: #edf2f9; }
+      .t2 { fill: #a6b7ce; }
+      .t3 { fill: #7f95b2; }
+      .tb { fill: #93c5fd; }
+      .tt { fill: #5eead4; }
+      .ta { fill: #fcd34d; }
+      .tr { fill: #fda4af; }
+      .tw { fill: #ffffff; }
+      .tw2 { fill: #dbeafe; }
+      .twt { fill: #ccfbf1; }
+    }
+  </style>
+  <defs>
+    <marker id="m-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+    <marker id="m-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-b" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+    <marker id="m-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-t" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+    <marker id="m-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-a" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+  </defs>
+<rect class="bg" x="0.5" y="0.5" width="879" height="417" rx="16" stroke-width="1"/>
+<text class="t1" x="32" y="40" font-size="17.5" font-weight="700" letter-spacing="-0.2">Tiling 切块与双缓冲：三条硬件轨怎么把 HBM 搬运藏进计算里</text>
+<text class="t3" x="32" y="61" font-size="12">单核 UB 只有 192–248 KB；切块配 Ping/Pong 双缓冲后，稳态阶段几乎看不到搬运等待</text>
+<line class="div" x1="32" y1="76" x2="848" y2="76" stroke-width="1"/>
+<text class="t2" x="32" y="100" font-size="12.5" font-weight="650">1. 为什么必须 Tiling：单张张量远大于 192–248 KB UB，只能切块进片上双缓冲</text>
+<rect class="surf" x="32" y="114" width="236" height="72" rx="9" stroke-width="1"/>
+<rect class="solid-slate" x="32" y="114" width="4" height="72" rx="2"/>
+<text class="t1" x="48" y="136" font-size="11.8" font-weight="700">GM 大张量（1.25 MB）</text>
+<text class="t2" x="48" y="155" font-size="10.5">[128, 5120] BF16（每行 10 KB）</text>
+<text class="t3" x="48" y="173" font-size="10">直接放进 UB 会立刻溢出报错</text>
+<line class="conn-b" x1="268" y1="150" x2="306" y2="150" stroke-width="1.6" marker-end="url(#m-b)"/>
+<text class="tb" x="287" y="142" font-size="9.5" font-weight="650" text-anchor="middle">切 32 块</text>
+<rect class="tint-blue" x="310" y="114" width="212" height="72" rx="9" stroke-width="1"/>
+<text class="tb" x="416" y="136" font-size="11.8" font-weight="700" text-anchor="middle">每次搬 1 个 Tile（4 行）</text>
+<text class="t1" x="416" y="155" font-size="10.8" text-anchor="middle">4 × 5120 × 2 B = 40 KB</text>
+<text class="t3" x="416" y="173" font-size="10" text-anchor="middle">天然满足 32 字节硬件对齐</text>
+<line class="conn-t" x1="522" y1="150" x2="554" y2="150" stroke-width="1.6" marker-end="url(#m-t)"/>
+<rect class="surf" x="558" y="114" width="290" height="72" rx="9" stroke-width="1"/>
+<text class="t1" x="703" y="134" font-size="11.2" font-weight="700" text-anchor="middle">单核 UB 劈成两半：Ping + Pong 双缓冲</text>
+<rect class="tint-blue" x="572" y="144" width="124" height="32" rx="6" stroke-width="1"/>
+<text class="tb" x="634" y="164" font-size="10.8" font-weight="700" text-anchor="middle">Ping 槽（正在算）</text>
+<rect class="tint-teal" x="708" y="144" width="126" height="32" rx="6" stroke-width="1"/>
+<text class="tt" x="771" y="164" font-size="10.8" font-weight="700" text-anchor="middle">Pong 槽（预取中）</text>
+<line class="div" x1="32" y1="204" x2="848" y2="204" stroke-width="1"/>
+<text class="t2" x="32" y="228" font-size="12.5" font-weight="650">2. 三条独立硬件轨并行重叠：用计算时间藏住 HBM 搬运延迟</text>
+<text class="t3" x="187" y="250" font-size="10.2" text-anchor="middle">拍 1 (序言)</text>
+<text class="t3" x="305" y="250" font-size="10.2" text-anchor="middle">拍 2 (稳态)</text>
+<text class="t3" x="423" y="250" font-size="10.2" text-anchor="middle">拍 3 (稳态)</text>
+<text class="t3" x="541" y="250" font-size="10.2" text-anchor="middle">拍 4 (稳态)</text>
+<text class="t3" x="659" y="250" font-size="10.2" text-anchor="middle">拍 5 (稳态)</text>
+<text class="t3" x="777" y="250" font-size="10.2" text-anchor="middle">拍 6 (尾声)</text>
+<text class="tb" x="32" y="284" font-size="11.5" font-weight="700">MTE2 搬入</text>
+<rect class="tint-blue" x="132" y="262" width="110" height="32" rx="6" stroke-width="1"/>
+<text class="tb" x="187" y="282" font-size="10.3" font-weight="650" text-anchor="middle">搬块 1 → Ping</text>
+<rect class="tint-teal" x="250" y="262" width="110" height="32" rx="6" stroke-width="1"/>
+<text class="tt" x="305" y="282" font-size="10.3" font-weight="650" text-anchor="middle">搬块 2 → Pong</text>
+<rect class="tint-blue" x="368" y="262" width="110" height="32" rx="6" stroke-width="1"/>
+<text class="tb" x="423" y="282" font-size="10.3" font-weight="650" text-anchor="middle">搬块 3 → Ping</text>
+<rect class="tint-teal" x="486" y="262" width="110" height="32" rx="6" stroke-width="1"/>
+<text class="tt" x="541" y="282" font-size="10.3" font-weight="650" text-anchor="middle">搬块 4 → Pong</text>
+<text class="tt" x="32" y="328" font-size="11.5" font-weight="700">Vector 计算</text>
+<rect class="solid-blue" x="250" y="306" width="110" height="32" rx="6"/>
+<text class="tw" x="305" y="326" font-size="10.3" font-weight="650" text-anchor="middle">算块 1 (Ping)</text>
+<rect class="solid-teal" x="368" y="306" width="110" height="32" rx="6"/>
+<text class="tw" x="423" y="326" font-size="10.3" font-weight="650" text-anchor="middle">算块 2 (Pong)</text>
+<rect class="solid-blue" x="486" y="306" width="110" height="32" rx="6"/>
+<text class="tw" x="541" y="326" font-size="10.3" font-weight="650" text-anchor="middle">算块 3 (Ping)</text>
+<rect class="solid-teal" x="604" y="306" width="110" height="32" rx="6"/>
+<text class="tw" x="659" y="326" font-size="10.3" font-weight="650" text-anchor="middle">算块 4 (Pong)</text>
+<text class="ta" x="32" y="372" font-size="11.5" font-weight="700">MTE3 写回</text>
+<rect class="tint-amber" x="368" y="350" width="110" height="32" rx="6" stroke-width="1"/>
+<text class="ta" x="423" y="370" font-size="10.3" font-weight="650" text-anchor="middle">写块 1 → GM</text>
+<rect class="tint-amber" x="486" y="350" width="110" height="32" rx="6" stroke-width="1"/>
+<text class="ta" x="541" y="370" font-size="10.3" font-weight="650" text-anchor="middle">写块 2 → GM</text>
+<rect class="tint-amber" x="604" y="350" width="110" height="32" rx="6" stroke-width="1"/>
+<text class="ta" x="659" y="370" font-size="10.3" font-weight="650" text-anchor="middle">写块 3 → GM</text>
+<rect class="tint-amber" x="722" y="350" width="110" height="32" rx="6" stroke-width="1"/>
+<text class="ta" x="777" y="370" font-size="10.3" font-weight="650" text-anchor="middle">写块 4 → GM</text>
+<rect x="364" y="256" width="236" height="132" rx="8" fill="none" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text class="tb" x="482" y="403" font-size="10.5" font-weight="650" text-anchor="middle">稳态重叠区间：搬入、计算、写回三条硬件轨全满载</text>
+</svg>

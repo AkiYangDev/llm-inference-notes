@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="388" viewBox="0 0 880 388" role="img" aria-labelledby="a05-t a05-d" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<title id="a05-t">昇腾 Profiling 时间线上的 AI CPU 回退空泡与 MC2 通算融合对比图</title>
+<desc id="a05-d">上方展示冷门算子静默回退到 AI CPU 导致全片 AI Core 空等 1.5 毫秒的经典空泡波形；下方对比传统先算完再通信与 MC2 分块边算边发如何把计算和通信重叠。</desc>
+  <style>
+    .bg { fill: #ffffff; stroke: #e6ecf4; }
+    .surf { fill: #f8fafc; stroke: #e6ecf4; }
+    .surf-w { fill: #ffffff; stroke: #dde5f0; }
+    .tint-blue { fill: #f0f6ff; stroke: #cfe2ff; }
+    .tint-teal { fill: #eefbf9; stroke: #bcebe3; }
+    .tint-amber { fill: #fffaf0; stroke: #f5dfb0; }
+    .tint-rose { fill: #fff1f2; stroke: #fecdd3; }
+    .solid-blue { fill: #2563eb; }
+    .solid-teal { fill: #0d9488; }
+    .solid-slate { fill: #475569; }
+    .solid-amber { fill: #d97706; }
+    .solid-rose { fill: #e11d48; }
+    .bar-base { fill: #d6e0ec; }
+    .div { stroke: #edf2f7; }
+    .grid { stroke: #e2e8f0; }
+    .conn { stroke: #94a3b8; }
+    .conn-b { stroke: #3b82f6; }
+    .conn-t { stroke: #0d9488; }
+    .conn-a { stroke: #d97706; }
+    .ah { fill: #94a3b8; }
+    .ah-b { fill: #3b82f6; }
+    .ah-t { fill: #0d9488; }
+    .ah-a { fill: #d97706; }
+    .t1 { fill: #0f172a; }
+    .t2 { fill: #475569; }
+    .t3 { fill: #64748b; }
+    .tb { fill: #1d4ed8; }
+    .tt { fill: #0f766e; }
+    .ta { fill: #b45309; }
+    .tr { fill: #be123c; }
+    .tw { fill: #ffffff; }
+    .tw2 { fill: #dbeafe; }
+    .twt { fill: #ccfbf1; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #121b29; stroke: #253449; }
+      .surf { fill: #182334; stroke: #283950; }
+      .surf-w { fill: #162131; stroke: #2c3e58; }
+      .tint-blue { fill: #172740; stroke: #2d4c7a; }
+      .tint-teal { fill: #122b2d; stroke: #225c5d; }
+      .tint-amber { fill: #2b2214; stroke: #6b4e23; }
+      .tint-rose { fill: #331922; stroke: #7f2940; }
+      .solid-blue { fill: #3b82f6; }
+      .solid-teal { fill: #14b8a6; }
+      .solid-slate { fill: #64748b; }
+      .solid-amber { fill: #f59e0b; }
+      .solid-rose { fill: #f43f5e; }
+      .bar-base { fill: #394b63; }
+      .div { stroke: #243347; }
+      .grid { stroke: #2b3d54; }
+      .conn { stroke: #6e85a3; }
+      .conn-b { stroke: #60a5fa; }
+      .conn-t { stroke: #2dd4bf; }
+      .conn-a { stroke: #fbbf24; }
+      .ah { fill: #6e85a3; }
+      .ah-b { fill: #60a5fa; }
+      .ah-t { fill: #2dd4bf; }
+      .ah-a { fill: #fbbf24; }
+      .t1 { fill: #edf2f9; }
+      .t2 { fill: #a6b7ce; }
+      .t3 { fill: #7f95b2; }
+      .tb { fill: #93c5fd; }
+      .tt { fill: #5eead4; }
+      .ta { fill: #fcd34d; }
+      .tr { fill: #fda4af; }
+      .tw { fill: #ffffff; }
+      .tw2 { fill: #dbeafe; }
+      .twt { fill: #ccfbf1; }
+    }
+  </style>
+  <defs>
+    <marker id="m-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+    <marker id="m-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-b" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+    <marker id="m-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-t" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+    <marker id="m-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="ah-a" d="M 1 1.5 L 8.5 5 L 1 8.5 z"/>
+    </marker>
+  </defs>
+<rect class="bg" x="0.5" y="0.5" width="879" height="387" rx="16" stroke-width="1"/>
+<text class="t1" x="32" y="40" font-size="17.5" font-weight="700" letter-spacing="-0.2">看懂昇腾时间线的两类标志性波形：AI CPU 空泡与 MC2 通算融合</text>
+<text class="t3" x="32" y="61" font-size="12">排障先查 AI_CPU 消除长空泡，分布式优化再靠 MC2 把通信藏进矩阵分块计算里</text>
+<line class="div" x1="32" y1="76" x2="848" y2="76" stroke-width="1"/>
+<text class="t2" x="32" y="100" font-size="12.5" font-weight="650">1. AI CPU 回退：一个冷门算子就能把全片 AI Core 拖停 1.5 毫秒</text>
+<text class="tb" x="32" y="140" font-size="11.5" font-weight="700">AI Core</text>
+<rect class="solid-blue" x="108" y="116" width="112" height="36" rx="6"/>
+<text class="tw" x="164" y="138" font-size="10.8" font-weight="650" text-anchor="middle">Attention (80 us)</text>
+<rect class="solid-blue" x="226" y="116" width="96" height="36" rx="6"/>
+<text class="tw" x="274" y="138" font-size="10.8" font-weight="650" text-anchor="middle">MatMul (60 us)</text>
+<rect class="tint-rose" x="328" y="116" width="356" height="36" rx="6" stroke-width="1" stroke-dasharray="5 4"/>
+<text class="tr" x="506" y="138" font-size="11.2" font-weight="700" text-anchor="middle">全片 AI Core 停工干等（1,500 us 巨大空泡）</text>
+<rect class="solid-blue" x="690" y="116" width="136" height="36" rx="6"/>
+<text class="tw" x="758" y="138" font-size="10.8" font-weight="650" text-anchor="middle">MoE (90 us)</text>
+<text class="ta" x="32" y="186" font-size="11.5" font-weight="700">AI CPU</text>
+<rect class="solid-amber" x="328" y="164" width="356" height="30" rx="6"/>
+<text class="tw" x="506" y="183" font-size="10.8" font-weight="700" text-anchor="middle">静默回退：int64 位移 / 冷门 Gather（ARM 核慢算 + 同步）</text>
+<line class="div" x1="32" y1="214" x2="848" y2="214" stroke-width="1"/>
+<text class="t2" x="32" y="238" font-size="12.5" font-weight="650">2. MC2 通算融合：不再等整块矩阵算完再发通信，改为分块边算边发</text>
+<text class="t3" x="32" y="278" font-size="11.5" font-weight="650">传统串行</text>
+<rect class="tint-blue" x="108" y="256" width="340" height="32" rx="6" stroke-width="1"/>
+<text class="tb" x="278" y="276" font-size="11" font-weight="700" text-anchor="middle">MatMul 算完 100% 并全部写回 GM</text>
+<rect class="tint-amber" x="454" y="256" width="314" height="32" rx="6" stroke-width="1"/>
+<text class="ta" x="611" y="276" font-size="11" font-weight="700" text-anchor="middle">HCCL AllReduce / ReduceScatter 100%</text>
+<text class="tt" x="32" y="330" font-size="11.5" font-weight="700">MC2 融合</text>
+<text class="t3" x="32" y="346" font-size="9.8">算力与链路重叠</text>
+<rect class="solid-blue" x="108" y="304" width="82" height="28" rx="5"/>
+<text class="tw" x="149" y="322" font-size="10.2" font-weight="650" text-anchor="middle">Cube 块 1</text>
+<rect class="solid-teal" x="196" y="338" width="82" height="28" rx="5"/>
+<text class="tw" x="237" y="356" font-size="10.2" font-weight="650" text-anchor="middle">通信块 1</text>
+<rect class="solid-blue" x="196" y="304" width="82" height="28" rx="5"/>
+<text class="tw" x="237" y="322" font-size="10.2" font-weight="650" text-anchor="middle">Cube 块 2</text>
+<rect class="solid-teal" x="284" y="338" width="82" height="28" rx="5"/>
+<text class="tw" x="325" y="356" font-size="10.2" font-weight="650" text-anchor="middle">通信块 2</text>
+<rect class="solid-blue" x="284" y="304" width="82" height="28" rx="5"/>
+<text class="tw" x="325" y="322" font-size="10.2" font-weight="650" text-anchor="middle">Cube 块 3</text>
+<rect class="solid-teal" x="372" y="338" width="82" height="28" rx="5"/>
+<text class="tw" x="413" y="356" font-size="10.2" font-weight="650" text-anchor="middle">通信块 3</text>
+<rect class="solid-blue" x="372" y="304" width="82" height="28" rx="5"/>
+<text class="tw" x="413" y="322" font-size="10.2" font-weight="650" text-anchor="middle">Cube 块 4</text>
+<rect class="solid-teal" x="460" y="338" width="82" height="28" rx="5"/>
+<text class="tw" x="501" y="356" font-size="10.2" font-weight="650" text-anchor="middle">通信块 4</text>
+<line class="conn-t" x1="556" y1="334" x2="764" y2="334" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line class="conn-t" x1="556" y1="324" x2="556" y2="344" stroke-width="1.6"/>
+<line class="conn-t" x1="764" y1="324" x2="764" y2="344" stroke-width="1.6"/>
+<rect class="tint-teal" x="602" y="322" width="116" height="24" rx="12" stroke-width="1"/>
+<text class="tt" x="660" y="338" font-size="10.8" font-weight="700" text-anchor="middle">省掉近一半墙钟</text>
+</svg>

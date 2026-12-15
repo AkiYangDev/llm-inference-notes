@@ -4,7 +4,7 @@
 
 ## 算子与量化
 
-- [昇腾 Ascend NPU 推理架构入门：从 CUDA 视角看 AI Core、UB、FRACTAL_NZ、CANN 与 HCCL](ascend-npu-architecture-primer.md)：零基础与 GPU 迁移入门，用对照表和 7 张图讲清 Da Vinci 架构（Cube/Vector/Scalar/MTE）、L1/L0/UB 与 Tiling、`FRACTAL_NZ`、AI CPU 回退、HCCL 与 MC2 通算融合。
+- [昇腾 NPU 架构完全入门：Cube / Vector / Scalar、UB / L1 片上内存、MTE 搬运与 HCCS 怎么协同工作](ascend-npu-architecture-primer.md)：零基础与 CUDA 迁移入门，配 6 张自绘深浅色 SVG 与 1 张软件栈图讲清 1:2 分离式 AI Core（Cube/Vector/Scalar/MTE）、L1/L0/UB 精确容量与双缓冲手算、`FRACTAL_NZ` 分形布局、910B/910_93 到 Ascend 950 五处微架构升级、AI CPU 回退、MC2 通算融合与 HCCS/RoCE 互联。
 - [DeepSeek-V4 W8A8 执行链：从量化权重到 Ascend INT8 算子](deepseek-v4-w8a8-ascend-910c.md)：从官方 ModelSlim `W8A8_DYNAMIC` 配方出发，追踪 Dense / MoE 的 INT8 数据流、DeepEP INT8 dispatch、`npu_quant_matmul` 到 op-plugin / ACLNN / CANN QuantBatchMatmulV3 的真实边界。
 - [DeepSeek-V4 W8A8 性能分析：小 M、NZ 布局与测量方法](../performance/deepseek-v4-w8a8-ascend-910c-performance.md)：承接 W8A8 执行链，进一步核对 DynamicQuant 小 M 并行度、WeightNz Tiling、NZ/ND A/B 与 MoE Expert-local `M_e` 性能边界。
 - [SGLang 请求生命周期：从 Chat Completion 到 Ascend NPU](../sglang/sglang-ascend-request-lifecycle.md)：以 DeepSeek-V4 为例，连接请求调度、ForwardBatch / ModelRunner、Ascend 算子入口与流式输出。
