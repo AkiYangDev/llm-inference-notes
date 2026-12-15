@@ -28,6 +28,8 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 
 ## 专题文章
 
+- [大模型推理里的“确定性”与 Batch-Invariant Kernel 入门：温度设 0 为什么输出还会变](docs/fundamentals/deterministic-inference-and-batch-invariant-kernels.md)：对照 `sgl-project/sglang@0386fe33` 与 6 张清爽自绘深浅色 SVG，破除“GPU 随机竞态”误会，用 BF16 手算讲清浮点非结合律与自回归分叉，拆解 RMSNorm / GEMM / Attention（固定块长 vs 固定段数）的批次不变改造、SGLang GPU 与昇腾 NPU 源码拦截路径、MoE / AllReduce / 无状态采样三处隐形漂移，以及 On-Policy RL 与 CI KL 归零的吞吐权衡。
+
 - [FP16、BF16、FP8、MXFP4 与 UE8M0 缩放因子入门：浮点数里的每 1 个 bit 怎么决定精度与速度](docs/fundamentals/floating-point-formats-and-ue8m0-primer.md)：配 6 张清爽自绘深浅色 SVG，用 `6.5` 贯穿手算拆解 IEEE 754 符号/指数/尾数、FP16 vs BF16 动态范围与过 256 跳奇数、FP8 E4M3 砍 `Inf` 保 `±448` vs E5M2、15 值 FP4 E2M1 与 `UE8M0` 左移 23 位还原（含 `e=0/255` 边界）、MXFP4 vs NVFP4、乘法器 `(M+1)²` 面积律与 FP32 累加防大数吃小数。
 
 - [昇腾 NPU 架构完全入门：Cube / Vector / Scalar、UB / L1 片上内存、MTE 搬运与 HCCS 怎么协同工作](docs/ascend/ascend-npu-architecture-primer.md)：配 6 张清爽自绘深浅色 SVG 与 1 张软件栈图，系统拆解 1:2 分离式 AI Core（AIC/AIV）、L1/L0 与单 AIV 独立 UB 容量、40 KB Tiling 双缓冲手算、`FRACTAL_NZ` 512 字节分形布局、910B/910_93 到 Ascend 950 五大微架构演进、AI CPU 回退、MC2 通算融合与 HCCS/RoCE 互联。

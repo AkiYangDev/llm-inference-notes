@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 396" width="880" height="396" role="img">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --red-bg: #fee2e2;
+      --red-bd: #dc2626;
+      --red-tx: #991b1b;
+      --blue-bg: #dbeafe;
+      --blue-bd: #2563eb;
+      --blue-tx: #1e40af;
+      --green-bg: #dcfce7;
+      --green-bd: #16a34a;
+      --green-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-bd: #d97706;
+      --amber-tx: #92400e;
+      --violet-bg: #ede9fe;
+      --violet-bd: #7c3aed;
+      --violet-tx: #5b21b6;
+      --teal-bg: #ccfbf1;
+      --teal-bd: #0d9488;
+      --teal-tx: #115e59;
+      --arrow: #64748b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #172033;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --subtle: #94a3b8;
+        --red-bg: #451a1a;
+        --red-bd: #f87171;
+        --red-tx: #fecaca;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #bfdbfe;
+        --green-bg: #143326;
+        --green-bd: #4ade80;
+        --green-tx: #bbf7d0;
+        --amber-bg: #422006;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fde68a;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #ddd6fe;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #99f6e4;
+        --arrow: #94a3b8;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    .title { font-size: 16px; font-weight: 700; fill: var(--text); }
+    .subtitle { font-size: 11.5px; fill: var(--subtle); }
+    .sec { font-size: 12.5px; font-weight: 700; fill: var(--text); }
+    .lbl { font-size: 11px; fill: var(--text); }
+    .lbl-b { font-size: 11px; font-weight: 700; fill: var(--text); }
+    .sm { font-size: 10px; fill: var(--muted); }
+    .xs { font-size: 9.5px; fill: var(--subtle); }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--red-bd)"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--green-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="396" rx="12" fill="var(--bg)"/>
+  <text x="24" y="34" class="title">花 20%–50% 吞吐换逐比特确定性到底值不值：On-Policy RL、CI 排障与选型边界</text>
+  <text x="24" y="54" class="subtitle">不是所有线上聊天都需要开确定性模式，但在强化学习后训练与引擎精度验收里，它是把噪声归零的硬基础设施</text>
+  <rect x="24" y="72" width="414" height="306" rx="10" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="40" y="96" class="sec">1. 为什么 RL 后训练与 CI 验收极度渴望 KL = 0</text>
+  <rect x="40" y="112" width="168" height="58" rx="7" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.2"/>
+  <text x="124" y="133" text-anchor="middle" class="lbl-b" style="fill:var(--blue-tx)">Rollout 推理引擎</text>
+  <text x="124" y="149" text-anchor="middle" class="xs" style="fill:var(--blue-tx)">Decode 小 Batch 生成</text>
+  <text x="124" y="163" text-anchor="middle" class="xs mono" style="fill:var(--blue-tx)">产出 log P_rollout</text>
+  <rect x="254" y="112" width="168" height="58" rx="7" fill="var(--violet-bg)" stroke="var(--violet-bd)" stroke-width="1.2"/>
+  <text x="338" y="133" text-anchor="middle" class="lbl-b" style="fill:var(--violet-tx)">Trainer / Prefill 校验</text>
+  <text x="338" y="149" text-anchor="middle" class="xs" style="fill:var(--violet-tx)">大 Batch 全序列打分</text>
+  <text x="338" y="163" text-anchor="middle" class="xs mono" style="fill:var(--violet-tx)">重算 log P_train</text>
+  <line x1="212" y1="141" x2="248" y2="141" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="230" y="133" text-anchor="middle" class="xs mono">KL</text>
+  <rect x="40" y="186" width="382" height="82" rx="7" fill="var(--red-bg)" stroke="var(--red-bd)" stroke-width="1.2"/>
+  <text x="54" y="206" class="lbl-b" style="fill:var(--red-tx)">未开 Batch-Invariant：KL &gt; 0（隐性 Off-Policy）</text>
+  <text x="54" y="225" class="xs" style="fill:var(--red-tx)">• RL：两边算出的概率比值偏离 1，GRPO / PPO 梯度带偏甚至崩盘</text>
+  <text x="54" y="242" class="xs" style="fill:var(--red-tx)">• CI 排障：浮点漂移噪声盖过了真实的 RadixCache / SWA 状态 Bug</text>
+  <text x="54" y="259" class="xs" style="fill:var(--red-tx)">• 线上复现：用户报错的幻觉样本，拿回单机根本复现不出来</text>
+  <rect x="40" y="280" width="382" height="82" rx="7" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.2"/>
+  <text x="54" y="300" class="lbl-b" style="fill:var(--green-tx)">开启 Batch-Invariant：KL 严格归零（0.0000）</text>
+  <text x="54" y="319" class="xs" style="fill:var(--green-tx)">• RL：推理与训练逐比特对齐，实现真正意义上的 On-Policy RL</text>
+  <text x="54" y="336" class="xs" style="fill:var(--green-tx)">• CI 排障：一旦 KL &gt; 0，100% 锁定是缓存或逻辑 Bug 而非浮点抖动</text>
+  <text x="54" y="353" class="xs" style="fill:var(--green-tx)">• 审计回归：任意并发下可逐字重放同一条故障轨迹</text>
+  <rect x="454" y="72" width="402" height="306" rx="10" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="470" y="96" class="sec">2. 性能代价从哪来，以及什么时候该开</text>
+  <rect x="470" y="112" width="370" height="94" rx="7" fill="var(--amber-bg)" stroke="var(--amber-bd)" stroke-width="1.2"/>
+  <text x="484" y="132" class="lbl-b" style="fill:var(--amber-tx)">吞吐通常下降约 20%–50%，主要花在三处：</text>
+  <text x="484" y="152" class="xs" style="fill:var(--amber-tx)">① 小 Batch GEMM 禁用 Split-K，SM 并行度打折</text>
+  <text x="484" y="170" class="xs" style="fill:var(--amber-tx)">② 长 KV 解码锁定 num_splits=1 或固定块长，并行度受限</text>
+  <text x="484" y="188" class="xs" style="fill:var(--amber-tx)">③ 单一固定 Triton Tile 放弃了 cuBLAS 按形状调优的极致内核</text>
+  <text x="470" y="228" class="lbl-b">工程开关决策速查：</text>
+  <rect x="470" y="238" width="370" height="40" rx="6" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.1"/>
+  <text x="482" y="254" class="xs" style="fill:var(--green-tx);font-weight:700">强烈建议开：RL On-Policy Rollout / 引擎 KL 回归 CI</text>
+  <text x="482" y="270" class="xs" style="fill:var(--green-tx)">金融合规审计、难复现“变傻”样本定位、学术评测复现</text>
+  <rect x="470" y="286" width="370" height="40" rx="6" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.1"/>
+  <text x="482" y="302" class="xs" style="fill:var(--text);font-weight:700">默认保持关：常规高并发在线对话 / 追求极限吞吐服务</text>
+  <text x="482" y="318" class="xs">吃满 Split-K、动态 FlashDecoding 与 cuBLAS 最优分块</text>
+  <text x="470" y="352" class="xs">经验法则：开发测试期开确定性把 Bug 抓干净，上线前关闭释放吞吐</text>
+</svg>

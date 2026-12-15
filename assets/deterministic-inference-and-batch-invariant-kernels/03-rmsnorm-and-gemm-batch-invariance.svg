@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 430" width="880" height="430" role="img">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --red-bg: #fee2e2;
+      --red-bd: #dc2626;
+      --red-tx: #991b1b;
+      --blue-bg: #dbeafe;
+      --blue-bd: #2563eb;
+      --blue-tx: #1e40af;
+      --green-bg: #dcfce7;
+      --green-bd: #16a34a;
+      --green-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-bd: #d97706;
+      --amber-tx: #92400e;
+      --violet-bg: #ede9fe;
+      --violet-bd: #7c3aed;
+      --violet-tx: #5b21b6;
+      --teal-bg: #ccfbf1;
+      --teal-bd: #0d9488;
+      --teal-tx: #115e59;
+      --arrow: #64748b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #172033;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --subtle: #94a3b8;
+        --red-bg: #451a1a;
+        --red-bd: #f87171;
+        --red-tx: #fecaca;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #bfdbfe;
+        --green-bg: #143326;
+        --green-bd: #4ade80;
+        --green-tx: #bbf7d0;
+        --amber-bg: #422006;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fde68a;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #ddd6fe;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #99f6e4;
+        --arrow: #94a3b8;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    .title { font-size: 16px; font-weight: 700; fill: var(--text); }
+    .subtitle { font-size: 11.5px; fill: var(--subtle); }
+    .sec { font-size: 12.5px; font-weight: 700; fill: var(--text); }
+    .lbl { font-size: 11px; fill: var(--text); }
+    .lbl-b { font-size: 11px; font-weight: 700; fill: var(--text); }
+    .sm { font-size: 10px; fill: var(--muted); }
+    .xs { font-size: 9.5px; fill: var(--subtle); }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--red-bd)"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--green-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="430" rx="12" fill="var(--bg)"/>
+  <text x="24" y="34" class="title">为什么 RMSNorm 和 GEMM 换个 Batch 就变了味，以及 Batch-Invariant 怎么锁死它</text>
+  <text x="24" y="54" class="subtitle">只要算子为了吃满 SM 在小 Batch 时把“归约维度”切给多个核心并行，加法括号就会随 Batch 大小漂移</text>
+  <rect x="24" y="72" width="406" height="340" rx="10" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="40" y="96" class="sec">1. RMSNorm：小 Batch 触发 Split-Reduction</text>
+  <rect x="40" y="110" width="374" height="132" rx="8" fill="var(--red-bg)" stroke="var(--red-bd)" stroke-width="1.2"/>
+  <text x="54" y="130" class="lbl-b" style="fill:var(--red-tx)">默认优化：按 Batch 动态切法（不具备批次不变性）</text>
+  <text x="54" y="150" class="xs" style="fill:var(--red-tx)">• 大 Batch (M=256)：1 个 SM 独吞 1 行 D=7168，单核顺序归约</text>
+  <text x="54" y="168" class="xs" style="fill:var(--red-tx)">• 小 Batch (M=4)：132 个 SM 闲着 128 个 → 拆 1 行给 4 个 SM 算：</text>
+  <rect x="54" y="178" width="78" height="24" rx="4" fill="var(--bg)" stroke="var(--red-bd)" stroke-width="1"/>
+  <text x="93" y="194" text-anchor="middle" class="xs mono">SM0 [0..1791]</text>
+  <rect x="140" y="178" width="78" height="24" rx="4" fill="var(--bg)" stroke="var(--red-bd)" stroke-width="1"/>
+  <text x="179" y="194" text-anchor="middle" class="xs mono">SM1 [..3583]</text>
+  <rect x="226" y="178" width="78" height="24" rx="4" fill="var(--bg)" stroke="var(--red-bd)" stroke-width="1"/>
+  <text x="265" y="194" text-anchor="middle" class="xs mono">SM2 [..5375]</text>
+  <rect x="312" y="178" width="88" height="24" rx="4" fill="var(--bg)" stroke="var(--red-bd)" stroke-width="1"/>
+  <text x="356" y="194" text-anchor="middle" class="xs mono">SM3 → 二次归约</text>
+  <text x="54" y="226" class="xs" style="fill:var(--red-tx)">两档 Batch 的平方和归约树不同 → 归一化系数漂移</text>
+  <rect x="40" y="256" width="374" height="140" rx="8" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.2"/>
+  <text x="54" y="276" class="lbl-b" style="fill:var(--green-tx)">Batch-Invariant 解法：死锁“1 行 = 1 Block”</text>
+  <rect x="54" y="290" width="346" height="30" rx="5" fill="var(--bg)" stroke="var(--green-bd)" stroke-width="1.2"/>
+  <text x="227" y="309" text-anchor="middle" class="xs mono" style="fill:var(--green-tx);font-weight:700">无论 M=1 还是 M=256，单 Block 沿 D 固定顺序归约</text>
+  <text x="54" y="340" class="xs" style="fill:var(--green-tx)">• GPU (SGLang)：固定 _rms_norm_kernel 块内归约顺序</text>
+  <text x="54" y="358" class="xs" style="fill:var(--green-tx)">• 昇腾 NPU：AclnnAddRmsNorm 无法保批次不变，</text>
+  <text x="64" y="374" class="xs" style="fill:var(--green-tx)">显式拆成 (x + residual) 与 npu_rms_norm 两步执行</text>
+  <rect x="450" y="72" width="406" height="340" rx="10" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="466" y="96" class="sec">2. GEMM：换 Tile 与 Split-K 打乱 K 维累加</text>
+  <rect x="466" y="110" width="374" height="132" rx="8" fill="var(--red-bg)" stroke="var(--red-bd)" stroke-width="1.2"/>
+  <text x="480" y="130" class="lbl-b" style="fill:var(--red-tx)">默认 cuBLAS / Autotune：按 M 选最快配置</text>
+  <text x="480" y="150" class="xs" style="fill:var(--red-tx)">• Prefill (M=256)：选 128×128，BLOCK_K=64 串行扫完 K</text>
+  <text x="480" y="168" class="xs" style="fill:var(--red-tx)">• Decode (M=1)：输出块太少 → 换 BLOCK_K=32 或切 Split-K：</text>
+  <rect x="480" y="178" width="110" height="24" rx="4" fill="var(--bg)" stroke="var(--red-bd)" stroke-width="1"/>
+  <text x="535" y="194" text-anchor="middle" class="xs mono">SM0 算 K 前半</text>
+  <rect x="600" y="178" width="110" height="24" rx="4" fill="var(--bg)" stroke="var(--red-bd)" stroke-width="1"/>
+  <text x="655" y="194" text-anchor="middle" class="xs mono">SM1 算 K 后半</text>
+  <rect x="720" y="178" width="106" height="24" rx="4" fill="var(--bg)" stroke="var(--red-bd)" stroke-width="1"/>
+  <text x="773" y="194" text-anchor="middle" class="xs mono">结尾汇总两半</text>
+  <text x="480" y="226" class="xs" style="fill:var(--red-tx)">M 变了 → BLOCK_K 或 Split-K 变了 → K 维括号彻底改变</text>
+  <rect x="466" y="256" width="374" height="140" rx="8" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.2"/>
+  <text x="480" y="276" class="lbl-b" style="fill:var(--green-tx)">Batch-Invariant 解法：全 M 锁定单一 Persistent 配置</text>
+  <rect x="480" y="290" width="346" height="30" rx="5" fill="var(--bg)" stroke="var(--green-bd)" stroke-width="1.2"/>
+  <text x="653" y="309" text-anchor="middle" class="xs mono" style="fill:var(--green-tx);font-weight:700">BF16 锁定 128×128×64 · 禁用动态 Split-K / Stream-K</text>
+  <text x="480" y="340" class="xs" style="fill:var(--green-tx)">• M=1 与 M=1024 按同一条 K 步长 (64) 从 0 顺序累加到 K</text>
+  <text x="480" y="358" class="xs" style="fill:var(--green-tx)">• 若需分段加速，也必须用固定段长 (_segmented_matmul)</text>
+  <text x="480" y="374" class="xs" style="fill:var(--green-tx)">  保证同一列 K 的分段边界与合并顺序永不随 M 变化</text>
+</svg>

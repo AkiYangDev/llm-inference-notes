@@ -1,4 +1,25 @@
 {
+  "docs/fundamentals/deterministic-inference-and-batch-invariant-kernels.md": {
+    "home_summary": "对照 sglang@0386fe33 与 6 张自绘 SVG，讲透 temperature=0 跨 Batch 漂移真相、RMSNorm/GEMM/Attention 固定归约改法、GPU/昇腾实现与 On-Policy RL 收益。",
+    "title_keep": [
+      "大模型推理里的“确定性”与 Batch-Invariant Kernel 入门",
+      "温度设 0 为什么输出还会变"
+    ],
+    "summary": "零基础与引擎源码结合入门，对照 sgl-project/sglang@0386fe33 与 6 张自绘深浅色 SVG 拆清 GPU 并非随机竞态的真相、BF16 浮点非结合律手算、RMSNorm/GEMM/Attention（固定块长 vs 固定段数）的批次不变改造、SGLang GPU/昇腾 NPU 拦截路径、MoE/AllReduce/无状态 PRNG 三处隐形漂移源，以及 On-Policy RL 与 CI KL 归零的吞吐权衡。",
+    "category": "基础原理",
+    "tags": [
+      "精度与确定性",
+      "SGLang",
+      "Attention",
+      "Kernel",
+      "Ascend",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry",
+    "seo_title": "大模型推理里的“确定性”与 Batch-Invariant Kernel 入门：温度设 0 为什么输出还会变",
+    "seo_summary": "系统拆解大模型推理 temperature=0 漂移根因与 Batch-Invariant Kernel 原理：Run-to-Run 确定性与跨 Batch 漂移、BF16 浮点非结合律、RMSNorm Split-Reduction、GEMM Split-K 与 Persistent Tile、FlashDecoding 固定块长 vs 固定段数、SGLang GPU/昇腾 NPU 实现及 On-Policy RL 收益。"
+  },
   "docs/fundamentals/floating-point-formats-and-ue8m0-primer.md": {
     "home_summary": "配 6 张清爽自绘 SVG，以 6.5 贯穿手算拆解 FP16/BF16、FP8 E4M3/E5M2、MXFP4/NVFP4 与 UE8M0 移位拼装，讲透乘法器面积平方律与 FP32 累加防吃小数。",
     "title_keep": [

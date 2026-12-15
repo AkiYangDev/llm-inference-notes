@@ -151,6 +151,11 @@
         "description": "讲清 Logits、Temperature、Top-K/P、Greedy 跨 Batch 浮点漂移以及 XGrammar / Jump-Forward 约束解码。"
       },
       {
+        "path": "docs/fundamentals/deterministic-inference-and-batch-invariant-kernels.md",
+        "label": "确定性推理与 Batch-Invariant Kernel",
+        "description": "配 6 张自绘 SVG 对照 sglang@0386fe33 讲清 temperature=0 为何漂移、RMSNorm/GEMM/Attention 固定块长改造与 On-Policy RL 价值。"
+      },
+      {
         "path": "docs/fundamentals/llm-accuracy-eval-and-debugging-primer.md",
         "label": "精度评测与“变傻”二分排障",
         "description": "讲清 Logits/KL、PPL 与 GSM8K 小样本陷阱，以及 64 层二分定位与底层算子误差指纹。"
