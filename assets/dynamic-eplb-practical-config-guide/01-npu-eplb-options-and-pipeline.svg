@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 422" width="880" height="422" role="img">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --red-bg: #fee2e2;
+      --red-bd: #dc2626;
+      --red-tx: #991b1b;
+      --blue-bg: #dbeafe;
+      --blue-bd: #2563eb;
+      --blue-tx: #1e40af;
+      --green-bg: #dcfce7;
+      --green-bd: #16a34a;
+      --green-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-bd: #d97706;
+      --amber-tx: #92400e;
+      --violet-bg: #ede9fe;
+      --violet-bd: #7c3aed;
+      --violet-tx: #5b21b6;
+      --teal-bg: #ccfbf1;
+      --teal-bd: #0d9488;
+      --teal-tx: #115e59;
+      --arrow: #64748b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #172033;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --subtle: #94a3b8;
+        --red-bg: #451a1a;
+        --red-bd: #f87171;
+        --red-tx: #fecaca;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #bfdbfe;
+        --green-bg: #143326;
+        --green-bd: #4ade80;
+        --green-tx: #bbf7d0;
+        --amber-bg: #422006;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fde68a;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #ddd6fe;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #99f6e4;
+        --arrow: #94a3b8;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    .title { font-size: 16px; font-weight: 700; fill: var(--text); }
+    .subtitle { font-size: 11.5px; fill: var(--subtle); }
+    .sec { font-size: 12px; font-weight: 700; fill: var(--text); }
+    .lbl { font-size: 11px; fill: var(--text); }
+    .lbl-b { font-size: 11px; font-weight: 700; fill: var(--text); }
+    .sm { font-size: 10px; fill: var(--muted); }
+    .xs { font-size: 9.5px; fill: var(--subtle); }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--arrow)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="422" rx="12" fill="var(--bg)"/>
+  <text x="24" y="34" class="title">SGLang NPU 动态 EPLB 全部 11 个参数各自管哪一步</text>
+  <text x="24" y="54" class="subtitle">从起服槽位分配、每步前向统计、到达间隔触发门槛，到规划新布局并按 NZ 物理字节原位搬运</text>
+  <rect x="24" y="74" width="196" height="250" rx="10" fill="var(--surface)" stroke="var(--blue-bd)" stroke-width="1.3"/>
+  <rect x="24" y="74" width="196" height="34" rx="10" fill="var(--blue-bg)"/>
+  <text x="122" y="96" text-anchor="middle" class="sec" style="fill:var(--blue-tx)">1. 起服与槽位初始化</text>
+  <rect x="34" y="120" width="176" height="48" rx="6" fill="var(--bg)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="42" y="137" class="xs mono" style="fill:var(--blue-tx);font-weight:700">--enable-eplb</text>
+  <text x="42" y="155" class="xs">动态总开关，要求 EP &gt; 1</text>
+  <rect x="34" y="176" width="176" height="62" rx="6" fill="var(--bg)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="42" y="193" class="xs mono" style="fill:var(--blue-tx);font-weight:700">--ep-num-redundant-</text>
+  <text x="42" y="206" class="xs mono" style="fill:var(--blue-tx);font-weight:700">experts (R)</text>
+  <text x="42" y="224" class="xs">(逻辑专家 + R) % EP == 0</text>
+  <rect x="34" y="246" width="176" height="64" rx="6" fill="var(--bg)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="42" y="263" class="xs mono" style="fill:var(--blue-tx);font-weight:700">--init-expert-location</text>
+  <text x="42" y="281" class="xs">trivial / .pt / JSON</text>
+  <text x="42" y="296" class="xs">可加载离线静态热起点</text>
+  <line x1="221" y1="196" x2="235" y2="196" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="236" y="74" width="196" height="250" rx="10" fill="var(--surface)" stroke="var(--green-bd)" stroke-width="1.3"/>
+  <rect x="236" y="74" width="196" height="34" rx="10" fill="var(--green-bg)"/>
+  <text x="334" y="96" text-anchor="middle" class="sec" style="fill:var(--green-tx)">2. 前向分流与计数采集</text>
+  <rect x="246" y="120" width="176" height="60" rx="6" fill="var(--bg)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="254" y="137" class="xs mono" style="fill:var(--green-tx);font-weight:700">--ep-dispatch-algorithm</text>
+  <text x="254" y="155" class="xs">A2A 默认 static · 无 A2A 用</text>
+  <text x="254" y="170" class="xs">dynamic · fake 仅用于压测</text>
+  <rect x="246" y="188" width="176" height="60" rx="6" fill="var(--bg)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="254" y="205" class="xs mono" style="fill:var(--green-tx);font-weight:700">--expert-distribution-</text>
+  <text x="254" y="218" class="xs mono" style="fill:var(--green-tx);font-weight:700">recorder-mode</text>
+  <text x="254" y="236" class="xs">NPU 推荐 stat（去 padding）</text>
+  <rect x="246" y="256" width="176" height="54" rx="6" fill="var(--bg)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="254" y="273" class="xs mono" style="fill:var(--green-tx);font-weight:700">--expert-balancedness-</text>
+  <text x="254" y="286" class="xs mono" style="fill:var(--green-tx);font-weight:700">report-mode</text>
+  <text x="254" y="302" class="xs">off / server_log / prometheus</text>
+  <line x1="433" y1="196" x2="447" y2="196" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="448" y="74" width="196" height="250" rx="10" fill="var(--surface)" stroke="var(--amber-bd)" stroke-width="1.3"/>
+  <rect x="448" y="74" width="196" height="34" rx="10" fill="var(--amber-bg)"/>
+  <text x="546" y="96" text-anchor="middle" class="sec" style="fill:var(--amber-tx)">3. 触发周期与窗口门槛</text>
+  <rect x="458" y="120" width="176" height="56" rx="6" fill="var(--bg)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="466" y="137" class="xs mono" style="fill:var(--amber-tx);font-weight:700">--eplb-rebalance-num-</text>
+  <text x="466" y="150" class="xs mono" style="fill:var(--amber-tx);font-weight:700">iterations (I)</text>
+  <text x="466" y="167" class="xs">默认 1000 步检查一次</text>
+  <rect x="458" y="184" width="176" height="58" rx="6" fill="var(--bg)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="466" y="201" class="xs mono" style="fill:var(--amber-tx);font-weight:700">--expert-distribution-</text>
+  <text x="466" y="214" class="xs mono" style="fill:var(--amber-tx);font-weight:700">recorder-buffer-size (W)</text>
+  <text x="466" y="232" class="xs">默认等于 I · 固定路径 I ≥ W</text>
+  <rect x="458" y="250" width="176" height="60" rx="6" fill="var(--bg)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="466" y="267" class="xs mono" style="fill:var(--amber-tx);font-weight:700">--eplb-min-rebalancing-</text>
+  <text x="466" y="280" class="xs mono" style="fill:var(--amber-tx);font-weight:700">utilization-threshold</text>
+  <text x="466" y="298" class="xs">默认 1.0 · &lt;1 须开评分上报</text>
+  <line x1="645" y1="196" x2="659" y2="196" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="660" y="74" width="196" height="250" rx="10" fill="var(--surface)" stroke="var(--violet-bd)" stroke-width="1.3"/>
+  <rect x="660" y="74" width="196" height="34" rx="10" fill="var(--violet-bg)"/>
+  <text x="758" y="96" text-anchor="middle" class="sec" style="fill:var(--violet-tx)">4. 规划与 NPU 原位搬运</text>
+  <rect x="670" y="120" width="176" height="60" rx="6" fill="var(--bg)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="678" y="137" class="xs mono" style="fill:var(--violet-tx);font-weight:700">--eplb-algorithm</text>
+  <text x="678" y="155" class="xs">auto 自动选 deepseek /</text>
+  <text x="678" y="170" class="xs">deepseek_hierarchical</text>
+  <rect x="670" y="188" width="176" height="60" rx="6" fill="var(--bg)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="678" y="205" class="xs mono" style="fill:var(--violet-tx);font-weight:700">--eplb-rebalance-</text>
+  <text x="678" y="218" class="xs mono" style="fill:var(--violet-tx);font-weight:700">layers-per-chunk</text>
+  <text x="678" y="236" class="xs">不设则一次搬完 · 设值分步搬</text>
+  <rect x="670" y="256" width="176" height="54" rx="6" fill="var(--violet-bg)" stroke="var(--violet-bd)" stroke-width="1"/>
+  <text x="758" y="276" text-anchor="middle" class="xs" style="fill:var(--violet-tx);font-weight:700">NPU 搬运强校验（eplb.py）</text>
+  <text x="758" y="294" text-anchor="middle" class="xs" style="fill:var(--violet-tx)">PP=1 且 TP=EP=WORLD · NZ 原位写</text>
+  <rect x="24" y="340" width="832" height="66" rx="10" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+  <text x="40" y="361" class="lbl-b">配套排查与调优环境变量（environ.py）：</text>
+  <text x="40" y="380" class="xs mono">SGLANG_EXPERT_LOCATION_UPDATER_LOG_METRICS=1 (打搬运耗时)  ·  SGLANG_LOG_EXPERT_LOCATION_METADATA=1 (打槽位 diff)</text>
+  <text x="40" y="396" class="xs mono">SGLANG_EPLB_P2P_BATCH_CHUNK_SIZE=32 (P2P 分批防卡死)  ·  SGLANG_EXPERT_DISTRIBUTION_RECORDER_DIR (/tmp 落盘目录)</text>
+</svg>

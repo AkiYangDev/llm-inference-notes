@@ -334,8 +334,8 @@
       },
       {
         "path": "docs/distributed/dynamic-eplb-practical-config-guide.md",
-        "label": "动态 EPLB 实战与参数配置指南",
-        "description": "入门与方案演进 · 核对 Ascend NPU 的拓扑约束、I/W、评分门槛和 P/D 配置。"
+        "label": "Ascend NPU 动态 EPLB 使用与全参数指南",
+        "description": "开篇直给 4 套可复制启动命令，逐项拆解 SGLang NPU 全部 11 个 EPLB 参数与 5 个环境变量、I/W 调参及四步验收。"
       },
       {
         "path": "docs/distributed/eplb-study-guide.md",

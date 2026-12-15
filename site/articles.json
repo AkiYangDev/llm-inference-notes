@@ -69,7 +69,7 @@
     "role": "entry"
   },
   "docs/distributed/dynamic-eplb-practical-config-guide.md": {
-    "summary": "对照 SGLang Ascend NPU 后端，核对动态 EPLB 的拓扑要求、检查间隔与统计窗口，给出 P/D 固定间隔配置和迁移验收方法。",
+    "summary": "开篇直接给出 Ascend NPU 四套可复制启动命令与三条硬门槛，完整列出并逐项拆解 SGLang NPU 支持的全部 11 个 EPLB CLI 参数与 5 个环境变量，附 I/W 调参、四步验收与评审中特性说明。",
     "category": "分布式推理",
     "tags": [
       "EPLB",
