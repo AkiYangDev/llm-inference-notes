@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 402" width="880" height="402" role="img" aria-label="3D 批专家 NZ 权重的物理字节步长：为什么逻辑 stride 会切坏数据">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-2: #334155;
+      --muted: #64748b;
+      --blue-bg: #eff6ff;
+      --blue-bd: #3b82f6;
+      --blue-tx: #1d4ed8;
+      --teal-bg: #f0fdfa;
+      --teal-bd: #14b8a6;
+      --teal-tx: #0f766e;
+      --amber-bg: #fffbeb;
+      --amber-bd: #f59e0b;
+      --amber-tx: #b45309;
+      --rose-bg: #fff1f2;
+      --rose-bd: #f43f5e;
+      --rose-tx: #be123c;
+      --violet-bg: #f5f3ff;
+      --violet-bd: #8b5cf6;
+      --violet-tx: #6d28d9;
+      --emerald-bg: #ecfdf5;
+      --emerald-bd: #10b981;
+      --emerald-tx: #047857;
+      --arrow: #475569;
+      --pad-bg: #fee2e2;
+      --pad-bd: #ef4444;
+      --pad-tx: #991b1b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #263449;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f8fafc;
+        --text-2: #cbd5e1;
+        --muted: #94a3b8;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #93c5fd;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #5eead4;
+        --amber-bg: #451a03;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fcd34d;
+        --rose-bg: #4c0519;
+        --rose-bd: #fb7185;
+        --rose-tx: #fda4af;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #c4b5fd;
+        --emerald-bg: #064e3b;
+        --emerald-bd: #34d399;
+        --emerald-tx: #6ee7b7;
+        --arrow: #94a3b8;
+        --pad-bg: #450a0a;
+        --pad-bd: #f87171;
+        --pad-tx: #fca5a5;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--teal-bd)"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--amber-bd)"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--rose-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="402" rx="14" fill="var(--bg)"/>
+  <text x="28" y="34" font-size="18" font-weight="700">3D 批专家 NZ 权重的物理字节步长：为什么逻辑 stride 会切坏数据</text>
+  <text x="28" y="54" font-size="12.5" fill="var(--muted)">对照 sglang/hardware_backend/npu/eplb.py 与 mega_moe.py，看清物理存储别名如何实现零转换搬运与切片</text>
+
+  <!-- Top Band: Physical HBM layout of 3D [E=3, K, N] NZ expert weights -->
+  <rect x="28" y="72" width="824" height="122" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>
+  <text x="46" y="96" font-size="12.5" font-weight="700">HBM 里 3D 批专家 NZ 权重 [3, 17, 64] BF16 的真实连续字节布局（总计 12,288 B）</text>
+
+  <!-- Expert 0 -->
+  <rect x="46" y="110" width="160" height="44" rx="5" fill="var(--teal-bg)" stroke="var(--teal-bd)" stroke-width="1.2"/>
+  <text x="126" y="130" font-size="11.5" font-weight="700" text-anchor="middle" fill="var(--teal-tx)">Expert 0 有效字节</text>
+  <text x="126" y="146" font-size="10.5" class="mono" text-anchor="middle">2,176 B</text>
+  <rect x="208" y="110" width="90" height="44" rx="5" fill="var(--pad-bg)" stroke="var(--pad-bd)" stroke-width="1.2"/>
+  <text x="253" y="130" font-size="11" font-weight="700" text-anchor="middle" fill="var(--pad-tx)">NZ Pad</text>
+  <text x="253" y="146" font-size="10.5" class="mono" text-anchor="middle" fill="var(--pad-tx)">1,920 B</text>
+
+  <!-- Expert 1 -->
+  <rect x="306" y="110" width="160" height="44" rx="5" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.2"/>
+  <text x="386" y="130" font-size="11.5" font-weight="700" text-anchor="middle" fill="var(--blue-tx)">Expert 1 有效字节</text>
+  <text x="386" y="146" font-size="10.5" class="mono" text-anchor="middle">2,176 B</text>
+  <rect x="468" y="110" width="90" height="44" rx="5" fill="var(--pad-bg)" stroke="var(--pad-bd)" stroke-width="1.2"/>
+  <text x="513" y="130" font-size="11" font-weight="700" text-anchor="middle" fill="var(--pad-tx)">NZ Pad</text>
+  <text x="513" y="146" font-size="10.5" class="mono" text-anchor="middle" fill="var(--pad-tx)">1,920 B</text>
+
+  <!-- Expert 2 -->
+  <rect x="566" y="110" width="160" height="44" rx="5" fill="var(--violet-bg)" stroke="var(--violet-bd)" stroke-width="1.2"/>
+  <text x="646" y="130" font-size="11.5" font-weight="700" text-anchor="middle" fill="var(--violet-tx)">Expert 2 有效字节</text>
+  <text x="646" y="146" font-size="10.5" class="mono" text-anchor="middle">2,176 B</text>
+  <rect x="728" y="110" width="106" height="44" rx="5" fill="var(--pad-bg)" stroke="var(--pad-bd)" stroke-width="1.2"/>
+  <text x="781" y="130" font-size="11" font-weight="700" text-anchor="middle" fill="var(--pad-tx)">NZ Pad</text>
+  <text x="781" y="146" font-size="10.5" class="mono" text-anchor="middle" fill="var(--pad-tx)">1,920 B</text>
+
+  <!-- Offset ruler -->
+  <text x="46" y="176" font-size="11" class="mono" fill="var(--muted)">offset = 0</text>
+  <text x="306" y="176" font-size="11" class="mono" fill="var(--emerald-tx)">offset = 4,096 B (物理步长)</text>
+  <text x="566" y="176" font-size="11" class="mono" fill="var(--emerald-tx)">offset = 8,192 B</text>
+
+  <!-- Bottom Left: Wrong approach -->
+  <rect x="28" y="212" width="402" height="172" rx="10" fill="var(--rose-bg)" stroke="var(--rose-bd)" stroke-width="1.3"/>
+  <text x="46" y="238" font-size="13" font-weight="700" fill="var(--rose-tx)">两种常见踩坑写法</text>
+  <text x="46" y="264" font-size="11.5" font-weight="700" fill="var(--text)">1. 按逻辑字节步长（2,176 B）手算偏移 / 发送</text>
+  <text x="46" y="284" font-size="11.5" fill="var(--text-2)">截断 Expert 0 的 NZ 尾块，把半截 Padding 错当成 Expert 1 开头，</text>
+  <text x="46" y="302" font-size="11.5" fill="var(--text-2)">对端算子读出全是错位乱码，模型立刻胡言乱语。</text>
+
+  <text x="46" y="330" font-size="11.5" font-weight="700" fill="var(--text)">2. 每次搬运前先 NZ → ND，搬完再 ND → NZ</text>
+  <text x="46" y="350" font-size="11.5" fill="var(--text-2)">每轮重平衡多出整层格式转换与中转显存，910C 实测多耗</text>
+  <text x="46" y="368" font-size="11.5" fill="var(--rose-tx)">~72–85 ms 延迟与 839–1,641 MiB 峰值显存。</text>
+
+  <!-- Bottom Right: SGLang production approach -->
+  <rect x="450" y="212" width="402" height="172" rx="10" fill="var(--emerald-bg)" stroke="var(--emerald-bd)" stroke-width="1.3"/>
+  <text x="468" y="238" font-size="13" font-weight="700" fill="var(--emerald-tx)">SGLang 昇腾生产正解（eplb.py / mega_moe.py）</text>
+  <text x="468" y="264" font-size="11.5" font-weight="700" fill="var(--text)">1. 物理总字节从 get_storage_size() 拿</text>
+  <text x="468" y="284" font-size="11" class="mono" fill="var(--emerald-tx)">expert_bytes = get_storage_size(w) * elem_size // E</text>
+
+  <text x="468" y="312" font-size="11.5" font-weight="700" fill="var(--text)">2. 包装 [E, expert_bytes] uint8 原生字节别名直传</text>
+  <text x="468" y="332" font-size="11.5" fill="var(--text-2)">P2P 跨卡直接搬完整 4,096 B 物理块，接收端原位覆写且保持原</text>
+  <text x="468" y="350" font-size="11.5" fill="var(--text-2)">Tensor 的 NPUStorageDesc 不变；MegaMoE 切片同样按</text>
+  <text x="468" y="368" font-size="11" class="mono" fill="var(--emerald-tx)">base_ptr + offset(4096*i)</text>
+  <text x="646" y="368" font-size="11.5" fill="var(--text-2)">借用底层存储构造独立视角。</text>
+
+</svg>

@@ -1,4 +1,27 @@
 {
+  "docs/ascend/ascend-memory-formats-nd-fractal-nz-5hd-alignment-primer.md": {
+    "home_summary": "对照 sglang@0386fe33 与 6 张自绘 SVG，拆透 NPUStorageDesc 逻辑/物理脱钩、32B 对齐硬件源头、FRACTAL_NZ 大 N 小 Z 映射与 Padding 算账、5HD 与 ND 分工及 EPLB 物理字节边界。",
+    "title_keep": [
+      "昇腾内存格式与张量存储入门",
+      "ND、FRACTAL_NZ、5HD",
+      "32 字节对齐"
+    ],
+    "summary": "昇腾内存格式与张量存储零基础入门，对照 sgl-project/sglang@0386fe33 与 6 张自绘深浅色 SVG 拆清 PyTorch 逻辑视图与 NPUStorageDesc 物理描述符脱钩、MTE/UB/Cube 32B 与 512B 对齐源头、FRACTAL_NZ 大 N 小 Z 地址映射与 [6,17,64] Padding 算账、ND/5HD/NZ 分工与 VLM 膨胀案例、MegaMoE/EPLB 物理字节切片及五步排障速查。",
+    "category": "硬件与部署",
+    "tags": [
+      "Ascend",
+      "FRACTAL_NZ",
+      "5HD",
+      "内存对齐",
+      "Tensor存储",
+      "EPLB",
+      "入门"
+    ],
+    "topic": "ascend",
+    "role": "entry",
+    "seo_title": "昇腾内存格式与张量存储入门：ND、FRACTAL_NZ、5HD 与 32 字节对齐为什么总让你踩坑",
+    "seo_summary": "系统拆解华为昇腾 NPU 内存格式与张量存储：NPUStorageDesc 逻辑与物理分离、32 字节 DataBlock 与 512B 分形块硬件源头、FRACTAL_NZ 大 N 小 Z 排布与 Padding 计算、ND/5HD（NC1HWC0）分工、EPLB 与 MegaMoE 物理字节切片及五步排障指南。"
+  },
   "docs/ascend/ascend-quantization-modelslim-fractal-nz-primer.md": {
     "home_summary": "对照 sglang@0386fe33 与 6 张自绘 SVG，拆透 ModelSlim 逐层配方、W8A8 静/动态差异、MXFP4 打包进 FRACTAL_NZ_C0_16 与 3D UE8M0 重排，以及 910C 到 950 量化换挡。",
     "title_keep": [

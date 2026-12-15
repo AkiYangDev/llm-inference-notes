@@ -536,6 +536,11 @@
         "description": "对照 sglang@0386fe33 配 6 张自绘 SVG 拆清 ModelSlim 配方、W8A8 静/动态差异、MXFP4 打包进 FRACTAL_NZ_C0_16 与 UE8M0 3D 重排及 910C/950 路线。"
       },
       {
+        "path": "docs/ascend/ascend-memory-formats-nd-fractal-nz-5hd-alignment-primer.md",
+        "label": "昇腾内存格式与张量存储：ND / FRACTAL_NZ / 5HD 与 32B 对齐",
+        "description": "对照 sglang@0386fe33 配 6 张自绘 SVG 拆清 NPUStorageDesc 逻辑/物理脱钩、32B 对齐源头、FRACTAL_NZ 大 N 小 Z 与 Padding 算账、5HD 分工及 EPLB 物理字节边界。"
+      },
+      {
         "path": "docs/ascend/deepseek-v4-w8a8-ascend-910c.md",
         "label": "W8A8 与 INT8 Kernel",
         "description": "从 ModelSlim 量化权重追到 ACLNN、CANN 与 AI Core。"

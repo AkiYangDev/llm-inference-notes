@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="880" height="390" role="img" aria-label="PyTorch 逻辑视图 vs 昇腾 NPUStorageDesc 物理存储对比">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-2: #334155;
+      --muted: #64748b;
+      --blue-bg: #eff6ff;
+      --blue-bd: #3b82f6;
+      --blue-tx: #1d4ed8;
+      --teal-bg: #f0fdfa;
+      --teal-bd: #14b8a6;
+      --teal-tx: #0f766e;
+      --amber-bg: #fffbeb;
+      --amber-bd: #f59e0b;
+      --amber-tx: #b45309;
+      --rose-bg: #fff1f2;
+      --rose-bd: #f43f5e;
+      --rose-tx: #be123c;
+      --violet-bg: #f5f3ff;
+      --violet-bd: #8b5cf6;
+      --violet-tx: #6d28d9;
+      --emerald-bg: #ecfdf5;
+      --emerald-bd: #10b981;
+      --emerald-tx: #047857;
+      --arrow: #475569;
+      --pad-bg: #fee2e2;
+      --pad-bd: #ef4444;
+      --pad-tx: #991b1b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #263449;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f8fafc;
+        --text-2: #cbd5e1;
+        --muted: #94a3b8;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #93c5fd;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #5eead4;
+        --amber-bg: #451a03;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fcd34d;
+        --rose-bg: #4c0519;
+        --rose-bd: #fb7185;
+        --rose-tx: #fda4af;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #c4b5fd;
+        --emerald-bg: #064e3b;
+        --emerald-bd: #34d399;
+        --emerald-tx: #6ee7b7;
+        --arrow: #94a3b8;
+        --pad-bg: #450a0a;
+        --pad-bd: #f87171;
+        --pad-tx: #fca5a5;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--teal-bd)"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--amber-bd)"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--rose-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="390" rx="14" fill="var(--bg)"/>
+  <text x="28" y="34" font-size="18" font-weight="700">PyTorch 逻辑视图 vs 昇腾 NPUStorageDesc 物理存储对比</text>
+  <text x="28" y="54" font-size="12.5" fill="var(--muted)">以真实实测 [6, 17, 64] BF16 专家权重为例：逻辑大小 13,056 B，转 FRACTAL_NZ 后物理占用 24,576 B</text>
+
+  <!-- Left Card: Standard GPU / PyTorch ND Tensor -->
+  <rect x="28" y="72" width="388" height="302" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.4"/>
+  <rect x="44" y="86" width="160" height="24" rx="12" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1"/>
+  <text x="124" y="102" font-size="12" font-weight="700" text-anchor="middle" fill="var(--blue-tx)">常规 GPU / PyTorch ND 张量</text>
+  <text x="218" y="102" font-size="11.5" fill="var(--muted)">逻辑形状 = 物理字节</text>
+
+  <rect x="44" y="122" width="356" height="68" rx="8" fill="var(--bg)" stroke="var(--blue-bd)" stroke-width="1.2"/>
+  <text x="58" y="142" font-size="12.5" font-weight="700" fill="var(--blue-tx)">PyTorch Tensor 元数据</text>
+  <text x="58" y="162" font-size="11.5" class="mono">shape=(6, 17, 64)  dtype=bf16</text>
+  <text x="58" y="180" font-size="11.5" class="mono" fill="var(--text-2)">stride=(1088, 64, 1)  offset=0</text>
+
+  <line x1="222" y1="190" x2="222" y2="226" stroke="var(--blue-bd)" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+  <text x="234" y="213" font-size="11" fill="var(--muted)">一一线性映射，无格式填充</text>
+
+  <rect x="44" y="232" width="356" height="86" rx="8" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.2"/>
+  <text x="58" y="253" font-size="12.5" font-weight="700" fill="var(--blue-tx)">HBM 物理线性存储（行优先紧排）</text>
+  <rect x="58" y="264" width="104" height="24" rx="4" fill="var(--bg)" stroke="var(--blue-bd)"/>
+  <text x="110" y="280" font-size="11" class="mono" text-anchor="middle">Expert 0: 2176 B</text>
+  <rect x="168" y="264" width="104" height="24" rx="4" fill="var(--bg)" stroke="var(--blue-bd)"/>
+  <text x="220" y="280" font-size="11" class="mono" text-anchor="middle">Expert 1: 2176 B</text>
+  <rect x="278" y="264" width="108" height="24" rx="4" fill="var(--bg)" stroke="var(--blue-bd)"/>
+  <text x="332" y="280" font-size="11" class="mono" text-anchor="middle">... 共 6 个专家</text>
+  <text x="58" y="307" font-size="11.5" class="mono" fill="var(--text-2)">nbytes = 6 * 17 * 64 * 2 = 13,056 B</text>
+
+  <rect x="44" y="330" width="356" height="32" rx="6" fill="var(--surface-2)"/>
+  <text x="222" y="350" font-size="11.5" text-anchor="middle" fill="var(--text-2)">直觉成立：numel() * element_size() == HBM 真实字节</text>
+
+  <!-- Right Card: Ascend NPU Private Format Tensor -->
+  <rect x="436" y="72" width="416" height="302" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.4"/>
+  <rect x="452" y="86" width="186" height="24" rx="12" fill="var(--amber-bg)" stroke="var(--amber-bd)" stroke-width="1"/>
+  <text x="545" y="102" font-size="12" font-weight="700" text-anchor="middle" fill="var(--amber-tx)">昇腾 NPU 私有格式（FRACTAL_NZ）</text>
+  <text x="650" y="102" font-size="11.5" fill="var(--muted)">逻辑与物理双层脱钩</text>
+
+  <rect x="452" y="122" width="180" height="72" rx="8" fill="var(--bg)" stroke="var(--blue-bd)" stroke-width="1.2"/>
+  <text x="464" y="141" font-size="12" font-weight="700" fill="var(--blue-tx)">1. PyTorch 逻辑视图</text>
+  <text x="464" y="160" font-size="11" class="mono">shape=(6, 17, 64)</text>
+  <text x="464" y="178" font-size="11" class="mono" fill="var(--text-2)">nbytes = 13,056 B</text>
+
+  <line x1="632" y1="158" x2="652" y2="158" stroke="var(--amber-bd)" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+
+  <rect x="658" y="122" width="178" height="72" rx="8" fill="var(--amber-bg)" stroke="var(--amber-bd)" stroke-width="1.4"/>
+  <text x="670" y="141" font-size="12" font-weight="700" fill="var(--amber-tx)">2. NPUStorageDesc</text>
+  <text x="670" y="160" font-size="11" class="mono">npu_format = 29 (NZ)</text>
+  <text x="670" y="178" font-size="11" class="mono" fill="var(--amber-tx)">storage=(6,4,2,16,16)</text>
+
+  <line x1="747" y1="194" x2="747" y2="226" stroke="var(--amber-bd)" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+  <text x="460" y="215" font-size="11" fill="var(--amber-tx)">M=17 向上补齐到 32（2×16），补出 15 行零填充</text>
+
+  <rect x="452" y="232" width="384" height="86" rx="8" fill="var(--bg)" stroke="var(--amber-bd)" stroke-width="1.2"/>
+  <text x="464" y="253" font-size="12.5" font-weight="700" fill="var(--amber-tx)">HBM 物理分形存储（含 Padding 尾块）</text>
+  <rect x="464" y="264" width="110" height="24" rx="4" fill="var(--teal-bg)" stroke="var(--teal-bd)"/>
+  <text x="519" y="280" font-size="10.5" class="mono" text-anchor="middle" fill="var(--teal-tx)">E0 有效 2176 B</text>
+  <rect x="576" y="264" width="82" height="24" rx="4" fill="var(--pad-bg)" stroke="var(--pad-bd)"/>
+  <text x="617" y="280" font-size="10.5" class="mono" text-anchor="middle" fill="var(--pad-tx)">Pad 1920 B</text>
+  <rect x="664" y="264" width="160" height="24" rx="4" fill="var(--surface-2)" stroke="var(--border)"/>
+  <text x="744" y="280" font-size="10.5" class="mono" text-anchor="middle">E1..E5 各 4,096 B</text>
+  <text x="464" y="307" font-size="11.5" class="mono" fill="var(--amber-tx)">get_storage_size()*2 = 24,576 B (4096 B/专家)</text>
+
+  <rect x="452" y="330" width="384" height="32" rx="6" fill="var(--rose-bg)" stroke="var(--rose-bd)" stroke-width="1"/>
+  <text x="644" y="350" font-size="11.5" font-weight="600" text-anchor="middle" fill="var(--rose-tx)">坑点：shape 仍显示 (6,17,64)，但真实占 24,576 B 且字节顺序全变</text>
+
+</svg>

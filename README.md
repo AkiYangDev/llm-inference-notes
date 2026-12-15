@@ -28,6 +28,8 @@ Engineering notes on LLM inference, with an emphasis on SGLang and Ascend NPU.
 
 ## 专题文章
 
+- [昇腾内存格式与张量存储入门：ND、FRACTAL_NZ、5HD 与 32 字节对齐为什么总让你踩坑](docs/ascend/ascend-memory-formats-nd-fractal-nz-5hd-alignment-primer.md)：对照 `sgl-project/sglang@0386fe33` 与 6 张清爽自绘深浅色 SVG，拆清 `NPUStorageDesc` 逻辑与物理脱钩、MTE/UB/Cube 32 字节对齐源头、`FRACTAL_NZ` 大 N 小 Z 映射与 `[6, 17, 64]` Padding 算账、`ND / 5HD（NC1HWC0）/ NZ` 分工、EPLB 与 MegaMoE 物理字节切片以及五步排障速查。
+
 - [昇腾大模型量化工具链入门：ModelSlim、W8A8 / W8A8_DYNAMIC / MXFP4 与 FRACTAL_NZ 权重打包](docs/ascend/ascend-quantization-modelslim-fractal-nz-primer.md)：对照 `sgl-project/sglang@0386fe33` 与 6 张清爽自绘深浅色 SVG，拆清 ModelSlim 导出到 AI Core 四阶段、`quant_model_description.json` 逐层混精度保护、静态 `W8A8` 与动态 `W8A8_DYNAMIC` 差异、MXFP4 打包进 `FRACTAL_NZ_C0_16` 与 `UE8M0` 3D 重排、Ascend 910C 到 950 量化路线换挡及五个部署高频坑。
 
 - [昇腾 HCCL 集合通信与 MC2 通算融合入门：HCCS、RoCE、通信域拆分与 AllGather / ReduceScatter 融合原理](docs/ascend/ascend-hccl-and-mc2-fusion-primer.md)：对照 `sgl-project/sglang@0386fe33` 与 6 张清爽自绘深浅色 SVG，拆透 HCCS/RoCE 分层拓扑、HCCL 多通信域与 `HCCL_BUFFSIZE` 显存账、`AllGatherMatmul` / `MatmulReduceScatter` 四拍通算重叠、从 910B/910C 到 Ascend 950 三代 MC2 底层路线（HCCL / MTE 对称窗口 / AIV+UDMA）以及四步排障清单。

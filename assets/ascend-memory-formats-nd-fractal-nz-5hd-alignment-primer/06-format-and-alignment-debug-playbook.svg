@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 394" width="880" height="394" role="img" aria-label="昇腾内存格式与 32 字节对齐五步排障速查卡">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-2: #334155;
+      --muted: #64748b;
+      --blue-bg: #eff6ff;
+      --blue-bd: #3b82f6;
+      --blue-tx: #1d4ed8;
+      --teal-bg: #f0fdfa;
+      --teal-bd: #14b8a6;
+      --teal-tx: #0f766e;
+      --amber-bg: #fffbeb;
+      --amber-bd: #f59e0b;
+      --amber-tx: #b45309;
+      --rose-bg: #fff1f2;
+      --rose-bd: #f43f5e;
+      --rose-tx: #be123c;
+      --violet-bg: #f5f3ff;
+      --violet-bd: #8b5cf6;
+      --violet-tx: #6d28d9;
+      --emerald-bg: #ecfdf5;
+      --emerald-bd: #10b981;
+      --emerald-tx: #047857;
+      --arrow: #475569;
+      --pad-bg: #fee2e2;
+      --pad-bd: #ef4444;
+      --pad-tx: #991b1b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #263449;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f8fafc;
+        --text-2: #cbd5e1;
+        --muted: #94a3b8;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #93c5fd;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #5eead4;
+        --amber-bg: #451a03;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fcd34d;
+        --rose-bg: #4c0519;
+        --rose-bd: #fb7185;
+        --rose-tx: #fda4af;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #c4b5fd;
+        --emerald-bg: #064e3b;
+        --emerald-bd: #34d399;
+        --emerald-tx: #6ee7b7;
+        --arrow: #94a3b8;
+        --pad-bg: #450a0a;
+        --pad-bd: #f87171;
+        --pad-tx: #fca5a5;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--teal-bd)"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--amber-bd)"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--rose-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="394" rx="14" fill="var(--bg)"/>
+  <text x="28" y="34" font-size="18" font-weight="700">昇腾内存格式与 32 字节对齐五步排障速查卡</text>
+  <text x="28" y="54" font-size="12.5" fill="var(--muted)">遇到显存对不上、Trace 冒 TransData、切张量出乱码或核报错时，按这五条逐一核对</text>
+
+  <!-- Row 1: 3 Cards -->
+  <rect x="28" y="72" width="262" height="146" rx="10" fill="var(--surface)" stroke="var(--blue-bd)" stroke-width="1.3"/>
+  <rect x="42" y="84" width="24" height="24" rx="12" fill="var(--blue-bd)"/>
+  <text x="54" y="100" font-size="12" font-weight="700" text-anchor="middle" fill="#ffffff">1</text>
+  <text x="76" y="101" font-size="12.5" font-weight="700" fill="var(--blue-tx)">先查格式与真实字节</text>
+  <text x="42" y="124" font-size="11" fill="var(--text-2)">怀疑显存涨了或格式不对，立刻打印：</text>
+  <rect x="42" y="134" width="234" height="44" rx="6" fill="var(--bg)" stroke="var(--border-soft)"/>
+  <text x="50" y="152" font-size="10.5" class="mono" fill="var(--blue-tx)">get_npu_format(t) # 2=ND,29=NZ</text>
+  <text x="50" y="169" font-size="10.5" class="mono" fill="var(--blue-tx)">get_storage_size(t)*t.element_size()</text>
+  <text x="42" y="200" font-size="11" fill="var(--muted)">对比 t.nbytes 即可一眼看出 Padding。</text>
+
+  <rect x="309" y="72" width="262" height="146" rx="10" fill="var(--surface)" stroke="var(--rose-bd)" stroke-width="1.3"/>
+  <rect x="323" y="84" width="24" height="24" rx="12" fill="var(--rose-bd)"/>
+  <text x="335" y="100" font-size="12" font-weight="700" text-anchor="middle" fill="#ffffff">2</text>
+  <text x="357" y="101" font-size="12.5" font-weight="700" fill="var(--rose-tx)">Trace 里冒出 TransData</text>
+  <text x="323" y="124" font-size="11" fill="var(--text-2)">推理期看到 TransData / FormatCast：</text>
+  <text x="323" y="144" font-size="11" fill="var(--text-2)">• 权重没在加载期提前转 NZ</text>
+  <text x="323" y="162" font-size="11" fill="var(--text-2)">• 或开启 allow_internal_format 触发隐式转换</text>
+  <text x="323" y="182" font-size="11" fill="var(--text-2)">• 或 VLM 卷积输出 5HD 混入 Linear</text>
+  <text x="323" y="202" font-size="11" font-weight="600" fill="var(--rose-tx)">解：热路径零隐式转换，加载期显式转完。</text>
+
+  <rect x="590" y="72" width="262" height="146" rx="10" fill="var(--surface)" stroke="var(--amber-bd)" stroke-width="1.3"/>
+  <rect x="604" y="84" width="24" height="24" rx="12" fill="var(--amber-bd)"/>
+  <text x="616" y="100" font-size="12" font-weight="700" text-anchor="middle" fill="#ffffff">3</text>
+  <text x="638" y="101" font-size="12.5" font-weight="700" fill="var(--amber-tx)">NZ 视图绝不接 contiguous()</text>
+  <text x="604" y="124" font-size="11" fill="var(--text-2)">packed FP4 等先转 NZ 再转置的权重：</text>
+  <rect x="604" y="134" width="234" height="36" rx="6" fill="var(--bg)" stroke="var(--border-soft)"/>
+  <text x="612" y="156" font-size="10.5" class="mono" fill="var(--amber-tx)">w = npu_format_cast(w, 29).T</text>
+  <text x="604" y="188" font-size="11" fill="var(--text-2)">只翻逻辑元信息，补写 .contiguous()</text>
+  <text x="604" y="204" font-size="11" font-weight="600" fill="var(--amber-tx)">会强制拷贝并打散分形布局。</text>
+
+  <!-- Row 2: 2 Wide Cards -->
+  <rect x="28" y="234" width="402" height="142" rx="10" fill="var(--surface)" stroke="var(--teal-bd)" stroke-width="1.3"/>
+  <rect x="42" y="246" width="24" height="24" rx="12" fill="var(--teal-bd)"/>
+  <text x="54" y="262" font-size="12" font-weight="700" text-anchor="middle" fill="#ffffff">4</text>
+  <text x="76" y="263" font-size="12.5" font-weight="700" fill="var(--teal-tx)">维度不对齐 16 / 32 / 64 时查回退与膨胀</text>
+  <text x="42" y="288" font-size="11.5" fill="var(--text-2)">• SGLang 的 _is_nz_aligned() 会拦截未对齐维度并静默退回 ND</text>
+  <text x="42" y="308" font-size="11.5" fill="var(--text-2)">• 若强行转 NZ，像 M=17 或 RGB C=3 会引入接近 2×~5× 填充</text>
+  <text x="42" y="328" font-size="11.5" fill="var(--text-2)">• 排查某层慢或显存异常：搜日志 Skipping FRACTAL_NZ 告警</text>
+  <text x="42" y="354" font-size="10" class="mono" fill="var(--teal-tx)">开关: SGLANG_NPU_DISABLE_ACL_FORMAT_WEIGHT=1 可退回 ND 对照</text>
+
+  <rect x="450" y="234" width="402" height="142" rx="10" fill="var(--surface)" stroke="var(--violet-bd)" stroke-width="1.3"/>
+  <rect x="464" y="246" width="24" height="24" rx="12" fill="var(--violet-bd)"/>
+  <text x="476" y="262" font-size="12" font-weight="700" text-anchor="middle" fill="#ffffff">5</text>
+  <text x="498" y="263" font-size="12.5" font-weight="700" fill="var(--violet-tx)">自定义核死守 32B，指针切片死守物理字节</text>
+  <text x="464" y="288" font-size="11.5" fill="var(--text-2)">• Ascend C / TileLang 的 GM↔UB DataCopy 地址与长度按 32B 对齐</text>
+  <text x="464" y="308" font-size="11.5" fill="var(--text-2)">• 非 32B 尾块改用 DataCopyPad，避免踩脏相邻 UB 数据</text>
+  <text x="464" y="328" font-size="11.5" fill="var(--text-2)">• HCCL P2P / EPLB / 借用指针切分 NZ 张量，步长取物理字节</text>
+  <text x="464" y="354" font-size="10.5" class="mono" fill="var(--violet-tx)">公式: physical_bytes = get_storage_size(t) * t.element_size()</text>
+
+</svg>

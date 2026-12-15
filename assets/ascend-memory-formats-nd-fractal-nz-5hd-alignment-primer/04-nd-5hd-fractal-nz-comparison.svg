@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 394" width="880" height="394" role="img" aria-label="昇腾三大核心内存格式分工：ND vs 5HD（NC1HWC0）vs FRACTAL_NZ">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-2: #334155;
+      --muted: #64748b;
+      --blue-bg: #eff6ff;
+      --blue-bd: #3b82f6;
+      --blue-tx: #1d4ed8;
+      --teal-bg: #f0fdfa;
+      --teal-bd: #14b8a6;
+      --teal-tx: #0f766e;
+      --amber-bg: #fffbeb;
+      --amber-bd: #f59e0b;
+      --amber-tx: #b45309;
+      --rose-bg: #fff1f2;
+      --rose-bd: #f43f5e;
+      --rose-tx: #be123c;
+      --violet-bg: #f5f3ff;
+      --violet-bd: #8b5cf6;
+      --violet-tx: #6d28d9;
+      --emerald-bg: #ecfdf5;
+      --emerald-bd: #10b981;
+      --emerald-tx: #047857;
+      --arrow: #475569;
+      --pad-bg: #fee2e2;
+      --pad-bd: #ef4444;
+      --pad-tx: #991b1b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #263449;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f8fafc;
+        --text-2: #cbd5e1;
+        --muted: #94a3b8;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #93c5fd;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #5eead4;
+        --amber-bg: #451a03;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fcd34d;
+        --rose-bg: #4c0519;
+        --rose-bd: #fb7185;
+        --rose-tx: #fda4af;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #c4b5fd;
+        --emerald-bg: #064e3b;
+        --emerald-bd: #34d399;
+        --emerald-tx: #6ee7b7;
+        --arrow: #94a3b8;
+        --pad-bg: #450a0a;
+        --pad-bd: #f87171;
+        --pad-tx: #fca5a5;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--teal-bd)"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--amber-bd)"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--rose-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="394" rx="14" fill="var(--bg)"/>
+  <text x="28" y="34" font-size="18" font-weight="700">昇腾三大核心内存格式分工：ND vs 5HD（NC1HWC0）vs FRACTAL_NZ</text>
+  <text x="28" y="54" font-size="12.5" fill="var(--muted)">不同格式分别服务于 Vector 流水、4D 卷积与 2D/3D 矩阵乘，选错或混用会触发显存膨胀与隐式 TransData</text>
+
+  <!-- Col 1: ND (2) -->
+  <rect x="28" y="72" width="262" height="304" rx="12" fill="var(--surface)" stroke="var(--blue-bd)" stroke-width="1.4"/>
+  <rect x="44" y="88" width="126" height="24" rx="12" fill="var(--blue-bg)" stroke="var(--blue-bd)"/>
+  <text x="107" y="104" font-size="12" font-weight="700" text-anchor="middle" fill="var(--blue-tx)">ND（Format = 2）</text>
+  <text x="44" y="132" font-size="11.5" font-weight="700">物理形态</text>
+  <text x="44" y="150" font-size="11.5" class="mono" fill="var(--text-2)">[D0, D1, ..., Dn-1]</text>
+  <text x="44" y="168" font-size="11.5" fill="var(--text-2)">标准行优先，零分形补齐</text>
+
+  <line x1="44" y1="184" x2="274" y2="184" stroke="var(--border-soft)"/>
+  <text x="44" y="204" font-size="11.5" font-weight="700">服务硬件单元</text>
+  <text x="44" y="222" font-size="11.5" fill="var(--text-2)">Vector 单元 / 通用搬运 / 盘面存储</text>
+
+  <line x1="44" y1="238" x2="274" y2="238" stroke="var(--border-soft)"/>
+  <text x="44" y="258" font-size="11.5" font-weight="700">大模型典型归属</text>
+  <text x="44" y="276" font-size="11.5" fill="var(--text-2)">• 所有动态激活 [M, K]</text>
+  <text x="44" y="294" font-size="11.5" fill="var(--text-2)">• KV Cache / RMSNorm / RoPE</text>
+  <text x="44" y="312" font-size="11.5" fill="var(--text-2)">• Safetensors 磁盘权重</text>
+
+  <rect x="44" y="330" width="230" height="32" rx="6" fill="var(--blue-bg)"/>
+  <text x="159" y="350" font-size="11" font-weight="600" text-anchor="middle" fill="var(--blue-tx)">优点：通用零膨胀，切换形状无代价</text>
+
+  <!-- Col 2: 5HD / NC1HWC0 (3) -->
+  <rect x="309" y="72" width="262" height="304" rx="12" fill="var(--surface)" stroke="var(--teal-bd)" stroke-width="1.4"/>
+  <rect x="325" y="88" width="166" height="24" rx="12" fill="var(--teal-bg)" stroke="var(--teal-bd)"/>
+  <text x="408" y="104" font-size="12" font-weight="700" text-anchor="middle" fill="var(--teal-tx)">5HD / NC1HWC0（Format = 3）</text>
+  <text x="325" y="132" font-size="11.5" font-weight="700">物理形态</text>
+  <text x="325" y="150" font-size="11.5" class="mono" fill="var(--text-2)">[N, ceil(C/C0), H, W, C0]</text>
+  <text x="325" y="168" font-size="11.5" fill="var(--text-2)">把通道 C 切成 32B 内块 C0</text>
+
+  <line x1="325" y1="184" x2="555" y2="184" stroke="var(--border-soft)"/>
+  <text x="325" y="204" font-size="11.5" font-weight="700">典型膨胀算例（RGB 3 通道）</text>
+  <text x="325" y="222" font-size="11" class="mono" fill="var(--text-2)">[1, 3, 224, 224] FP16 = 294 KiB</text>
+  <text x="325" y="240" font-size="11" class="mono" fill="var(--rose-tx)">→ [1,1,224,224,16] = 1.53 MiB (5.3×)</text>
+
+  <line x1="325" y1="254" x2="555" y2="254" stroke="var(--border-soft)"/>
+  <text x="325" y="274" font-size="11.5" font-weight="700">大模型时代在哪复活？</text>
+  <text x="325" y="292" font-size="11.5" fill="var(--text-2)">• VLM ViT Patch Conv2d / Conv3d</text>
+  <text x="325" y="310" font-size="11.5" fill="var(--text-2)">• 多模态视觉编码 / DiT VAE 卷积</text>
+
+  <rect x="325" y="330" width="230" height="32" rx="6" fill="var(--teal-bg)"/>
+  <text x="440" y="350" font-size="11" font-weight="600" text-anchor="middle" fill="var(--teal-tx)">注意：纯文本 LLM 极少触发 5HD</text>
+
+  <!-- Col 3: FRACTAL_NZ (29 / 50) -->
+  <rect x="590" y="72" width="262" height="304" rx="12" fill="var(--surface)" stroke="var(--amber-bd)" stroke-width="1.4"/>
+  <rect x="606" y="88" width="186" height="24" rx="12" fill="var(--amber-bg)" stroke="var(--amber-bd)"/>
+  <text x="699" y="104" font-size="12" font-weight="700" text-anchor="middle" fill="var(--amber-tx)">FRACTAL_NZ（Format = 29 / 50）</text>
+  <text x="606" y="132" font-size="11.5" font-weight="700">物理形态</text>
+  <text x="606" y="150" font-size="11.5" class="mono" fill="var(--text-2)">[…, N1, M1, M0(16), N0(32B)]</text>
+  <text x="606" y="168" font-size="11.5" fill="var(--text-2)">末两维重排为 512B 分形块</text>
+
+  <line x1="606" y1="184" x2="836" y2="184" stroke="var(--border-soft)"/>
+  <text x="606" y="204" font-size="11.5" font-weight="700">服务硬件单元</text>
+  <text x="606" y="222" font-size="11.5" fill="var(--text-2)">Cube 矩阵乘（GEMM / GMM）</text>
+
+  <line x1="606" y1="238" x2="836" y2="238" stroke="var(--border-soft)"/>
+  <text x="606" y="258" font-size="11.5" font-weight="700">大模型典型归属</text>
+  <text x="606" y="276" font-size="11.5" fill="var(--text-2)">• QKV / O / MLP 常驻静态权重</text>
+  <text x="606" y="294" font-size="11.5" fill="var(--text-2)">• MoE 3D 专家权重 W13 / W2</text>
+  <text x="606" y="312" font-size="11.5" fill="var(--text-2)">• W4A8_MXFP 强依赖 NZ_C0_16 (50)</text>
+
+  <rect x="606" y="330" width="230" height="32" rx="6" fill="var(--amber-bg)"/>
+  <text x="721" y="350" font-size="11" font-weight="600" text-anchor="middle" fill="var(--amber-tx)">规则：加载末期一次性转 NZ，推理零转换</text>
+
+</svg>
