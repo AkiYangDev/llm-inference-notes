@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 466" width="880" height="466" role="img">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --red-bg: #fee2e2;
+      --red-bd: #dc2626;
+      --red-tx: #991b1b;
+      --blue-bg: #dbeafe;
+      --blue-bd: #2563eb;
+      --blue-tx: #1e40af;
+      --green-bg: #dcfce7;
+      --green-bd: #16a34a;
+      --green-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-bd: #d97706;
+      --amber-tx: #92400e;
+      --violet-bg: #ede9fe;
+      --violet-bd: #7c3aed;
+      --violet-tx: #5b21b6;
+      --teal-bg: #ccfbf1;
+      --teal-bd: #0d9488;
+      --teal-tx: #115e59;
+      --arrow: #64748b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #172033;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --subtle: #94a3b8;
+        --red-bg: #451a1a;
+        --red-bd: #f87171;
+        --red-tx: #fecaca;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #bfdbfe;
+        --green-bg: #143326;
+        --green-bd: #4ade80;
+        --green-tx: #bbf7d0;
+        --amber-bg: #422006;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fde68a;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #ddd6fe;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #99f6e4;
+        --arrow: #94a3b8;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    .title { font-size: 16px; font-weight: 700; fill: var(--text); }
+    .subtitle { font-size: 11.5px; fill: var(--subtle); }
+    .sec { font-size: 12px; font-weight: 700; fill: var(--text); }
+    .lbl { font-size: 11px; fill: var(--text); }
+    .lbl-b { font-size: 11px; font-weight: 700; fill: var(--text); }
+    .sm { font-size: 10px; fill: var(--muted); }
+    .xs { font-size: 9.5px; fill: var(--subtle); }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--green-bd)"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--red-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="466" rx="12" fill="var(--bg)"/>
+  <text x="24" y="34" class="title">一行 PyTorch 代码落到昇腾 AI Core 的六层全链路</text>
+  <text x="24" y="54" class="subtitle">从 y = torch.matmul(x, w) 出发，每一层只干一件事；右侧并排给出 NVIDIA CUDA 对应角色方便对照</text>
+  <text x="24" y="76" class="xs">昇腾软件栈层级</text>
+  <text x="200" y="76" class="xs">核心符号与这一层干的活</text>
+  <text x="688" y="76" class="xs">NVIDIA CUDA 对照</text>
+  <line x1="24" y1="83" x2="856" y2="83" stroke="var(--border-soft)" stroke-width="1"/>
+  <rect x="24" y="92" width="164" height="48" rx="7" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.3"/>
+  <text x="106" y="120" text-anchor="middle" class="lbl-b" style="fill:var(--blue-tx)">1. Python / 引擎层</text>
+  <rect x="198" y="92" width="474" height="48" rx="7" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="210" y="111" class="xs mono" style="fill:var(--blue-tx);font-weight:700">y = torch.matmul(x, w) · torch_npu.npu_rms_norm</text>
+  <text x="210" y="129" class="sm">模型前向代码与引擎调度（SGLang / vLLM-Ascend）</text>
+  <rect x="682" y="92" width="174" height="48" rx="7" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+  <text x="769" y="120" text-anchor="middle" class="sm mono">PyTorch / SGLang</text>
+  <line x1="106" y1="141" x2="106" y2="151" stroke="var(--arrow)" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="24" y="153" width="164" height="48" rx="7" fill="var(--teal-bg)" stroke="var(--teal-bd)" stroke-width="1.3"/>
+  <text x="106" y="181" text-anchor="middle" class="lbl-b" style="fill:var(--teal-tx)">2. torch_npu 适配层</text>
+  <rect x="198" y="153" width="474" height="48" rx="7" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="210" y="172" class="xs mono" style="fill:var(--teal-tx);font-weight:700">PrivateUse1 分发 · NPUCachingAllocator · TaskQueue</text>
+  <text x="210" y="190" class="sm">接管 npu 设备、显存池、异步任务队列与 ACL Graph</text>
+  <rect x="682" y="153" width="174" height="48" rx="7" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+  <text x="769" y="181" text-anchor="middle" class="sm mono">PyTorch CUDA 后端</text>
+  <line x1="106" y1="202" x2="106" y2="212" stroke="var(--arrow)" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="24" y="214" width="164" height="48" rx="7" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.3"/>
+  <text x="106" y="242" text-anchor="middle" class="lbl-b" style="fill:var(--green-tx)">3. op-plugin 胶水层</text>
+  <rect x="198" y="214" width="474" height="48" rx="7" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="210" y="233" class="xs mono" style="fill:var(--green-tx);font-weight:700">op_plugin_functions.yaml · EXEC_NPU_CMD</text>
+  <text x="210" y="251" class="sm">翻译 aten/npu 签名、推输出 shape、核对私有格式</text>
+  <rect x="682" y="214" width="174" height="48" rx="7" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+  <text x="769" y="242" text-anchor="middle" class="sm mono">ATen CUDA 绑定层</text>
+  <line x1="106" y1="263" x2="106" y2="273" stroke="var(--arrow)" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="24" y="275" width="164" height="48" rx="7" fill="var(--amber-bg)" stroke="var(--amber-bd)" stroke-width="1.3"/>
+  <text x="106" y="303" text-anchor="middle" class="lbl-b" style="fill:var(--amber-tx)">4. ACLNN 单算子层</text>
+  <rect x="198" y="275" width="474" height="48" rx="7" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="210" y="294" class="xs mono" style="fill:var(--amber-tx);font-weight:700">aclnnMmGetWorkspaceSize + aclnnMm + Executor 缓存</text>
+  <text x="210" y="312" class="sm">Host 侧算 Tiling 与临时显存需求，两段式异步提交</text>
+  <rect x="682" y="275" width="174" height="48" rx="7" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+  <text x="769" y="303" text-anchor="middle" class="sm mono">cuBLAS / cuDNN</text>
+  <line x1="106" y1="324" x2="106" y2="334" stroke="var(--arrow)" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="24" y="336" width="164" height="48" rx="7" fill="var(--violet-bg)" stroke="var(--violet-bd)" stroke-width="1.3"/>
+  <text x="106" y="364" text-anchor="middle" class="lbl-b" style="fill:var(--violet-tx)">5. CANN Runtime / 算子库</text>
+  <rect x="198" y="336" width="474" height="48" rx="7" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="210" y="355" class="xs mono" style="fill:var(--violet-tx);font-weight:700">ops-nn / ops-math · aclrtStream · Ascend C 二进制</text>
+  <text x="210" y="373" class="sm">把 Tiling 参数和核二进制封装成 Task 压进硬件流</text>
+  <rect x="682" y="336" width="174" height="48" rx="7" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+  <text x="769" y="364" text-anchor="middle" class="sm mono">CUDA Runtime + PTX</text>
+  <line x1="106" y1="385" x2="106" y2="395" stroke="var(--arrow)" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="24" y="397" width="164" height="48" rx="7" fill="var(--red-bg)" stroke="var(--red-bd)" stroke-width="1.3"/>
+  <text x="106" y="425" text-anchor="middle" class="lbl-b" style="fill:var(--red-tx)">6. Ascend NPU 硬件层</text>
+  <rect x="198" y="397" width="474" height="48" rx="7" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="210" y="416" class="xs mono" style="fill:var(--red-tx);font-weight:700">Task Scheduler (TS) → AIC (Cube) / AIV (Vector) / AI CPU</text>
+  <text x="210" y="434" class="sm">硬件调度器取任务派发给 AI Core（不支持则回退 AI CPU）</text>
+  <rect x="682" y="397" width="174" height="48" rx="7" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+  <text x="769" y="425" text-anchor="middle" class="sm mono">GPU GigaThread + SM</text>
+</svg>

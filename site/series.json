@@ -516,6 +516,11 @@
         "description": "配 6 张自绘 SVG 讲清 1:2 分离式 AI Core、L1/L0/UB 与双缓冲手算、FRACTAL_NZ、910B 到 950 演进、AI CPU 回退与 HCCS/MC2。"
       },
       {
+        "path": "docs/ascend/cann-torch-npu-op-plugin-aclnn-primer.md",
+        "label": "CANN、torch_npu、op-plugin 与 ACLNN 全链路入门",
+        "description": "沿着一行矩阵乘法配 6 张自绘 SVG 拆清 PrivateUse1、异步 TaskQueue、op-plugin 私有格式门检、ACLNN 两段式与 sgl-kernel-npu 接入。"
+      },
+      {
         "path": "docs/ascend/deepseek-v4-w8a8-ascend-910c.md",
         "label": "W8A8 与 INT8 Kernel",
         "description": "从 ModelSlim 量化权重追到 ACLNN、CANN 与 AI Core。"

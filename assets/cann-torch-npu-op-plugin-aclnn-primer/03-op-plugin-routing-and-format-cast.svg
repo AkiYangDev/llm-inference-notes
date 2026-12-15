@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 392" width="880" height="392" role="img">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --red-bg: #fee2e2;
+      --red-bd: #dc2626;
+      --red-tx: #991b1b;
+      --blue-bg: #dbeafe;
+      --blue-bd: #2563eb;
+      --blue-tx: #1e40af;
+      --green-bg: #dcfce7;
+      --green-bd: #16a34a;
+      --green-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-bd: #d97706;
+      --amber-tx: #92400e;
+      --violet-bg: #ede9fe;
+      --violet-bd: #7c3aed;
+      --violet-tx: #5b21b6;
+      --teal-bg: #ccfbf1;
+      --teal-bd: #0d9488;
+      --teal-tx: #115e59;
+      --arrow: #64748b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #172033;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --subtle: #94a3b8;
+        --red-bg: #451a1a;
+        --red-bd: #f87171;
+        --red-tx: #fecaca;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #bfdbfe;
+        --green-bg: #143326;
+        --green-bd: #4ade80;
+        --green-tx: #bbf7d0;
+        --amber-bg: #422006;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fde68a;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #ddd6fe;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #99f6e4;
+        --arrow: #94a3b8;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    .title { font-size: 16px; font-weight: 700; fill: var(--text); }
+    .subtitle { font-size: 11.5px; fill: var(--subtle); }
+    .sec { font-size: 12px; font-weight: 700; fill: var(--text); }
+    .lbl { font-size: 11px; fill: var(--text); }
+    .lbl-b { font-size: 11px; font-weight: 700; fill: var(--text); }
+    .sm { font-size: 10px; fill: var(--muted); }
+    .xs { font-size: 9.5px; fill: var(--subtle); }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--green-bd)"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--red-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="392" rx="12" fill="var(--bg)"/>
+  <text x="24" y="34" class="title">op-plugin 在背地里干的两件大事：算子分流与私有格式门检</text>
+  <text x="24" y="54" class="subtitle">同一个 PyTorch 算子可能落进现代 ACLNN、老旧 acl_op 或 AI CPU；遇到格式不配时还会悄悄插一次格式重排</text>
+  <rect x="24" y="72" width="414" height="302" rx="10" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="40" y="96" class="sec">1. op-plugin 内部三条路由分流</text>
+  <rect x="40" y="110" width="382" height="36" rx="6" fill="var(--blue-bg)" stroke="var(--blue-bd)" stroke-width="1.2"/>
+  <text x="231" y="132" text-anchor="middle" class="sm mono" style="fill:var(--blue-tx);font-weight:700">op_plugin_functions.yaml 匹配 aten::* / npu::*</text>
+  <line x1="231" y1="147" x2="231" y2="165" stroke="var(--arrow)" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="40" y="170" width="382" height="56" rx="7" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.3"/>
+  <text x="54" y="191" class="lbl-b" style="fill:var(--green-tx)">快车道：op_api（ACLNN 两段式，主力路径）</text>
+  <text x="54" y="211" class="xs" style="fill:var(--green-tx)">910B / 910C / 950 绝大多数高频算子走这里，支持 Cache 与静态图</text>
+  <rect x="40" y="236" width="382" height="56" rx="7" fill="var(--amber-bg)" stroke="var(--amber-bd)" stroke-width="1.2"/>
+  <text x="54" y="257" class="lbl-b" style="fill:var(--amber-tx)">老路径：acl_op（历史算子接口，逐步淘汰）</text>
+  <text x="54" y="277" class="xs" style="fill:var(--amber-tx)">仅少量冷门算子或旧私有格式仍走 acl_op，Host 开销偏高</text>
+  <rect x="40" y="302" width="382" height="56" rx="7" fill="var(--red-bg)" stroke="var(--red-bd)" stroke-width="1.2"/>
+  <text x="54" y="323" class="lbl-b" style="fill:var(--red-tx)">性能坑：AI CPU 回退（冷门 dtype / 索引算子）</text>
+  <text x="54" y="343" class="xs" style="fill:var(--red-tx)">例如 int64 位移等无 AI Core 实现时静默交 ARM 核，单次拉出毫秒空泡</text>
+  <rect x="454" y="72" width="402" height="302" rx="10" fill="var(--surface)" stroke="var(--border-soft)" stroke-width="1"/>
+  <text x="470" y="96" class="sec">2. 容易踩坑的隐藏动作：私有格式检查</text>
+  <rect x="470" y="110" width="370" height="72" rx="7" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.1"/>
+  <text x="484" y="130" class="lbl-b">一个 NPU Tensor 背后挂着两套描述</text>
+  <text x="484" y="149" class="xs mono">PyTorch 逻辑视角：shape=[4096, 4096], dtype=bf16</text>
+  <text x="484" y="167" class="xs mono" style="fill:var(--violet-tx);font-weight:700">NPUStorageDesc：npu_format = 29 (FRACTAL_NZ)</text>
+  <line x1="655" y1="183" x2="655" y2="205" stroke="var(--arrow)" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="470" y="210" width="370" height="72" rx="7" fill="var(--amber-bg)" stroke="var(--amber-bd)" stroke-width="1.2"/>
+  <text x="484" y="231" class="lbl-b" style="fill:var(--amber-tx)">当后续算子只支持 ND (2) 但输入是 NZ (29)</text>
+  <text x="484" y="250" class="xs" style="fill:var(--amber-tx)">• op-plugin 自动在前面偷偷插入一次 npu_format_cast</text>
+  <text x="484" y="267" class="xs" style="fill:var(--amber-tx)">• 新申请整张显存 + 跑一次重排算子，拖慢吞吐甚至 OOM</text>
+  <rect x="470" y="296" width="370" height="62" rx="7" fill="var(--teal-bg)" stroke="var(--teal-bd)" stroke-width="1.2"/>
+  <text x="484" y="317" class="lbl-b" style="fill:var(--teal-tx)">自查命令（一眼看清真实底层格式）</text>
+  <text x="484" y="336" class="xs mono" style="fill:var(--teal-tx)">torch.ops.npu.get_npu_format(t)  # 2=ND, 29=NZ</text>
+  <text x="484" y="351" class="xs" style="fill:var(--teal-tx)">Trace 里搜 TransData / FormatCast 就能抓出隐式重排</text>
+</svg>

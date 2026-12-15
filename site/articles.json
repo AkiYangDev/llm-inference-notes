@@ -1,4 +1,25 @@
 {
+  "docs/ascend/cann-torch-npu-op-plugin-aclnn-primer.md": {
+    "home_summary": "沿着 y = torch.matmul(x, w) 与 6 张自绘 SVG 拆透 PrivateUse1、TaskQueue 异步下发、op-plugin 私有格式门检、ACLNN 两段式与 sgl-kernel-npu 接入。",
+    "title_keep": [
+      "CANN、torch_npu、op-plugin 与 ACLNN 入门",
+      "一行 PyTorch 代码是怎么一路落到昇腾 AI Core 上的"
+    ],
+    "summary": "昇腾软件栈零基础入门，配 6 张自绘深浅色 SVG 沿着一行矩阵乘法拆清六层全链路、PrivateUse1 分发与 TaskQueue 异步下发、op-plugin 三路分流与隐式 npu_format_cast、ACLNN GetWorkspaceSize/Execute 两段式与 Cache 命中规律、sgl-kernel-npu/TileLang 三路接入及四类高频报错反推故障层。",
+    "category": "硬件与部署",
+    "tags": [
+      "Ascend",
+      "CANN",
+      "ACLNN",
+      "torch_npu",
+      "Kernel",
+      "入门"
+    ],
+    "topic": "ascend",
+    "role": "entry",
+    "seo_title": "CANN、torch_npu、op-plugin 与 ACLNN 入门：一行 PyTorch 代码是怎么一路落到昇腾 AI Core 上的",
+    "seo_summary": "系统拆解华为昇腾软件栈全链路：PyTorch PrivateUse1 与 torch_npu 异步 TaskQueue、op-plugin 分流与 NPUStorageDesc 隐式格式转换、ACLNN 两段式 GetWorkspaceSize/Execute 与 Executor Cache、sgl-kernel-npu 与 TileLang 接入路径及高频报错排障定位。"
+  },
   "docs/fundamentals/deterministic-inference-and-batch-invariant-kernels.md": {
     "home_summary": "对照 sglang@0386fe33 与 6 张自绘 SVG，讲透 temperature=0 跨 Batch 漂移真相、RMSNorm/GEMM/Attention 固定归约改法、GPU/昇腾实现与 On-Policy RL 收益。",
     "title_keep": [

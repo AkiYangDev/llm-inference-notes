@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 404" width="880" height="404" role="img">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --red-bg: #fee2e2;
+      --red-bd: #dc2626;
+      --red-tx: #991b1b;
+      --blue-bg: #dbeafe;
+      --blue-bd: #2563eb;
+      --blue-tx: #1e40af;
+      --green-bg: #dcfce7;
+      --green-bd: #16a34a;
+      --green-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-bd: #d97706;
+      --amber-tx: #92400e;
+      --violet-bg: #ede9fe;
+      --violet-bd: #7c3aed;
+      --violet-tx: #5b21b6;
+      --teal-bg: #ccfbf1;
+      --teal-bd: #0d9488;
+      --teal-tx: #115e59;
+      --arrow: #64748b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #172033;
+        --border: #475569;
+        --border-soft: #334155;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --subtle: #94a3b8;
+        --red-bg: #451a1a;
+        --red-bd: #f87171;
+        --red-tx: #fecaca;
+        --blue-bg: #172554;
+        --blue-bd: #60a5fa;
+        --blue-tx: #bfdbfe;
+        --green-bg: #143326;
+        --green-bd: #4ade80;
+        --green-tx: #bbf7d0;
+        --amber-bg: #422006;
+        --amber-bd: #fbbf24;
+        --amber-tx: #fde68a;
+        --violet-bg: #2e1065;
+        --violet-bd: #a78bfa;
+        --violet-tx: #ddd6fe;
+        --teal-bg: #134e4a;
+        --teal-bd: #2dd4bf;
+        --teal-tx: #99f6e4;
+        --arrow: #94a3b8;
+      }
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      fill: var(--text);
+    }
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    .title { font-size: 16px; font-weight: 700; fill: var(--text); }
+    .subtitle { font-size: 11.5px; fill: var(--subtle); }
+    .sec { font-size: 12px; font-weight: 700; fill: var(--text); }
+    .lbl { font-size: 11px; fill: var(--text); }
+    .lbl-b { font-size: 11px; font-weight: 700; fill: var(--text); }
+    .sm { font-size: 10px; fill: var(--muted); }
+    .xs { font-size: 9.5px; fill: var(--subtle); }
+  </style>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--blue-bd)"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--green-bd)"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--red-bd)"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="404" rx="12" fill="var(--bg)"/>
+  <text x="24" y="34" class="title">为什么 ACLNN 一定要拆成 GetWorkspaceSize 和 Execute 两段式</text>
+  <text x="24" y="54" class="subtitle">算子库只报“需要多大临时显存”，绝不自己调底层 malloc；把显存分配权交还框架才能复用显存池并录进静态图</text>
+  <rect x="24" y="76" width="256" height="194" rx="10" fill="var(--surface)" stroke="var(--blue-bd)" stroke-width="1.4"/>
+  <rect x="24" y="76" width="256" height="32" rx="10" fill="var(--blue-bg)"/>
+  <text x="152" y="97" text-anchor="middle" class="sec" style="fill:var(--blue-tx)">阶段 1：GetWorkspaceSize</text>
+  <text x="38" y="128" class="xs mono" style="fill:var(--blue-tx);font-weight:700">aclnnMmGetWorkspaceSize(</text>
+  <text x="46" y="143" class="xs mono">x, w, out, &amp;wsSize, &amp;exec)</text>
+  <text x="38" y="168" class="sm">纯 Host CPU 执行（不启动 NPU）：</text>
+  <text x="38" y="187" class="xs">① 校验 shape / dtype / 格式</text>
+  <text x="38" y="205" class="xs">② 计算当前芯片的 Host Tiling</text>
+  <text x="38" y="223" class="xs">③ 算出所需临时显存 wsSize</text>
+  <text x="38" y="241" class="xs">④ 生成 aclOpExecutor 执行计划</text>
+  <text x="38" y="260" class="xs" style="fill:var(--green-tx);font-weight:600">命中 Cache 时直接复用，跳过②</text>
+  <line x1="282" y1="173" x2="310" y2="173" stroke="var(--arrow)" stroke-width="1.8" marker-end="url(#arr)"/>
+  <rect x="316" y="76" width="248" height="194" rx="10" fill="var(--surface)" stroke="var(--amber-bd)" stroke-width="1.4"/>
+  <rect x="316" y="76" width="248" height="32" rx="10" fill="var(--amber-bg)"/>
+  <text x="440" y="97" text-anchor="middle" class="sec" style="fill:var(--amber-tx)">中间交接：框架分配显存</text>
+  <text x="330" y="128" class="xs mono" style="fill:var(--amber-tx);font-weight:700">if (wsSize &gt; 0):</text>
+  <text x="338" y="143" class="xs mono">ws = NPUCachingAllocator(ws)</text>
+  <text x="330" y="168" class="sm">为什么必须退回框架分配？</text>
+  <text x="330" y="187" class="xs">① 避免算子内部私调 aclrtMalloc</text>
+  <text x="330" y="205" class="xs">② 直接从 PyTorch 缓存池 O(1) 切块</text>
+  <text x="330" y="223" class="xs">③ 算完立刻回池给下一个算子复用</text>
+  <text x="330" y="241" class="xs">④ ACL Graph 捕图时可提前静态绑定</text>
+  <text x="330" y="260" class="xs">   固定显存地址，重放零分配</text>
+  <line x1="566" y1="173" x2="594" y2="173" stroke="var(--arrow)" stroke-width="1.8" marker-end="url(#arr)"/>
+  <rect x="600" y="76" width="256" height="194" rx="10" fill="var(--surface)" stroke="var(--green-bd)" stroke-width="1.4"/>
+  <rect x="600" y="76" width="256" height="32" rx="10" fill="var(--green-bg)"/>
+  <text x="728" y="97" text-anchor="middle" class="sec" style="fill:var(--green-tx)">阶段 2：aclnnXxx 异步发射</text>
+  <text x="614" y="128" class="xs mono" style="fill:var(--green-tx);font-weight:700">aclnnMm(wsAddr, wsSize,</text>
+  <text x="622" y="143" class="xs mono">exec, aclrtStream)</text>
+  <text x="614" y="168" class="sm">轻量发射到硬件流：</text>
+  <text x="614" y="187" class="xs">① 把 Tiling 参数和核二进制压入流</text>
+  <text x="614" y="205" class="xs">② 绑定本次临时 workspace 地址</text>
+  <text x="614" y="223" class="xs">③ 异步返回，AI Core 独立执行</text>
+  <text x="614" y="241" class="xs">④ 释放本次 Executor 句柄</text>
+  <text x="614" y="260" class="xs" style="fill:var(--green-tx);font-weight:600">真正算力发生在这一步之后的硬件流</text>
+  <rect x="24" y="286" width="832" height="102" rx="10" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+  <text x="40" y="308" class="sec">ACLNN Executor Cache 的命中规则（直接决定 CPU 下发快不快）</text>
+  <rect x="40" y="320" width="388" height="54" rx="6" fill="var(--green-bg)" stroke="var(--green-bd)" stroke-width="1.1"/>
+  <text x="52" y="338" class="xs" style="fill:var(--green-tx);font-weight:700">✓ Cache 命中（固定 shape / 分桶图档）：微秒级下发</text>
+  <text x="52" y="356" class="xs" style="fill:var(--green-tx)">按 (算子名, shape, stride, dtype, format) 命中缓存，直接复原计划</text>
+  <rect x="448" y="320" width="392" height="54" rx="6" fill="var(--red-bg)" stroke="var(--red-bd)" stroke-width="1.1"/>
+  <text x="460" y="338" class="xs" style="fill:var(--red-tx);font-weight:700">✗ Cache 抖动（每步变长动态 shape）：CPU 反复重算 Tiling</text>
+  <text x="460" y="356" class="xs" style="fill:var(--red-tx)">未分桶的变长 Prefill/Decode 会不断 Miss，拉出明显主机发射气泡</text>
+</svg>
