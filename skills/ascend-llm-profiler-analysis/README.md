@@ -20,9 +20,7 @@
 $ascend-llm-profiler-analysis 用指定窗口统计每张卡的算子热点和通算重叠，挑出同流相邻的融合候选，列出还要核对的数据依赖和布局。
 ```
 
-## 来源与实现
-
-参考 BBuf 的热点分析流程，重写了 CANN 事件读取、区间统计和相邻算子筛选。 [查看上游资料](https://github.com/BBuf/AI-Infra-Auto-Driven-SKILLS/blob/a27c911b3cc855a900bd293f81b3cc86bd66eea8/skills/llm-torch-profiler-analysis/SKILL.md)
+## 规则与工具
 
 [技能规则](SKILL.md) · [profile.py](scripts/profile.py) · [trace_io.py](scripts/trace_io.py)
 

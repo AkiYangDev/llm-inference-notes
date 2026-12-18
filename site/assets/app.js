@@ -754,52 +754,47 @@ if (kit) {
   const status = $('.kit-status', kit);
   const entries = [...kit.querySelectorAll('.kit-entry')];
   const groups = [...kit.querySelectorAll('[data-group]')];
-  const choices = [...kit.querySelectorAll('[data-task], [data-from]')];
+  const choices = [...kit.querySelectorAll('[data-task]')];
   const params = new URLSearchParams(location.search);
-  const state = {task: '', from: ''};
-  for (const name of Object.keys(state)) {
-    if (choices.some(b => b.dataset[name] === params.get(name))) state[name] = params.get(name);
-  }
+  let task = choices.find(b => b.dataset.task === params.get('task'))?.dataset.task || '';
   query.value = params.get('q') || '';
-  function filterSkills() {
+  function filterSkills(scroll = false) {
     const words = query.value.trim().toLowerCase().split(/\s+/);
-    for (const button of choices) {
-      const key = button.hasAttribute('data-task') ? 'task' : 'from';
-      button.setAttribute('aria-pressed', String(state[key] === button.dataset[key]));
-    }
+    for (const button of choices) button.setAttribute('aria-pressed', String(task === button.dataset.task));
     let visible = 0;
     for (const entry of entries) {
       const group = entry.closest('[data-group]').dataset.group;
       const text = (group + ' ' + entry.textContent + ' ' + $('[data-example]', entry).dataset.example).toLowerCase();
-      entry.hidden = !!((state.task && group !== state.task) || (state.from && entry.dataset.origin !== state.from) ||
-        !words.every(word => text.includes(word)));
+      entry.hidden = !!(task && group !== task) || !words.every(word => text.includes(word));
       if (!entry.hidden) visible++;
     }
     for (const group of groups) group.hidden = !$('.kit-entry:not([hidden])', group);
-    status.hidden = !state.task && !state.from && !query.value;
+    status.hidden = !task && !query.value;
     $('output', status).textContent = visible ? `找到 ${visible} 个技能` : '没有匹配的技能，试试其他关键词。';
     const url = new URL(location.href);
-    for (const [key, val] of Object.entries({...state, q: query.value.trim()})) {
+    url.searchParams.delete('from');
+    for (const [key, val] of Object.entries({task, q: query.value.trim()})) {
       if (val) url.searchParams.set(key, val); else url.searchParams.delete(key);
     }
     history.replaceState(history.state, '', url);
+    const body = $('.kit-body', kit);
+    if (scroll && body.getBoundingClientRect().top < 0) {
+      body.scrollIntoView({block: 'start', behavior: 'instant'});
+    }
   }
   for (const button of choices) button.addEventListener('click', () => {
-    const key = button.hasAttribute('data-task') ? 'task' : 'from';
-    state[key] = button.dataset[key];
-    const top = $('.kit-tools', kit).getBoundingClientRect().top;
-    filterSkills();
-    if (top < 0) $('.kit-tools', kit).scrollIntoView({block: 'start', behavior: 'instant'});
+    task = button.dataset.task;
+    filterSkills(true);
   });
-  query.addEventListener('input', filterSkills);
+  query.addEventListener('input', () => filterSkills(true));
   $('button', status).addEventListener('click', () => {
-    query.value = state.task = state.from = '';
-    filterSkills();
+    query.value = task = '';
+    filterSkills(true);
     query.focus({preventScroll: true});
   });
   for (const btn of kit.querySelectorAll('[data-example]')) {
     btn.addEventListener('click', () => copyText(btn.dataset.example, $('span', btn), '示例已复制，请替换为自己的输入'));
   }
-  $('.kit-tools', kit).hidden = $('.kit-tasks', kit).hidden = false;
+  $('.kit-tasks', kit).hidden = false;
   filterSkills();
 }

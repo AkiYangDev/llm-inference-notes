@@ -1,0 +1,1 @@
+参考 BBuf 的容量估算方法，改用昇腾启动日志与 HBM 采样，分别报告 token 池上限和调度限制。 [查看上游资料](https://github.com/BBuf/AI-Infra-Auto-Driven-SKILLS/blob/a27c911b3cc855a900bd293f81b3cc86bd66eea8/skills/llm-serving-capacity-planner/SKILL.md)

@@ -1,0 +1,1 @@
+参考 BBuf 的服务调优思路，重写了 AISBench 报告解析、搜索计划与约束筛选。脚本本身不启动压测。 [查看上游资料](https://github.com/BBuf/AI-Infra-Auto-Driven-SKILLS/blob/a27c911b3cc855a900bd293f81b3cc86bd66eea8/skills/llm-serving-auto-benchmark/SKILL.md)

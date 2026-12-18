@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified for llm-inference-notes. See README.md for changes and upstream attribution.
+# Modified for llm-inference-notes. See ../ATTRIBUTION.md for changes and upstream attribution.
 """
 Fetch all PR conversation comments + reviews + review threads (inline threads)
 for the PR associated with the current git branch, by shelling out to:

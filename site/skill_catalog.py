@@ -81,14 +81,10 @@ def icon(path):
 def catalog_html(base, repo, skills, catalog):
     items = {s['url'].rstrip('/').split('/')[-1]: s for s in skills}
     groups = Counter(x['group'] for x in catalog.values())
-    origins = Counter(x['origin'] for x in catalog.values())
     count = len(catalog)
     by_task = ''.join(
         f'<button type="button" aria-pressed="false" data-task="{task}">{icon(ICONS[task])}{task}<span>{size}</span></button>'
         for task, size in groups.items())
-    by_origin = ''.join(
-        f'<button type="button" aria-pressed="false" data-from="{key}"><i></i>{key} <span>{size}</span></button>'
-        for key, size in origins.items())
     sections = []
     copy_icon = icon('M9 9h11v12H9zM5 16H3V3h11v2')
     for task in groups:
@@ -97,9 +93,7 @@ def catalog_html(base, repo, skills, catalog):
             if meta['group'] != task:
                 continue
             skill = items[slug]
-            origin = meta['origin']
-            cards.append(f'''<article class="kit-entry" data-origin="{origin}">
-            <div class="kit-by"><i></i>{origin}</div>
+            cards.append(f'''<article class="kit-entry">
             <h3><a href="{skill['url']}">{escape(skill['title'])}</a></h3>
             <code>{slug}</code>
             <p>{escape(skill['excerpt'])}</p>
@@ -116,13 +110,10 @@ def catalog_html(base, repo, skills, catalog):
       <a href="#usage">如何使用 <span aria-hidden="true">↓</span></a></div></div>
       {illustration(base)}
     </header>
-    <div class="kit-tools" hidden>
-      <div class="kit-origins" role="group" aria-label="按来源筛选">
-      <button type="button" data-from="" aria-pressed="true">全部 <span>{count}</span></button>{by_origin}</div>
-      <label>{icon('M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0')}<input type="search" aria-label="搜索技能" placeholder="搜索技能、场景或关键词"></label>
-    </div>
     <div class="kit-body">
-      <aside class="kit-tasks" hidden><div role="group" aria-label="按任务筛选">
+      <aside class="kit-tasks" hidden>
+      <div class="kit-tools"><label>{icon('M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0')}<input type="search" aria-label="搜索技能" placeholder="搜索技能或关键词"></label></div>
+      <div role="group" aria-label="按任务筛选">
       <button type="button" data-task="" aria-pressed="true">{icon('M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z')}全部任务<span>{count}</span></button>{by_task}</div>
       <a href="{repo}/tree/main/skills">GitHub 源码 ↗</a></aside>
       <div class="kit-results">
@@ -134,5 +125,4 @@ def catalog_html(base, repo, skills, catalog):
     <div><h2>怎样用一份 Skill？</h2>
     <p>下载并解压，挑出需要的技能目录。以 <a href="https://developers.openai.com/codex/skills/">Codex</a> 为例，把整个目录放入项目的 <code>.agents/skills/</code>，保留其中的 <code>SKILL.md</code>、参考资料和脚本。在新会话中粘贴示例，附上你自己的代码或数据。</p>
     <p>例如，比较两次 Decode 压测时，先<a href="{base}skills/inference-benchmark-validation/">核对请求和计时窗口</a>。若同一负载下单步仍然变慢，再<a href="{base}skills/ascend-profiling-anomaly/">查看设备时间线</a>。</p>
-    <p>原创指自行设计和编写的技能。深度优化保留原有实现并扩展核心流程，昇腾重写针对设备和数据格式另做实现，方法重编沿用已有思路重新编写规则。各页列出了具体改动与参考来源。</p>
     <p>延伸阅读　{extra}</p></div></section></main>'''

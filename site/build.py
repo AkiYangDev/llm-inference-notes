@@ -291,8 +291,8 @@ def build_skills(paths, routes):
         category = '工程方法'
         download = ''
         if entry:
-            category = esc(entry['group'] + ' · ' + entry['origin'])
-            skill['tags'] = [slug, entry['group'], entry['origin']]
+            category = esc(entry['group'])
+            skill['tags'] = [slug, entry['group']]
             download = f'<a class="kit-single" download href="{BASE}skills/{slug}.zip">下载技能 ZIP ↓</a>'
         skills.append(skill)
         source_dir = REPO + '/tree/main/' + path.parent.relative_to(ROOT).as_posix()

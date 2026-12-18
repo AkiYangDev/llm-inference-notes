@@ -1,74 +1,56 @@
 {
   "inference-benchmark-validation": {
-    "group": "压测与调优",
-    "origin": "原创"
+    "group": "压测与调优"
   },
   "experiment-loop": {
-    "group": "压测与调优",
-    "origin": "深度优化"
+    "group": "压测与调优"
   },
   "ascend-serving-auto-benchmark": {
-    "group": "压测与调优",
-    "origin": "昇腾重写"
+    "group": "压测与调优"
   },
   "ascend-serving-capacity-planner": {
-    "group": "压测与调优",
-    "origin": "昇腾重写"
+    "group": "压测与调优"
   },
   "ascend-profiling-anomaly": {
-    "group": "性能分析",
-    "origin": "深度优化"
+    "group": "性能分析"
   },
   "ascend-llm-profiler-analysis": {
-    "group": "性能分析",
-    "origin": "昇腾重写"
+    "group": "性能分析"
   },
   "ascend-llm-pipeline-analysis": {
-    "group": "性能分析",
-    "origin": "昇腾重写"
+    "group": "性能分析"
   },
   "ascend-profiler-db-explorer": {
-    "group": "性能分析",
-    "origin": "深度优化"
+    "group": "性能分析"
   },
   "tensor-contract-review": {
-    "group": "正确性与测试",
-    "origin": "原创"
+    "group": "正确性与测试"
   },
   "collective-contract-review": {
-    "group": "正确性与测试",
-    "origin": "原创"
+    "group": "正确性与测试"
   },
   "autotune-correctness-review": {
-    "group": "正确性与测试",
-    "origin": "原创"
+    "group": "正确性与测试"
   },
   "ascendc-operator-precision-debug": {
-    "group": "正确性与测试",
-    "origin": "深度优化"
+    "group": "正确性与测试"
   },
   "property-based-testing": {
-    "group": "正确性与测试",
-    "origin": "深度优化"
+    "group": "正确性与测试"
   },
   "variant-analysis": {
-    "group": "代码评审",
-    "origin": "方法重编"
+    "group": "代码评审"
   },
   "gh-address-comments": {
-    "group": "代码评审",
-    "origin": "深度优化"
+    "group": "代码评审"
   },
   "gh-fix-ci": {
-    "group": "代码评审",
-    "origin": "深度优化"
+    "group": "代码评审"
   },
   "paper-to-code-reading": {
-    "group": "论文与写作",
-    "origin": "原创"
+    "group": "论文与写作"
   },
   "ai-infra-technical-writer": {
-    "group": "论文与写作",
-    "origin": "深度优化"
+    "group": "论文与写作"
   }
 }

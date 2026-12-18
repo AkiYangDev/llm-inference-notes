@@ -20,9 +20,7 @@
 $inference-benchmark-validation 核对两份 AISBench 结果。列出 TTFT、TPOT 和输出吞吐各自的起止事件、分母与失败请求处理，复算能从原始记录确认的部分。
 ```
 
-## 来源与实现
-
-从客户端事件定义一路查到汇总表，增加了投机解码计数和固定工作量 Prefill 的复算工具。
+## 规则与工具
 
 [技能规则](SKILL.md) · [metrics.py](scripts/metrics.py) · [prefill.py](scripts/prefill.py)
 

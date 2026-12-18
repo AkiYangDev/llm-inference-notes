@@ -20,10 +20,8 @@
 $gh-address-comments 整理当前 PR 的评审意见，按同一根因合并。对照最新提交区分已修复和仍有效的建议，先给回复草稿。
 ```
 
-## 来源与实现
+## 规则与工具
 
-改进 OpenAI 的评论读取脚本，处理 fork 仓库定位、独立分页和长线程补取。 [查看上游资料](https://github.com/openai/skills/tree/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/gh-address-comments)
-
-[技能规则](SKILL.md) · [fetch_comments.py](scripts/fetch_comments.py) · [Apache 2.0](LICENSE.txt)
+[技能规则](SKILL.md) · [fetch_comments.py](scripts/fetch_comments.py)
 
 读取评审或检查记录需要已登录的 GitHub CLI 和相应仓库的读取权限。

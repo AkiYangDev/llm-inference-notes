@@ -20,11 +20,7 @@
 $tensor-contract-review 沿这个 MoE 权重搬运路径核对 dtype、stride、每个专家的字节数和 scale 布局。给出一个能区分新旧实现的合法小输入。
 ```
 
-## 来源与实现
-
-把 SGLang 评审中反复出现的布局、别名、padding 和 Graph 重放问题整理成一套逐层检查方法。
-
-[技能规则](SKILL.md)
+[查看完整规则](SKILL.md)
 
 ## 重点抓哪六类契约失配
 

@@ -20,9 +20,7 @@
 $ascend-serving-capacity-planner 从这份 SGLang 日志提取每个 rank 的容量、页大小和调度上限。按输入加预留输出估算并发，说明哪些额外开销还没算进去。
 ```
 
-## 来源与实现
-
-参考 BBuf 的容量估算方法，改用昇腾启动日志与 HBM 采样，分别报告 token 池上限和调度限制。 [查看上游资料](https://github.com/BBuf/AI-Infra-Auto-Driven-SKILLS/blob/a27c911b3cc855a900bd293f81b3cc86bd66eea8/skills/llm-serving-capacity-planner/SKILL.md)
+## 规则与工具
 
 [技能规则](SKILL.md) · [capacity.py](scripts/capacity.py)
 

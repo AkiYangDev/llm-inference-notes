@@ -20,11 +20,9 @@
 $ascendc-operator-precision-debug 对照两份输出，单列 NaN 和 Inf，给出首错坐标。把坐标映射到核与尾块，设计能区分寻址和舍入误差的对照。
 ```
 
-## 来源与实现
+## 规则与工具
 
-在 Ascend 精度排查方法上增加首错检查、非有限值处理和保留故障条件的样例缩减。 [查看上游资料](https://github.com/Ascend/agent-skills/tree/155ac37bd169ddb89479af528297cfb2237400aa/skills/ascendc-operator-precision-debug)
-
-[技能规则](SKILL.md) · [上游许可](UPSTREAM-LICENSE.txt) · [compare_arrays.py](scripts/compare_arrays.py)
+[技能规则](SKILL.md) · [compare_arrays.py](scripts/compare_arrays.py)
 
 ## 五阶段排障脉络
 

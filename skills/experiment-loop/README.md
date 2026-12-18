@@ -20,11 +20,9 @@
 $experiment-loop 用已有的 A/B 记录分析这次调优。按负载配对，分开比较 AB 和 BA 顺序，算收益上限并指出下一次实验能排除哪种解释。
 ```
 
-## 来源与实现
+## 规则与工具
 
-基于 [Joshua Levy, the squares project](https://github.com/jlevy/squares) 的实验记录方法，补充了预算估算、基线复用和配对重采样。 [查看上游资料](https://github.com/jlevy/squares/tree/c5775bae40085f67f4c30f8916b0d6e998c304ab)
-
-[技能规则](SKILL.md) · [上游许可](UPSTREAM-LICENSE.txt) · [budget.py](scripts/budget.py) · [paired.py](scripts/paired.py)
+[技能规则](SKILL.md) · [budget.py](scripts/budget.py) · [paired.py](scripts/paired.py)
 
 ## 为什么需要这套实验回路
 

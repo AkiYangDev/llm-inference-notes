@@ -20,10 +20,8 @@
 $gh-fix-ci 只分析这个 PR 最新提交的检查。列出失败、取消和等待的任务，定位第一条可操作错误，给出本地复验命令。
 ```
 
-## 来源与实现
+## 规则与工具
 
-改造 OpenAI 的检查脚本，按状态分组并优先提取失败 job 的日志。 [查看上游资料](https://github.com/openai/skills/tree/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/gh-fix-ci)
-
-[技能规则](SKILL.md) · [inspect_pr_checks.py](scripts/inspect_pr_checks.py) · [Apache 2.0](LICENSE.txt)
+[技能规则](SKILL.md) · [inspect_pr_checks.py](scripts/inspect_pr_checks.py)
 
 读取评审或检查记录需要已登录的 GitHub CLI 和相应仓库的读取权限。

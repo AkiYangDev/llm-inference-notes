@@ -20,9 +20,7 @@ AllToAll 的收发总量相等，为什么还会卡住？把每个发送方和�
 $collective-contract-review 按组内 rank 顺序逐对核对这次 AllToAll 的 send 和 recv。检查零 token 分支是否仍然参与同一轮调用。
 ```
 
-## 来源与实现
-
-把通信组、调用次序、逐对分片和异步生命周期放在同一次通信中核对，并提供分片检查脚本。
+## 规则与工具
 
 [技能规则](SKILL.md) · [splits.py](scripts/splits.py)
 

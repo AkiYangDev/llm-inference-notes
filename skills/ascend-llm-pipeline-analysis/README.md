@@ -20,9 +20,7 @@
 $ascend-llm-pipeline-analysis 检查这个锚点在每层出现几次，确认第一个完整层的位置。按层列出耗时和跨界任务，保留无法归属的首尾片段。
 ```
 
-## 来源与实现
-
-参考 BBuf 的分层思路，重写了昇腾多流锚点选择、纳秒边界切分和跨层计时。 [查看上游资料](https://github.com/BBuf/AI-Infra-Auto-Driven-SKILLS/blob/a27c911b3cc855a900bd293f81b3cc86bd66eea8/skills/llm-pipeline-analysis/SKILL.md)
+## 规则与工具
 
 [技能规则](SKILL.md) · [layers.py](scripts/layers.py) · [trace_io.py](scripts/trace_io.py)
 

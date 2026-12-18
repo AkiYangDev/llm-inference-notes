@@ -20,9 +20,7 @@
 $ascend-profiler-db-explorer 只读检查这个 Profiler 数据库。列出目标表的列和关联键，统计左表每行匹配了几次，找出可能让耗时重复累计的关联。
 ```
 
-## 来源与实现
-
-沿用 Ascend/msagent 的表结构分析方法，增加只读检查与逐行关联计数。公开版聚焦这两项检查。 [查看上游资料](https://gitcode.com/Ascend/msagent/tree/a6731534ed72657cf864e9b6f3060cc59d139c32/skills/profiler/ascend-profiler-db-explorer)
+## 规则与工具
 
 [技能规则](SKILL.md) · [inspect_db.py](scripts/inspect_db.py)
 

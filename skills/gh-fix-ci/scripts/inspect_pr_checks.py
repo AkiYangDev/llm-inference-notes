@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified for llm-inference-notes. See README.md for changes and upstream attribution.
+# Modified for llm-inference-notes. See ../ATTRIBUTION.md for changes and upstream attribution.
 from __future__ import annotations
 
 import argparse

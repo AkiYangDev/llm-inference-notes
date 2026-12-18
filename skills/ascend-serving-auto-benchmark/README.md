@@ -20,9 +20,7 @@
 $ascend-serving-auto-benchmark 按相同输入输出长度和并发比较这些 AISBench 报告。列出延迟约束、失败项和配置差异，只给满足约束的候选排名。
 ```
 
-## 来源与实现
-
-参考 BBuf 的服务调优思路，重写了 AISBench 报告解析、搜索计划与约束筛选。脚本本身不启动压测。 [查看上游资料](https://github.com/BBuf/AI-Infra-Auto-Driven-SKILLS/blob/a27c911b3cc855a900bd293f81b3cc86bd66eea8/skills/llm-serving-auto-benchmark/SKILL.md)
+## 规则与工具
 
 [技能规则](SKILL.md) · [bench.py](scripts/bench.py)
 

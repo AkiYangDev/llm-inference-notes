@@ -856,29 +856,25 @@ a,button,.article-card,.skill-card {transition:background-color .18s,border-colo
 .kit-art {position:absolute;z-index:-1;bottom:0;right:3.5%;height:96%;width:39%;pointer-events:none}
 .kit-art svg {width:100%;height:100%}
 .kit-art img {position:absolute;bottom:-1px;left:26%;width:62%;height:auto;max-height:99%;object-fit:contain;object-position:bottom}
-.kit-download,.kit-download a,.kit-tools,.kit-tools label,.kit-origins,.kit-origins button,.kit-tasks button,.kit-by,.kit-actions,.kit-actions button,.kit-status {display:flex;align-items:center}
+.kit-download,.kit-download a,.kit-tools label,.kit-tasks button,.kit-actions,.kit-actions button,.kit-status {display:flex;align-items:center}
 .kit-download {gap:24px;font-size:14px;font-weight:550;color:var(--kit-ink)}
 .kit-download a {gap:8px;min-height:42px}
 .kit-download a:first-child {background:#355d97;color:white;padding:0 17px;border-radius:10px;box-shadow:0 2px 3px #20386114}
 .kit-download a:first-child:hover {background:#244c85}
 .kit-download a+a:hover,.kit-guide a:hover,.kit-actions a:hover {text-decoration:underline;text-underline-offset:4px}
-.kit-tools {margin:24px 0 30px;padding-bottom:20px;gap:15px;justify-content:space-between;border-bottom:1px solid var(--line)}
-.kit-tools label {gap:8px;padding:0 13px;min-width:0;width:286px;min-height:42px;border:1px solid var(--line);border-radius:10px;color:var(--muted);background:var(--bg)}
+.kit-tools {margin-bottom:12px}
+.kit-tools label {gap:7px;padding:0 10px;min-width:0;width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;color:var(--muted);background:var(--bg)}
 .kit-tools label:focus-within {outline:2px solid var(--blue);outline-offset:2px}
 .kit-tools input {width:100%;min-width:0;line-height:1.5;background:transparent;border:0;color:var(--text);font-size:14px;outline:none}
 .kit-tools input::placeholder {color:var(--muted)}
-.kit-origins {gap:6px;flex-wrap:wrap}
-.kit-origins button,.kit-tasks button,.kit-actions button,.kit-status button {background:transparent;border:none;font-size:14px;min-height:38px;color:var(--muted);padding:6px 12px;gap:7px;white-space:nowrap}
+
+.kit-tasks button,.kit-actions button,.kit-status button {background:transparent;border:none;font-size:14px;min-height:38px;color:var(--muted);padding:6px 12px;gap:7px;white-space:nowrap}
 .kit button:hover {color:var(--text);background:var(--soft)}
 .kit button[aria-pressed=true] {background:var(--accent-soft);color:var(--kit-ink);font-weight:600}
-.kit-origins button[aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--accent-line)}
+
 .kit button[aria-pressed] span {font:500 12px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.kit [data-from="原创"],.kit [data-origin="原创"] {--dot:#369384}
-.kit [data-from="深度优化"],.kit [data-origin="深度优化"] {--dot:#5588cf}
-.kit [data-from="昇腾重写"],.kit [data-origin="昇腾重写"] {--dot:#9272c0}
-.kit [data-from="方法重编"],.kit [data-origin="方法重编"] {--dot:#ca8036}
-.kit i {height:8px;width:8px;background:var(--dot);border-radius:50%;display:inline-block}
-.kit-body {display:grid;grid-template-columns:185px minmax(0,1fr);gap:36px}
+
+.kit-body {margin-top:30px;display:grid;grid-template-columns:185px minmax(0,1fr);gap:36px}
 .kit-tasks {align-self:start;position:sticky;top:calc(var(--header-height) + 20px)}
 .kit-tasks button {width:100%;margin-bottom:5px;min-height:44px;gap:11px;font-size:15px}
 .kit-tasks span {margin-left:auto}
@@ -891,9 +887,9 @@ a,button,.article-card,.skill-card {transition:background-color .18s,border-colo
 .kit-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .kit-entry {border:1px solid var(--line);border-radius:15px;padding:20px 22px 11px;min-width:0;background:var(--card);display:flex;flex-direction:column;position:relative;transition:border-color .18s,box-shadow .18s}
 .kit-entry:focus-within,.kit-entry:hover {border-color:var(--accent-line);box-shadow:0 6px 20px #1739680a}
-.kit-entry h3 {font-size:19px;line-height:1.5;letter-spacing:-.025em;margin:0 78px 3px 0;font-weight:650}
+.kit-entry h3 {font-size:19px;line-height:1.5;letter-spacing:-.025em;margin:0 0 3px;font-weight:650}
 .kit-entry h3 a:hover {color:var(--blue)}
-.kit-by {gap:6px;position:absolute;top:24px;right:21px;font-size:12px;color:var(--muted)}
+
 .kit-entry code,.skill-id {font:13px/1.6 'SFMono-Regular',Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}
 .kit-entry p {font-size:15px;line-height:1.78;margin:12px 0 16px;color:var(--muted)}
 .kit-actions {justify-content:space-between;gap:6px;margin-top:auto;border-top:1px solid var(--line);padding-top:6px;font-size:14px;color:var(--blue)}
@@ -910,21 +906,18 @@ a,button,.article-card,.skill-card {transition:background-color .18s,border-colo
 .skill-page .prose code.language-text {white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:1050px) {
   .kit-body {grid-template-columns:166px minmax(0,1fr);gap:20px}
-  .kit-origins {gap:2px}
-  .kit-origins button {padding-inline:8px}
-  .kit-tools label {width:230px}
+
   .kit-art {right:1%;width:38%}
   .kit-hero p {max-width:51vw}
   .kit-entry {padding-inline:17px}
-  .kit-by {right:15px}
+
 }
 @media(max-width:950px) {
-  .kit-body {display:block}
-  .kit-tools {flex-wrap:wrap;margin:16px 0 12px;padding-bottom:14px;gap:10px}
-  .kit-tools label {width:100%;order:-1}
+  .kit-body {display:block;margin-top:18px}
+
   .kit-tools input {font-size:16px}
   .kit-tasks {position:static;margin:0 0 18px}
-  .kit-tasks>div {display:flex;flex-wrap:wrap;gap:3px}
+  .kit-tasks>[role="group"] {display:flex;flex-wrap:wrap;gap:3px}
   .kit-tasks button {width:auto;min-height:37px;padding:6px 10px;gap:5px;font-size:14px;margin:0}
   .kit-tasks button svg,.kit-tasks>a {display:none}
   .kit-hero p br {display:none}
@@ -953,28 +946,25 @@ a,button,.article-card,.skill-card {transition:background-color .18s,border-colo
   .kit-art {right:-5%;width:39%}
   .kit-art img {width:100%;left:0}
   .kit-art svg {display:none}
-  .kit-origins {width:100%;justify-content:space-between;gap:0}
-  .kit-origins button {font-size:13px;padding:5px;gap:4px;min-height:34px}
-  .kit-origins button span {display:none}
-  .kit-origins button i {height:6px;width:6px}
-  .kit-tasks>div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+
+  .kit-tasks>[role="group"] {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
   .kit-tasks button {font-size:13px;padding:5px 3px;justify-content:center}
   .kit-tasks span {margin:0}
   .kit-entry h3 {font-size:17px}
   .kit-entry p {font-size:14px;margin:8px 0 12px}
   .kit-entry code {font-size:12px}
   .kit-entry {padding-block:16px 8px}
-  .kit-by {top:19px}
+
 }
 @media(max-width:374px) {
-  .kit-origins button {font-size:12px;padding-inline:3px}
-  .kit-origins button i,.kit-tasks span {display:none}
+
+  .kit-tasks span {display:none}
   .kit-download {gap:10px}
   .kit-hero p {padding-right:23%}
   .kit-art {width:34%}
 }
 @media print {
   .kit-tools,.kit-tasks,.kit-actions,.kit-download,.kit-status {display:none}
-  .kit-body {display:block}
+  .kit-body {display:block;margin-top:18px}
   .kit-entry {break-inside:avoid}
 }

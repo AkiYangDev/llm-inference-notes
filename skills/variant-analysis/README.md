@@ -20,8 +20,4 @@
 $variant-analysis 以这个已确认的有效长度错误为起点，查找同根因路径。给每个命中列出实际调用者、触发条件与能排除它的上游保证。
 ```
 
-## 来源与实现
-
-参考 Trail of Bits 的 variant-analysis，围绕推理代码中的有效长度、包装层和实际可达性重新编写。 [查看上游资料](https://github.com/trailofbits/skills/tree/main/plugins/variant-analysis)
-
-[技能规则](SKILL.md)
+[查看完整规则](SKILL.md)

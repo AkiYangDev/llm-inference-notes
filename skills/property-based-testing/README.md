@@ -20,8 +20,6 @@
 $property-based-testing 为这段缓存实现设计性质测试。覆盖分块和重排，明确前提与误差容限，用独立参考判断，再给出一个旧实现会失败的用例。
 ```
 
-## 来源与实现
-
-在 Trail of Bits 的方法上补充数值算子、推理状态机和测试区分力。公开版集中提供这三份专项参考。 [查看上游资料](https://github.com/trailofbits/skills/tree/5c99c03fb8a9ea568432ecbcba5d86e9f4ac2bf0/plugins/property-based-testing/skills/property-based-testing)
+## 规则与工具
 
 [技能规则](SKILL.md) · [数值算子](references/numerical-kernels.md) · [状态机](references/stateful-inference.md) · [回归用例](references/test-discrimination-and-regressions.md)
