@@ -1,16 +1,30 @@
-# AI Infra Technical Writer (v1.7.0)
+# 写清推理优化的证据
 
-把 SGLang、vLLM、DeepSeek 与 Ascend 领域的源码、日志和实验材料，写成机制清楚、证据可追溯、读起来像真人工程师交流的技术文章。
+把源码、日志和实验表写成同行能复核的技术文章，让每个性能结论都能追到测量条件。
 
-[核心规则](SKILL.md) · [文章结构](references/article-structures.md) · [风格与表达](references/style-guide.md) · [博客实战打磨手册](references/blog-polishing-playbook.md) · [性能报告口径](references/benchmark-reporting.md)
+## 什么时候用
 
-## 相比早期版本升级了什么
+**准备材料**　目标读者、实现版本、原始结果和要回答的问题。
 
-v1.7.0 对整套规则做了重构，把原来堆在一起的长规则拆成“核心流程 + 按需加载的 10 份参考资料”：
+**预期结果**　可直接阅读的技术稿、关键算例和结论边界。
 
-- **默认更聚焦问题与证据**：先给具体发现，再沿执行路径和状态变化展开，不再套用固定章节数或模板化开场。
-- **补齐性能报告与可执行示例规范**：新增 [性能报告口径](references/benchmark-reporting.md) 与 [可执行示例](references/executable-examples.md)，明确 whole/native 指标、单卡分母、投机解码接受率与命令复现边界。
-- **沉淀完整去 AI 味与发布流程**：新增 [博客实战打磨手册](references/blog-polishing-playbook.md) 与 [风格与表达](references/style-guide.md)，从段落节奏、具体因果和双轮精修入手消除机械腔，而不是只做表面替词。
+## 一个例子
+
+假设每轮提交从 4 个 token 增至 5 个，耗时从 20 ms 增至 30 ms。轮内摊销由 5 ms 增到 6 ms。写清这个分母，读者就能理解为何接受得更多却没有变快。
+
+## 试着这样问
+
+在支持 Agent Skills 的工具中加载整个 `ai-infra-technical-writer` 目录，换成自己的输入或文件。
+
+```text
+$ai-infra-technical-writer 面向第一次跑推理压测的同事整理这份报告。先讲请求路径和对照条件，再用一组数据演示指标如何计算，区分实测与推算。
+```
+
+## 来源与实现
+
+从早期写作规则持续修订，补充推理实测口径、读者起点、可复现实验和公开稿核查。
+
+[技能规则](SKILL.md)
 
 ## 适合哪些任务
 

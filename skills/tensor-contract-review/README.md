@@ -1,8 +1,30 @@
-# Tensor Contract Review
+# 检查张量布局与访存边界
 
-沿着一条有实际入口的张量路径，从调用者走到 Wrapper、分配器、Host/Device 搬运与 Kernel，系统审查布局、语义单位、容量边界、别名覆盖、异步生命周期与计算图捕获契约。
+沿着分配、切片、搬运到 kernel 的路径，追踪 shape、stride、字节单位和真实有效长度。
 
-[核心规则](SKILL.md) · [运算有效域与选择契约](references/padding-and-selection.md) · [Ascend 契约审查案例](references/ascend-review.md)
+## 什么时候用
+
+**准备材料**　调用路径、张量元数据、分配与搬运代码。
+
+**预期结果**　第一个约定不一致的位置、触发条件与最小反例。
+
+## 一个例子
+
+两个视图的总字节数相等，每个专家占用的字节数却可能不同。若导出端每个专家占 1,024 字节，搬运端按 256 字节递增，第二个专家的起点就错了。
+
+## 试着这样问
+
+在支持 Agent Skills 的工具中加载整个 `tensor-contract-review` 目录，换成自己的输入或文件。
+
+```text
+$tensor-contract-review 沿这个 MoE 权重搬运路径核对 dtype、stride、每个专家的字节数和 scale 布局。给出一个能区分新旧实现的合法小输入。
+```
+
+## 来源与实现
+
+把 SGLang 评审中反复出现的布局、别名、padding 和 Graph 重放问题整理成一套逐层检查方法。
+
+[技能规则](SKILL.md)
 
 ## 重点抓哪六类契约失配
 

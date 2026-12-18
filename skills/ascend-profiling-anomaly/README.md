@@ -1,8 +1,30 @@
-# Ascend Profiling Anomaly
+# 找出时间线上的空档
 
-面向已有 Ascend NPU Profiling 数据（`kernel_details.csv`、`trace_view.json`、`op_summary`）的时间线分析方法：先用设备区间并集算清真实的空隙和重叠，再结合源码与配置做归因，避免把假热点或不可回收空隙当成优化空间。
+算子变快了，整步却更慢。把同一设备不同流上的任务合并，找出真正没有事件覆盖的区间。
 
-[核心规则](SKILL.md) · [数据格式与分层指南](references/kernel_data_guide.md) · [异常判定规则书](references/rulebook.md) · [请求与批次关联](references/request-correlation.md) · [Roofline 边界](references/roofline-bounds.md) · [MoE 负载证据](references/moe-load-evidence.md)
+## 什么时候用
+
+**准备材料**　同一阶段的 kernel_details.csv、设备号和时间窗口。
+
+**预期结果**　最长空档、两侧相邻任务及可验证的原因。
+
+## 一个例子
+
+示例中，流 A 在 0 到 6 微秒执行，流 B 在 4 到 9 微秒执行。两者相加是 11 微秒，实际只覆盖 9 微秒。若采集缺少通信流，剩余时间也不能直接归给 Host。
+
+## 试着这样问
+
+在支持 Agent Skills 的工具中加载整个 `ascend-profiling-anomaly` 目录，换成自己的输入或文件。
+
+```text
+$ascend-profiling-anomaly 按主机和设备合并这段 Decode 时间线，找出最长的三个空档和两侧任务。分开写能直接观察到的事实与需要补查的证据。
+```
+
+## 来源与实现
+
+在 Ascend 的分析流程上增加了跨流区间合并、窗口裁剪和两组任务的重叠分析。 [查看上游资料](https://github.com/Ascend/agent-skills/tree/155ac37bd169ddb89479af528297cfb2237400aa/skills/ascend-profiling-anomaly)
+
+[技能规则](SKILL.md) · [上游许可](UPSTREAM-LICENSE.txt) · [gaps.py](scripts/gaps.py)
 
 ## 核心设计：先分清“区间事实”与“归因假设”
 

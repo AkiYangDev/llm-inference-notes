@@ -115,7 +115,7 @@ async function copyText(text, button, success) {
   } catch { toast('复制未完成，请手动选择内容复制。'); }
 }
 $('.copy-link')?.addEventListener('click', event => copyText(location.href, event.currentTarget, '页面链接已复制'));
-for (const code of document.querySelectorAll('.prose pre > code')) { const button = document.createElement('button'); button.className = 'copy-code'; button.textContent = '复制代码'; button.setAttribute('aria-label', '复制代码'); button.addEventListener('click', () => copyText(code.textContent, button, '代码已复制')); code.parentElement.append(button); }
+for (const code of document.querySelectorAll('.prose pre > code')) { const button = document.createElement('button'); button.className = 'copy-code'; button.textContent = code.closest('.skill-page') && code.textContent.startsWith('$') ? '复制示例' : '复制代码'; button.setAttribute('aria-label', button.textContent); button.addEventListener('click', () => copyText(code.textContent, button, '代码已复制')); code.parentElement.append(button); }
 for (const link of document.querySelectorAll('.mobile-toc a')) link.addEventListener('click', () => { const panel = link.closest('details'); panel.open = false; });
 // Keep the active section visible without moving the document itself.
 function followSection(panel) {
@@ -746,3 +746,60 @@ if (seriesToolbar) {
   expandTargetByHash(location.hash);
 }
 
+
+// The skill directory works as a full static list without JavaScript.
+const kit = $('.kit');
+if (kit) {
+  const query = $('.kit-tools input', kit);
+  const status = $('.kit-status', kit);
+  const entries = [...kit.querySelectorAll('.kit-entry')];
+  const groups = [...kit.querySelectorAll('[data-group]')];
+  const choices = [...kit.querySelectorAll('[data-task], [data-from]')];
+  const params = new URLSearchParams(location.search);
+  const state = {task: '', from: ''};
+  for (const name of Object.keys(state)) {
+    if (choices.some(b => b.dataset[name] === params.get(name))) state[name] = params.get(name);
+  }
+  query.value = params.get('q') || '';
+  function filterSkills() {
+    const words = query.value.trim().toLowerCase().split(/\s+/);
+    for (const button of choices) {
+      const key = button.hasAttribute('data-task') ? 'task' : 'from';
+      button.setAttribute('aria-pressed', String(state[key] === button.dataset[key]));
+    }
+    let visible = 0;
+    for (const entry of entries) {
+      const group = entry.closest('[data-group]').dataset.group;
+      const text = (group + ' ' + entry.textContent + ' ' + $('[data-example]', entry).dataset.example).toLowerCase();
+      entry.hidden = !!((state.task && group !== state.task) || (state.from && entry.dataset.origin !== state.from) ||
+        !words.every(word => text.includes(word)));
+      if (!entry.hidden) visible++;
+    }
+    for (const group of groups) group.hidden = !$('.kit-entry:not([hidden])', group);
+    status.hidden = !state.task && !state.from && !query.value;
+    $('output', status).textContent = visible ? `找到 ${visible} 个技能` : '没有匹配的技能，试试其他关键词。';
+    const url = new URL(location.href);
+    for (const [key, val] of Object.entries({...state, q: query.value.trim()})) {
+      if (val) url.searchParams.set(key, val); else url.searchParams.delete(key);
+    }
+    history.replaceState(history.state, '', url);
+  }
+  for (const button of choices) button.addEventListener('click', () => {
+    const key = button.hasAttribute('data-task') ? 'task' : 'from';
+    state[key] = button.dataset[key];
+    const top = $('.kit-tools', kit).getBoundingClientRect().top;
+    filterSkills();
+    if (top < 0) $('.kit-tools', kit).scrollIntoView({block: 'start', behavior: 'instant'});
+  });
+  query.addEventListener('input', filterSkills);
+  $('button', status).addEventListener('click', () => {
+    query.value = state.task = state.from = '';
+    filterSkills();
+    query.focus({preventScroll: true});
+  });
+  for (const btn of kit.querySelectorAll('[data-example]')) {
+    btn.addEventListener('click', () => copyText(btn.dataset.example, $('span', btn), '示例已复制，请替换为自己的输入'));
+  }
+  $('.kit-tools', kit).hidden = $('.kit-tasks', kit).hidden = false;
+  filterSkills();
+}

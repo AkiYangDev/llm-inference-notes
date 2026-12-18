@@ -18,6 +18,7 @@ import markdown
 from math_blocks import MathBlocksExtension
 from publishing import SITE_NAME, history, evidence_panel, metadata, feeds, PAGES, verification_meta
 from reading import reading_minutes, mobile_directory, source_status
+from skill_catalog import load_catalog, package_skills, catalog_html
 from social_cards import make_card, make_site_cover, prune_card_cache
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -266,6 +267,8 @@ def skill_card(skill):
 
 
 def build_skills(paths, routes):
+    catalog = load_catalog(ROOT)
+    package_skills(ROOT, OUT, catalog, REPO)
     skills = []
     for path in paths:
         source = path.read_text(encoding='utf-8')
@@ -284,10 +287,17 @@ def build_skills(paths, routes):
         slug = path.parent.name
         url = routes[path.resolve()]
         skill = {'title': title, 'topic': 'Skills', 'kind': 'skill', 'url': url, 'excerpt': excerpt, 'sections': sections}
+        entry = catalog.get(slug)
+        category = '工程方法'
+        download = ''
+        if entry:
+            category = esc(entry['group'] + ' · ' + entry['origin'])
+            skill['tags'] = [slug, entry['group'], entry['origin']]
+            download = f'<a class="kit-single" download href="{BASE}skills/{slug}.zip">下载技能 ZIP ↓</a>'
         skills.append(skill)
         source_dir = REPO + '/tree/main/' + path.parent.relative_to(ROOT).as_posix()
         rules_url = REPO + '/blob/main/' + (path.parent / 'SKILL.md').relative_to(ROOT).as_posix()
-        body = f'''<div class="reading-progress" aria-hidden="true"></div><main id="main" class="article-layout wrap"><div class="article-column"><nav class="breadcrumbs" aria-label="当前位置"><a href="{BASE}skills/">Skills</a><span>/</span><span>介绍与使用</span></nav><header class="article-header skill-header"><p class="eyebrow">AGENT SKILL</p><h1>{esc(title)}</h1><div class="article-meta"><span>AI Infra · 工程方法</span><a href="{source_dir}" target="_blank" rel="noopener noreferrer">GitHub 目录 ↗</a><a href="{rules_url}" target="_blank" rel="noopener noreferrer">查看规则 ↗</a><button class="copy-link">复制链接</button></div></header><details class="mobile-toc"><summary>本页目录 <span aria-hidden="true">⌄</span></summary>{md.toc}</details><article class="prose">{rendered}</article><div class="article-end"><a href="{BASE}skills/" class="text-link">← 全部 Skills</a><a href="{source_dir}" class="text-link" target="_blank" rel="noopener noreferrer">在 GitHub 查看文件 ↗</a></div></div><aside class="toc-panel" aria-label="章节导航"><span class="toc-label">本页目录</span>{md.toc}<a class="back-top" href="#top">↑ 回到顶部</a></aside></main>'''
+        body = f'''<div class="reading-progress" aria-hidden="true"></div><main id="main" class="article-layout wrap"><div class="article-column"><nav class="breadcrumbs" aria-label="当前位置"><a href="{BASE}skills/">Skills</a><span>/</span><span>介绍与使用</span></nav><header class="article-header skill-header"><p class="skill-id">{esc(slug)}</p><h1>{esc(title)}</h1><div class="article-meta"><span>{category}</span>{download}<a href="{source_dir}" target="_blank" rel="noopener noreferrer">GitHub 目录 ↗</a><a href="{rules_url}" target="_blank" rel="noopener noreferrer">查看规则 ↗</a><button class="copy-link">复制链接</button></div></header><details class="mobile-toc"><summary>本页目录 <span aria-hidden="true">⌄</span></summary>{md.toc}</details><article class="prose">{rendered}</article><div class="article-end"><a href="{BASE}skills/" class="text-link">← 全部 Skills</a><a href="{source_dir}" class="text-link" target="_blank" rel="noopener noreferrer">在 GitHub 查看文件 ↗</a></div></div><aside class="toc-panel" aria-label="章节导航"><span class="toc-label">本页目录</span>{md.toc}<a class="back-top" href="#top">↑ 回到顶部</a></aside></main>'''
         dest = OUT / 'skills' / slug / 'index.html'
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(shell(title, body + mobile_directory(md.toc), 'article-page skill-page', f'skills/{slug}/', excerpt), encoding='utf-8')
@@ -298,11 +308,10 @@ def build_skills(paths, routes):
         paragraph = re.search(r'<p>([\s\S]*?)</p>', root_html)
         if paragraph:
             intro = html.unescape(re.sub(r'<[^>]+>', '', paragraph.group(1)))
-    cards = ''.join(skill_card(skill) for skill in skills)
-    page = f'''<main id="main" class="archive skills-index wrap"><a class="back-link" href="{BASE}">← 首页</a><div class="archive-heading"><div><h1>Skills</h1><p>{esc(intro)}</p></div><button class="archive-search">搜索文章与 Skills <span aria-hidden="true">↗</span></button></div><div class="skills-grid">{cards or '<p>暂无已发布的 Skill 介绍。</p>'}</div></main>'''
-    (OUT / 'skills').mkdir(exist_ok=True)
-    (OUT / 'skills/index.html').write_text(shell('Skills', page, 'skills-index-page', 'skills/', intro), encoding='utf-8')
-    return skills
+    page = catalog_html(BASE, REPO, skills, catalog)
+    (OUT / 'skills/index.html').write_text(shell('SGLang 开发 Skills', page, 'skills-index-page', 'skills/', intro), encoding='utf-8')
+    order = {slug: i for i, slug in enumerate(catalog)}
+    return sorted(skills, key=lambda item: order.get(item['url'].rstrip('/').split('/')[-1], len(order)))
 
 
 def published_series(paths, routes):

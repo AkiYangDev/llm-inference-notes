@@ -1,8 +1,30 @@
-# Collective Contract Review
+# 核对多卡通信分片
 
-面向多卡分布式卡死、HCCL / NCCL 超时、通信不匹配与相关 PR 评审的有界诊断方法：沿着一条真实通信路径，逐项核对通信组成员、调用顺序、操作类型、不等长 AllToAll 分片矩阵与异步生命周期。
+AllToAll 的收发总量相等，为什么还会卡住？把每个发送方和接收方的约定逐对对齐。
 
-[核心规则](SKILL.md)
+## 什么时候用
+
+**准备材料**　同一通信组、同一次调用的各 rank 收发分片。
+
+**预期结果**　不匹配的源和目标 rank、数量与调用顺序。
+
+## 一个例子
+
+假设 rank 0 向 rank 1 发送 3 行，rank 1 只预留 2 行。即使另一个方向多预留了 1 行，全局总量也发现不了这对错位。
+
+## 试着这样问
+
+在支持 Agent Skills 的工具中加载整个 `collective-contract-review` 目录，换成自己的输入或文件。
+
+```text
+$collective-contract-review 按组内 rank 顺序逐对核对这次 AllToAll 的 send 和 recv。检查零 token 分支是否仍然参与同一轮调用。
+```
+
+## 来源与实现
+
+把通信组、调用次序、逐对分片和异步生命周期放在同一次通信中核对，并提供分片检查脚本。
+
+[技能规则](SKILL.md) · [splits.py](scripts/splits.py)
 
 ## 为什么需要专门的通信契约核对
 

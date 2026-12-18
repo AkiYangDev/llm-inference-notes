@@ -1,8 +1,30 @@
-# AscendC Operator Precision Debug
+# 找到算子的第一个数值错误
 
-面向 AscendC 自定义算子的五阶段精度排障方法：从误差分布出发，经五层代码审查、单变量控制实验与插桩定位，最终完成修复与回归验证，专门解决数值偏差、NaN、全零与精度测试失败。
+从 NaN、全零或局部偏差出发，把首个错误坐标映射回核号、分块和尾块。
 
-[核心规则](SKILL.md) · [失败缩小与二分](references/failure-reduction.md) · [数值稳定性](references/numerical-stability.md) · [精度诊断脚本模板](scripts/debug_precision_template.py)
+## 什么时候用
+
+**准备材料**　参考输出、实际输出、误差阈值及 tiling 参数。
+
+**预期结果**　首错坐标、非有限值分布和下一组判别实验。
+
+## 一个例子
+
+假设长度 128 时通过，129 时最后一个元素出错。再测 127 和 130，观察错误是否总跟着尾块移动，比直接放宽容差更容易区分边界问题。
+
+## 试着这样问
+
+在支持 Agent Skills 的工具中加载整个 `ascendc-operator-precision-debug` 目录，换成自己的输入或文件。
+
+```text
+$ascendc-operator-precision-debug 对照两份输出，单列 NaN 和 Inf，给出首错坐标。把坐标映射到核与尾块，设计能区分寻址和舍入误差的对照。
+```
+
+## 来源与实现
+
+在 Ascend 精度排查方法上增加首错检查、非有限值处理和保留故障条件的样例缩减。 [查看上游资料](https://github.com/Ascend/agent-skills/tree/155ac37bd169ddb89479af528297cfb2237400aa/skills/ascendc-operator-precision-debug)
+
+[技能规则](SKILL.md) · [上游许可](UPSTREAM-LICENSE.txt) · [compare_arrays.py](scripts/compare_arrays.py)
 
 ## 五阶段排障脉络
 

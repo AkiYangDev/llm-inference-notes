@@ -1,11 +1,17 @@
 ---
 name: tensor-contract-review
-description: 审查张量在 wrapper、分配器、host/device 和 kernel 之间的接口契约，定位布局、单位、容量、缓存及异步生命周期不一致。用于相关 PR 或集成排障；普通张量概念问答不自动启动审计。
+description: 审查张量跨 wrapper、分配器和 kernel 的布局、单位、容量、缓存及异步生命周期，定位 PR 或集成中的契约差异。
 ---
 
 # 张量接口契约审查
 
+用一个能让错误显现的 view 检查地址。例，元素步长 (8, 2)、shape (2, 3)、storage_offset 为 1，最后一个元素落在底层索引 13。若 kernel 从 view 的 data_ptr 起算，指针已含起始偏移，只再走 12 个元素。对比真实分配、字节单位和别名写回。
+
+[torch.testing.assert_close](https://docs.pytorch.org/docs/main/testing.html) 默认忽略 stride。只有布局属于接口承诺时才加 check_stride=True。共享存储要求用受控写回观察别名，数值一致无法证明所有权。
+
 围绕当前变更或故障，跟踪一条有实际入口的张量路径。目标是说明每段代码依赖什么前提、谁建立这个前提，以及不一致会如何触发；不默认全库扫描或写回注释。
+
+排查打包权重与 scale 的 view 时，用同一逻辑切片交叉比较原存储、只独立复制权重、只独立复制 scale 和两者都复制。记录数据指针、起始偏移、stride、分组边界与实际调用分支。复制能同时改变偏移与对齐，先把已证实的行为差异和根因猜测分开。
 
 ## 确定路径与证据
 

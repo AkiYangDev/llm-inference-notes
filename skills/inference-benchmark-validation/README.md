@@ -1,8 +1,30 @@
-# Inference Benchmark Validation
+# 核对推理压测口径
 
-先确认压测数据到底测到了什么，再解释吞吐和延迟为什么变化。用于审查已有 LLM 推理 benchmark 数据、压测报告与计量代码。
+同样的并发，为什么两份报告的吞吐对不上？从请求起止事件、有效 token 数和计时窗口逐项复算。
 
-[核心规则](SKILL.md) · [计量契约](references/measurement-contracts.md) · [到达模型与 SLO](references/load-models-and-slos.md) · [分布汇总](references/distribution-aggregation.md) · [实验设计](references/experiment-design.md)
+## 什么时候用
+
+**准备材料**　两份原始请求记录、压测命令、缓存命中情况。
+
+**预期结果**　一份可比条件清单，以及可从原始计数复算的指标。
+
+## 一个例子
+
+假设 10 秒内完成的请求共生成 1,000 个 token，整段输出吞吐是 100 token/s。若只取中间 8 秒，分子也得重数。直接用 1,000 除以 8，报告就凭空多出 25%。
+
+## 试着这样问
+
+在支持 Agent Skills 的工具中加载整个 `inference-benchmark-validation` 目录，换成自己的输入或文件。
+
+```text
+$inference-benchmark-validation 核对两份 AISBench 结果。列出 TTFT、TPOT 和输出吞吐各自的起止事件、分母与失败请求处理，复算能从原始记录确认的部分。
+```
+
+## 来源与实现
+
+从客户端事件定义一路查到汇总表，增加了投机解码计数和固定工作量 Prefill 的复算工具。
+
+[技能规则](SKILL.md) · [metrics.py](scripts/metrics.py) · [prefill.py](scripts/prefill.py)
 
 ## 解决什么问题
 

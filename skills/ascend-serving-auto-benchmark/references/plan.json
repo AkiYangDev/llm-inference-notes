@@ -1,0 +1,83 @@
+{
+  "server_argv": [
+    "python",
+    "-m",
+    "sglang.launch_server",
+    "--model-path",
+    "/models/deepseek",
+    "--device",
+    "npu",
+    "--tp-size",
+    "8"
+  ],
+  "aisbench_argv": [
+    "ais_bench",
+    "perf.py",
+    "--mode",
+    "perf",
+    "--num-warmups",
+    "0",
+    "--debug"
+  ],
+  "baseline": {
+    "--chunked-prefill-size": 4096
+  },
+  "search_space": {
+    "--chunked-prefill-size": [
+      4096,
+      8192,
+      16384
+    ]
+  },
+  "limit": 3,
+  "contract": {
+    "model": "DeepSeek-V4.1-Flash",
+    "revision": "example-commit",
+    "device": "Ascend 910C",
+    "npu_count": 8,
+    "cann": "example-build",
+    "workload": "fixed-ids-v1",
+    "cache": "cold",
+    "requests": 8,
+    "concurrency": 2,
+    "rate": "closed",
+    "input_len": 4096,
+    "output_len": 128,
+    "window": "native-total"
+  },
+  "sla_max_ms": {
+    "ttft_p95_ms": 1500,
+    "tpot_mean_ms": 50
+  },
+  "maximize": "output_tps",
+  "runs": [
+    {
+      "id": "baseline",
+      "result": "base/normal",
+      "observed": {
+        "model": "DeepSeek-V4.1-Flash",
+        "revision": "example-commit",
+        "device": "Ascend 910C",
+        "npu_count": 8,
+        "cann": "example-build",
+        "workload": "fixed-ids-v1",
+        "cache": "cold",
+        "requests": 8,
+        "concurrency": 2,
+        "rate": "closed",
+        "input_len": 4096,
+        "output_len": 128,
+        "window": "native-total"
+      },
+      "effective_flags": {
+        "--chunked-prefill-size": 4096
+      },
+      "status": "ok",
+      "correctness": "pass"
+    },
+    {
+      "id": "trial-1",
+      "status": "startup_failed"
+    }
+  ]
+}

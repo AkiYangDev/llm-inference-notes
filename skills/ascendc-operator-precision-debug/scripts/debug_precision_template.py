@@ -45,7 +45,7 @@ def gen_input(shape, dtype, mode="random"):
         return (torch.rand(shape, dtype=torch.float32, device=device) *
                 (INPUT_HIGH - INPUT_LOW) + INPUT_LOW).to(dtype)
     elif mode == "ones":
-        return torch.ones(shape, dtype=dtype, device=device) * (INPUT_LOW + 1.0)
+        return torch.ones(shape, dtype=dtype, device=device) * ((INPUT_LOW + INPUT_HIGH) / 2.0)
     elif mode == "arange":
         n = 1
         for s in shape:
@@ -56,8 +56,13 @@ def gen_input(shape, dtype, mode="random"):
 
 
 def analyze(npu_out, cpu_out, tag=""):
-    npu_cpu = npu_out.cpu().float()
-    ref     = cpu_out.float()
+    if npu_out.shape != cpu_out.shape:
+        raise ValueError(f"shape mismatch: {npu_out.shape} vs {cpu_out.shape}")
+    if not npu_out.numel():
+        print("EMPTY: 只验证了形状，没有可比较的元素")
+        return None
+    npu_cpu = npu_out.detach().cpu().double()
+    ref = cpu_out.detach().cpu().double()
     abs_err = (npu_cpu - ref).abs()
     rel_err = abs_err / ref.abs().clamp(min=1e-12)
 
@@ -82,11 +87,11 @@ def analyze(npu_out, cpu_out, tag=""):
     if has_inf:  print("  ⚠ 输出含 Inf!")
 
     # 首错 + 分布
-    thr = THRESHOLD.get(FAIL_DTYPE, 1e-3)
-    fail_mask = abs_err > thr
+    thr = THRESHOLD[FAIL_DTYPE]
+    fail_mask = ~torch.isfinite(npu_cpu) | ~torch.isfinite(ref) | (abs_err > thr)
     if not fail_mask.any():
         print(f"  ✅ 所有元素在阈值 {thr} 内")
-        return
+        return True
 
     total      = abs_err.numel()
     fail_count = fail_mask.sum().item()
@@ -107,32 +112,38 @@ def analyze(npu_out, cpu_out, tag=""):
         if uniq.numel() <= 5:
             print(f"  错误间隔: {uniq.tolist()} → 可能存在周期性!")
 
+    return False
+
 
 if __name__ == "__main__":
     print(f"===== {OP_NAME} 精度调试 =====\n")
 
+    torch.manual_seed(0)
     # ---------- 1. 复现失败用例 ----------
     x   = gen_input(FAIL_SHAPE, FAIL_DTYPE, "random")
+    ref = cpu_ref(x.clone(), FAIL_DTYPE)
     out = npu_call(x)
-    ref = cpu_ref(x, FAIL_DTYPE)
-    analyze(out, ref, tag="[随机输入]")
+    results = [analyze(out, ref, tag="[随机输入]")]
 
     # ---------- 2. 固定输入对照 ----------
     for mode in ("ones", "arange"):
         xi  = gen_input(FAIL_SHAPE, FAIL_DTYPE, mode)
+        ri  = cpu_ref(xi.clone(), FAIL_DTYPE)
         oi  = npu_call(xi)
-        ri  = cpu_ref(xi, FAIL_DTYPE)
-        analyze(oi, ri, tag=f"[{mode}输入]")
+        results.append(analyze(oi, ri, tag=f"[{mode}输入]"))
 
     # ---------- 3. 缩小 shape 二分 ----------
-    small_shapes = [(32,), (256,), (1024,), (4096,)]
+    small_shapes = []  # 按实际输入域填写同 rank 的 tile 边界形状
     for ss in small_shapes:
         try:
             xs = gen_input(ss, FAIL_DTYPE, "random")
-            os = npu_call(xs)
-            rs = cpu_ref(xs, FAIL_DTYPE)
-            analyze(os, rs, tag=f"[shape={ss}]")
+            rs = cpu_ref(xs.clone(), FAIL_DTYPE)
+            small_out = npu_call(xs)
+            results.append(analyze(small_out, rs, tag=f"[shape={ss}]"))
         except Exception as e:
+            results.append(None)
             print(f"\n  shape={ss} 执行失败: {e}")
 
     print("\n===== 分析完成 =====")
+
+    sys.exit(1 if False in results else 2 if None in results else 0)

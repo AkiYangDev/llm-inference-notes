@@ -99,7 +99,7 @@ Fallback when no family has enough supporting evidence. This label MUST be outpu
 If `wait_ratio > 0.95` AND `duration_us` is very small AND the op ranks in top total-cost: tag `WAIT_ANCHOR_FALSE_HOTSPOT`
 
 ### 5.2 Treatment
-Wait-anchor ops still count toward total latency, but MUST be demoted in root-cause ranking. The real problem is upstream — something caused the device to be idle before this kernel started.
+Treat a long wait as a clue. Check upstream readiness, queue dependencies and missing activity before attributing cost.
 
 ---
 
@@ -117,7 +117,7 @@ If exposed AICPU ops overlap with step bubbles, increase anomaly severity. The A
 
 ## 7. Multi-Stream Rules
 
-Always maintain ALL four timing perspectives at block/side level:
+For a full block breakdown, use the available clocks and name their denominators:
 - `wall_ms` — elapsed wall clock
 - `busy_union_ms` — merged device-busy across all streams
 - `kernel_sum_ms` — arithmetic sum ignoring overlap

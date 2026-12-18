@@ -1,8 +1,30 @@
-# Experiment Loop
+# 设计下一轮对照实验
 
-面向多轮性能调优与方案探索的实验回路方法：用可证伪假设、明确控制组、预先声明的验收标准和负例账本，确保几周后换一个人或换一个 Agent 也能准确知道“试过什么、为什么有效或无效”。
+把优化能省下的时间和实验成本放在一起，看下一次重启能否回答一个值得验证的问题。
 
-[核心规则](SKILL.md) · [Artifact 契约](references/contract.md) · [统计判据](references/statistics.md) · [常见陷阱](references/traps.md) · [无人值守与多代理](references/unattended.md) · [领域示例](references/worked-examples.md)
+## 什么时候用
+
+**准备材料**　同负载基线、候选改动、每轮样本与实验成本。
+
+**预期结果**　候选去留、收益上限和下一轮最小对照。
+
+## 一个例子
+
+假设一步耗时 20 ms，其中 2 ms 是完全暴露的串行算子。即使把它加速一倍，也只省下 1 ms。若目标要省 3 ms，就要继续找别的开销。
+
+## 试着这样问
+
+在支持 Agent Skills 的工具中加载整个 `experiment-loop` 目录，换成自己的输入或文件。
+
+```text
+$experiment-loop 用已有的 A/B 记录分析这次调优。按负载配对，分开比较 AB 和 BA 顺序，算收益上限并指出下一次实验能排除哪种解释。
+```
+
+## 来源与实现
+
+基于 [Joshua Levy, the squares project](https://github.com/jlevy/squares) 的实验记录方法，补充了预算估算、基线复用和配对重采样。 [查看上游资料](https://github.com/jlevy/squares/tree/c5775bae40085f67f4c30f8916b0d6e998c304ab)
+
+[技能规则](SKILL.md) · [上游许可](UPSTREAM-LICENSE.txt) · [budget.py](scripts/budget.py) · [paired.py](scripts/paired.py)
 
 ## 为什么需要这套实验回路
 
