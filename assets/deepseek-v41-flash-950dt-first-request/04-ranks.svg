@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="386" viewBox="0 0 760 386" role="img" aria-labelledby="title desc">
+<title id="title">一条请求在八卡上的计算路径</title>
+<desc id="desc">示意 Attention 落在卡 2，DeepEP 把部分专家计算发到 0、3、6 号卡。只画出部分路由。</desc>
+<style>
+text{font-family:"Microsoft YaHei","PingFang SC",sans-serif;fill:currentColor}
+.mono{font-family:Consolas,"Liberation Mono",monospace}
+circle,rect{fill:currentColor}
+.ink{color:#1a2836}.faint{color:#536577}.rule{color:#ccd3d9}.blue{color:#115cb4}.sheet{color:#fff}.wash{color:#e9f2fc}
+@media (prefers-color-scheme: dark){
+.ink{color:#ebeff4}.faint{color:#b1becc}.rule{color:#425261}.blue{color:#8dc3ff}.sheet{color:#141e29}.wash{color:#1e354f}}
+</style>
+<defs>
+<marker id="end" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+<path d="M0 0L6 3.5L0 7" class="faint" stroke="currentColor" fill="none"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="760" height="386" class="sheet"/>
+<text x="20" y="43" class="faint " font-size="19" text-anchor="start" font-weight="400">设备编号</text>
+<text x="213" y="43" class="faint mono" font-size="21" text-anchor="middle" font-weight="600">0</text>
+<path d="M213 62V316" class="rule" stroke="currentColor" stroke-width="1.4" fill="none" stroke-dasharray="4 5"/>
+<text x="286" y="43" class="faint mono" font-size="21" text-anchor="middle" font-weight="600">1</text>
+<path d="M286 62V316" class="rule" stroke="currentColor" stroke-width="1.4" fill="none" stroke-dasharray="4 5"/>
+<text x="359" y="43" class="blue mono" font-size="21" text-anchor="middle" font-weight="600">2</text>
+<path d="M359 62V316" class="rule" stroke="currentColor" stroke-width="1.4" fill="none" stroke-dasharray="4 5"/>
+<text x="432" y="43" class="faint mono" font-size="21" text-anchor="middle" font-weight="600">3</text>
+<path d="M432 62V316" class="rule" stroke="currentColor" stroke-width="1.4" fill="none" stroke-dasharray="4 5"/>
+<text x="505" y="43" class="faint mono" font-size="21" text-anchor="middle" font-weight="600">4</text>
+<path d="M505 62V316" class="rule" stroke="currentColor" stroke-width="1.4" fill="none" stroke-dasharray="4 5"/>
+<text x="578" y="43" class="faint mono" font-size="21" text-anchor="middle" font-weight="600">5</text>
+<path d="M578 62V316" class="rule" stroke="currentColor" stroke-width="1.4" fill="none" stroke-dasharray="4 5"/>
+<text x="651" y="43" class="faint mono" font-size="21" text-anchor="middle" font-weight="600">6</text>
+<path d="M651 62V316" class="rule" stroke="currentColor" stroke-width="1.4" fill="none" stroke-dasharray="4 5"/>
+<text x="724" y="43" class="faint mono" font-size="21" text-anchor="middle" font-weight="600">7</text>
+<path d="M724 62V316" class="rule" stroke="currentColor" stroke-width="1.4" fill="none" stroke-dasharray="4 5"/>
+<path d="M19 60H740" class="rule" stroke="currentColor" stroke-width="1.5" fill="none" />
+<text x="20" y="105" class="ink mono" font-size="22" text-anchor="start" font-weight="400">Attention</text>
+<text x="20" y="159" class="faint " font-size="19" text-anchor="start" font-weight="400">发出</text>
+<text x="20" y="210" class="ink " font-size="21" text-anchor="start" font-weight="400">专家计算</text>
+<text x="20" y="262" class="faint " font-size="19" text-anchor="start" font-weight="400">收回</text>
+<text x="20" y="315" class="ink " font-size="21" text-anchor="start" font-weight="400">合并结果</text>
+<path d="M359 99C359 149 213 140 213 204S359 255 359 308" class="blue" stroke="currentColor" stroke-width="2.6" fill="none" />
+<rect x="206" y="197" width="14" height="14" class="blue"/>
+<path d="M359 99C359 149 432 140 432 204S359 255 359 308" class="blue" stroke="currentColor" stroke-width="2.6" fill="none" />
+<rect x="425" y="197" width="14" height="14" class="blue"/>
+<path d="M359 99C359 149 651 140 651 204S359 255 359 308" class="blue" stroke="currentColor" stroke-width="2.6" fill="none" />
+<rect x="644" y="197" width="14" height="14" class="blue"/>
+<circle cx="359" cy="99" r="9" class="blue"/>
+<circle cx="359" cy="308" r="9" class="blue"/>
+<path d="M19 335H740" class="rule" stroke="currentColor" stroke-width="1.5" fill="none" />
+<text x="20" y="369" class="faint " font-size="19" text-anchor="start" font-weight="400">图中只画了三条路由。哪些卡参与计算，取决于选中了哪些专家。</text>
+</svg>

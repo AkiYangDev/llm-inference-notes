@@ -1,4 +1,18 @@
 {
+  "docs/fundamentals/deepseek-v41-flash-950dt-first-request.md": {
+    "home_summary": "在 8 卡 Ascend 950DT 上下载权重、启动容器。日志里出现 Load weight end，能发请求了吗？",
+    "summary": "在单机 8 卡 Ascend 950DT 上部署 DeepSeek-V4.1-Flash-1017。核对 48 个分片和 B061 镜像，挂载权重、启动 SGLang，读懂就绪日志和流式返回。",
+    "category": "硬件与部署",
+    "tags": [
+      "SGLang",
+      "Ascend",
+      "Ascend 950",
+      "DeepSeek-V4.1",
+      "入门"
+    ],
+    "topic": "fundamentals",
+    "role": "entry"
+  },
   "docs/ascend/ascend-910b-910c-950-models-and-superpod-guide.md": {
     "home_summary": "对照昇腾 950 白皮书与 sglang@0386fe33，配 6 张自绘 SVG 一次理清 A2/A3/A5 五套命名、910C 双 Die 逻辑卡拓扑、DAV_3510 五大升级、950PR/DT 硅片级 PD 分工与 CloudMatrix 384 / Atlas 950 超节点。",
     "title_keep": [

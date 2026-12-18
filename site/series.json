@@ -106,6 +106,11 @@
         "description": "讲清 config.json、Safetensors 字节头、多卡空壳与 weight_loader 分片拼装、后处理重排峰值及秒级加载方案。"
       },
       {
+        "path": "docs/fundamentals/deepseek-v41-flash-950dt-first-request.md",
+        "label": "在 8 卡 Ascend 950DT 上跑通第一条请求",
+        "description": "从下载 DeepSeek-V4.1-Flash 权重开始，在两个终端里启动 SGLang、发送请求、读出答案。"
+      },
+      {
         "path": "docs/fundamentals/what-is-moe-inference.md",
         "label": "什么是 MoE 模型推理",
         "description": "从稠密 MLP 到路由、EP 两趟 All-to-All 通信、GroupedMatmul 小 Me 瓶颈与热点木桶效应。"

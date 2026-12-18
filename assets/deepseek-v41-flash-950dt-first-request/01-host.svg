@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="338" viewBox="0 0 760 338" role="img" aria-labelledby="title desc">
+<title id="title">一台 950DT 服务器上的两个终端</title>
+<desc id="desc">A 终端启动 SGLang，B 终端用 curl 访问本机 30000 端口。底部为一台八卡服务器的示意。</desc>
+<style>
+text{font-family:"Microsoft YaHei","PingFang SC",sans-serif;fill:currentColor}
+.mono{font-family:Consolas,"Liberation Mono",monospace}
+circle,rect{fill:currentColor}
+.ink{color:#1a2836}.faint{color:#536577}.rule{color:#ccd3d9}.blue{color:#115cb4}.sheet{color:#fff}.wash{color:#e9f2fc}
+@media (prefers-color-scheme: dark){
+.ink{color:#ebeff4}.faint{color:#b1becc}.rule{color:#425261}.blue{color:#8dc3ff}.sheet{color:#141e29}.wash{color:#1e354f}}
+</style>
+<defs>
+<marker id="end" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+<path d="M0 0L6 3.5L0 7" class="faint" stroke="currentColor" fill="none"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="760" height="338" class="sheet"/>
+<text x="26" y="41" class="faint " font-size="21" text-anchor="start" font-weight="400">终端 A</text>
+<text x="426" y="41" class="faint " font-size="21" text-anchor="start" font-weight="400">终端 B</text>
+<text x="26" y="81" class="ink mono" font-size="20" text-anchor="start" font-weight="400">$ docker exec -i flash950 …</text>
+<text x="426" y="81" class="ink mono" font-size="19" text-anchor="start" font-weight="400">$ curl …/v1/chat/completions</text>
+<path d="M170 99V153" class="faint" stroke="currentColor" stroke-width="1.8" fill="none" marker-end="url(#end)"/>
+<path d="M565 99V153" class="faint" stroke="currentColor" stroke-width="1.8" fill="none" marker-end="url(#end)"/>
+<text x="186" y="137" class="faint " font-size="18" text-anchor="start" font-weight="400">启动</text>
+<text x="581" y="137" class="faint " font-size="18" text-anchor="start" font-weight="400">请求</text>
+<path d="M25 160H735V311H25Z" class="ink" stroke="currentColor" stroke-width="1.8" fill="none" />
+<text x="49" y="199" class="ink mono" font-size="26" text-anchor="start" font-weight="700">SGLang</text>
+<text x="708" y="199" class="blue mono" font-size="25" text-anchor="end" font-weight="600">127.0.0.1:30000</text>
+<path d="M25 218H735" class="rule" stroke="currentColor" stroke-width="1.5" fill="none" />
+<path d="M45 235h73v58h-73z" class="faint" stroke="currentColor" stroke-width="1.5" fill="none" />
+<circle cx="58" cy="249" r="4" class="blue"/>
+<text x="103" y="257" class="ink mono" font-size="20" text-anchor="end" font-weight="400">0</text>
+<path d="M57 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M64 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M71 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M78 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M85 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M92 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M99 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M106 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M130 235h73v58h-73z" class="faint" stroke="currentColor" stroke-width="1.5" fill="none" />
+<circle cx="143" cy="249" r="4" class="blue"/>
+<text x="188" y="257" class="ink mono" font-size="20" text-anchor="end" font-weight="400">1</text>
+<path d="M142 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M149 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M156 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M163 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M170 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M177 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M184 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M191 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M215 235h73v58h-73z" class="faint" stroke="currentColor" stroke-width="1.5" fill="none" />
+<circle cx="228" cy="249" r="4" class="blue"/>
+<text x="273" y="257" class="ink mono" font-size="20" text-anchor="end" font-weight="400">2</text>
+<path d="M227 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M234 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M241 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M248 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M255 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M262 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M269 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M276 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M300 235h73v58h-73z" class="faint" stroke="currentColor" stroke-width="1.5" fill="none" />
+<circle cx="313" cy="249" r="4" class="blue"/>
+<text x="358" y="257" class="ink mono" font-size="20" text-anchor="end" font-weight="400">3</text>
+<path d="M312 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M319 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M326 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M333 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M340 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M347 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M354 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M361 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M385 235h73v58h-73z" class="faint" stroke="currentColor" stroke-width="1.5" fill="none" />
+<circle cx="398" cy="249" r="4" class="blue"/>
+<text x="443" y="257" class="ink mono" font-size="20" text-anchor="end" font-weight="400">4</text>
+<path d="M397 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M404 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M411 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M418 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M425 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M432 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M439 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M446 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M470 235h73v58h-73z" class="faint" stroke="currentColor" stroke-width="1.5" fill="none" />
+<circle cx="483" cy="249" r="4" class="blue"/>
+<text x="528" y="257" class="ink mono" font-size="20" text-anchor="end" font-weight="400">5</text>
+<path d="M482 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M489 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M496 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M503 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M510 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M517 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M524 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M531 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M555 235h73v58h-73z" class="faint" stroke="currentColor" stroke-width="1.5" fill="none" />
+<circle cx="568" cy="249" r="4" class="blue"/>
+<text x="613" y="257" class="ink mono" font-size="20" text-anchor="end" font-weight="400">6</text>
+<path d="M567 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M574 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M581 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M588 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M595 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M602 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M609 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M616 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M640 235h73v58h-73z" class="faint" stroke="currentColor" stroke-width="1.5" fill="none" />
+<circle cx="653" cy="249" r="4" class="blue"/>
+<text x="698" y="257" class="ink mono" font-size="20" text-anchor="end" font-weight="400">7</text>
+<path d="M652 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M659 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M666 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M673 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M680 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M687 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M694 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+<path d="M701 270v12" class="faint" stroke="currentColor" stroke-width="2" fill="none" />
+</svg>

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="381" viewBox="0 0 760 381" role="img" aria-labelledby="title desc">
+<title id="title">按编号排列的 48 个权重文件</title>
+<desc id="desc">纵轴为实际文件大小，单位 GB。最后两片约占权重文件总大小的 39.8%。</desc>
+<style>
+text{font-family:"Microsoft YaHei","PingFang SC",sans-serif;fill:currentColor}
+.mono{font-family:Consolas,"Liberation Mono",monospace}
+circle,rect{fill:currentColor}
+.ink{color:#1a2836}.faint{color:#536577}.rule{color:#ccd3d9}.blue{color:#115cb4}.sheet{color:#fff}.wash{color:#e9f2fc}
+@media (prefers-color-scheme: dark){
+.ink{color:#ebeff4}.faint{color:#b1becc}.rule{color:#425261}.blue{color:#8dc3ff}.sheet{color:#141e29}.wash{color:#1e354f}}
+</style>
+<defs>
+<marker id="end" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+<path d="M0 0L6 3.5L0 7" class="faint" stroke="currentColor" fill="none"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="760" height="381" class="sheet"/>
+<text x="20" y="33" class="faint " font-size="19" text-anchor="start" font-weight="400">单片大小（GB）</text>
+<path d="M65 300H740" class="rule" stroke="currentColor" stroke-width="2" fill="none" />
+<text x="53" y="307" class="faint mono" font-size="18" text-anchor="end" font-weight="400">0</text>
+<path d="M65 242H740" class="rule" stroke="currentColor" stroke-width="1" fill="none" />
+<text x="53" y="249" class="faint mono" font-size="18" text-anchor="end" font-weight="400">25</text>
+<path d="M65 184H740" class="rule" stroke="currentColor" stroke-width="1" fill="none" />
+<text x="53" y="191" class="faint mono" font-size="18" text-anchor="end" font-weight="400">50</text>
+<path d="M65 126H740" class="rule" stroke="currentColor" stroke-width="1" fill="none" />
+<text x="53" y="133" class="faint mono" font-size="18" text-anchor="end" font-weight="400">75</text>
+<path d="M65 68H740" class="rule" stroke="currentColor" stroke-width="1" fill="none" />
+<text x="53" y="75" class="faint mono" font-size="18" text-anchor="end" font-weight="400">100</text>
+<rect x="69" y="297.75" width="10" height="2.25" class="faint"/>
+<rect x="83" y="296.93" width="10" height="3.07" class="faint"/>
+<rect x="97" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="111" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="125" y="282.82" width="10" height="17.18" class="faint"/>
+<rect x="139" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="153" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="167" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="181" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="195" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="209" y="282.82" width="10" height="17.18" class="faint"/>
+<rect x="223" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="237" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="251" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="265" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="279" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="293" y="282.82" width="10" height="17.18" class="faint"/>
+<rect x="307" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="321" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="335" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="349" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="363" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="377" y="282.83" width="10" height="17.17" class="faint"/>
+<rect x="391" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="405" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="419" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="433" y="282.84" width="10" height="17.16" class="faint"/>
+<rect x="447" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="461" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="475" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="489" y="282.84" width="10" height="17.16" class="faint"/>
+<rect x="503" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="517" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="531" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="545" y="282.84" width="10" height="17.16" class="faint"/>
+<rect x="559" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="573" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="587" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="601" y="282.84" width="10" height="17.16" class="faint"/>
+<rect x="615" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="629" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="643" y="282.86" width="10" height="17.14" class="faint"/>
+<rect x="657" y="296.93" width="10" height="3.07" class="faint"/>
+<rect x="671" y="293.85" width="10" height="6.15" class="faint"/>
+<rect x="685" y="294.03" width="10" height="5.97" class="faint"/>
+<rect x="699" y="293.72" width="10" height="6.28" class="faint"/>
+<rect x="713" y="64.44" width="10" height="235.56" class="blue"/>
+<rect x="727" y="64.43" width="10" height="235.57" class="blue"/>
+<text x="74" y="328" class="faint mono" font-size="18" text-anchor="middle" font-weight="400">1</text>
+<text x="172" y="328" class="faint mono" font-size="18" text-anchor="middle" font-weight="400">8</text>
+<text x="284" y="328" class="faint mono" font-size="18" text-anchor="middle" font-weight="400">16</text>
+<text x="396" y="328" class="faint mono" font-size="18" text-anchor="middle" font-weight="400">24</text>
+<text x="508" y="328" class="faint mono" font-size="18" text-anchor="middle" font-weight="400">32</text>
+<text x="620" y="328" class="faint mono" font-size="18" text-anchor="middle" font-weight="400">40</text>
+<text x="732" y="328" class="faint mono" font-size="18" text-anchor="middle" font-weight="400">48</text>
+<text x="738" y="363" class="faint " font-size="18" text-anchor="end" font-weight="400">分片编号</text>
+<text x="100" y="134" class="blue " font-size="24" text-anchor="start" font-weight="600">第 47、48 片</text>
+<text x="100" y="176" class="ink " font-size="22" text-anchor="start" font-weight="400">共 203.07 GB，占全部权重文件的 39.8%</text>
+<path d="M263 126H677L712 88M712 88L731 88" class="blue" stroke="currentColor" stroke-width="1.8" fill="none" />
+<text x="100" y="250" class="faint " font-size="19" text-anchor="start" font-weight="400">第 3 到 42 片，每片约 7.4 GB</text>
+<path d="M387 244H415V277" class="faint" stroke="currentColor" stroke-width="1.4" fill="none" />
+</svg>

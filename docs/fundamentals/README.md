@@ -4,6 +4,7 @@
 
 ## 入门与总导航
 
+- [第一次用 SGLang 部署 DeepSeek-V4.1-Flash，从下载权重到第一条请求](deepseek-v41-flash-950dt-first-request.md)：在一台 8 卡 Ascend 950DT 上下载 1017 权重、启动容器，用 curl 读出普通和流式回答。
 - [AI 推理基础设施名词表：从 Token 到 Ascend Kernel](ai-infra-working-glossary.md)：建立 Token、KV Cache、Scheduler、TP / DP / EP、DeepEP、DSpark、ModelSlim、CANN、Tiling 与 NPU Kernel 的全局坐标。
 - [什么是 KV Cache？从显存爆炸、PagedAttention、RadixCache 到 MLA 压缩](what-is-kv-cache.md)：零基础全景入门，用 6 张图讲清为何只存 K/V 不存 Q、MHA 显存爆炸算账、PagedAttention 分页、RadixCache 前缀复用、GQA / DeepSeek MLA 压缩与线上并发排障。
 - [什么是 Continuous Batching 与 Chunked Prefill？大模型推理调度器到底在调度什么](what-is-continuous-batching-and-chunked-prefill.md)：零基础全景入门，用 7 张图讲清静态批处理为何空转、迭代级调度与 Selective Batching、Chunked Prefill 混批原理、调度器四笔账以及与 PD 分离的边界。

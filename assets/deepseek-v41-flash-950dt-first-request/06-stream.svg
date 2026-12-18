@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="347" viewBox="0 0 760 347" role="img" aria-labelledby="title desc">
+<title id="title">同一段文字在 JSON 和 SSE 中的位置</title>
+<desc id="desc">示意同一条回复的片段，保留空格，结束标志不拼入正文。</desc>
+<style>
+text{font-family:"Microsoft YaHei","PingFang SC",sans-serif;fill:currentColor}
+.mono{font-family:Consolas,"Liberation Mono",monospace}
+circle,rect{fill:currentColor}
+.ink{color:#1a2836}.faint{color:#536577}.rule{color:#ccd3d9}.blue{color:#115cb4}.sheet{color:#fff}.wash{color:#e9f2fc}
+@media (prefers-color-scheme: dark){
+.ink{color:#ebeff4}.faint{color:#b1becc}.rule{color:#425261}.blue{color:#8dc3ff}.sheet{color:#141e29}.wash{color:#1e354f}}
+</style>
+<defs>
+<marker id="end" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+<path d="M0 0L6 3.5L0 7" class="faint" stroke="currentColor" fill="none"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="760" height="347" class="sheet"/>
+<text x="20" y="37" class="ink mono" font-size="22" text-anchor="start" font-weight="600">stream: false</text>
+<text x="738" y="37" class="faint mono" font-size="19" text-anchor="end" font-weight="400">choices[0].message.content</text>
+<path d="M20 52H740" class="rule" stroke="currentColor" stroke-width="1.5" fill="none" />
+<text x="21" y="95" class="ink mono" font-size="23" text-anchor="start" font-weight="400">"content":</text>
+<text x="166" y="95" class="blue mono" font-size="23" text-anchor="start" font-weight="400">"17 + 25 = 42"</text>
+<text x="20" y="153" class="ink mono" font-size="22" text-anchor="start" font-weight="600">stream: true</text>
+<text x="738" y="153" class="faint mono" font-size="19" text-anchor="end" font-weight="400">choices[0].delta.content</text>
+<path d="M20 168H740" class="rule" stroke="currentColor" stroke-width="1.5" fill="none" />
+<text x="21" y="205" class="ink mono" font-size="21" text-anchor="start" font-weight="400">data: … "content":</text>
+<text x="268" y="205" class="blue mono" font-size="21" text-anchor="start" font-weight="400">"17&#160;+"</text>
+<text x="21" y="242" class="ink mono" font-size="21" text-anchor="start" font-weight="400">data: … "content":</text>
+<text x="268" y="242" class="blue mono" font-size="21" text-anchor="start" font-weight="400">"&#160;25&#160;="</text>
+<text x="21" y="279" class="ink mono" font-size="21" text-anchor="start" font-weight="400">data: … "content":</text>
+<text x="268" y="279" class="blue mono" font-size="21" text-anchor="start" font-weight="400">"&#160;42"</text>
+<path d="M379 188H391V282H379M391 236H438" class="faint" stroke="currentColor" stroke-width="1.5" fill="none" />
+<text x="459" y="243" class="ink " font-size="20" text-anchor="start" font-weight="400">原样拼接，保留空格</text>
+<text x="21" y="321" class="faint mono" font-size="21" text-anchor="start" font-weight="400">data: [DONE]</text>
+<text x="459" y="321" class="faint " font-size="19" text-anchor="start" font-weight="400">结束标记，跳过</text>
+</svg>
